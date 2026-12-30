@@ -401,7 +401,7 @@
     const host = document.getElementById('detSeriesPills');
     if (!host) return;
     host.innerHTML = SERIES_LIST.map(
-      (s) => `<button class="soft-chip" data-det-series="${esc(s.sample)}" type="button" style="border:1px solid var(--md-line-soft);background:var(--md-surface-raised);cursor:pointer;padding:6px 12px;font-weight:550;">${esc(s.name)} <span style="color:var(--md-faint);font-weight:450;margin-left:3px;">${s.count}</span></button>`,
+      (s) => `<button class="soft-chip" data-det-series="${esc(s.sample)}" type="button" style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--md-line-soft);background:var(--md-surface-raised);cursor:pointer;padding:6px 12px;font-weight:550;">${S.vendorMiniSvg ? S.vendorMiniSvg(s.name, 16) : ''}<span>${esc(s.name)}</span><span style="color:var(--md-faint);font-weight:450;">${s.count}</span></button>`,
     ).join('');
   }
 

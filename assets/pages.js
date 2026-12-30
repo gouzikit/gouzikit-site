@@ -7,7 +7,7 @@
 
   const S = window.GouziShell;
   const C = window.GouziCharts;
-  const { esc, fmtPrice, fmtCtx, fmtStars, fmtTime, vendorShort, vendorBadgeStyle } = S;
+  const { esc, fmtPrice, fmtCtx, fmtStars, fmtTime, vendorShort, vendorBadgeStyle, vendorIconHtml, vendorMiniSvg } = S;
 
   function shortPodiumName(name) {
     return String(name || '')
@@ -182,7 +182,7 @@
             <td class="td-rank">${String(rank).padStart(2, '0')}</td>
             <td>
               <div class="model-cell-flex">
-                <span class="vendor-badge" style="${esc(vendorBadgeStyle ? vendorBadgeStyle(m.vendor) : '')}" aria-hidden="true">${esc(vendorShort(m.vendor))}</span>
+                ${vendorIconHtml(m.vendor, 34)}
                 <div>
                   <div class="model-title-line">
                     <strong>${esc(m.name)}</strong>
@@ -1127,7 +1127,7 @@
                       .join('')}
                   </div>
                   <div style="display:flex;justify-content:space-around;gap:6px;padding-top:8px;font-size:11.5px;color:var(--md-muted);text-align:center;">
-                    ${items.map((s) => `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(s.plan)}">${esc(s.plan.replace(/^(Claude|ChatGPT|OpenAI|Google AI)\s+/i, ''))}</span>`).join('')}
+                    ${items.map((s) => `<span style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;" title="${esc(s.plan)}">${vendorMiniSvg(s.platform, 16)}<span style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(s.plan.replace(/^(Claude|ChatGPT|OpenAI|Google AI)\s+/i, ''))}</span></span>`).join('')}
                   </div>
                   <div style="text-align:center;margin-top:8px;">
                     <strong style="font-size:13.5px;">${esc(g.title)}</strong>
@@ -1174,7 +1174,7 @@
             <tr>
               <td>
                 <div class="model-cell-flex">
-                  <span class="vendor-badge" style="color:${esc(s.color || 'var(--md-ink)')}">${esc(vendorShort(s.platform))}</span>
+                  ${vendorIconHtml(s.platform, 34)}
                   <div>
                     <strong>${esc(s.plan)}</strong>
                     <div style="font-size:12px;color:var(--md-muted);">${esc(s.model || s.platform)}</div>
@@ -1411,7 +1411,12 @@
             (r, i) => `
               <tr data-href="/model/?id=${esc(r.id)}">
                 <td class="td-rank">${String(i + 1).padStart(2, '0')}</td>
-                <td><strong>${esc(r.name)}</strong><div style="font-size:12px;color:var(--md-faint);">${esc(r.vendor)} · ${esc(r.tier)}</div></td>
+                <td>
+                  <div class="model-cell-flex">
+                    ${vendorIconHtml(r.vendor, 32)}
+                    <div><strong>${esc(r.name)}</strong><div style="font-size:12px;color:var(--md-faint);">${esc(r.vendor)} · ${esc(r.tier)}</div></div>
+                  </div>
+                </td>
                 <td>
                   <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);">
                     <strong style="min-width:44px;">${r.mult.toFixed(2)}×</strong>
