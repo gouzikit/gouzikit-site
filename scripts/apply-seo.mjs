@@ -11,8 +11,8 @@ import path from 'node:path';
 
 const ROOT = 'C:\\Users\\Bert Ben\\.gemini\\antigravity\\scratch\\gouzikit-site';
 const BASE = 'https://gouzikit.com';
-const OG_IMG = `${BASE}/og-card.png?v=15`;
-const VER = '15';
+const OG_IMG = `${BASE}/og-card.png?v=16`;
+const VER = '16';
 
 const PAGE_SEO = {
   'index.html': {
@@ -109,7 +109,13 @@ function buildJsonLd(meta, title, desc) {
     name: 'GouziKit',
     url: BASE,
     logo: { '@type': 'ImageObject', url: `${BASE}/favicon.svg` },
-    sameAs: ['https://github.com/gouzikit', 'https://x.com/gouzikit', 'https://t.me/dogclass01'],
+    sameAs: [
+      'https://space.bilibili.com/3769064868548107',
+      'https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c',
+      'https://github.com/gouzikit',
+      'https://x.com/gouzikit',
+      'https://t.me/dogclass01',
+    ],
   };
   const graph = [org];
 

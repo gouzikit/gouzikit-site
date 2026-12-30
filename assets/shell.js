@@ -475,6 +475,14 @@
                   <div class="hdr-pop-title">GouziKit 交流与更新</div>
                   <p class="hdr-pop-sub">获取第一手新模型情报、降智预警与订阅实测变动推送</p>
                   <div class="hdr-pop-list">
+                    <a class="hdr-pop-item" href="https://space.bilibili.com/3769064868548107" target="_blank" rel="noopener">
+                      <span><strong>发起人 B 站频道</strong><small>程序员狗子-GouziKit · 录播与直播实测</small></span>
+                      <span>↗</span>
+                    </a>
+                    <a class="hdr-pop-item" href="https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c" target="_blank" rel="noopener">
+                      <span><strong>发起人抖音号</strong><small>程序员狗子-GouziKit · 每日 AI 模型直播</small></span>
+                      <span>↗</span>
+                    </a>
                     <a class="hdr-pop-item" href="https://github.com/gouzikit" target="_blank" rel="noopener">
                       <span><strong>GitHub 开源主页</strong><small>@gouzikit · Claude Defender / Loop</small></span>
                       <span>↗</span>
@@ -485,10 +493,6 @@
                     </a>
                     <a class="hdr-pop-item" href="https://t.me/dogclass01" target="_blank" rel="noopener">
                       <span><strong>Telegram 交流频道</strong><small>@dogclass01</small></span>
-                      <span>↗</span>
-                    </a>
-                    <a class="hdr-pop-item" href="https://afdian.com/a/gouzikit" target="_blank" rel="noopener">
-                      <span><strong>爱发电支持维护</strong><small>afdian.com/a/gouzikit</small></span>
                       <span>↗</span>
                     </a>
                   </div>
@@ -564,8 +568,9 @@
               <div class="footer-col">
                 <h3>数据源与支持</h3>
                 <ul>
+                  <li><a href="https://space.bilibili.com/3769064868548107" target="_blank" rel="noopener">B 站 · 程序员狗子-GouziKit</a></li>
+                  <li><a href="https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c" target="_blank" rel="noopener">抖音 · 程序员狗子-GouziKit</a></li>
                   <li><a href="https://github.com/gouzikit/gouzikit-site" target="_blank" rel="noopener">本站开源仓库</a></li>
-                  <li><a href="https://openrouter.ai/models" target="_blank" rel="noopener">OpenRouter 实时定价源</a></li>
                   <li><a href="https://gouziapi.com" target="_blank" rel="noopener">Gouzi API（作者自营通道）</a></li>
                   <li><a href="https://afdian.com/a/gouzikit" target="_blank" rel="noopener">爱发电支持维护</a></li>
                 </ul>
