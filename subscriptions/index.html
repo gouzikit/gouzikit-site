@@ -3,73 +3,91 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>订阅套餐额度实测与用量计算 — GouziKit</title>
-  <meta name="description" content="4 大视图：选套餐预算筛选、按平台额度矩阵、按模型找最值套餐、交互式多方案用量与剩余额度计算器。" />
+  <title>订阅套餐怎么选？真实额度与用量计算 — GouziKit</title>
+  <meta name="description" content="分档柱状图直观对比 $20 / $100 / $200 与国产订阅套餐 API 等值倍率，支持选套餐预算筛选、按平台矩阵、按模型排行与交互式用量计算。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/assets/design.css?v=8" />
+  <link rel="stylesheet" href="/assets/design.css?v=9" />
 </head>
 <body data-page="subscriptions">
   <div id="siteHeaderHost"></div>
 
   <main class="md-wrap">
-    <section class="page-hero">
-      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>额度实测</span></div>
-      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
-        <div>
-          <h1>订阅套餐真实额度与用量计算</h1>
-          <p>支持按套餐预算、按平台矩阵、按目标模型、以及自定义日均轮次与缓存命中率 4 种角度测算真实性价比。</p>
+    <section class="page-hero" style="border-bottom:0;padding-bottom:14px;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <h1 style="margin:0;">订阅套餐怎么选？</h1>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="subUpdatedChip" style="font-size:12.5px;color:var(--md-faint);">实时同步</span>
+          <a class="md-btn sm" href="/status/">降智监测 ↗</a>
+          <a class="md-btn sm" href="/token-efficiency/">Token 效率 ↗</a>
         </div>
-        <div class="scope-switch" role="tablist" aria-label="额度视图切换">
-          <button class="scope-btn is-active" data-sub-tab="plans" type="button">选套餐</button>
-          <button class="scope-btn" data-sub-tab="platform" type="button">按平台</button>
-          <button class="scope-btn" data-sub-tab="by-model" type="button">按模型</button>
-          <button class="scope-btn" data-sub-tab="calculator" type="button">用量计算</button>
-        </div>
+      </div>
+
+      <!-- Recent Changes Strip (Screenshot 1) -->
+      <div class="soft-card white" style="margin-top:16px;padding:12px 16px;border-radius:16px;display:flex;align-items:center;gap:10px;overflow-x:auto;scrollbar-width:none;">
+        <span style="font-size:12.5px;color:var(--md-faint);white-space:nowrap;flex-shrink:0;">近期变动</span>
+        <span class="soft-chip" style="white-space:nowrap;"><b style="color:var(--md-accent);">12-25</b> Kimi · K3.2 Flash（1M 上下文）新增同步</span>
+        <span class="soft-chip" style="white-space:nowrap;"><b style="color:var(--md-accent);">12-21</b> Claude · Opus 5.6 / Sonnet 5.6 额度测算更新</span>
+        <span class="soft-chip" style="white-space:nowrap;"><b style="color:var(--md-accent);">12-18</b> Google · Gemini Helium 1M 上下文接入</span>
       </div>
     </section>
 
-    <!-- Tab 1: 选套餐 -->
+    <!-- 4 Top Tool Tabs (Screenshot 1) -->
+    <div class="lb-pill-bar" style="margin-bottom:18px;">
+      <div class="axis-pill-track" role="tablist" aria-label="额度视图切换">
+        <button class="axis-pill-btn is-active" data-sub-tab="plans" type="button">选套餐</button>
+        <button class="axis-pill-btn" data-sub-tab="platform" type="button">按平台</button>
+        <button class="axis-pill-btn" data-sub-tab="by-model" type="button">按模型</button>
+        <button class="axis-pill-btn" data-sub-tab="calculator" type="button">用量计算</button>
+      </div>
+      <span style="font-size:12.5px;color:var(--md-muted);">顶部栏可随时切换 USD $ / CNY ¥ 实时换算</span>
+    </div>
+
+    <!-- Tab 1: 选套餐 (Grouped Vertical Bar Chart + Budget Filter + Rich Table — Screenshots 1 & 2) -->
     <div id="subTabPlans">
-      <div class="bento-2" style="margin-bottom:28px;">
-        <div class="soft-card white">
-          <h2 style="margin:0 0 14px;font-size:17px;font-weight:650;">各价位套餐 API 等值倍率对比</h2>
-          <div id="subBarsHost"></div>
-          <p style="margin:12px 0 0;font-size:12.5px;color:var(--md-faint);">按高频重度开发并合理利用 5 小时窗口重置测算；低频轻度使用建议切至「用量计算」对比按量直连。</p>
-        </div>
-        <div class="soft-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
-          <div>
-            <h2 style="margin:0 0 8px;font-size:17px;font-weight:650;">怎么选才不花冤枉钱？</h2>
-            <ul style="margin:10px 0 0;padding-left:18px;font-size:13.5px;color:var(--md-muted);display:grid;gap:8px;">
-              <li><strong>每天 &lt; 15 轮或仅偶尔跑重构</strong>：直接按量 API（开启提示词缓存）比 $20 月费更省，零闲置浪费。</li>
-              <li><strong>全职日常 Coding（30–80 轮/天）</strong>：Claude Max 5x（$100）或 Pro（$20）配国产主力 API 分流最均衡。</li>
-              <li><strong>多终端并行重度 Opus / Codex</strong>：Claude Max 20x（$200）或 ChatGPT Pro（$200）的 API 等值倍率最高。</li>
-            </ul>
+      <div class="soft-card white" style="padding:24px 26px;margin-bottom:22px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
+            <h2 style="margin:0;font-size:17px;font-weight:650;">各价位主力模型月度 API 等值（满额用完）</h2>
+            <div class="scope-switch" role="group" aria-label="套餐阵营">
+              <button class="scope-btn is-active" data-tier-group="global" type="button">海外主力 $20/$100/$200</button>
+              <button class="scope-btn" data-tier-group="cn" type="button">国产主力 ¥99–¥399</button>
+            </div>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="md-btn primary sm" data-jump-subtab="calculator" type="button">打开用量计算器</button>
-            <a class="md-btn sm" href="/token-efficiency/">查看 Token 效率</a>
+          <div class="scope-switch" role="group" aria-label="纵轴指标">
+            <button class="scope-btn is-active" data-sub-metric="usd" type="button">API 等值</button>
+            <button class="scope-btn" data-sub-metric="tokens" type="button">月 Token</button>
           </div>
         </div>
+
+        <div id="subGroupedChart" style="padding:10px 0 4px;"></div>
+        <p style="margin:12px 0 0;font-size:12px;color:var(--md-faint);text-align:right;">基于常规高缓存编码负载（缓存读取约 85%–95%）与 5 小时重置窗口合理利用估算，实际受高峰限流策略影响。</p>
       </div>
 
+      <!-- Budget Filter + Search + Plan Table (Screenshot 2) -->
       <div class="board-sub-row">
-        <h2 style="margin:0;font-size:18px;font-weight:650;">全部订阅与按量方案</h2>
-        <div class="scope-switch" role="group" aria-label="按月费预算筛选">
-          <button class="scope-btn is-active" data-budget="all" type="button">不限预算</button>
-          <button class="scope-btn" data-budget="25" type="button">≤ $25</button>
-          <button class="scope-btn" data-budget="105" type="button">≤ $105</button>
-          <button class="scope-btn" data-budget="210" type="button">≤ $210</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:13px;color:var(--md-muted);">月预算</span>
+          <div class="scope-switch" role="group" aria-label="按月费预算筛选">
+            <button class="scope-btn is-active" data-budget="all" type="button">不限</button>
+            <button class="scope-btn" data-budget="15" type="button">≤ $15</button>
+            <button class="scope-btn" data-budget="30" type="button">≤ $30</button>
+            <button class="scope-btn" data-budget="105" type="button">≤ $105</button>
+            <button class="scope-btn" data-budget="210" type="button">≤ $210</button>
+          </div>
+          <input id="subCustomBudget" class="md-input" type="number" min="1" placeholder="自定 $" style="width:94px;min-height:34px;" aria-label="自定义预算美元" />
         </div>
+        <input id="subPlanSearch" class="md-input" type="search" placeholder="搜索模型或平台..." style="min-width:210px;min-height:36px;" aria-label="搜索套餐" />
       </div>
+
       <div class="table-scroll">
         <table class="md-table">
           <thead>
             <tr>
-              <th>方案与平台</th>
-              <th>参考费用</th>
-              <th>等值倍率</th>
-              <th>额度机制</th>
-              <th>适用人群</th>
+              <th>套餐与主力模型</th>
+              <th class="sortable" data-sub-sort="priceUsd">实付月费</th>
+              <th class="sortable is-sorted" data-sub-sort="estApiValueUsd">满额月 API 等值 / 额度机制</th>
+              <th class="sortable" data-sub-sort="mult" style="text-align:right;">API / 月费</th>
+              <th class="td-act">测算</th>
             </tr>
           </thead>
           <tbody id="subTableBody"></tbody>
@@ -138,8 +156,8 @@
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=8"></script>
-  <script src="/assets/charts.js?v=8"></script>
-  <script src="/assets/pages.js?v=8"></script>
+  <script src="/assets/shell.js?v=9"></script>
+  <script src="/assets/charts.js?v=9"></script>
+  <script src="/assets/pages.js?v=9"></script>
 </body>
 </html>

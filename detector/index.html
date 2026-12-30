@@ -3,70 +3,125 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>模型延迟与真伪检测 — GouziKit</title>
-  <meta name="description" content="纯浏览器本地直连测试第三方 API 的真实响应延迟与声明模型标识（密钥不经过本站服务器），附免 Key 手动盲测指纹与环境隔离自检。" />
+  <title>模型检测 — 接口真实性、延迟与手动指纹核验 — GouziKit</title>
+  <meta name="description" content="覆盖 15 个主流模型系列：支持 API 自动直连检测（零服务端落盘）与免 API Key 手动复制多约束盲测指纹自动判分。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/assets/design.css?v=8" />
+  <link rel="stylesheet" href="/assets/design.css?v=9" />
 </head>
 <body data-page="detector">
   <div id="siteHeaderHost"></div>
 
   <main class="md-wrap">
-    <section class="page-hero">
-      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>模型检测</span></div>
-      <h1>模型真实性与延迟检测</h1>
-      <p>怀疑第三方接口发生降级替换、吞缓存或延迟异常？可在下方纯本地直连探测，或直接复制免 API Key 盲测提示词与终端 curl 命令。</p>
-    </section>
-
-    <div class="bento-2">
-      <div class="soft-card">
-        <h2 style="margin:0 0 8px;font-size:18px;font-weight:650;">浏览器直连探测（零服务端中转）</h2>
-        <p style="margin:0 0 16px;font-size:13px;color:var(--md-muted);">所有请求直接从你的浏览器发往目标 Base URL，API Key 不会上传、记录或经过 GouziKit 服务器。</p>
-        <div style="display:grid;gap:12px;">
-          <input id="detBaseUrl" class="md-input" type="url" placeholder="API Base URL（例如 https://api.openai.com）" />
-          <input id="detApiKey" class="md-input" type="password" placeholder="API Key（仅在本地内存使用）" autocomplete="off" />
-          <input id="detModel" class="md-input" type="text" placeholder="待测模型名（例如 claude-sonnet-5-6 或 gpt-6.2-sol）" />
-          <div>
-            <button id="detRunBtn" class="md-btn primary sm" type="button">发起本地直连探测</button>
-          </div>
-          <div id="detOutput" style="padding:14px 16px;border-radius:14px;background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);font-size:13px;color:var(--md-muted);word-break:break-word;">
-            等待发起探测...
-          </div>
+    <!-- Screenshot 5 Header & Coverage Pills -->
+    <section class="page-hero" style="border-bottom:0;padding-bottom:16px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">● GouziKit 模型检测</span>
+          <span class="soft-chip" style="background:var(--md-ink-fill);color:var(--md-on-ink);">纯浏览器直连 · 零密钥落盘</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <a class="md-btn sm" href="/status/">降智监测</a>
+          <a class="md-btn sm" href="/token-efficiency/">Token 效率</a>
+          <a class="md-btn sm" href="/network-detector/">Claude 网络体检</a>
         </div>
       </div>
 
-      <div style="display:grid;gap:16px;align-content:start;">
-        <div class="soft-card white">
-          <h2 style="margin:0 0 8px;font-size:17px;font-weight:650;">免 API Key 手动盲测指纹</h2>
-          <p style="margin:0 0 12px;font-size:13.5px;color:var(--md-muted);">把下面这段结构化边界约束发给目标对话窗口，观察是否严格遵循多约束、不编造不存在的函数并准确返回代码补丁：</p>
-          <div class="copy-inline">
-            <code>Write a 12-line pure JS function parseCsvLine(s) supporting escaped quotes without regex; output ONLY code and 3 edge-case assertions.</code>
-            <button class="md-btn sm" data-copy="Write a 12-line pure JS function parseCsvLine(s) supporting escaped quotes without regex; output ONLY code and 3 edge-case assertions." type="button">复制</button>
-          </div>
-        </div>
+      <h1>模型检测</h1>
+      <p>怀疑第三方接口发生降级替换、吞缓存或响应异常？支持 API 本地直连探测，或免 API Key 复制多约束探针手动核验。</p>
 
-        <div class="soft-card white">
-          <h2 style="margin:0 0 8px;font-size:17px;font-weight:650;">终端检测提示词缓存透传（curl）</h2>
-          <p style="margin:0 0 12px;font-size:13.5px;color:var(--md-muted);">检查 Anthropic 原生通道连续两次请求中 <code>cache_read_input_tokens</code> 是否大于 0，判断接口是否真透传缓存：</p>
-          <div class="copy-inline">
-            <code>curl -s "$BASE_URL/v1/messages" -H "x-api-key: $API_KEY" -H "anthropic-version: 2023-06-01" -d '{"model":"claude-sonnet-5-6","max_tokens":32,"messages":[{"role":"user","content":"ping"}]}'</code>
-            <button class="md-btn sm" data-copy='curl -s "$BASE_URL/v1/messages" -H "x-api-key: $API_KEY" -H "anthropic-version: 2023-06-01" -d '\''{"model":"claude-sonnet-5-6","max_tokens":32,"messages":[{"role":"user","content":"ping"}]}'\''' type="button">复制</button>
-          </div>
+      <!-- Coverage Pill Matrix (Screenshot 5) -->
+      <div style="margin-top:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--md-muted);">
+          <span>检测支持覆盖 <strong style="color:var(--md-ink);">15 个主流模型系列 · 325 个同步型号</strong>（点击系列自动填入代表模型）</span>
+          <a class="text-link sm" href="/leaderboard/">查看全部型号 →</a>
         </div>
+        <div id="detSeriesPills" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+      </div>
+    </section>
 
-        <div class="soft-card">
-          <h2 style="margin:0 0 6px;font-size:17px;font-weight:650;">Claude 多账号网络环境检测</h2>
-          <p style="margin:0 0 12px;font-size:13.5px;color:var(--md-muted);">需要检查静态住宅 IP 纯净度、IPv6 / DNS / WebRTC 泄露与隔离浏览器环境，请使用开源的 Claude Defender：</p>
-          <a class="md-btn primary sm" href="https://github.com/gouzikit/claude-defender" target="_blank" rel="noopener">前往 Claude Defender</a>
+    <!-- Dual-Mode Radio Card Selector (Screenshot 5) -->
+    <section class="soft-card" style="padding:24px 26px;margin-bottom:24px;">
+      <h2 style="margin:0 0 4px;font-size:19px;font-weight:700;">开始检测</h2>
+      <p style="margin:0 0 16px;font-size:13px;color:var(--md-muted);">两种方式共用同一套多约束能力探针，全部在本地浏览器内完成。</p>
+
+      <div class="bento-2" style="margin-bottom:18px;">
+        <button id="detModeApiBtn" class="soft-card white" type="button" style="text-align:left;padding:18px 20px;border:0;cursor:pointer;box-shadow:0 0 0 2px var(--md-accent);">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <span style="color:var(--md-accent);font-size:16px;">◉</span>
+            <strong style="font-size:15.5px;">API 自动检测</strong>
+          </div>
+          <p style="margin:0;font-size:13px;color:var(--md-muted);">填入接口地址与临时 Key，浏览器直接发题并测首字延迟、声明模型与回复遵循度</p>
+        </button>
+
+        <button id="detModeManualBtn" class="soft-card white" type="button" style="text-align:left;padding:18px 20px;border:0;cursor:pointer;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <span style="color:var(--md-faint);font-size:16px;">○</span>
+            <strong style="font-size:15.5px;">手动复制指纹</strong>
+            <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">免 API Key</span>
+          </div>
+          <p style="margin:0;font-size:13px;color:var(--md-muted);">复制多约束盲测题发给网页版、Claude Code 或 Codex，粘贴回答一键自动判分</p>
+        </button>
+      </div>
+
+      <!-- Mode 1: API Direct Probe -->
+      <div id="detApiPanel" class="soft-card white" style="padding:20px 22px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:12.5px;color:var(--md-muted);">
+          <span>快捷填入地址：</span>
+          <button class="soft-chip" data-fill-base="https://api.openai.com" type="button" style="border:0;cursor:pointer;">OpenAI 官方</button>
+          <button class="soft-chip" data-fill-base="https://openrouter.ai/api" type="button" style="border:0;cursor:pointer;">OpenRouter</button>
+          <button class="soft-chip" data-fill-base="https://api.deepseek.com" type="button" style="border:0;cursor:pointer;">DeepSeek 官方</button>
+          <button class="soft-chip" data-fill-base="https://gouziapi.com" type="button" style="border:0;cursor:pointer;">Gouzi API</button>
         </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px;">
+          <input id="detBaseUrl" class="md-input" type="url" placeholder="Base URL（如 https://openrouter.ai/api）" />
+          <input id="detApiKey" class="md-input" type="password" placeholder="临时 API Key（发完即清空，不上传本站）" autocomplete="off" />
+          <input id="detModel" class="md-input" type="text" placeholder="待测模型名（如 claude-sonnet-5-6）" value="claude-sonnet-5-6" />
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <span style="font-size:12px;color:var(--md-faint);">● 密钥仅由你的浏览器发往上方填写的地址，绝不写入数据库、日志或本站服务器。</span>
+          <button id="detRunBtn" class="md-btn primary sm" type="button">发起本地直连检测</button>
+        </div>
+        <div id="detOutput" style="padding:14px 16px;border-radius:14px;background:var(--md-card);font-size:13px;color:var(--md-muted);word-break:break-word;">
+          等待发起检测...
+        </div>
+      </div>
+
+      <!-- Mode 2: Manual Fingerprint Checker (Zero API Key) -->
+      <div id="detManualPanel" class="soft-card white" style="padding:20px 22px;" hidden>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <strong style="font-size:14.5px;">第 1 步：复制下面这条多约束盲测探针，发给待测窗口</strong>
+          <button id="detCopyProbeBtn" class="md-btn primary sm" data-copy="严格遵循全部 4 条约束，不要任何开场白或解释：1）只输出一个纯 JSON 对象；2）包含字段 lang=\"js\"、checksum=7492、rules（长度为 3 的字符串数组）；3）不使用任何 Markdown 代码块反引号；4）JSON 总字符数严格少于 160。" type="button">复制盲测探针</button>
+        </div>
+        <div style="padding:12px 14px;border-radius:12px;background:var(--md-card);font-family:var(--mono);font-size:12.5px;color:var(--md-ink);margin-bottom:16px;">
+          严格遵循全部 4 条约束，不要任何开场白或解释：1）只输出一个纯 JSON 对象；2）包含字段 lang="js"、checksum=7492、rules（长度为 3 的字符串数组）；3）不使用任何 Markdown 代码块反引号；4）JSON 总字符数严格少于 160。
+        </div>
+        <strong style="display:block;font-size:14.5px;margin-bottom:8px;">第 2 步：把模型原文回复粘贴到这里，本地自动核验 4 项约束</strong>
+        <textarea id="detManualInput" rows="4" placeholder="粘贴模型回复原文..." style="width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--md-line);background:var(--md-surface-raised);font-family:var(--mono);font-size:13px;margin-bottom:12px;resize:vertical;"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <span style="font-size:12px;color:var(--md-faint);">强旗舰通常 4/4 全过；被偷偷替换为弱模型或严重降智时经常夹带 ``` 解释或漏字段。</span>
+          <button id="detVerifyManualBtn" class="md-btn primary sm" type="button">立即自动核验</button>
+        </div>
+        <div id="detManualResult" style="padding:14px 16px;border-radius:14px;background:var(--md-card);font-size:13px;color:var(--md-muted);">
+          粘贴回答后点击「立即自动核验」查看 4 项硬约束通过情况。
+        </div>
+      </div>
+    </section>
+
+    <!-- Curl Cache Passthrough Helper -->
+    <div class="soft-card white" style="padding:20px 22px;">
+      <h2 style="margin:0 0 6px;font-size:16px;font-weight:650;">终端一行检测提示词缓存透传（curl）</h2>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--md-muted);">若目标 API 未放开浏览器跨域（CORS），可直接在终端执行并查看返回的 <code>model</code> 与 <code>cache_read_input_tokens</code>：</p>
+      <div class="copy-inline">
+        <code>curl -s "$BASE_URL/v1/messages" -H "x-api-key: $API_KEY" -H "anthropic-version: 2023-06-01" -d '{"model":"claude-sonnet-5-6","max_tokens":32,"messages":[{"role":"user","content":"ping"}]}'</code>
+        <button class="md-btn sm" data-copy='curl -s "$BASE_URL/v1/messages" -H "x-api-key: $API_KEY" -H "anthropic-version: 2023-06-01" -d '\''{"model":"claude-sonnet-5-6","max_tokens":32,"messages":[{"role":"user","content":"ping"}]}'\''' type="button">复制</button>
       </div>
     </div>
   </main>
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=8"></script>
-  <script src="/assets/charts.js?v=8"></script>
-  <script src="/assets/pages.js?v=8"></script>
+  <script src="/assets/shell.js?v=9"></script>
+  <script src="/assets/charts.js?v=9"></script>
+  <script src="/assets/pages.js?v=9"></script>
 </body>
 </html>

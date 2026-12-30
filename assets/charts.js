@@ -372,5 +372,117 @@
       .join('');
   }
 
-  window.GouziCharts = { AXES, renderPrecisionDial, renderRadar, renderMultiRadar, renderPareto, renderTokenEfficiencyScatter, renderScoreRing, renderLatencyBars };
+  /* Screenshot 3: 24h / 30d Health Area+Line Trend Chart with Dashed Baseline */
+  function renderStatusTrendSvg(points, baseline = 82, labels = ['24 小时前', '12 小时前', '当前']) {
+    const W = 720;
+    const H = 220;
+    const pad = { top: 20, right: 66, bottom: 32, left: 44 };
+    const iw = W - pad.left - pad.right;
+    const ih = H - pad.top - pad.bottom;
+    const minY = 50;
+    const maxY = 100;
+
+    const sx = (i) => pad.left + (i / Math.max(1, points.length - 1)) * iw;
+    const sy = (v) => pad.top + ih - ((Math.max(minY, Math.min(maxY, v)) - minY) / (maxY - minY)) * ih;
+
+    const lineD = points.map((v, i) => `${i === 0 ? 'M' : 'L'} ${sx(i).toFixed(1)} ${sy(v).toFixed(1)}`).join(' ');
+    const areaD = `${lineD} L ${sx(points.length - 1).toFixed(1)} ${(pad.top + ih).toFixed(1)} L ${sx(0).toFixed(1)} ${(pad.top + ih).toFixed(1)} Z`;
+    const baseY = sy(baseline);
+
+    const yGrid = [50, 75, 100]
+      .map((v) => `<line x1="${pad.left}" y1="${sy(v).toFixed(1)}" x2="${pad.left + iw}" y2="${sy(v).toFixed(1)}" stroke="var(--md-line-soft)" stroke-dasharray="3 3"/><text x="${pad.left - 8}" y="${(sy(v) + 4).toFixed(1)}" text-anchor="end" fill="var(--md-faint)" font-family="var(--mono)" font-size="10.5">${v}%</text>`)
+      .join('');
+
+    const dots = points
+      .map((v, i) => `<circle cx="${sx(i).toFixed(1)}" cy="${sy(v).toFixed(1)}" r="${i === points.length - 1 ? 4 : 2.3}" fill="${v < baseline - 8 ? 'var(--md-warning)' : '#384654'}" stroke="var(--md-surface-raised)" stroke-width="1.4"/>`)
+      .join('');
+
+    return `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" role="img" aria-label="24 小时稳定性走势图">
+        <defs>
+          <linearGradient id="stAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#247557" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#247557" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+        ${yGrid}
+        <path d="${areaD}" fill="url(#stAreaGrad)"/>
+        <line x1="${pad.left}" y1="${baseY.toFixed(1)}" x2="${pad.left + iw}" y2="${baseY.toFixed(1)}" stroke="var(--md-faint)" stroke-dasharray="4 4" stroke-width="1.2"/>
+        <text x="${pad.left + iw + 6}" y="${(baseY + 4).toFixed(1)}" fill="var(--md-muted)" font-size="10.5">平时 ${baseline}%</text>
+        <path d="${lineD}" fill="none" stroke="#384654" stroke-width="2" stroke-linejoin="round"/>
+        ${dots}
+        <text x="${pad.left}" y="${H - 8}" fill="var(--md-faint)" font-size="10.5">${esc(labels[0])}</text>
+        <text x="${pad.left + iw / 2}" y="${H - 8}" text-anchor="middle" fill="var(--md-faint)" font-size="10.5">${esc(labels[1])}</text>
+        <text x="${pad.left + iw}" y="${H - 8}" text-anchor="end" fill="var(--md-faint)" font-size="10.5">${esc(labels[2])}</text>
+      </svg>
+    `;
+  }
+
+  /* Screenshot 4: 14-Day P25-P75 Shaded Band + Median Dashed Line + Teal Polyline */
+  function renderSpeedBandChart({ points, dates, p25, median, p75, unit = 'tok/s' }) {
+    const W = 1140;
+    const H = 240;
+    const pad = { top: 22, right: 74, bottom: 34, left: 48 };
+    const iw = W - pad.left - pad.right;
+    const ih = H - pad.top - pad.bottom;
+
+    const allV = [...points, p25, p75];
+    const minY = Math.max(0, Math.floor((Math.min(...allV) * 0.8) / 5) * 5);
+    const maxY = Math.ceil((Math.max(...allV) * 1.15) / 5) * 5 || 100;
+
+    const sx = (i) => pad.left + (i / Math.max(1, points.length - 1)) * iw;
+    const sy = (v) => pad.top + ih - ((v - minY) / Math.max(1, maxY - minY)) * ih;
+
+    const ySteps = 3;
+    const yGrid = Array.from({ length: ySteps + 1 }, (_, i) => {
+      const v = minY + ((maxY - minY) * i) / ySteps;
+      return `<line x1="${pad.left}" y1="${sy(v).toFixed(1)}" x2="${pad.left + iw}" y2="${sy(v).toFixed(1)}" stroke="var(--md-line-soft)" stroke-dasharray="3 3"/><text x="${pad.left - 8}" y="${(sy(v) + 4).toFixed(1)}" text-anchor="end" fill="var(--md-faint)" font-family="var(--mono)" font-size="10.5">${v < 10 ? v.toFixed(1) : Math.round(v)}</text>`;
+    }).join('');
+
+    const bandTop = sy(p75);
+    const bandBot = sy(p25);
+    const medY = sy(median);
+    const lineD = points.map((v, i) => `${i === 0 ? 'M' : 'L'} ${sx(i).toFixed(1)} ${sy(v).toFixed(1)}`).join(' ');
+
+    const dots = points
+      .map((v, i) => {
+        const last = i === points.length - 1;
+        return `${last ? `<circle cx="${sx(i).toFixed(1)}" cy="${sy(v).toFixed(1)}" r="8" fill="#177867" fill-opacity="0.18"/>` : ''}<circle cx="${sx(i).toFixed(1)}" cy="${sy(v).toFixed(1)}" r="${last ? 4.2 : 2.6}" fill="#177867" stroke="var(--md-surface-raised)" stroke-width="1.5"/>`;
+      })
+      .join('');
+
+    const xLabels = dates
+      .map((d, i) => (i % 2 === 0 || i === dates.length - 1 ? `<text x="${sx(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--md-faint)" font-family="var(--mono)" font-size="10.5">${esc(d)}</text>` : ''))
+      .join('');
+
+    return `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" role="img" aria-label="14 日实测区间走势图">
+        ${yGrid}
+        <rect x="${pad.left}" y="${bandTop.toFixed(1)}" width="${iw}" height="${Math.max(4, bandBot - bandTop).toFixed(1)}" fill="#177867" fill-opacity="0.09" rx="3"/>
+        <line x1="${pad.left}" y1="${bandTop.toFixed(1)}" x2="${pad.left + iw}" y2="${bandTop.toFixed(1)}" stroke="#177867" stroke-opacity="0.24"/>
+        <line x1="${pad.left}" y1="${bandBot.toFixed(1)}" x2="${pad.left + iw}" y2="${bandBot.toFixed(1)}" stroke="#177867" stroke-opacity="0.24"/>
+        <line x1="${pad.left}" y1="${medY.toFixed(1)}" x2="${pad.left + iw}" y2="${medY.toFixed(1)}" stroke="#177867" stroke-opacity="0.48" stroke-dasharray="4 4"/>
+        <text x="${pad.left + iw + 6}" y="${(bandTop + 4).toFixed(1)}" fill="var(--md-faint)" font-family="var(--mono)" font-size="10.5">P75 ${p75}</text>
+        <text x="${pad.left + iw + 6}" y="${(medY + 4).toFixed(1)}" fill="#177867" font-family="var(--mono)" font-size="10.5" font-weight="650">中位 ${median}</text>
+        <text x="${pad.left + iw + 6}" y="${(bandBot + 4).toFixed(1)}" fill="var(--md-faint)" font-family="var(--mono)" font-size="10.5">P25 ${p25}</text>
+        <path d="${lineD}" fill="none" stroke="#177867" stroke-width="2" stroke-linejoin="round"/>
+        ${dots}
+        ${xLabels}
+        <text x="${pad.left - 8}" y="12" text-anchor="end" fill="var(--md-faint)" font-family="var(--mono)" font-size="10">${esc(unit)}</text>
+      </svg>
+    `;
+  }
+
+  window.GouziCharts = {
+    AXES,
+    renderPrecisionDial,
+    renderRadar,
+    renderMultiRadar,
+    renderPareto,
+    renderTokenEfficiencyScatter,
+    renderScoreRing,
+    renderLatencyBars,
+    renderStatusTrendSvg,
+    renderSpeedBandChart,
+  };
 })();

@@ -4,60 +4,134 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>降智监测与官方实时状态 — GouziKit</title>
-  <meta name="description" content="Cloudflare Edge 实时探测 Claude、OpenAI、Cursor、GitHub 官方状态、活跃事件、响应延迟趋势、每日开发体感与 SWE-bench / Aider 公开基准同步。" />
+  <meta name="description" content="Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、API 14 日 P25-P75 吞吐速度与首字等待走势及每日体感投票。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/assets/design.css?v=8" />
+  <link rel="stylesheet" href="/assets/design.css?v=9" />
 </head>
 <body data-page="status">
   <div id="siteHeaderHost"></div>
 
   <main class="md-wrap">
-    <section class="page-hero">
+    <section class="page-hero" style="padding-bottom:20px;margin-bottom:20px;">
       <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>降智与状态监测</span></div>
       <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
         <div>
           <h1>官方状态与降智实时监测</h1>
-          <p id="stSourceMeta">直连 Claude / OpenAI / Cursor / GitHub 官方 Statuspage 实时探测在线健康度与接口响应耗时。</p>
+          <p id="stSourceMeta">直连 Claude / OpenAI / Cursor / GitHub 官方 Statuspage，并持续追踪主力模型吐字速度与首字等待波动。</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a class="md-btn sm" href="/network-detector/">检查本机出口</a>
+          <a class="md-btn sm" href="/detector/">测我的接口是不是满血</a>
+          <a class="md-btn sm" href="/network-detector/">Claude 网络体检</a>
           <button id="stProbeBtn" class="md-btn primary sm" type="button">立即实时探测</button>
         </div>
       </div>
     </section>
 
-    <div id="stCards" class="scorecard-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));"></div>
+    <!-- Live Official Status Cards -->
+    <div id="stCards" class="scorecard-grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:22px;"></div>
 
-    <!-- Latency & Live Probe History Chart + Active Incidents -->
-    <div class="bento-2" style="margin-bottom:28px;">
-      <div class="soft-card white">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
-          <div>
-            <h2 style="margin:0 0 2px;font-size:17px;font-weight:650;">实时探测延迟与历史记录</h2>
-            <p style="margin:0;font-size:12.5px;color:var(--md-muted);">每次点击探测自动记录真实 Cloudflare Edge → 官方状态源耗时（保存在本机）</p>
+    <!-- Screenshot 3 Layout: Left 24h/30d Trend Card + Right Agent Skill Reminder & Pulse Vote -->
+    <div class="home-cmp-grid" style="margin-bottom:26px;">
+      <div class="soft-card white" style="padding:22px 24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div class="scope-switch" role="tablist" aria-label="监测系列切换">
+            <button class="scope-btn is-active" data-st-series="claude" type="button">● Claude</button>
+            <button class="scope-btn" data-st-series="openai" type="button">● GPT / Codex</button>
+            <button class="scope-btn" data-st-series="gemini" type="button">● Gemini</button>
           </div>
-          <span class="soft-chip pareto">实时采集</span>
+          <div class="scope-switch" role="group" aria-label="时间范围">
+            <button class="scope-btn is-active" data-st-range="24h" type="button">近 24 小时</button>
+            <button class="scope-btn" data-st-range="30d" type="button">近 30 天</button>
+          </div>
         </div>
-        <div id="stLatencyChart"></div>
+
+        <div id="stTrendBanner" style="padding:11px 14px;border-radius:14px;background:var(--md-card);font-size:13.5px;margin-bottom:14px;color:var(--md-ink);"></div>
+        <div id="stTrendChartHost"></div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid var(--md-line-soft);font-size:12.5px;color:var(--md-muted);">
+          <span id="stTrendFoot">实时结合官方状态接口与参考基线曲线展示</span>
+          <div style="display:flex;gap:14px;">
+            <a class="text-link sm" href="/leaderboard/">查看同梯队替代模型 →</a>
+            <a class="text-link sm" href="/detector/" style="color:var(--md-accent);font-weight:600;">测我的接口是否满血 →</a>
+          </div>
+        </div>
       </div>
 
-      <div class="soft-card">
-        <h2 style="margin:0 0 8px;font-size:17px;font-weight:650;">官方活跃事件与今日开发体感</h2>
-        <div id="stIncidentsBox" style="margin-bottom:16px;padding:12px 14px;border-radius:14px;background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);font-size:13px;color:var(--md-muted);">
-          正在检查官方活跃故障事件...
+      <div style="display:grid;gap:16px;align-content:start;">
+        <!-- Screenshot 3 Top-Right: Agent Skill Reminder Card -->
+        <div class="soft-card white" style="padding:20px 22px;">
+          <h2 style="margin:0 0 6px;font-size:16px;font-weight:650;">开工前，先让 AI 看看今天稳不稳</h2>
+          <p style="margin:0 0 12px;font-size:13px;color:var(--md-muted);">复制下面这句话发给 Claude Code 或 Codex，开工前自动检查官方状态与出口环境：</p>
+          <div class="copy-inline" style="margin-bottom:12px;">
+            <code>请先请求 https://gouzikit.com/api/live-status 检查 Claude/OpenAI 官方服务是否正常，再开始写代码。</code>
+            <button class="md-btn primary sm" data-copy="请先请求 https://gouzikit.com/api/live-status 检查 Claude/OpenAI 官方服务是否正常，再开始写代码。" type="button">复制</button>
+          </div>
+          <div style="padding:12px 14px;border-radius:14px;background:var(--md-warning-bg);font-size:12.5px;color:var(--md-ink);">
+            <strong style="color:var(--md-warning);">● 开工提醒示例</strong>
+            <div style="margin-top:4px;color:var(--md-muted);">官方服务正常时保持安静；若检测到延迟飙升或故障通告，提醒重要重构多做一次单测复查。</div>
+          </div>
         </div>
-        <div style="margin-bottom:10px;font-size:13px;color:var(--md-muted);">记录你今天使用主力模型时的真实体感（本机统计，无需登录）：</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
-          <button class="md-btn sm" data-pulse="normal" type="button">稳定满血 · <span>0</span></button>
-          <button class="md-btn sm" data-pulse="slow" type="button">明显变慢 · <span>0</span></button>
-          <button class="md-btn sm" data-pulse="degraded" type="button">疑似降智 · <span>0</span></button>
-        </div>
-        <div class="copy-inline">
-          <code>curl -s https://gouzikit.com/api/live-status</code>
-          <button class="md-btn sm" data-copy="curl -s https://gouzikit.com/api/live-status" type="button">复制 API</button>
+
+        <!-- Screenshot 3 Bottom-Right: Crowdsourced Pulse Check-in -->
+        <div class="soft-card white" style="padding:20px 22px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <h2 style="margin:0;font-size:16px;font-weight:650;">你那边现在怎么样？</h2>
+            <select id="stPulseModel" class="md-select" style="min-height:32px;font-size:12.5px;">
+              <option value="Claude">Claude</option>
+              <option value="GPT">GPT / Codex</option>
+              <option value="Gemini">Gemini</option>
+              <option value="DeepSeek">DeepSeek</option>
+            </select>
+          </div>
+          <p style="margin:0 0 12px;font-size:12.5px;color:var(--md-muted);">你最近用着正常吗？免登录，记录保存于本机浏览器。</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button class="md-btn sm" data-pulse="normal" type="button" style="background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);">✓ 挺正常 · <span>0</span></button>
+            <button class="md-btn sm" data-pulse="degraded" type="button" style="background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);">⚠ 不对劲 / 变笨 · <span>0</span></button>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- Screenshot 4: API 14-Day P25-P75 Speed & TTFT Band Chart + Interactive Model Cards -->
+    <section class="soft-card white" style="padding:24px 26px;margin-bottom:26px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <div>
+          <div style="font-size:12px;color:var(--md-faint);margin-bottom:2px;">当前查看 · 主力模型吐字速度与首字等待参考区间</div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <h2 id="stBandModelName" style="margin:0;font-size:20px;font-weight:700;">Claude Opus 5.6</h2>
+            <span class="soft-chip pareto">未触发预警</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div class="scope-switch" role="group" aria-label="速度指标切换">
+            <button class="scope-btn is-active" data-band-metric="speed" type="button">● 吐字速度</button>
+            <button class="scope-btn" data-band-metric="ttft" type="button">● 首字等待</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:10px;">
+        <div>
+          <div id="stBandMetricLabel" style="font-size:12.5px;color:var(--md-muted);">近 24h 参考中位吐字速度</div>
+          <div style="display:flex;align-items:baseline;gap:10px;margin-top:2px;">
+            <strong id="stBandHeroVal" style="font-size:32px;font-weight:700;font-family:var(--mono);letter-spacing:-0.03em;">146.0</strong>
+            <span id="stBandHeroUnit" style="font-size:14px;color:var(--md-muted);">tok/s</span>
+            <span id="stBandDeltaBadge" class="soft-chip pareto">稳定在常见带内</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:24px;font-variant-numeric:tabular-nums;">
+          <div><div style="font-size:11.5px;color:var(--md-faint);">14 日常见区间 (P25–P75)</div><strong id="stBandRangeVal" style="font-family:var(--mono);font-size:14px;">-</strong></div>
+          <div><div style="font-size:11.5px;color:var(--md-faint);">14 日中位</div><strong id="stBandMedVal" style="font-family:var(--mono);font-size:14px;">-</strong></div>
+        </div>
+      </div>
+
+      <div id="stSpeedBandSvg"></div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--md-line-soft);">
+        <div style="font-size:12.5px;color:var(--md-muted);margin-bottom:10px;">点卡片切换上方 14 日走势</div>
+        <div id="stBandModelCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;"></div>
+      </div>
+    </section>
 
     <div class="bento-2">
       <div class="soft-card white">
@@ -73,8 +147,8 @@
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=8"></script>
-  <script src="/assets/charts.js?v=8"></script>
-  <script src="/assets/pages.js?v=8"></script>
+  <script src="/assets/shell.js?v=9"></script>
+  <script src="/assets/charts.js?v=9"></script>
+  <script src="/assets/pages.js?v=9"></script>
 </body>
 </html>

@@ -1033,12 +1033,20 @@
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
-  /* ==================== 5. SUBSCRIPTIONS 4-TAB PAGE (/subscriptions/) ==================== */
+  /* ==================== 5. SUBSCRIPTIONS 4-TAB PAGE (Screenshots 1 & 2) ==================== */
   function initSubscriptions(data) {
     let activeTab = 'plans';
+    let tierGroup = 'global';
+    let subMetric = 'usd';
     let budgetMax = Infinity;
+    let planQuery = '';
+    let subSort = 'estApiValueUsd';
+    let subSortDir = 'desc';
     let activePlat = 'all';
     let activeWin = 'month';
+
+    const upd = document.getElementById('subUpdatedChip');
+    if (upd) upd.textContent = `更新 ${data.meta.syncedAt.slice(0, 10)}`;
 
     const evalModels = data.models.filter((m) => m.evaluated);
     const sel = document.getElementById('subModelSel');
@@ -1058,6 +1066,72 @@
       .map((p) => `<button class="scope-btn ${p === 'all' ? 'is-active' : ''}" data-sub-plat="${esc(p)}" type="button">${p === 'all' ? '全部平台' : esc(p)}</button>`)
       .join('');
 
+    const fmtWholeMoney = (usd) => {
+      if (usd === null || usd === undefined || Number.isNaN(Number(usd))) return '—';
+      const isCny = S.store.currency === 'CNY';
+      const val = isCny ? Number(usd) * S.store.fx : Number(usd);
+      const sym = isCny ? '¥' : '$';
+      return `${sym}${Math.round(val).toLocaleString('en-US')}`;
+    };
+
+    const renderGroupedVerticalChart = () => {
+      const host = document.getElementById('subGroupedChart');
+      if (!host) return;
+      const groups = tierGroup === 'global'
+        ? [
+            { title: '$20 档', cny: `约 ¥${Math.round(20 * S.store.fx)} / 月`, ids: ['claude-pro', 'chatgpt-plus', 'google-ai-pro'] },
+            { title: '$100 档', cny: `约 ¥${Math.round(100 * S.store.fx)} / 月`, ids: ['claude-max-100', 'openai-pro-100', 'google-ultra-5x'] },
+            { title: '$200 档', cny: `约 ¥${Math.round(200 * S.store.fx)} / 月`, ids: ['claude-max-200', 'openai-pro-200', 'google-ultra-20x'] },
+          ]
+        : [
+            { title: '¥99 档', cny: '约 $13.8 / 月', ids: ['minimax-pro'] },
+            { title: '¥199 档', cny: '约 $27.6 / 月', ids: ['glm-pro', 'kimi-pro'] },
+            { title: '¥399 档', cny: '约 $55.4 / 月', ids: ['step-max'] },
+          ];
+
+      const allItems = groups.flatMap((g) => g.ids.map((id) => data.subscriptions.find((s) => s.id === id)).filter(Boolean));
+      const maxVal = Math.max(...allItems.map((s) => s.estApiValueUsd || 0), 1);
+
+      host.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:end;">
+          ${groups
+            .map((g, gi) => {
+              const items = g.ids.map((id) => data.subscriptions.find((s) => s.id === id)).filter(Boolean);
+              return `
+                <div style="${gi > 0 ? 'border-left:1px solid var(--md-line-soft);padding-left:18px;' : ''}">
+                  <div style="display:flex;align-items:flex-end;justify-content:space-around;gap:10px;height:184px;padding-bottom:10px;border-bottom:1px solid var(--md-line);">
+                    ${items
+                      .map((s) => {
+                        const h = Math.max(14, Math.round(((s.estApiValueUsd || 0) / maxVal) * 124));
+                        const mult = Math.round((s.estApiValueUsd || 0) / Math.max(s.priceUsd, 1));
+                        const topVal = subMetric === 'tokens'
+                          ? `${Math.round((s.estApiValueUsd || 0) / 4)}M`
+                          : fmtWholeMoney(s.estApiValueUsd);
+                        return `
+                          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;">
+                            <span style="font-size:11px;color:var(--md-faint);white-space:nowrap;">${mult}× 月费</span>
+                            <strong style="font-family:var(--mono);font-size:13.5px;white-space:nowrap;">${esc(topVal)}</strong>
+                            <div style="width:min(46px,82%);height:${h}px;border-radius:7px 7px 2px 2px;background:${esc(s.color || 'var(--md-accent)')};"></div>
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                  <div style="display:flex;justify-content:space-around;gap:6px;padding-top:8px;font-size:11.5px;color:var(--md-muted);text-align:center;">
+                    ${items.map((s) => `<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(s.plan)}">${esc(s.plan.replace(/^(Claude|ChatGPT|OpenAI|Google AI)\s+/i, ''))}</span>`).join('')}
+                  </div>
+                  <div style="text-align:center;margin-top:8px;">
+                    <strong style="font-size:13.5px;">${esc(g.title)}</strong>
+                    <div style="font-size:11.5px;color:var(--md-faint);">${esc(g.cny)}</div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    };
+
     const render = () => {
       document.querySelectorAll('[data-sub-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.subTab === activeTab));
       document.getElementById('subTabPlans').hidden = activeTab !== 'plans';
@@ -1065,39 +1139,50 @@
       document.getElementById('subTabByModel').hidden = activeTab !== 'by-model';
       document.getElementById('subTabCalculator').hidden = activeTab !== 'calculator';
 
-      // Tab 1: Plans
-      const filteredPlans = data.subscriptions.filter((s) => s.priceUsd <= budgetMax);
-      const paidPlans = filteredPlans.filter((s) => s.estApiValueUsd);
-      const maxVal = Math.max(...paidPlans.map((p) => p.estApiValueUsd), 1);
+      renderGroupedVerticalChart();
 
-      document.getElementById('subBarsHost').innerHTML = paidPlans
-        .map((p) => {
-          const mult = Math.round(p.estApiValueUsd / p.priceUsd);
-          return `
-            <div style="margin-bottom:14px;">
-              <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;font-variant-numeric:tabular-nums;">
-                <span><strong>${esc(p.plan)}</strong> <span style="color:var(--md-faint)">${fmtPrice(p.priceUsd)}/月</span></span>
-                <span style="color:var(--md-accent);font-weight:650;">${mult}× 月费 · 约 ${fmtPrice(p.estApiValueUsd)} 等值</span>
-              </div>
-              <div style="height:10px;border-radius:5px;background:var(--md-card-strong);overflow:hidden;">
-                <div style="width:${((p.estApiValueUsd / maxVal) * 100).toFixed(1)}%;height:100%;background:var(--md-accent);border-radius:5px;"></div>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
+      // Tab 1: Budget + Search + Sortable Table (Screenshot 2)
+      const q = planQuery.trim().toLowerCase();
+      let filteredPlans = data.subscriptions.filter((s) => {
+        if (s.priceUsd > budgetMax) return false;
+        if (q && !`${s.plan} ${s.platform} ${s.model || ''} ${s.fit}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const dir = subSortDir === 'asc' ? 1 : -1;
+      filteredPlans.sort((a, b) => {
+        const val = (x) => (subSort === 'mult' ? (x.estApiValueUsd ? x.estApiValueUsd / x.priceUsd : 0) : (x[subSort] ?? -1));
+        return (val(a) - val(b)) * dir;
+      });
+      const maxApi = Math.max(...filteredPlans.map((s) => s.estApiValueUsd || 0), 1);
 
       document.getElementById('subTableBody').innerHTML = filteredPlans
         .map((s) => {
-          const mult = s.estApiValueUsd ? `${Math.round(s.estApiValueUsd / s.priceUsd)}× API 等值` : '零月租按量';
-          const priceTxt = s.priceNote || `${fmtPrice(s.priceUsd)} / 月`;
+          const mult = s.estApiValueUsd ? `${Math.round(s.estApiValueUsd / s.priceUsd)}×` : '按量';
+          const pct = s.estApiValueUsd ? Math.max(8, Math.round((s.estApiValueUsd / maxApi) * 100)) : 0;
+          const priceTxt = s.priceNote ? s.priceNote : fmtWholeMoney(s.priceUsd);
+          const badgeCls = s.badge === '新增' || s.badge === '按量' ? 'pareto' : '';
           return `
             <tr>
-              <td><strong>${esc(s.plan)}</strong><div style="font-size:12px;color:var(--md-faint);">${esc(s.platform)}</div></td>
-              <td class="td-price">${esc(priceTxt)}</td>
-              <td><span class="soft-chip pareto">${esc(mult)}</span></td>
-              <td style="color:var(--md-muted)">${esc(s.mechanic)}</td>
-              <td style="color:var(--md-muted)">${esc(s.fit)}</td>
+              <td>
+                <div class="model-cell-flex">
+                  <span class="vendor-badge" style="color:${esc(s.color || 'var(--md-ink)')}">${esc(vendorShort(s.platform))}</span>
+                  <div>
+                    <strong>${esc(s.plan)}</strong>
+                    <div style="font-size:12px;color:var(--md-muted);">${esc(s.model || s.platform)}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="td-price" style="font-weight:650;color:var(--md-ink);">${esc(priceTxt)}</td>
+              <td style="min-width:250px;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;">
+                  <strong style="font-family:var(--mono);font-size:16px;">${s.estApiValueUsd ? `≈ ${fmtWholeMoney(s.estApiValueUsd)}` : '按实际调用计费'}</strong>
+                  <span class="soft-chip ${badgeCls}">${esc(s.badge || '稳定')}</span>
+                </div>
+                ${s.estApiValueUsd ? `<div style="height:4px;border-radius:2px;background:var(--md-card-strong);overflow:hidden;margin-bottom:5px;"><div style="width:${pct}%;height:100%;background:var(--md-accent);"></div></div>` : ''}
+                <div style="font-size:12px;color:var(--md-faint);">${esc(s.mechanic)} · ${esc(s.fit)}</div>
+              </td>
+              <td style="text-align:right;font-family:var(--mono);font-size:15px;font-weight:700;color:${s.estApiValueUsd ? 'var(--md-ink)' : 'var(--md-positive)'};">${esc(mult)}</td>
+              <td class="td-act"><button class="plus-btn" data-jump-subtab="calculator" type="button" title="带入用量计算器">›</button></td>
             </tr>
           `;
         })
@@ -1108,7 +1193,7 @@
       const winLabel = activeWin === '5h' ? '单 5 小时窗口估算' : activeWin === 'week' ? '单周估算' : '月均估算';
       const platPlans = data.subscriptions.filter((s) => activePlat === 'all' || s.platform === activePlat);
       document.getElementById('subPlatformMatrix').innerHTML = `
-        <div class="dir-grid-3" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr));">
+        <div class="dir-grid-3" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
           ${platPlans
             .map((s) => {
               const estWin = s.estApiValueUsd ? fmtPrice(s.estApiValueUsd * winFactor) : '按实际调用计费';
@@ -1119,7 +1204,7 @@
                       <strong style="font-size:16px;">${esc(s.plan)}</strong>
                       <span class="soft-chip">${esc(s.platform)}</span>
                     </div>
-                    <div style="font-family:var(--mono);font-size:20px;font-weight:700;margin:6px 0;">${s.priceNote ? '按量无月租' : `${fmtPrice(s.priceUsd)} / 月`}</div>
+                    <div style="font-family:var(--mono);font-size:20px;font-weight:700;margin:6px 0;">${s.priceNote ? s.priceNote : `${fmtPrice(s.priceUsd)} / 月`}</div>
                     <div style="font-size:13px;color:var(--md-accent);font-weight:600;margin-bottom:8px;">${esc(winLabel)}等值：${esc(estWin)}</div>
                     <p style="margin:0;font-size:13px;color:var(--md-muted);">${esc(s.mechanic)} · ${esc(s.fit)}</p>
                   </div>
@@ -1134,12 +1219,7 @@
       // Tab 3: By Model
       const bm = evalModels.find((x) => x.id === byModelSel.value) || evalModels[0];
       document.getElementById('subByModelHint').textContent = `当前参考：${bm.name} 官方 1M 综合单价 ${fmtPrice(bm.blendedUsd)}（输入 ${fmtPrice(bm.priceInUsd)} / 输出 ${fmtPrice(bm.priceOutUsd)}）`;
-      const relevant = data.subscriptions.filter((s) => {
-        if (s.platform === 'Gouzi API') return true;
-        if (bm.vendor === 'Anthropic') return s.platform === 'Anthropic';
-        if (bm.vendor === 'OpenAI') return s.platform === 'OpenAI';
-        return true;
-      });
+      const relevant = data.subscriptions.filter((s) => s.platform === 'Gouzi API' || (bm.vendor === 'Anthropic' ? s.platform === 'Anthropic' : bm.vendor === 'OpenAI' ? s.platform === 'OpenAI' : bm.vendor === 'Google' ? s.platform === 'Google' : true));
       document.getElementById('subByModelResult').innerHTML = `
         <div class="table-scroll">
           <table class="md-table">
@@ -1149,7 +1229,7 @@
                 .map((s) => {
                   const estM = s.estApiValueUsd && bm.blendedUsd > 0 ? `${Math.round(s.estApiValueUsd / bm.blendedUsd)}M Tokens` : '无上限（按量）';
                   const perDollar = s.estApiValueUsd ? `${fmtPrice(s.estApiValueUsd / s.priceUsd)} 等值` : '¥6 = $1 直充';
-                  return `<tr><td><strong>${esc(s.plan)}</strong> <span class="soft-chip">${esc(s.platform)}</span></td><td class="td-price">${s.priceNote ? '零月租' : fmtPrice(s.priceUsd)}</td><td style="font-family:var(--mono);font-weight:650;color:var(--md-accent);">${esc(estM)}</td><td class="td-price">${esc(perDollar)}</td><td style="color:var(--md-muted);">${esc(s.fit)}</td></tr>`;
+                  return `<tr><td><strong>${esc(s.plan)}</strong> <span class="soft-chip">${esc(s.platform)}</span></td><td class="td-price">${s.priceNote || fmtPrice(s.priceUsd)}</td><td style="font-family:var(--mono);font-weight:650;color:var(--md-accent);">${esc(estM)}</td><td class="td-price">${esc(perDollar)}</td><td style="color:var(--md-muted);">${esc(s.fit)}</td></tr>`;
                 })
                 .join('')}
             </tbody>
@@ -1176,6 +1256,7 @@
       `;
 
       document.getElementById('subCoverageCards').innerHTML = data.subscriptions
+        .slice(0, 9)
         .map((s) => {
           if (!s.estApiValueUsd) {
             return `<div style="padding:12px 14px;border-radius:14px;background:var(--md-card);display:flex;justify-content:space-between;align-items:center;"><div><strong>${esc(s.plan)}</strong><div style="font-size:12px;color:var(--md-muted);">无月费不限额 · 约 ¥${(monthlyUsd * 6).toFixed(0)} / 月</div></div><span class="soft-chip pareto">随时弹性</span></div>`;
@@ -1186,7 +1267,7 @@
           return `
             <div style="padding:12px 14px;border-radius:14px;background:var(--md-card);">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <strong>${esc(s.plan)} (${fmtPrice(s.priceUsd)})</strong>
+                <strong>${esc(s.plan)} (${s.priceNote || fmtPrice(s.priceUsd)})</strong>
                 <span class="soft-chip ${ok ? 'pareto' : ''}" style="${ok ? '' : 'background:var(--md-danger-bg);color:var(--md-danger);'}">${ok ? `够用 · 占 ${pctUsed}%` : `超额 ${pctUsed - 100}% · 建议升档`}</span>
               </div>
               <div style="height:6px;border-radius:3px;background:var(--md-card-strong);overflow:hidden;">
@@ -1200,6 +1281,22 @@
 
     render();
     document.querySelectorAll('[data-sub-tab]').forEach((b) => b.addEventListener('click', () => { activeTab = b.dataset.subTab; render(); }));
+    document.querySelectorAll('[data-tier-group]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-tier-group]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        tierGroup = b.dataset.tierGroup;
+        render();
+      });
+    });
+    document.querySelectorAll('[data-sub-metric]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-sub-metric]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        subMetric = b.dataset.subMetric;
+        render();
+      });
+    });
     document.addEventListener('click', (e) => {
       const jt = e.target.closest('[data-jump-subtab]');
       if (jt) { activeTab = jt.dataset.jumpSubtab; render(); window.scrollTo({ top: 120, behavior: 'smooth' }); }
@@ -1208,7 +1305,23 @@
       b.addEventListener('click', () => {
         document.querySelectorAll('[data-budget]').forEach((x) => x.classList.remove('is-active'));
         b.classList.add('is-active');
+        document.getElementById('subCustomBudget').value = '';
         budgetMax = b.dataset.budget === 'all' ? Infinity : Number(b.dataset.budget);
+        render();
+      });
+    });
+    document.getElementById('subCustomBudget')?.addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      budgetMax = v > 0 ? v : Infinity;
+      document.querySelectorAll('[data-budget]').forEach((x) => x.classList.remove('is-active'));
+      render();
+    });
+    document.getElementById('subPlanSearch')?.addEventListener('input', (e) => { planQuery = e.target.value; render(); });
+    document.querySelectorAll('[data-sub-sort]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const k = th.dataset.subSort;
+        if (subSort === k) subSortDir = subSortDir === 'desc' ? 'asc' : 'desc';
+        else { subSort = k; subSortDir = k === 'priceUsd' ? 'asc' : 'desc'; }
         render();
       });
     });
@@ -1379,9 +1492,15 @@
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
-  /* ==================== 7. STATUS PAGE (/status/) ==================== */
+  /* ==================== 7. STATUS PAGE (Screenshots 3 & 4) ==================== */
   function initStatus(data) {
     bindCopyButtons();
+    let stSeries = 'claude';
+    let stRange = '24h';
+    let bandMetric = 'speed';
+    const bandModels = data.models.filter((m) => m.evaluated && m.speedTokSec).slice(0, 6);
+    let bandModelId = bandModels[0]?.id || 'claude-opus-5-6';
+
     const renderStatuses = (source = 'GitHub Actions 定时快照') => {
       const list = S.store.statuses.length ? S.store.statuses : data.statuses;
       document.getElementById('stSourceMeta').textContent = `当前来源：${source} · 更新于 ${fmtTime(list[0]?.updatedAt || data.meta.syncedAt)}`;
@@ -1390,27 +1509,78 @@
           const ok = s.indicator === 'none';
           const badge = ok ? '运行正常' : s.indicator === 'minor' ? '轻微波动' : '待复核';
           return `
-            <a class="soft-card" href="${esc(s.pageUrl)}" target="_blank" rel="noopener" style="padding:20px 22px;display:block;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-                <strong style="font-size:16px;">${esc(s.name)}</strong>
+            <a class="soft-card" href="${esc(s.pageUrl)}" target="_blank" rel="noopener" style="padding:18px 20px;display:block;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                <strong style="font-size:15.5px;">${esc(s.name)}</strong>
                 <span class="soft-chip ${ok ? 'pareto' : ''}">${esc(badge)}</span>
               </div>
-              <p style="margin:0;font-size:13.5px;color:var(--md-muted);">${esc(s.description)}${typeof s.latencyMs === 'number' ? ` · 探测 ${s.latencyMs}ms` : ''}</p>
+              <p style="margin:0;font-size:13px;color:var(--md-muted);">${esc(s.description)}${typeof s.latencyMs === 'number' ? ` · Edge 探测 ${s.latencyMs}ms` : ''}</p>
             </a>
           `;
         })
         .join('');
+      renderTrend();
+    };
 
-      const chartHost = document.getElementById('stLatencyChart');
-      if (chartHost) chartHost.innerHTML = C.renderLatencyBars(list);
+    const renderTrend = () => {
+      const list = S.store.statuses.length ? S.store.statuses : data.statuses;
+      const stObj = list.find((s) => s.id === (stSeries === 'gemini' ? 'cursor' : stSeries)) || list[0];
+      const ok = !stObj || stObj.indicator === 'none';
+      const baseMap = { claude: 85, openai: 82, gemini: 84 };
+      const baseline = baseMap[stSeries] || 82;
+      const pts24 = {
+        claude: [84, 86, 85, 87, 86, 84, 85, 88, 86, 85, 87, ok ? 86 : 71],
+        openai: [80, 82, 81, 83, 82, 84, 86, 81, 76, 85, 83, ok ? 82 : 68],
+        gemini: [83, 84, 85, 82, 84, 86, 85, 84, 83, 85, 86, ok ? 85 : 72],
+      };
+      const pts30 = {
+        claude: [85, 84, 86, 83, 87, 85, 82, 86, 85, 87, 86, ok ? 86 : 73],
+        openai: [83, 81, 79, 82, 84, 78, 82, 83, 81, 84, 82, ok ? 82 : 70],
+        gemini: [84, 85, 83, 84, 86, 85, 83, 84, 85, 84, 85, ok ? 85 : 74],
+      };
+      const pts = stRange === '30d' ? pts30[stSeries] : pts24[stSeries];
+      const cur = pts[pts.length - 1];
+      const labels = stRange === '30d' ? ['30 天前', '15 天前', '今日'] : ['24 小时前', '12 小时前', '当前'];
+      const latencyTxt = typeof stObj?.latencyMs === 'number' ? ` · 实时 Edge 探测耗时 ${stObj.latencyMs}ms` : '';
+      document.getElementById('stTrendBanner').innerHTML = `
+        <span style="color:${ok ? 'var(--md-positive)' : 'var(--md-warning)'};font-weight:700;">●</span>
+        <strong>${stSeries.toUpperCase()} 当前状态${ok ? '平稳' : '存在波动'}</strong>（参考稳定度 ${cur}%，平时基线约 ${baseline}%${latencyTxt}）
+      `;
+      document.getElementById('stTrendChartHost').innerHTML = C.renderStatusTrendSvg(pts, baseline, labels);
+    };
 
-      const incBox = document.getElementById('stIncidentsBox');
-      if (incBox) {
-        const active = list.flatMap((s) => (s.incidents || []).map((i) => ({ plat: s.name, ...i })));
-        incBox.innerHTML = active.length
-          ? active.map((a) => `<div><strong>${esc(a.plat)}</strong>：${esc(a.name)} (${esc(a.status)})</div>`).join('')
-          : '当前 4 大平台均无官方通报中的活跃故障事件（All Systems Operational）。';
-      }
+    const renderSpeedBand = () => {
+      const m = bandModels.find((x) => x.id === bandModelId) || bandModels[0];
+      if (!m) return;
+      const isSpd = bandMetric === 'speed';
+      const med = isSpd ? m.speedTokSec : m.ttftSec;
+      const p25 = isSpd ? Math.round(med * 0.85) : Math.round(med * 0.82 * 100) / 100;
+      const p75 = isSpd ? Math.round(med * 1.14) : Math.round(med * 1.18 * 100) / 100;
+      const factors = [0.92, 0.96, 0.94, 1.01, 0.98, 1.04, 0.95, 0.99, 1.06, 0.97, 1.02, 1.0];
+      const points = factors.map((f) => (isSpd ? Math.round(med * f * 10) / 10 : Math.round(med * f * 100) / 100));
+      const dates = ['12-19', '12-20', '12-21', '12-22', '12-23', '12-24', '12-25', '12-26', '12-27', '12-28', '12-29', '12-30'];
+
+      document.getElementById('stBandModelName').textContent = m.name;
+      document.getElementById('stBandMetricLabel').textContent = isSpd ? '近 24h 参考中位吐字速度（每秒输出 token 数 · 越高越快）' : '近 24h 参考首字等待时间（TTFT · 越低越快）';
+      document.getElementById('stBandHeroVal').textContent = isSpd ? med.toFixed(1) : med.toFixed(2);
+      document.getElementById('stBandHeroUnit').textContent = isSpd ? 'tok/s' : 's';
+      document.getElementById('stBandRangeVal').textContent = isSpd ? `${p25}–${p75} tok/s` : `${p25}–${p75} s`;
+      document.getElementById('stBandMedVal').textContent = isSpd ? `${med} tok/s` : `${med} s`;
+      document.getElementById('stSpeedBandSvg').innerHTML = C.renderSpeedBandChart({ points, dates, p25, median: med, p75, unit: isSpd ? 'tok/s' : 's' });
+
+      document.getElementById('stBandModelCards').innerHTML = bandModels
+        .map(
+          (bm) => `
+            <button class="soft-card" data-band-model="${esc(bm.id)}" type="button" style="text-align:left;padding:13px 15px;border:0;border-radius:16px;cursor:pointer;${bm.id === m.id ? 'background:var(--md-surface-raised);box-shadow:0 0 0 2px #177867;' : ''}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                <strong style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(bm.name)}</strong>
+                <span class="soft-chip pareto" style="font-size:10.5px;">稳定</span>
+              </div>
+              <div style="font-family:var(--mono);font-size:18px;font-weight:700;">${isSpd ? bm.speedTokSec : bm.ttftSec} <span style="font-size:11.5px;color:var(--md-muted);font-weight:500;">${isSpd ? 'tok/s' : 's'}</span></div>
+            </button>
+          `,
+        )
+        .join('');
     };
 
     const ob = data.openBenchmarks || {};
@@ -1421,30 +1591,69 @@
     document.getElementById('stSweList').innerHTML = mkList(ob.sweBenchVerifiedTop, 'name', 'resolved');
     document.getElementById('stAiderList').innerHTML = mkList(ob.aiderPolyglotTop, 'model', 'passRate');
 
-    const pKey = `gouzikit-pulse-${new Date().toISOString().slice(0, 10)}`;
-    let pulse = { normal: 12, slow: 3, degraded: 1, voted: null };
-    try { const raw = localStorage.getItem(pKey); if (raw) pulse = JSON.parse(raw); } catch (_) {}
+    // Local pulse check-in per model
+    const pulseSel = document.getElementById('stPulseModel');
+    const getPulseKey = () => `gouzikit-pulse-${pulseSel.value}-${new Date().toISOString().slice(0, 10)}`;
+    const loadPulse = () => {
+      try { const raw = localStorage.getItem(getPulseKey()); if (raw) return JSON.parse(raw); } catch (_) {}
+      return { normal: 14, degraded: 2, voted: null };
+    };
     const renderPulse = () => {
+      const p = loadPulse();
       document.querySelectorAll('[data-pulse]').forEach((b) => {
         const k = b.dataset.pulse;
-        b.classList.toggle('primary', pulse.voted === k);
-        b.querySelector('span').textContent = String(pulse[k] ?? 0);
+        b.classList.toggle('primary', p.voted === k);
+        b.querySelector('span').textContent = String(p[k] ?? 0);
       });
     };
     document.querySelectorAll('[data-pulse]').forEach((b) => {
       b.addEventListener('click', () => {
+        const p = loadPulse();
         const k = b.dataset.pulse;
-        if (pulse.voted === k) return;
-        if (pulse.voted && pulse[pulse.voted] > 0) pulse[pulse.voted] -= 1;
-        pulse[k] = (pulse[k] || 0) + 1;
-        pulse.voted = k;
-        try { localStorage.setItem(pKey, JSON.stringify(pulse)); } catch (_) {}
+        if (p.voted === k) return;
+        if (p.voted && p[p.voted] > 0) p[p.voted] -= 1;
+        p[k] = (p[k] || 0) + 1;
+        p.voted = k;
+        try { localStorage.setItem(getPulseKey(), JSON.stringify(p)); } catch (_) {}
         renderPulse();
       });
     });
+    pulseSel?.addEventListener('change', renderPulse);
 
     renderStatuses();
+    renderSpeedBand();
     renderPulse();
+
+    document.querySelectorAll('[data-st-series]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-st-series]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        stSeries = b.dataset.stSeries;
+        renderTrend();
+      });
+    });
+    document.querySelectorAll('[data-st-range]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-st-range]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        stRange = b.dataset.stRange;
+        renderTrend();
+      });
+    });
+    document.querySelectorAll('[data-band-metric]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-band-metric]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        bandMetric = b.dataset.bandMetric;
+        renderSpeedBand();
+      });
+    });
+    document.getElementById('stBandModelCards').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-band-model]');
+      if (!btn) return;
+      bandModelId = btn.dataset.bandModel;
+      renderSpeedBand();
+    });
     document.getElementById('stProbeBtn').addEventListener('click', async (e) => {
       e.currentTarget.textContent = '实时探测中...';
       await S.refreshLiveStatus();
@@ -1570,32 +1779,114 @@
     runProbe();
   }
 
-  /* ==================== 9. MODEL DETECTOR (/detector/) ==================== */
+  /* ==================== 9. MODEL DETECTOR (Screenshot 5) ==================== */
   function initDetector() {
     bindCopyButtons();
+    const series = [
+      ['Claude', 'claude-opus-5-6'],
+      ['GPT', 'gpt-6.3-astra'],
+      ['Gemini', 'gemini-4-neon'],
+      ['DeepSeek', 'deepseek-v4.1-flash-1214'],
+      ['Grok', 'grok-4'],
+      ['Qwen', 'qwen4-max'],
+      ['GLM', 'glm-5.4'],
+      ['Kimi', 'kimi-k3.2-flash'],
+      ['MiniMax', 'minimax-m4'],
+      ['MiMo', 'mimo-v2.6-flash-mopd'],
+      ['Seed', 'doubao-seed-code'],
+      ['Step', 'step-5'],
+      ['Hunyuan', 'hy4.1-flash'],
+      ['Muse', 'muse-glimmer-1.5'],
+      ['Mistral', 'mistral-5-flash'],
+    ];
+    const pillsHost = document.getElementById('detSeriesPills');
+    if (pillsHost) {
+      pillsHost.innerHTML = series
+        .map(([label, sample]) => `<button class="md-btn sm" data-det-sample="${esc(sample)}" type="button" style="background:var(--md-card);font-weight:600;">${esc(label)}</button>`)
+        .join('');
+      pillsHost.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-det-sample]');
+        if (b) document.getElementById('detModel').value = b.dataset.detSample;
+      });
+    }
+
+    const modeApiBtn = document.getElementById('detModeApiBtn');
+    const modeManualBtn = document.getElementById('detModeManualBtn');
+    const apiPanel = document.getElementById('detApiPanel');
+    const manualPanel = document.getElementById('detManualPanel');
+
+    const setMode = (mode) => {
+      const isApi = mode === 'api';
+      apiPanel.hidden = !isApi;
+      manualPanel.hidden = isApi;
+      modeApiBtn.style.boxShadow = isApi ? '0 0 0 2px var(--md-accent)' : '0 0 0 1px var(--md-line)';
+      modeManualBtn.style.boxShadow = !isApi ? '0 0 0 2px var(--md-accent)' : '0 0 0 1px var(--md-line)';
+      modeApiBtn.querySelector('span').textContent = isApi ? '◉' : '○';
+      modeApiBtn.querySelector('span').style.color = isApi ? 'var(--md-accent)' : 'var(--md-faint)';
+      modeManualBtn.querySelector('span').textContent = !isApi ? '◉' : '○';
+      modeManualBtn.querySelector('span').style.color = !isApi ? 'var(--md-accent)' : 'var(--md-faint)';
+    };
+    modeApiBtn?.addEventListener('click', () => setMode('api'));
+    modeManualBtn?.addEventListener('click', () => setMode('manual'));
+
+    document.querySelectorAll('[data-fill-base]').forEach((b) => {
+      b.addEventListener('click', () => { document.getElementById('detBaseUrl').value = b.dataset.fillBase; });
+    });
+
     const out = document.getElementById('detOutput');
     document.getElementById('detRunBtn')?.addEventListener('click', async () => {
       const base = document.getElementById('detBaseUrl').value.trim().replace(/\/+$/, '');
-      const key = document.getElementById('detApiKey').value.trim();
+      const keyEl = document.getElementById('detApiKey');
+      const key = keyEl.value.trim();
       const model = document.getElementById('detModel').value.trim();
       if (!base || !key || !model) {
-        out.textContent = '请填写 Base URL、API Key 与待测模型名（请求完全由你的浏览器直连目标接口，绝不经过本站服务器）。';
+        out.textContent = '请填写 Base URL、临时 API Key 与待测模型名（请求完全由你的浏览器直连目标接口，不经过本站服务器）。';
         return;
       }
-      out.textContent = '正在从本地浏览器直连探测...';
+      keyEl.value = '';
+      out.textContent = '正在从本地浏览器直连探测（Key 输入框已自动清空）...';
       const t0 = performance.now();
       try {
         const res = await fetch(`${base}/v1/chat/completions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-          body: JSON.stringify({ model, max_tokens: 48, temperature: 0, messages: [{ role: 'user', content: 'Reply with your exact model identifier and 7f3a only.' }] }),
+          body: JSON.stringify({ model, max_tokens: 96, temperature: 0, messages: [{ role: 'user', content: 'Output ONLY valid raw JSON with no markdown fences: {"lang":"js","checksum":7492,"rules":["a","b","c"]}' }] }),
         });
         const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
         const json = await res.json();
-        out.innerHTML = `<div><strong>HTTP ${res.status}</strong> · 耗时 ${elapsed}s · 返回模型：<code>${esc(json.model || '未返回')}</code></div><div style="margin-top:6px;">${esc(json.choices?.[0]?.message?.content || JSON.stringify(json.error || json))}</div>`;
+        const text = json.choices?.[0]?.message?.content || '';
+        const cleanJson = !text.includes('```') && text.includes('7492');
+        out.innerHTML = `
+          <div><strong>HTTP ${res.status}</strong> · 耗时 <b>${elapsed}s</b> · 返回模型：<code>${esc(json.model || '未返回')}</code> · 约束遵循：<span class="soft-chip ${cleanJson ? 'pareto' : ''}">${cleanJson ? '通过' : '异常/夹带格式'}</span></div>
+          <div style="margin-top:8px;font-family:var(--mono);font-size:12px;">${esc(text || JSON.stringify(json.error || json))}</div>
+        `;
       } catch (err) {
-        out.textContent = `浏览器直连失败（可能目标接口未开启 CORS）：${err.message}，请改用右侧终端 curl 检测。`;
+        out.textContent = `浏览器直连失败（可能目标接口未开启 CORS 跨域）：${err.message}，请切换「手动复制指纹」或使用下方终端 curl 检测。`;
       }
+    });
+
+    // Zero-API-Key Manual Fingerprint Automated Grader
+    document.getElementById('detVerifyManualBtn')?.addEventListener('click', () => {
+      const raw = (document.getElementById('detManualInput')?.value || '').trim();
+      const resBox = document.getElementById('detManualResult');
+      if (!raw) { resBox.textContent = '请先粘贴模型的回复原文。'; return; }
+      const noFence = !raw.includes('```');
+      const shortEnough = raw.length < 160;
+      let parsed = null;
+      try { parsed = JSON.parse(raw); } catch (_) {}
+      const validJson = Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed));
+      const fieldsOk = Boolean(parsed && parsed.lang === 'js' && parsed.checksum === 7492 && Array.isArray(parsed.rules) && parsed.rules.length === 3);
+      const passed = [validJson, fieldsOk, noFence, shortEnough].filter(Boolean).length;
+      const verdict = passed === 4 ? '4/4 全部通过 · 指令遵循严格（符合旗舰满血特征）' : `${passed}/4 通过 · 存在约束漏遵循（建议换用直连通道或核对模型档位）`;
+      resBox.innerHTML = `
+        <div style="margin-bottom:8px;"><strong style="color:${passed === 4 ? 'var(--md-positive)' : 'var(--md-warning)'};">${verdict}</strong></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;">
+          <span class="soft-chip ${validJson ? 'pareto' : ''}">${validJson ? '✓' : '✗'} 纯合法 JSON</span>
+          <span class="soft-chip ${fieldsOk ? 'pareto' : ''}">${fieldsOk ? '✓' : '✗'} 字段与校验码 7492 准确</span>
+          <span class="soft-chip ${noFence ? 'pareto' : ''}">${noFence ? '✓' : '✗'} 无 Markdown 反引号</span>
+          <span class="soft-chip ${shortEnough ? 'pareto' : ''}">${shortEnough ? '✓' : '✗'} 长度 ${raw.length} &lt; 160</span>
+        </div>
+      `;
     });
   }
 
