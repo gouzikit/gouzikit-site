@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2026-12-30T12:33:51.800Z",
+    "syncedAt": "2026-12-30T12:47:35.597Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 491,
     "modelCount": 325,
@@ -11687,7 +11687,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 3137,
+      "latencyMs": 32,
       "pageUrl": "https://status.claude.com",
       "updatedAt": "2026-12-30T11:09:40.541Z"
     },
@@ -11697,7 +11697,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 1802,
+      "latencyMs": 242,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -11707,9 +11707,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 3619,
+      "latencyMs": 160,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2026-12-30T12:34:02.829Z"
+      "updatedAt": "2026-12-30T12:47:36.081Z"
     },
     {
       "id": "github",
@@ -11717,9 +11717,9 @@
       "indicator": "minor",
       "description": "Partially Degraded Service",
       "activeIncidents": 1,
-      "latencyMs": 1498,
+      "latencyMs": 34,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2026-12-30T12:21:23.074Z"
+      "updatedAt": "2026-12-30T12:44:49.670Z"
     }
   ],
   "openBenchmarks": {
@@ -11818,7 +11818,7 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 237838,
+      "stars": 237841,
       "forks": 32996,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/anomalyco/opencode"
@@ -11830,7 +11830,7 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 160973,
+      "stars": 160974,
       "forks": 24920,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/anthropics/claude-code"
@@ -11842,8 +11842,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 140687,
-      "forks": 22286,
+      "stars": 140690,
+      "forks": 22288,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
