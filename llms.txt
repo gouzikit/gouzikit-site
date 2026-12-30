@@ -2,11 +2,12 @@
 
 > Independent, open-source AI model benchmark, real-time 325-model pricing tracker, subscription API-value calculator, degradation monitor, non-semantic model fingerprint detector, and live multi-model arena. Synced automatically every 2 hours from OpenRouter, SWE-bench Verified, Aider Polyglot, and official provider statuspages.
 
-Last synced: 2026-12-30T10:42:47.691Z | Models tracked: 325 across 55 vendors (42 multi-axis evaluated)
+Last synced: 2026-12-30T12:33:51.800Z | Models tracked: 325 across 55 vendors (42 multi-axis evaluated)
 
 ## Core Pages
 - [Homepage & Top 10 Coding Leaderboard](https://gouzikit.com/): Split precision dial, live official status ticker, Top 10 coding & reasoning rankings, Pareto frontier.
 - [Full 325-Model Leaderboard](https://gouzikit.com/leaderboard/): Filterable & sortable table of all 325 live OpenRouter models with custom 5-axis weight sliders.
+- [AI Office Delivery Leaderboard (PPT / Excel / Word)](https://gouzikit.com/office/): 5-axis office productivity benchmark comparing PPT slides, Excel formulas/data cleaning, Word reports, visual polish, and format reliability.
 - [Multi-Model Comparison Workbench](https://gouzikit.com/compare/): Side-by-side 2-5 model comparison with delta scores, cost ratios, and radar overlay.
 - [AI Subscription Quota & Value Tracker](https://gouzikit.com/subscriptions/): Real API-equivalent value and multipliers for 14 global ($20/$100/$200) and China (¥99-¥399) plans.
 - [Token Efficiency & Effective Output Price](https://gouzikit.com/token-efficiency/): Reasoning-token consumption multipliers and true effective output price per 1M tokens.

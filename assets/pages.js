@@ -2111,7 +2111,7 @@
       else if (page === 'status') initStatus(data);
       else if (page === 'network-detector') initNetworkDetector();
       else if (page === 'detector') initDetector();
-      else if (page === 'arena' || page === 'methodology' || page === 'api-skill' || page === 'about') bindCopyButtons();
+      else if (page === 'arena' || page === 'office' || page === 'methodology' || page === 'api-skill' || page === 'about') bindCopyButtons();
       else if (page === 'nav') initNavPortal(data);
       S.refreshLiveStatus();
     } catch (err) {

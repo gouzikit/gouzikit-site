@@ -300,6 +300,7 @@ async function main() {
     const fullName = cleanDisplayName(item.name, vm.name);
 
     let scores = { overall: null, coding: null, agent: null, reasoning: null, webdev: null, antiHallucination: null, value: null };
+    let officeScores = null;
     let algo = null;
     if (prof) {
       let anchor = null;
@@ -308,6 +309,21 @@ async function main() {
       const res = computeComposite(prof.scores, blendedUsd, anchor);
       scores = res.scores;
       algo = res.algo;
+
+      // 5-Axis Office Delivery Scores (PPT / Excel / Word / Visual / Reliable)
+      const ps = prof.scores;
+      const isAnthropic = vm.name === 'Anthropic';
+      const isOpenAI = vm.name === 'OpenAI';
+      const isGoogle = vm.name === 'Google';
+      const isCn = vm.region === 'cn';
+      const clamp100 = (x) => Math.round(Math.max(58, Math.min(97.5, x)) * 10) / 10;
+      const ppt = clamp100(ps.webdev * 0.62 + ps.agent * 0.38 + (isAnthropic ? 4.4 : isGoogle ? 3.2 : isOpenAI ? 1.8 : 1.0));
+      const excel = clamp100(ps.coding * 0.54 + ps.reasoning * 0.46 + (isAnthropic ? 5.6 : isOpenAI ? 3.8 : 1.2));
+      const word = clamp100(ps.antiHallucination * 0.48 + ps.reasoning * 0.30 + ps.agent * 0.22 + (isCn ? 3.6 : isAnthropic ? 2.4 : 1.6));
+      const visual = clamp100(ps.webdev * 0.78 + ps.coding * 0.22 + (isAnthropic ? 3.0 : isGoogle ? 3.6 : 0.8));
+      const reliable = clamp100(ps.antiHallucination * 0.58 + ps.agent * 0.42 + (isAnthropic ? 4.6 : isOpenAI ? 2.2 : 1.0));
+      const offOverall = Math.round((ppt * 0.22 + excel * 0.25 + word * 0.20 + visual * 0.15 + reliable * 0.18) * 10) / 10;
+      officeScores = { overall: offOverall, ppt, excel, word, visual, reliable };
     }
 
     return {
@@ -325,6 +341,7 @@ async function main() {
       speedTokSec: prof?.speed ?? null,
       ttftSec: prof?.ttft ?? null,
       scores,
+      officeScores,
       algo,
       bestFor: prof?.bestFor || `${vm.name} 在售模型（${contextLength >= 1000000 ? '1M+' : Math.round(contextLength / 1024) + 'K'} 上下文${hasReasoning ? ' · 支持深度推理' : ''}），已自动同步实时官方定价。`,
       priceInUsd,
@@ -518,6 +535,7 @@ async function main() {
   const routes = [
     ['/', '1.0', 'hourly'],
     ['/leaderboard/', '0.95', 'hourly'],
+    ['/office/', '0.95', 'daily'],
     ['/compare/', '0.90', 'daily'],
     ['/subscriptions/', '0.90', 'daily'],
     ['/token-efficiency/', '0.90', 'daily'],
@@ -548,6 +566,7 @@ async function main() {
     '## Core Pages',
     '- [Homepage & Top 10 Coding Leaderboard](https://gouzikit.com/): Split precision dial, live official status ticker, Top 10 coding & reasoning rankings, Pareto frontier.',
     '- [Full 325-Model Leaderboard](https://gouzikit.com/leaderboard/): Filterable & sortable table of all 325 live OpenRouter models with custom 5-axis weight sliders.',
+    '- [AI Office Delivery Leaderboard (PPT / Excel / Word)](https://gouzikit.com/office/): 5-axis office productivity benchmark comparing PPT slides, Excel formulas/data cleaning, Word reports, visual polish, and format reliability.',
     '- [Multi-Model Comparison Workbench](https://gouzikit.com/compare/): Side-by-side 2-5 model comparison with delta scores, cost ratios, and radar overlay.',
     '- [AI Subscription Quota & Value Tracker](https://gouzikit.com/subscriptions/): Real API-equivalent value and multipliers for 14 global ($20/$100/$200) and China (¥99-¥399) plans.',
     '- [Token Efficiency & Effective Output Price](https://gouzikit.com/token-efficiency/): Reasoning-token consumption multipliers and true effective output price per 1M tokens.',

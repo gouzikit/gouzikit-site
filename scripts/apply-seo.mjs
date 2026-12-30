@@ -11,8 +11,8 @@ import path from 'node:path';
 
 const ROOT = 'C:\\Users\\Bert Ben\\.gemini\\antigravity\\scratch\\gouzikit-site';
 const BASE = 'https://gouzikit.com';
-const OG_IMG = `${BASE}/og-card.png?v=16`;
-const VER = '16';
+const OG_IMG = `${BASE}/og-card.png?v=17`;
+const VER = '17';
 
 const PAGE_SEO = {
   'index.html': {
@@ -25,6 +25,12 @@ const PAGE_SEO = {
     route: '/leaderboard/',
     name: '全量 325 模型多维榜单',
     keywords: 'AI模型排行榜,325模型榜单,大模型价格对比,编程大模型排行,开源大模型榜单,OpenRouter定价,帕累托前沿,LLM Leaderboard',
+    ldType: 'dataset',
+  },
+  'office/index.html': {
+    route: '/office/',
+    name: 'AI 办公交付榜 (PPT / Excel / Word)',
+    keywords: 'AI办公榜单,AI做PPT哪个好,AI写Excel公式,AI写Word方案,办公大模型排名,上班族AI工具推荐,办公交付榜,Claude做PPT,GPT写Excel',
     ldType: 'dataset',
   },
   'compare/index.html': {

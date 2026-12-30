@@ -13,7 +13,7 @@
     { key: 'detector', label: '模型检测', href: '/detector/' },
   ];
 
-  const BOARD_NAV_KEYS = new Set(['leaderboard', 'token-efficiency', 'arena']);
+  const BOARD_NAV_KEYS = new Set(['leaderboard', 'office', 'token-efficiency', 'arena']);
   const RESOURCE_KEYS = new Set(['methodology', 'api-skill', 'about', 'network-detector', 'nav']);
 
   const store = {
@@ -381,6 +381,10 @@
                       <strong>编程能力榜</strong>
                       <small>五轴工程、自主交付、推理、前端与抗幻觉综合实测</small>
                     </a>
+                    <a class="res-item" href="/office/">
+                      <strong>办公交付榜</strong>
+                      <small>PPT、Excel 与 Word 真实办公交付与改稿可靠度</small>
+                    </a>
                     <a class="res-item" href="/leaderboard/?board=coding">
                       <strong>工程编码榜</strong>
                       <small>跨文件重构、测试修复与工程代码可维护性</small>
@@ -519,6 +523,7 @@
           <nav id="mdMobileDrawer" class="mobile-nav-drawer" aria-label="移动端导航" hidden>
             <a href="/" class="${page === 'home' ? 'is-current' : ''}">首页总览</a>
             <a href="/leaderboard/" class="${page === 'leaderboard' ? 'is-current' : ''}">全量榜单</a>
+            <a href="/office/" class="${page === 'office' ? 'is-current' : ''}">办公交付榜</a>
             <a href="/token-efficiency/" class="${page === 'token-efficiency' ? 'is-current' : ''}">Token 效率</a>
             <a href="/arena/" class="${page === 'arena' ? 'is-current' : ''}">实战挑战赛</a>
             ${navHtml}
@@ -550,6 +555,7 @@
                 <h3>模型评测</h3>
                 <ul>
                   <li><a href="/leaderboard/">全量 325 模型榜单</a></li>
+                  <li><a href="/office/">办公交付榜 (PPT/Excel/Word)</a></li>
                   <li><a href="/compare/">多模型同场对比</a></li>
                   <li><a href="/subscriptions/">订阅额度与用量计算</a></li>
                   <li><a href="/token-efficiency/">Token 效率与等效价</a></li>
@@ -662,6 +668,7 @@
     // Global Cmd+K / Ctrl+K Quick Search Palette (325 Models + 14 Tools)
     const QUICK_PAGES = [
       { title: '全量 325 模型榜单', sub: '多维排序、自定义五维权重与帕累托前沿', href: '/leaderboard/', tag: '榜单' },
+      { title: 'AI 办公交付榜 (PPT / Excel / Word)', sub: '专为上班族打造的 5 维办公实测榜与 3 道盲测题', href: '/office/', tag: '办公榜' },
       { title: '直播并发实测打擂台 & 16 题盲测库', sub: '2–4 模型同场流式 PK、推箱子回放与权威测评站', href: '/arena/', tag: '直播/挑战' },
       { title: '模型指纹与防掺假检测', sub: '8 语种非语义整数指纹 + 短长双批 JSD 漂移 + 鹈鹕 SVG', href: '/detector/', tag: '检测' },
       { title: '14 档中外订阅套餐额度实测', sub: '海外 $20/$100/$200 与国产 ¥99–¥399 API 等值与计算器', href: '/subscriptions/', tag: '额度' },

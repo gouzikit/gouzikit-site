@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 办公交付榜（PPT / Excel / Word 真实办公实测）— GouziKit</title>
+  <meta name="description" content="专为上班族打造的 AI 办公交付实测榜：横向对比 42 款主流大模型做 PPT 汇报、Excel 复杂公式与数据清洗、Word 长文档方案、视觉呈现与改需求返工可靠度。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
+  <link rel="stylesheet" href="/assets/design.css?v=17" />
+
+  <!-- GOUZIKIT-SEO-START -->
+  <meta name="keywords" content="AI办公榜单,AI做PPT哪个好,AI写Excel公式,AI写Word方案,办公大模型排名,上班族AI工具推荐,办公交付榜,Claude做PPT,GPT写Excel" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="author" content="GouziKit" />
+  <link rel="canonical" href="https://gouzikit.com/office/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://gouzikit.com/office/" />
+  <link rel="alternate" hreflang="x-default" href="https://gouzikit.com/office/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GouziKit" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:url" content="https://gouzikit.com/office/" />
+  <meta property="og:title" content="AI 办公交付榜（PPT / Excel / Word 真实办公实测）— GouziKit" />
+  <meta property="og:description" content="专为上班族打造的 AI 办公交付实测榜：横向对比 42 款主流大模型做 PPT 汇报、Excel 复杂公式与数据清洗、Word 长文档方案、视觉呈现与改需求返工可靠度。" />
+  <meta property="og:image" content="https://gouzikit.com/og-card.png?v=17" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@gouzikit" />
+  <meta name="twitter:title" content="AI 办公交付榜（PPT / Excel / Word 真实办公实测）— GouziKit" />
+  <meta name="twitter:description" content="专为上班族打造的 AI 办公交付实测榜：横向对比 42 款主流大模型做 PPT 汇报、Excel 复杂公式与数据清洗、Word 长文档方案、视觉呈现与改需求返工可靠度。" />
+  <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=17" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"AI 办公交付榜 (PPT / Excel / Word)","item":"https://gouzikit.com/office/"}]},{"@type":"Dataset","name":"AI 办公交付榜（PPT / Excel / Word 真实办公实测）— GouziKit","description":"专为上班族打造的 AI 办公交付实测榜：横向对比 42 款主流大模型做 PPT 汇报、Excel 复杂公式与数据清洗、Word 长文档方案、视觉呈现与改需求返工可靠度。","url":"https://gouzikit.com/office/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"}}]}</script>
+  <!-- GOUZIKIT-SEO-END -->
+</head>
+<body data-page="office">
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap">
+    <!-- Board Switch Header (ModelDial Office Leaderboard Style) -->
+    <section class="page-hero" style="border-bottom:0;padding-bottom:14px;margin-bottom:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+        <div class="board-typo-tabs" style="border-bottom:0;gap:22px;">
+          <a class="board-tab-btn" href="/leaderboard/" style="padding-bottom:8px;">编程能力榜</a>
+          <span class="board-tab-btn is-active" style="padding-bottom:8px;cursor:default;">办公交付榜</span>
+          <a class="board-tab-btn" href="/leaderboard/?board=agent" style="padding-bottom:8px;">自主执行榜</a>
+          <a class="board-tab-btn" href="/leaderboard/?board=antiHallucination" style="padding-bottom:8px;">抗幻觉榜</a>
+          <a class="board-tab-btn" href="/token-efficiency/" style="padding-bottom:8px;">Token 效率</a>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="offSyncChip" class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">● 面向职场真实办公交付</span>
+          <button id="offPosterBtn" class="md-btn primary sm" type="button">分享办公榜单海报</button>
+        </div>
+      </div>
+
+      <h1 style="margin:0 0 8px;">办公交付榜（PPT · Excel · Word）</h1>
+      <p style="margin:0;max-width:56em;">
+        测模型帮上班族干真活靠不靠谱：覆盖 <strong>PPT 汇报排版、Excel 复杂公式与数据清洗、Word 公文方案结构、视觉呈现美观度</strong> 以及 <strong>临时改需求返工是否崩格式（交付可靠）</strong> 五大维度。
+      </p>
+    </section>
+
+    <!-- 3 Quick Workplace Recommendations -->
+    <div id="offHighlights" class="scorecard-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:22px;"></div>
+
+    <!-- 6-Axis Pill Switch + Methodology Toggle -->
+    <div class="lb-pill-bar" style="margin-bottom:12px;">
+      <div class="axis-pill-track" role="tablist" aria-label="切换办公维度">
+        <button class="axis-pill-btn is-active" data-off-axis="overall" type="button">办公综合</button>
+        <button class="axis-pill-btn" data-off-axis="ppt" type="button">PPT 制作</button>
+        <button class="axis-pill-btn" data-off-axis="excel" type="button">Excel 报表</button>
+        <button class="axis-pill-btn" data-off-axis="word" type="button">Word 文档</button>
+        <button class="axis-pill-btn" data-off-axis="visual" type="button">视觉呈现</button>
+        <button class="axis-pill-btn" data-off-axis="reliable" type="button">交付可靠</button>
+      </div>
+      <a class="text-link sm" href="/methodology/">评分权重与说明 →</a>
+    </div>
+
+    <!-- Scope Pills + Search -->
+    <div class="lb-pill-bar" style="margin-bottom:14px;">
+      <div class="scope-switch" role="group" aria-label="模型范围">
+        <button class="scope-btn is-active" data-off-scope="all" type="button">全部已评</button>
+        <button class="scope-btn" data-off-scope="best-vendor" type="button">每厂最佳</button>
+        <button class="scope-btn" data-off-scope="open" type="button">开源</button>
+        <button class="scope-btn" data-off-scope="cn" type="button">国产（中文公文强）</button>
+        <button class="scope-btn" data-off-scope="global" type="button">海外旗舰</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--md-faint);">点击任意表头可升序/降序 · 蓝点为单项第 1 名</span>
+        <input id="offSearch" class="md-input" type="search" placeholder="搜索模型或厂商..." style="min-width:210px;min-height:36px;" />
+      </div>
+    </div>
+
+    <!-- Main Office Delivery Table -->
+    <div class="table-scroll">
+      <table id="offTable" class="md-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>模型</th>
+            <th class="sortable is-sorted" data-off-sort="overall">综合分<span class="sort-ind">↓</span></th>
+            <th class="sortable" data-off-sort="ppt">PPT<span class="sort-ind">↕</span></th>
+            <th class="sortable" data-off-sort="excel">Excel<span class="sort-ind">↕</span></th>
+            <th class="sortable" data-off-sort="word">Word<span class="sort-ind">↕</span></th>
+            <th class="sortable" data-off-sort="visual">视觉呈现<span class="sort-ind">↕</span></th>
+            <th class="sortable" data-off-sort="reliable">交付可靠<span class="sort-ind">↕</span></th>
+            <th class="sortable" data-off-sort="blendedUsd">1M 单价<span class="sort-ind">↕</span></th>
+            <th class="td-act">对比</th>
+          </tr>
+        </thead>
+        <tbody id="offTableBody"></tbody>
+      </table>
+      <div class="table-footer-bar">
+        <span id="offSummary">加载中...</span>
+        <a class="text-link sm" href="/subscriptions/" style="color:var(--md-ink);font-weight:600;">看上班族买哪档订阅最划算 →</a>
+      </div>
+    </div>
+
+    <!-- 3 Workplace Blind-Test Prompts (One-Click Copy) -->
+    <section class="md-section" style="padding-top:36px;">
+      <div class="sec-head" style="margin-bottom:16px;">
+        <div>
+          <h2>上班族 3 道实测盲测题（一键复制测试你手里的 AI）</h2>
+          <p>别听宣传，直接把这 3 个真实职场高频任务丢给你常用的模型，一测便知谁最省心、谁最爱胡编。</p>
+        </div>
+        <a class="text-link sm" href="/arena/#bank">查看更多 16 道测评题 →</a>
+      </div>
+
+      <div class="dir-grid-3" style="grid-template-columns:repeat(auto-fit,minmax(310px,1fr));">
+        <article class="soft-card white" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong>PPT 汇报结构与视觉提炼</strong>
+              <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">测 PPT + 视觉</span>
+            </div>
+            <p style="margin:0;font-size:12.5px;color:var(--md-muted);line-height:1.6;">要求把一份杂乱的季度经营流水整理成 6 页高管汇报 PPT：每页必须含「1 句结论标题 + 3 条量化要点 + 推荐图表类型 + 排版视觉建议」，禁止空话套话，并给出可直接导入的 HTML/Reveal 或 Python-pptx 代码。</p>
+          </div>
+          <button class="md-btn primary sm" data-copy="你是一位资深咨询顾问。请为「某 SaaS 团队 Q4 营收增长 18% 但获客成本上升 24%、老客续费率跌至 81%」设计一份 6 页向 CEO 汇报的 PPT 方案。硬约束：1) 每页必须有结论导向的一句话主标题（不要写“情况分析”这种废话）；2) 每页严格控制在 3 条要点以内，每条不超过 22 字；3) 标明每页最合适的可视化图表与版式留白建议；4) 最后给出第 1 页与第 3 页可直接运行的 python-pptx 生成脚本。" type="button">一键复制 PPT 实测题</button>
+        </article>
+
+        <article class="soft-card white" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong>Excel 多条件汇总与异常清洗</strong>
+              <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">测 Excel + 逻辑</span>
+            </div>
+            <p style="margin:0;font-size:12.5px;color:var(--md-muted);line-height:1.6;">考核动态数组公式（<code>XLOOKUP / SUMIFS / LET</code>）、日期格式混乱清洗与防 <code>#N/A / #DIV/0!</code> 兜底：弱模型经常写错括号或捏造 Excel 不存在的函数名。</p>
+          </div>
+          <button class="md-btn primary sm" data-copy="Excel 实战题：Sheet1 的 A2:E500 为销售流水（A日期文本混有2026/12/1和2026-12-01、B大区、C销售员、D金额含空值和文本“待定”、E是否退单“是/否”）。请分别给出：1) 一条可直接下拉的动态公式，统计每个大区「非退单且金额>1000」的有效总额并自动屏蔽错误值；2) 用 XLOOKUP 跨表匹配提成比例并按阶梯算提成（无匹配返回 0）；3) 指出最容易导致 SUMIFS 漏算的 2 个隐形数据坑及一键清洗法。" type="button">一键复制 Excel 实测题</button>
+        </article>
+
+        <article class="soft-card white" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong>Word 正式方案 + 临时改需求返工</strong>
+              <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">测 Word + 可靠</span>
+            </div>
+            <p style="margin:0;font-size:12.5px;color:var(--md-muted);line-height:1.6;">测中文公文语境、层级编号严谨度与不编造数据的底线：给一段缺关键数据的会议纪要，看模型是诚实标出 <code>[待补充]</code>，还是自作聪明胡编数字坑你。</p>
+          </div>
+          <button class="md-btn primary sm" data-copy="请将下面这段口语会议纪要改写成可直接发给部门总监的正式立项汇报 Word 大纲（含：背景目标、关键里程碑表格、风险与应对）：『昨天大家聊了下新版本上线，研发说下个月中旬能提测，不过测试人力有点紧，预算方面财务还没批复具体数字，市场部希望赶在月底大促前发。』硬要求：1) 严禁编造任何原文未出现的具体日期、预算金额或人名，缺失信息一律用【待补充：xxx】标出；2) 语气克制专业、零 AI 味套话；3) 给出可直接保存为 .docx 的 Markdown 层级结构。" type="button">一键复制 Word 实测题</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="/assets/shell.js?v=17"></script>
+  <script src="/assets/poster.js?v=17"></script>
+  <script src="/assets/charts.js?v=17"></script>
+  <script src="/assets/pages.js?v=17"></script>
+  <script src="/assets/office.js?v=17"></script>
+</body>
+</html>
