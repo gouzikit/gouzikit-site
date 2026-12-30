@@ -1779,115 +1779,9 @@
     runProbe();
   }
 
-  /* ==================== 9. MODEL DETECTOR (Screenshot 5) ==================== */
+  /* ==================== 9. MODEL DETECTOR (Handled by detector-pro.js) ==================== */
   function initDetector() {
     bindCopyButtons();
-    const series = [
-      ['Claude', 'claude-opus-5-6'],
-      ['GPT', 'gpt-6.3-astra'],
-      ['Gemini', 'gemini-4-neon'],
-      ['DeepSeek', 'deepseek-v4.1-flash-1214'],
-      ['Grok', 'grok-4'],
-      ['Qwen', 'qwen4-max'],
-      ['GLM', 'glm-5.4'],
-      ['Kimi', 'kimi-k3.2-flash'],
-      ['MiniMax', 'minimax-m4'],
-      ['MiMo', 'mimo-v2.6-flash-mopd'],
-      ['Seed', 'doubao-seed-code'],
-      ['Step', 'step-5'],
-      ['Hunyuan', 'hy4.1-flash'],
-      ['Muse', 'muse-glimmer-1.5'],
-      ['Mistral', 'mistral-5-flash'],
-    ];
-    const pillsHost = document.getElementById('detSeriesPills');
-    if (pillsHost) {
-      pillsHost.innerHTML = series
-        .map(([label, sample]) => `<button class="md-btn sm" data-det-sample="${esc(sample)}" type="button" style="background:var(--md-card);font-weight:600;">${esc(label)}</button>`)
-        .join('');
-      pillsHost.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-det-sample]');
-        if (b) document.getElementById('detModel').value = b.dataset.detSample;
-      });
-    }
-
-    const modeApiBtn = document.getElementById('detModeApiBtn');
-    const modeManualBtn = document.getElementById('detModeManualBtn');
-    const apiPanel = document.getElementById('detApiPanel');
-    const manualPanel = document.getElementById('detManualPanel');
-
-    const setMode = (mode) => {
-      const isApi = mode === 'api';
-      apiPanel.hidden = !isApi;
-      manualPanel.hidden = isApi;
-      modeApiBtn.style.boxShadow = isApi ? '0 0 0 2px var(--md-accent)' : '0 0 0 1px var(--md-line)';
-      modeManualBtn.style.boxShadow = !isApi ? '0 0 0 2px var(--md-accent)' : '0 0 0 1px var(--md-line)';
-      modeApiBtn.querySelector('span').textContent = isApi ? '◉' : '○';
-      modeApiBtn.querySelector('span').style.color = isApi ? 'var(--md-accent)' : 'var(--md-faint)';
-      modeManualBtn.querySelector('span').textContent = !isApi ? '◉' : '○';
-      modeManualBtn.querySelector('span').style.color = !isApi ? 'var(--md-accent)' : 'var(--md-faint)';
-    };
-    modeApiBtn?.addEventListener('click', () => setMode('api'));
-    modeManualBtn?.addEventListener('click', () => setMode('manual'));
-
-    document.querySelectorAll('[data-fill-base]').forEach((b) => {
-      b.addEventListener('click', () => { document.getElementById('detBaseUrl').value = b.dataset.fillBase; });
-    });
-
-    const out = document.getElementById('detOutput');
-    document.getElementById('detRunBtn')?.addEventListener('click', async () => {
-      const base = document.getElementById('detBaseUrl').value.trim().replace(/\/+$/, '');
-      const keyEl = document.getElementById('detApiKey');
-      const key = keyEl.value.trim();
-      const model = document.getElementById('detModel').value.trim();
-      if (!base || !key || !model) {
-        out.textContent = '请填写 Base URL、临时 API Key 与待测模型名（请求完全由你的浏览器直连目标接口，不经过本站服务器）。';
-        return;
-      }
-      keyEl.value = '';
-      out.textContent = '正在从本地浏览器直连探测（Key 输入框已自动清空）...';
-      const t0 = performance.now();
-      try {
-        const res = await fetch(`${base}/v1/chat/completions`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-          body: JSON.stringify({ model, max_tokens: 96, temperature: 0, messages: [{ role: 'user', content: 'Output ONLY valid raw JSON with no markdown fences: {"lang":"js","checksum":7492,"rules":["a","b","c"]}' }] }),
-        });
-        const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
-        const json = await res.json();
-        const text = json.choices?.[0]?.message?.content || '';
-        const cleanJson = !text.includes('```') && text.includes('7492');
-        out.innerHTML = `
-          <div><strong>HTTP ${res.status}</strong> · 耗时 <b>${elapsed}s</b> · 返回模型：<code>${esc(json.model || '未返回')}</code> · 约束遵循：<span class="soft-chip ${cleanJson ? 'pareto' : ''}">${cleanJson ? '通过' : '异常/夹带格式'}</span></div>
-          <div style="margin-top:8px;font-family:var(--mono);font-size:12px;">${esc(text || JSON.stringify(json.error || json))}</div>
-        `;
-      } catch (err) {
-        out.textContent = `浏览器直连失败（可能目标接口未开启 CORS 跨域）：${err.message}，请切换「手动复制指纹」或使用下方终端 curl 检测。`;
-      }
-    });
-
-    // Zero-API-Key Manual Fingerprint Automated Grader
-    document.getElementById('detVerifyManualBtn')?.addEventListener('click', () => {
-      const raw = (document.getElementById('detManualInput')?.value || '').trim();
-      const resBox = document.getElementById('detManualResult');
-      if (!raw) { resBox.textContent = '请先粘贴模型的回复原文。'; return; }
-      const noFence = !raw.includes('```');
-      const shortEnough = raw.length < 160;
-      let parsed = null;
-      try { parsed = JSON.parse(raw); } catch (_) {}
-      const validJson = Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed));
-      const fieldsOk = Boolean(parsed && parsed.lang === 'js' && parsed.checksum === 7492 && Array.isArray(parsed.rules) && parsed.rules.length === 3);
-      const passed = [validJson, fieldsOk, noFence, shortEnough].filter(Boolean).length;
-      const verdict = passed === 4 ? '4/4 全部通过 · 指令遵循严格（符合旗舰满血特征）' : `${passed}/4 通过 · 存在约束漏遵循（建议换用直连通道或核对模型档位）`;
-      resBox.innerHTML = `
-        <div style="margin-bottom:8px;"><strong style="color:${passed === 4 ? 'var(--md-positive)' : 'var(--md-warning)'};">${verdict}</strong></div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;">
-          <span class="soft-chip ${validJson ? 'pareto' : ''}">${validJson ? '✓' : '✗'} 纯合法 JSON</span>
-          <span class="soft-chip ${fieldsOk ? 'pareto' : ''}">${fieldsOk ? '✓' : '✗'} 字段与校验码 7492 准确</span>
-          <span class="soft-chip ${noFence ? 'pareto' : ''}">${noFence ? '✓' : '✗'} 无 Markdown 反引号</span>
-          <span class="soft-chip ${shortEnough ? 'pareto' : ''}">${shortEnough ? '✓' : '✗'} 长度 ${raw.length} &lt; 160</span>
-        </div>
-      `;
-    });
   }
 
   /* ==================== 10. AI CODING NAV PORTAL (/nav/) ==================== */
@@ -1989,6 +1883,7 @@
       else if (page === 'status') initStatus(data);
       else if (page === 'network-detector') initNetworkDetector();
       else if (page === 'detector') initDetector();
+      else if (page === 'arena') bindCopyButtons();
       else if (page === 'nav') initNavPortal(data);
       S.refreshLiveStatus();
     } catch (err) {

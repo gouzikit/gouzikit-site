@@ -12,8 +12,10 @@
     { key: 'subscriptions', label: '额度实测', href: '/subscriptions/' },
     { key: 'token-efficiency', label: 'Token 效率', href: '/token-efficiency/' },
     { key: 'status', label: '降智监测', href: '/status/' },
+    { key: 'detector', label: '模型检测', href: '/detector/' },
+    { key: 'arena', label: '挑战赛', href: '/arena/' },
     { key: 'network-detector', label: 'Claude 检测', href: '/network-detector/' },
-    { key: 'nav', label: '编程导航', href: '/nav/' },
+    { key: 'nav', label: '导航', href: '/nav/' },
   ];
 
   const store = {
@@ -161,8 +163,9 @@
                 <h3>监测与排障</h3>
                 <ul>
                   <li><a href="/status/">官方状态与降智监测</a></li>
+                  <li><a href="/detector/">模型指纹与防降智检测</a></li>
+                  <li><a href="/arena/">实战挑战赛与测评题库</a></li>
                   <li><a href="/network-detector/">Claude 网络环境体检</a></li>
-                  <li><a href="/detector/">模型延迟与真伪检测</a></li>
                   <li><a href="/nav/">AI 编程实战导航</a></li>
                 </ul>
               </div>

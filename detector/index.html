@@ -3,54 +3,58 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>模型检测 — 接口真实性、延迟与手动指纹核验 — GouziKit</title>
-  <meta name="description" content="覆盖 15 个主流模型系列：支持 API 自动直连检测（零服务端落盘）与免 API Key 手动复制多约束盲测指纹自动判分。" />
+  <title>模型检测 — 非语义分布指纹、防掺假排查与能力快检 — GouziKit</title>
+  <meta name="description" content="参考开源 lm-detector 思路：8 语种随机整数分布指纹 + 4 种防掺假/长短上下文漂移排查模式 + 7 队列逻辑排程与鹈鹕骑车 SVG 骨架坐标浏览器本地判分。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/assets/design.css?v=9" />
+  <link rel="stylesheet" href="/assets/design.css?v=10" />
 </head>
 <body data-page="detector">
   <div id="siteHeaderHost"></div>
 
   <main class="md-wrap">
-    <!-- Screenshot 5 Header & Coverage Pills -->
-    <section class="page-hero" style="border-bottom:0;padding-bottom:16px;margin-bottom:12px;">
+    <!-- Hero + Coverage Pills -->
+    <section class="page-hero" style="border-bottom:0;padding-bottom:14px;margin-bottom:12px;">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">● GouziKit 模型检测</span>
-          <span class="soft-chip" style="background:var(--md-ink-fill);color:var(--md-on-ink);">纯浏览器直连 · 零密钥落盘</span>
+          <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">● GouziKit 模型指纹检测</span>
+          <span class="soft-chip" style="background:var(--md-ink-fill);color:var(--md-on-ink);">纯浏览器本地分析 · 零密钥落盘</span>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <a class="md-btn sm" href="/status/">降智监测</a>
-          <a class="md-btn sm" href="/token-efficiency/">Token 效率</a>
+          <a class="md-btn sm" href="/arena/">实战挑战赛 &amp; 题库</a>
           <a class="md-btn sm" href="/network-detector/">Claude 网络体检</a>
         </div>
       </div>
 
       <h1>模型检测</h1>
-      <p>怀疑第三方接口发生降级替换、吞缓存或响应异常？支持 API 本地直连探测，或免 API Key 复制多约束探针手动核验。</p>
+      <p>怀疑第三方中转站暗中掺假、聊长后偷换低配模型，或 ChatGPT / Claude 遭遇风控降智？通过<strong>非语义多语言随机整数分布指纹</strong>与<strong>确定性能力快检</strong>，在浏览器本地直接核验。</p>
 
-      <!-- Coverage Pill Matrix (Screenshot 5) -->
+      <!-- Coverage Pill Matrix -->
       <div style="margin-top:20px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--md-muted);">
-          <span>检测支持覆盖 <strong style="color:var(--md-ink);">15 个主流模型系列 · 325 个同步型号</strong>（点击系列自动填入代表模型）</span>
-          <a class="text-link sm" href="/leaderboard/">查看全部型号 →</a>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--md-muted);flex-wrap:wrap;gap:8px;">
+          <span>覆盖 <strong style="color:var(--md-ink);">15 个主流模型系列 · 325 个同步型号</strong>（点击系列自动填入代表模型）</span>
+          <div style="display:flex;gap:14px;align-items:center;">
+            <a class="text-link sm" href="#how-it-works">了解检测机制 ↓</a>
+            <a class="text-link sm" href="/leaderboard/">查看全部型号 →</a>
+          </div>
         </div>
         <div id="detSeriesPills" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
       </div>
     </section>
 
-    <!-- Dual-Mode Radio Card Selector (Screenshot 5) -->
+    <!-- Main Dual-Mode Detector Card -->
     <section class="soft-card" style="padding:24px 26px;margin-bottom:24px;">
       <h2 style="margin:0 0 4px;font-size:19px;font-weight:700;">开始检测</h2>
-      <p style="margin:0 0 16px;font-size:13px;color:var(--md-muted);">两种方式共用同一套多约束能力探针，全部在本地浏览器内完成。</p>
+      <p style="margin:0 0 16px;font-size:13px;color:var(--md-muted);">两种模式共用同一套 8 语种非语义整数分布指纹引擎，所有统计与 JSD 散度计算全部在你的浏览器本地完成。</p>
 
       <div class="bento-2" style="margin-bottom:18px;">
         <button id="detModeApiBtn" class="soft-card white" type="button" style="text-align:left;padding:18px 20px;border:0;cursor:pointer;box-shadow:0 0 0 2px var(--md-accent);">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
             <span style="color:var(--md-accent);font-size:16px;">◉</span>
             <strong style="font-size:15.5px;">API 自动检测</strong>
+            <span class="soft-chip">支持 4 种防掺假排查</span>
           </div>
-          <p style="margin:0;font-size:13px;color:var(--md-muted);">填入接口地址与临时 Key，浏览器直接发题并测首字延迟、声明模型与回复遵循度</p>
+          <p style="margin:0;font-size:13px;color:var(--md-muted);">填入接口地址与临时 Key，自动发题并测首字耗时、随机掺假或长短上下文偷换漂移</p>
         </button>
 
         <button id="detModeManualBtn" class="soft-card white" type="button" style="text-align:left;padding:18px 20px;border:0;cursor:pointer;">
@@ -59,26 +63,54 @@
             <strong style="font-size:15.5px;">手动复制指纹</strong>
             <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">免 API Key</span>
           </div>
-          <p style="margin:0;font-size:13px;color:var(--md-muted);">复制多约束盲测题发给网页版、Claude Code 或 Codex，粘贴回答一键自动判分</p>
+          <p style="margin:0;font-size:13px;color:var(--md-muted);">复制随机多语言探针发给网页版、Claude Code 或 Codex，粘贴回答（或 curl 原始 JSON）一键分析</p>
         </button>
       </div>
 
-      <!-- Mode 1: API Direct Probe -->
+      <!-- Mode 1: API Auto Detection -->
       <div id="detApiPanel" class="soft-card white" style="padding:20px 22px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:12.5px;color:var(--md-muted);">
-          <span>快捷填入地址：</span>
-          <button class="soft-chip" data-fill-base="https://api.openai.com" type="button" style="border:0;cursor:pointer;">OpenAI 官方</button>
-          <button class="soft-chip" data-fill-base="https://openrouter.ai/api" type="button" style="border:0;cursor:pointer;">OpenRouter</button>
-          <button class="soft-chip" data-fill-base="https://api.deepseek.com" type="button" style="border:0;cursor:pointer;">DeepSeek 官方</button>
-          <button class="soft-chip" data-fill-base="https://gouziapi.com" type="button" style="border:0;cursor:pointer;">Gouzi API</button>
+          <span>快捷填入来源：</span>
+          <button class="soft-chip" data-fill-base="https://api.openai.com" data-fill-proto="openai-chat" type="button" style="border:0;cursor:pointer;">OpenAI 官方</button>
+          <button class="soft-chip" data-fill-base="https://api.anthropic.com" data-fill-proto="anthropic" type="button" style="border:0;cursor:pointer;">Anthropic 官方</button>
+          <button class="soft-chip" data-fill-base="https://openrouter.ai/api" data-fill-proto="openai-chat" type="button" style="border:0;cursor:pointer;">OpenRouter</button>
+          <button class="soft-chip" data-fill-base="https://api.deepseek.com" data-fill-proto="openai-chat" type="button" style="border:0;cursor:pointer;">DeepSeek 官方</button>
+          <button class="soft-chip" data-fill-base="https://gouziapi.com" data-fill-proto="openai-chat" type="button" style="border:0;cursor:pointer;">Gouzi API</button>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px;">
-          <input id="detBaseUrl" class="md-input" type="url" placeholder="Base URL（如 https://openrouter.ai/api）" />
-          <input id="detApiKey" class="md-input" type="password" placeholder="临时 API Key（发完即清空，不上传本站）" autocomplete="off" />
-          <input id="detModel" class="md-input" type="text" placeholder="待测模型名（如 claude-sonnet-5-6）" value="claude-sonnet-5-6" />
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px;">
+          <input id="detBaseUrl" class="md-input" type="url" placeholder="API Base URL（如 https://openrouter.ai/api）" />
+          <input id="detApiKey" class="md-input" type="password" placeholder="临时 API Key（发起后立刻清空）" autocomplete="off" />
+          <input id="detModel" class="md-input" type="text" placeholder="待测模型 ID（如 claude-opus-5-6）" value="claude-sonnet-5-6" />
         </div>
+
+        <!-- Advanced Sweep Settings (ModelDial 4 Troubleshooting Modes) -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px;padding:12px 14px;border-radius:14px;background:var(--md-card);">
+          <label style="display:grid;gap:4px;font-size:12px;color:var(--md-muted);">
+            <span>排查模式（专抓中转暗箱）</span>
+            <select id="detSweepMode" class="md-select" style="min-height:36px;">
+              <option value="single">常规单批（1 次指纹探针，最快）</option>
+              <option value="double" selected>连测两批 · 查随机掺假（双批 JSD 比对）</option>
+              <option value="long">长输入测指纹 · 查输入变长换模（+2,100 字前缀）</option>
+              <option value="short-vs-long">短 vs 长双批对照 · 查聊长了才偷换（推荐抓换模）</option>
+            </select>
+          </label>
+          <label style="display:grid;gap:4px;font-size:12px;color:var(--md-muted);">
+            <span>接口协议格式</span>
+            <select id="detApiProto" class="md-select" style="min-height:36px;">
+              <option value="openai-chat">OpenAI Chat Completions (/v1/chat/completions)</option>
+              <option value="openai-resp">OpenAI Responses (/v1/responses)</option>
+              <option value="anthropic">Claude Messages (/v1/messages)</option>
+            </select>
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--md-ink);padding-top:16px;cursor:pointer;">
+            <input id="detWithQuick" type="checkbox" checked style="accent-color:var(--md-accent);" />
+            <span>附带跑 1 题「7 队列逻辑排程」能力快检</span>
+          </label>
+        </div>
+
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <span style="font-size:12px;color:var(--md-faint);">● 密钥仅由你的浏览器发往上方填写的地址，绝不写入数据库、日志或本站服务器。</span>
+          <span style="font-size:12px;color:var(--md-faint);">● 密钥仅由你的浏览器发往上方填写的地址，发起后立即清空输入框，绝不写入数据库、日志或本站服务器。</span>
           <button id="detRunBtn" class="md-btn primary sm" type="button">发起本地直连检测</button>
         </div>
         <div id="detOutput" style="padding:14px 16px;border-radius:14px;background:var(--md-card);font-size:13px;color:var(--md-muted);word-break:break-word;">
@@ -86,42 +118,145 @@
         </div>
       </div>
 
-      <!-- Mode 2: Manual Fingerprint Checker (Zero API Key) -->
+      <!-- Mode 2: Manual Fingerprint Mode (Zero API Key) -->
       <div id="detManualPanel" class="soft-card white" style="padding:20px 22px;" hidden>
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-          <strong style="font-size:14.5px;">第 1 步：复制下面这条多约束盲测探针，发给待测窗口</strong>
-          <button id="detCopyProbeBtn" class="md-btn primary sm" data-copy="严格遵循全部 4 条约束，不要任何开场白或解释：1）只输出一个纯 JSON 对象；2）包含字段 lang=\"js\"、checksum=7492、rules（长度为 3 的字符串数组）；3）不使用任何 Markdown 代码块反引号；4）JSON 总字符数严格少于 160。" type="button">复制盲测探针</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <input id="detManualModelNote" class="md-input" type="text" placeholder="备注待测模型（如 ChatGPT Plus / Codex）" style="min-width:240px;min-height:36px;" />
+            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--md-muted);cursor:pointer;">
+              <input id="detManualLongToggle" type="checkbox" style="accent-color:var(--md-accent);" />
+              <span>探针 2 附加 2,100 字长上下文（测短 vs 长漂移）</span>
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="detShuffleProbesBtn" class="md-btn sm" type="button">换一组语种探针 ↻</button>
+            <button id="detFillDemoBtn" class="md-btn sm" type="button">填入演示样本体验</button>
+          </div>
         </div>
-        <div style="padding:12px 14px;border-radius:12px;background:var(--md-card);font-family:var(--mono);font-size:12.5px;color:var(--md-ink);margin-bottom:16px;">
-          严格遵循全部 4 条约束，不要任何开场白或解释：1）只输出一个纯 JSON 对象；2）包含字段 lang="js"、checksum=7492、rules（长度为 3 的字符串数组）；3）不使用任何 Markdown 代码块反引号；4）JSON 总字符数严格少于 160。
+
+        <div class="bento-2" style="gap:14px;margin-bottom:14px;">
+          <div style="padding:14px;border-radius:14px;background:var(--md-card);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:13.5px;">探针 1（必填 · 新开窗口发送）</strong>
+              <button id="detCopyProbe1" class="md-btn sm" type="button">复制探针 1</button>
+            </div>
+            <div id="detProbe1Meta" style="font-size:11.5px;color:var(--md-faint);margin-bottom:6px;"></div>
+            <div id="detProbe1Text" style="font-family:var(--mono);font-size:12px;color:var(--md-ink);background:var(--md-surface-raised);padding:10px;border-radius:10px;max-height:90px;overflow:auto;margin-bottom:8px;"></div>
+            <textarea id="detProbe1Reply" rows="3" placeholder="粘贴模型原文回复（也支持直接粘贴 curl 返回的原始 JSON / SSE 流）..." style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--md-line);background:var(--md-surface-raised);font-family:var(--mono);font-size:12px;resize:vertical;"></textarea>
+          </div>
+
+          <div style="padding:14px;border-radius:14px;background:var(--md-card);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:13.5px;">探针 2（可选 · 跨批/长短对照）</strong>
+              <button id="detCopyProbe2" class="md-btn sm" type="button">复制探针 2</button>
+            </div>
+            <div id="detProbe2Meta" style="font-size:11.5px;color:var(--md-faint);margin-bottom:6px;"></div>
+            <div id="detProbe2Text" style="font-family:var(--mono);font-size:12px;color:var(--md-ink);background:var(--md-surface-raised);padding:10px;border-radius:10px;max-height:90px;overflow:auto;margin-bottom:8px;"></div>
+            <textarea id="detProbe2Reply" rows="3" placeholder="可选：新开会话发送探针 2 后粘贴回答，计算两批之间的 JSD 分布漂移..." style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--md-line);background:var(--md-surface-raised);font-family:var(--mono);font-size:12px;resize:vertical;"></textarea>
+          </div>
         </div>
-        <strong style="display:block;font-size:14.5px;margin-bottom:8px;">第 2 步：把模型原文回复粘贴到这里，本地自动核验 4 项约束</strong>
-        <textarea id="detManualInput" rows="4" placeholder="粘贴模型回复原文..." style="width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--md-line);background:var(--md-surface-raised);font-family:var(--mono);font-size:13px;margin-bottom:12px;resize:vertical;"></textarea>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-          <span style="font-size:12px;color:var(--md-faint);">强旗舰通常 4/4 全过；被偷偷替换为弱模型或严重降智时经常夹带 ``` 解释或漏字段。</span>
-          <button id="detVerifyManualBtn" class="md-btn primary sm" type="button">立即自动核验</button>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <span style="font-size:12px;color:var(--md-faint);">提示：请保持相同模型与思考档位、每次新开会话，原样粘贴回复即可（自动剥离 JSON/SSE 外壳）。</span>
+          <button id="detAnalyzeManualBtn" class="md-btn primary sm" type="button">分析分布指纹</button>
         </div>
         <div id="detManualResult" style="padding:14px 16px;border-radius:14px;background:var(--md-card);font-size:13px;color:var(--md-muted);">
-          粘贴回答后点击「立即自动核验」查看 4 项硬约束通过情况。
+          粘贴探针回复后点击「分析分布指纹」（或点右上角「填入演示样本体验」预览效果）。
         </div>
       </div>
     </section>
 
-    <!-- Curl Cache Passthrough Helper -->
-    <div class="soft-card white" style="padding:20px 22px;">
-      <h2 style="margin:0 0 6px;font-size:16px;font-weight:650;">终端一行检测提示词缓存透传（curl）</h2>
-      <p style="margin:0 0 12px;font-size:13px;color:var(--md-muted);">若目标 API 未放开浏览器跨域（CORS），可直接在终端执行并查看返回的 <code>model</code> 与 <code>cache_read_input_tokens</code>：</p>
-      <div class="copy-inline">
-        <code>curl -s "$BASE_URL/v1/messages" -H "x-api-key: $API_KEY" -H "anthropic-version: 2023-06-01" -d '{"model":"claude-sonnet-5-6","max_tokens":32,"messages":[{"role":"user","content":"ping"}]}'</code>
-        <button class="md-btn sm" data-copy='curl -s "$BASE_URL/v1/messages" -H "x-api-key: $API_KEY" -H "anthropic-version: 2023-06-01" -d '\''{"model":"claude-sonnet-5-6","max_tokens":32,"messages":[{"role":"user","content":"ping"}]}'\''' type="button">复制</button>
+    <!-- Deterministic Capability Quick-Check (Logic Scheduling + Pelican SVG + Anti-Downgrade Traps) -->
+    <section class="soft-card white" style="padding:24px 26px;margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:18px;font-weight:700;">附带能力快检（浏览器本地规则自动判分）</h2>
+          <p style="margin:0;font-size:13px;color:var(--md-muted);">免 API Key 即可单测：覆盖 7 队列唯一解逻辑排程、鹈鹕骑车 2D 骨架几何校验（实时出图）与 4 合 1 经典降智陷阱。</p>
+        </div>
+        <div class="scope-switch">
+          <button class="scope-btn is-active" data-quick-tab="schedule" type="button">逻辑排程 (CSP)</button>
+          <button class="scope-btn" data-quick-tab="pelican" type="button">鹈鹕骑车 SVG</button>
+          <button class="scope-btn" data-quick-tab="traps" type="button">降智陷阱 4 合 1</button>
+        </div>
       </div>
-    </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <strong id="detQuickTitle" style="font-size:14px;"></strong>
+        <div style="display:flex;gap:8px;">
+          <button id="detFillQuickDemoBtn" class="md-btn sm" type="button">填入满分示例</button>
+          <button id="detCopyQuickBtn" class="md-btn primary sm" type="button">复制快检题目</button>
+        </div>
+      </div>
+      <pre id="detQuickPromptBox" style="margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--md-card);font-family:var(--mono);font-size:12px;white-space:pre-wrap;color:var(--md-ink);max-height:170px;overflow:auto;"></pre>
+
+      <div style="display:grid;gap:10px;">
+        <textarea id="detQuickInput" rows="3" placeholder="把模型输出的 JSON 原文粘贴到这里，点击下方按钮立即逐条规则判分..." style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--md-line);background:var(--md-surface-raised);font-family:var(--mono);font-size:12.5px;resize:vertical;"></textarea>
+        <div style="display:flex;justify-content:flex-end;">
+          <button id="detGradeQuickBtn" class="md-btn primary sm" type="button">立即规则判分</button>
+        </div>
+        <div id="detQuickResult" style="padding:14px 16px;border-radius:14px;background:var(--md-card);font-size:13px;color:var(--md-muted);">
+          等待粘贴回复；点击「填入满分示例」可立即预览逻辑排程判分或鹈鹕骑车 SVG 骨架绘制效果。
+        </div>
+      </div>
+    </section>
+
+    <!-- Developer Local Curl Generator + Local History -->
+    <section class="bento-2" style="margin-bottom:24px;">
+      <div class="soft-card white" style="padding:20px 22px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h2 style="margin:0;font-size:16px;font-weight:700;">开发者工具：本机 curl 运行同题对照</h2>
+          <div class="scope-switch">
+            <button class="scope-btn is-active" data-curl-shell="bash" type="button">Bash</button>
+            <button class="scope-btn" data-curl-shell="pwsh" type="button">PowerShell</button>
+          </div>
+        </div>
+        <div class="scope-switch" style="margin-bottom:10px;">
+          <button class="scope-btn is-active" data-curl-proto="openai-chat" type="button">OpenAI Chat</button>
+          <button class="scope-btn" data-curl-proto="openai-resp" type="button">Responses</button>
+          <button class="scope-btn" data-curl-proto="anthropic" type="button">Claude Messages</button>
+        </div>
+        <p style="margin:0 0 10px;font-size:12.5px;color:var(--md-muted);">遇到浏览器 CORS 拦截时，在本机终端交互式输入 Key 运行，再把返回的原始 JSON 直接粘贴回上方「手动复制指纹」自动提取。</p>
+        <pre id="detCurlCode" style="margin:0 0 10px;padding:12px;border-radius:12px;background:var(--md-card);font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;word-break:break-all;color:var(--md-ink);"></pre>
+        <button id="detCurlCopyBtn" class="md-btn sm" type="button">复制终端命令</button>
+      </div>
+
+      <div class="soft-card white" style="padding:20px 22px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+          <h2 style="margin:0;font-size:16px;font-weight:700;">本地检测记录（最多保留 10 条）</h2>
+          <div style="display:flex;gap:6px;">
+            <button id="detExportHistBtn" class="md-btn sm" type="button">导出 JSON</button>
+            <button id="detClearHistBtn" class="md-btn sm" type="button">清空</button>
+          </div>
+        </div>
+        <div id="detHistoryList" style="display:grid;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- How It Works Disclosure -->
+    <section id="how-it-works" class="soft-card" style="padding:22px 26px;">
+      <h2 style="margin:0 0 10px;font-size:17px;font-weight:700;">检测原理与防作弊机制说明</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;font-size:13px;color:var(--md-muted);line-height:1.65;">
+        <div>
+          <strong style="color:var(--md-ink);display:block;margin-bottom:4px;">1. 非语义整数分布指纹（lm-detector 思路）</strong>
+          不同模型权重在被要求「无工具独立输出约 300 个随机整数」时，会暴露截然不同的香农熵、末位数字偏好与区间分布轮廓，且无法通过简单的系统提示词伪装「我是某某模型」来欺骗。
+        </div>
+        <div>
+          <strong style="color:var(--md-ink);display:block;margin-bottom:4px;">2. 短 vs 长双批 JSD 散度抓偷换</strong>
+          部分不良中转站在短对话用真旗舰、长上下文偷偷切廉价小模型。本站支持先测短探针再叠加 2,100 字工程日志测长探针，通过 Jensen–Shannon 散度直接量化分布漂移。
+        </div>
+        <div>
+          <strong style="color:var(--md-ink);display:block;margin-bottom:4px;">3. 确定性几何与逻辑排程快检</strong>
+          7 队列逻辑排程具备唯一数学解，鹈鹕骑车坐标具备 12 项精确几何约束并实时渲染 SVG；强模型通常 90–100 分，弱模型或严重降智会立刻暴露坐标错位或约束违背。
+        </div>
+      </div>
+    </section>
   </main>
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=9"></script>
-  <script src="/assets/charts.js?v=9"></script>
-  <script src="/assets/pages.js?v=9"></script>
+  <script src="/assets/shell.js?v=10"></script>
+  <script src="/assets/charts.js?v=10"></script>
+  <script src="/assets/pages.js?v=10"></script>
+  <script src="/assets/detector-pro.js?v=10"></script>
 </body>
 </html>

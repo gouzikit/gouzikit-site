@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实战挑战赛、高区分度测评题库与全球权威测评方法论 — GouziKit</title>
+  <meta name="description" content="90% 能力 + 10% Token 效率实战挑战赛（推箱子人机对战与 AI 动画回放、国考风图形推理、屎山代码排雷）、16 道业内经典降智与盲测题库，以及 10 大权威 AI 测评网站与方法论图谱。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/design.css?v=10" />
+</head>
+<body data-page="arena">
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap">
+    <!-- Hero -->
+    <section class="page-hero" style="border-bottom:0;padding-bottom:14px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">● GouziKit 实战挑战赛 &amp; 测评题库</span>
+          <span class="soft-chip" style="background:var(--md-ink-fill);color:var(--md-on-ink);">90% 能力 + 10% Token 效率 · 免 Key 可玩</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="md-btn sm" href="/token-efficiency/">Token 效率榜</a>
+          <a class="md-btn sm" href="/detector/">模型指纹检测</a>
+          <a class="md-btn sm" href="/leaderboard/">全量 325 榜单</a>
+        </div>
+      </div>
+
+      <h1>模型实战挑战赛与测评题库</h1>
+      <p>看跑分不如亲自下场测：在这里可直接玩<strong>推箱子 / 图形推理 / 屎山代码排雷</strong>并与 AI 答题序列同台回放，也可一键复制 <strong>16 道业内经典高区分度盲测题</strong>测试你手里的模型，并速查全球 <strong>10 大权威测评站与防污染方法论</strong>。</p>
+
+      <!-- Top 3 Main Tabs -->
+      <div class="scope-switch" style="margin-top:20px;">
+        <button class="scope-btn is-active" data-arena-tab="games" type="button">实战挑战赛（3 大关卡）</button>
+        <button class="scope-btn" data-arena-tab="bank" type="button">经典测评题库（16 题）</button>
+        <button class="scope-btn" data-arena-tab="sites" type="button">权威测评站 &amp; 方法论（10 站）</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: INTERACTIVE CHALLENGE ARENA ==================== -->
+    <section id="arenaTabGames">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+        <div class="scope-switch">
+          <button class="scope-btn is-active" data-game-switch="sokoban" type="button">推箱子智能体 (SOKOBAN)</button>
+          <button class="scope-btn" data-game-switch="pattern" type="button">图形规律推理 (PATTERN)</button>
+          <button class="scope-btn" data-game-switch="repair" type="button">屎山代码排雷 (REPAIR)</button>
+        </div>
+        <span style="font-size:12.5px;color:var(--md-muted);">统一计分口径：<strong>90% 任务完成度 + 10% 对数 Token 效率分</strong>（参考 ModelDial Arena 标准）</span>
+      </div>
+
+      <!-- Game 1: Sokoban Interactive + AI Replay -->
+      <div id="gameSokoban" class="soft-card" style="padding:24px 26px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:19px;font-weight:700;">推箱子智能体挑战（免 Key 人机对战 + AI 步序动画回放）</h2>
+            <p style="margin:0;font-size:13px;color:var(--md-muted);">使用键盘 <code>↑ ↓ ← →</code> / <code>WASD</code> 或下方方向键自己推，也可点击「复制给 AI 求解」后粘贴 AI 输出的 <code>U/D/L/R</code> 序列观看动画回放并自动打分。</p>
+          </div>
+          <div class="scope-switch" id="sokoLevelBtns"></div>
+        </div>
+
+        <div class="bento-2" style="align-items:start;">
+          <!-- Left: Interactive Board -->
+          <div class="soft-card white" style="padding:20px;display:flex;flex-direction:column;align-items:center;gap:14px;">
+            <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+              <strong id="sokoLevelTitle"></strong>
+              <div style="display:flex;gap:12px;font-family:var(--mono);">
+                <span>步数 <strong id="sokoSteps" style="color:var(--md-accent);">0</strong></span>
+                <span>推箱 <strong id="sokoPushes">0</strong></span>
+                <span>目标 <strong id="sokoTargets">0/0</strong></span>
+              </div>
+            </div>
+
+            <div id="sokoBoard" style="display:inline-grid;gap:3px;padding:12px;border-radius:16px;background:var(--md-card);user-select:none;"></div>
+
+            <div id="sokoBanner" style="font-size:13px;color:var(--md-muted);min-height:20px;text-align:center;"></div>
+
+            <!-- Controls -->
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;">
+              <div style="display:grid;grid-template-columns:repeat(3,36px);gap:5px;">
+                <div></div>
+                <button class="md-btn sm" data-soko-dir="U" type="button" style="padding:0;height:36px;justify-content:center;">↑</button>
+                <div></div>
+                <button class="md-btn sm" data-soko-dir="L" type="button" style="padding:0;height:36px;justify-content:center;">←</button>
+                <button class="md-btn sm" data-soko-dir="D" type="button" style="padding:0;height:36px;justify-content:center;">↓</button>
+                <button class="md-btn sm" data-soko-dir="R" type="button" style="padding:0;height:36px;justify-content:center;">→</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <button id="sokoUndoBtn" class="md-btn sm" type="button">撤销一步 (Z)</button>
+                <button id="sokoResetBtn" class="md-btn sm" type="button">重置关卡 (R)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: AI Prompt & Animated Replay Scorer -->
+          <div style="display:grid;gap:14px;">
+            <div class="soft-card white" style="padding:18px 20px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                <strong style="font-size:14.5px;">让 AI 挑战同一关（粘贴步序现场回放）</strong>
+                <button id="sokoCopyPromptBtn" class="md-btn primary sm" type="button">一键复制题目给 AI</button>
+              </div>
+              <pre id="sokoAsciiPreview" style="margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--md-card);font-family:var(--mono);font-size:12px;line-height:1.4;color:var(--md-ink);"></pre>
+              <div style="display:grid;gap:8px;">
+                <input id="sokoAiMoves" class="md-input" type="text" placeholder="粘贴 AI 输出的移动序列（如 RRUULLDD 或 JSON）..." style="font-family:var(--mono);font-size:12.5px;" />
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <input id="sokoAiTokens" class="md-input" type="number" min="100" max="500000" value="3200" style="width:150px;min-height:36px;font-family:var(--mono);font-size:12.5px;" title="填入 AI 消耗的总 Token 数（用于计算 10% 效率分）" />
+                  <span style="font-size:12px;color:var(--md-faint);">消耗 Token（算效率分）</span>
+                  <button id="sokoDemoSolveBtn" class="md-btn sm" type="button" style="margin-left:auto;">演示通关步序</button>
+                  <button id="sokoReplayBtn" class="md-btn primary sm" type="button">动画回放并打分</button>
+                </div>
+              </div>
+              <div id="sokoScoreBox" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--md-card);font-size:12.5px;color:var(--md-muted);">
+                粘贴任意模型的求解序列并点击「动画回放并打分」，系统会逐帧演示移动并按 90% 能力 + 10% 对数 Token 效率出分。
+              </div>
+            </div>
+
+            <div class="soft-card white" style="padding:16px 20px;">
+              <strong style="display:block;font-size:14px;margin-bottom:8px;">本关人机步数参考基线</strong>
+              <div id="sokoBenchBars" style="display:grid;gap:8px;font-size:12.5px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game 2: Pattern / Visual Reasoning Arena -->
+      <div id="gamePattern" class="soft-card" style="padding:24px 26px;" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:19px;font-weight:700;">国考风图形与规律推理挑战（6 题梯度盲测）</h2>
+            <p style="margin:0;font-size:13px;color:var(--md-muted);">覆盖旋转叠加、黑白异或（XOR）、边数递推与空间对称 6 道原创矢量题；可直接作答，也可复制文字描述测纯文本/多模态模型。</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="patScorePill" class="soft-chip" style="font-family:var(--mono);font-weight:650;">当前得分：0 / 6</span>
+            <button id="patResetBtn" class="md-btn sm" type="button">重新答题</button>
+          </div>
+        </div>
+        <div id="patternGrid" class="bento-2"></div>
+      </div>
+
+      <!-- Game 3: Legacy Code Repair Challenge -->
+      <div id="gameRepair" class="soft-card" style="padding:24px 26px;" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:19px;font-weight:700;">屎山代码排雷挑战（3 个真实生产级多 Bug 现场）</h2>
+            <p style="margin:0;font-size:13px;color:var(--md-muted);">参考 ModelDial「能力梯队」机制：每题含 3 个隐藏缺陷（并发竞态、边界条件、资源泄漏），一键复制发给待测模型，再按下方验收点勾选定位该模型所属梯队（3/3 旗舰 · 2/3 主力 · ≤1/3 降智）。</p>
+          </div>
+          <span id="repairTierBadge" class="soft-chip pareto" style="font-weight:650;">当前自评梯队：待验收</span>
+        </div>
+        <div id="repairCards" style="display:grid;gap:16px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 16-QUESTION BENCHMARK BANK ==================== -->
+    <section id="arenaTabBank" hidden>
+      <div class="lb-pill-bar" style="margin-top:4px;">
+        <div class="scope-switch" id="bankCatPills">
+          <button class="scope-btn is-active" data-bank-cat="all" type="button">全部 (16)</button>
+          <button class="scope-btn" data-bank-cat="logic" type="button">逻辑陷阱 · SimpleBench</button>
+          <button class="scope-btn" data-bank-cat="ifeval" type="button">硬约束 · IFEval</button>
+          <button class="scope-btn" data-bank-cat="coding" type="button">工程排错 · SWE</button>
+          <button class="scope-btn" data-bank-cat="math" type="button">数学与数感</button>
+          <button class="scope-btn" data-bank-cat="hallucination" type="button">抗幻觉 &amp; SVG</button>
+        </div>
+        <input id="bankSearch" class="md-input" type="search" placeholder="搜索题目、考察点或标签..." style="min-width:220px;min-height:36px;" />
+      </div>
+
+      <div id="bankList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;"></div>
+    </section>
+
+    <!-- ==================== TAB 3: GLOBAL BENCHMARK SITES & METHODOLOGY ==================== -->
+    <section id="arenaTabSites" hidden>
+      <div class="lb-pill-bar" style="margin-top:4px;">
+        <div class="scope-switch" id="siteCatPills">
+          <button class="scope-btn is-active" data-site-cat="all" type="button">全部权威站 (10)</button>
+          <button class="scope-btn" data-site-cat="arena" type="button">匿名盲测</button>
+          <button class="scope-btn" data-site-cat="coding" type="button">编程与 Agent</button>
+          <button class="scope-btn" data-site-cat="reasoning" type="button">防污染推理</button>
+          <button class="scope-btn" data-site-cat="suite" type="button">综合评测框架</button>
+        </div>
+      </div>
+
+      <div id="siteCards" class="dir-grid-3" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:28px;"></div>
+
+      <div class="soft-card white" style="padding:22px 24px;">
+        <h2 style="margin:0 0 6px;font-size:18px;font-weight:700;">主流 AI 评测方法论横向对比（如何识破「刷榜」与「数据污染」）</h2>
+        <p style="margin:0 0 14px;font-size:13px;color:var(--md-muted);">任何单一榜单都有盲区，GouziKit 综合指数与实战挑战赛建议用「盲测 + 防污染动态题 + 单元测试 + 成本速度」四象限交叉验证：</p>
+        <div class="table-scroll">
+          <table class="md-table">
+            <thead>
+              <tr>
+                <th>评测范式</th>
+                <th>代表平台</th>
+                <th>核心判分机制</th>
+                <th>防刷榜 / 防污染能力</th>
+                <th>主要局限</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>匿名双盲众包</strong></td>
+                <td>LMArena (Chatbot Arena)</td>
+                <td>Bradley-Terry 成对胜率模型</td>
+                <td><span class="soft-chip pareto">高（真实随机提示词）</span></td>
+                <td>易受排版讨好、话术长度与用户群体偏好干扰</td>
+              </tr>
+              <tr>
+                <td><strong>真实仓库单元测试</strong></td>
+                <td>SWE-bench Verified / Aider</td>
+                <td>隔离容器跑真实 GitHub Issue 单测</td>
+                <td><span class="soft-chip pareto">高（强工程可执行验证）</span></td>
+                <td>老仓库 Issue 易被新模型预训练覆盖，需持续换新</td>
+              </tr>
+              <tr>
+                <td><strong>时间切分防污染</strong></td>
+                <td>LiveBench / LiveCodeBench</td>
+                <td>仅收录训练截止日后新出的竞赛/论文题</td>
+                <td><span class="soft-chip pareto">极高（物理防背题）</span></td>
+                <td>偏重算法与学术题，较少涵盖多文件工程审美</td>
+              </tr>
+              <tr>
+                <td><strong>程序化硬约束</strong></td>
+                <td>IFEval / GouziKit 排程与几何快检</td>
+                <td>正则/JSON/数学定理 0 歧义脚本校验</td>
+                <td><span class="soft-chip pareto">高（可随机化参数）</span></td>
+                <td>主要测遵循度与逻辑严密性，不测开放创意</td>
+              </tr>
+              <tr>
+                <td><strong>反直觉常识 &amp; 博士极难</strong></td>
+                <td>SimpleBench / GPQA / HLE</td>
+                <td>高区分度陷阱题与防搜索专家题</td>
+                <td><span class="soft-chip">中高（私有测试集保密）</span></td>
+                <td>选择题存在猜测下限，需结合自由生成复核</td>
+              </tr>
+              <tr>
+                <td><strong>非语义分布指纹</strong></td>
+                <td>lm-detector / ModelDial / GouziKit</td>
+                <td>随机整数分布香农熵 + JSD 散度比对</td>
+                <td><span class="soft-chip pareto">专克伪装与偷换模型</span></td>
+                <td>侧重身份与一致性核验，需搭配能力快检看智商</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="/assets/shell.js?v=10"></script>
+  <script src="/assets/charts.js?v=10"></script>
+  <script src="/assets/pages.js?v=10"></script>
+  <script src="/assets/arena.js?v=10"></script>
+</body>
+</html>
