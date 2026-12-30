@@ -92,26 +92,27 @@
     });
   }
 
-  function renderLeaderboardRows(models, { board = 'overall', limit = 999, sortKey = null, sortDir = 'desc', fullCols = false }) {
+  function renderLeaderboardRows(models, { board = 'overall', offset = 0, limit = 999, sortKey = null, sortDir = 'desc', fullCols = false }) {
     const key = sortKey || board;
-    const sorted = sortModels(models, key, sortDir).slice(0, limit);
-
-    if (!sorted.length) {
-      return `<tr><td colspan="${fullCols ? 13 : 10}" style="text-align:center;padding:32px;color:var(--md-faint);">没有匹配的模型，试试清空搜索或切换厂商筛选。</td></tr>`;
-    }
-
-    const evalModels = sorted.filter((m) => m.evaluated);
+    const allSorted = sortModels(models, key, sortDir);
+    const evalModels = allSorted.filter((m) => m.evaluated);
     const leaders = {};
     for (const ax of C.AXES) {
       leaders[ax.key] = evalModels.length > 1 ? Math.max(...evalModels.map((m) => m.scores[ax.key])) : Infinity;
     }
 
-    const firstId = evalModels[0]?.id || sorted[0].id;
-    const secondId = evalModels[1]?.id || sorted[1]?.id || firstId;
+    const sorted = allSorted.slice(offset, offset + limit);
+
+    if (!sorted.length) {
+      return `<tr><td colspan="${fullCols ? 13 : 10}" style="text-align:center;padding:32px;color:var(--md-faint);">没有匹配的模型，试试清空搜索或切换厂商筛选。</td></tr>`;
+    }
+
+    const firstId = evalModels[0]?.id || allSorted[0].id;
+    const secondId = evalModels[1]?.id || allSorted[1]?.id || firstId;
 
     return sorted
       .map((m, i) => {
-        const rank = i + 1;
+        const rank = offset + i + 1;
         const cmpTarget = firstId === m.id ? secondId : firstId;
 
         const scoreCell = m.evaluated
@@ -405,11 +406,13 @@
     const params = new URLSearchParams(window.location.search);
     let board = BOARD_META[params.get('board')] ? params.get('board') : 'overall';
     let view = ['table', 'bars', 'pareto'].includes(params.get('view')) ? params.get('view') : 'table';
-    let scope = params.get('scope') || 'all';
+    let scope = params.get('scope') || 'evaluated';
     let vendor = params.get('vendor') || 'all';
     let query = '';
     let sortKey = board;
     let sortDir = 'desc';
+    let page = 1;
+    let pageSize = 20;
     let paretoSelId = data.models[0].id;
 
     // Populate 55-vendor dropdown & collapsible jump grid
@@ -439,15 +442,25 @@
     const tbody = document.getElementById('lbTableBody');
     const barsHost = document.getElementById('lbBarsHost');
     const paretoHost = document.getElementById('lbParetoHost');
+    const pagerHost = document.getElementById('lbPager');
 
     const render = () => {
-      const list = filterModels(data.models, { scope, board, query, vendor });
-      document.getElementById('lbMetaLine').textContent = `${list.length} / ${data.meta.modelCount} 个模型 · ${data.meta.vendorCount} 家厂商 · ${data.meta.evaluatedCount} 个多维已评`;
-      document.getElementById('lbSummary').textContent = `当前显示全部 ${list.length} 个匹配模型（含已评主力与 OpenRouter 实时同步目录）`;
+      // Searching or picking a specific vendor automatically searches across all 325 models
+      const effectiveScope = (query.trim() || vendor !== 'all') && scope === 'evaluated' ? 'all' : scope;
+      const list = filterModels(data.models, { scope: effectiveScope, board, query, vendor });
+      const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+      if (page > totalPages) page = totalPages;
+      const offset = (page - 1) * pageSize;
+      const showEnd = Math.min(list.length, offset + pageSize);
+
+      document.getElementById('lbMetaLine').textContent = `全库 ${data.meta.modelCount} 个模型 · ${data.meta.vendorCount} 家厂商 · ${data.meta.evaluatedCount} 个多维已评`;
+      document.getElementById('lbSummary').textContent = list.length
+        ? `当前显示第 ${offset + 1}–${showEnd} 条 / 共 ${list.length} 个匹配模型（点击任意行进入详情页）`
+        : '暂无匹配模型';
 
       document.querySelectorAll('[data-lb-board]').forEach((b) => b.classList.toggle('is-active', b.dataset.lbBoard === board));
       document.querySelectorAll('[data-lb-view]').forEach((b) => b.classList.toggle('is-active', b.dataset.lbView === view));
-      document.querySelectorAll('[data-lb-scope]').forEach((b) => b.classList.toggle('is-active', b.dataset.lbScope === scope));
+      document.querySelectorAll('[data-lb-scope]').forEach((b) => b.classList.toggle('is-active', b.dataset.lbScope === effectiveScope));
 
       document.getElementById('lbTableWrap').hidden = view !== 'table';
       barsHost.hidden = view !== 'bars';
@@ -455,8 +468,20 @@
 
       if (view === 'table') {
         tableEl.querySelectorAll('th.sortable').forEach((th) => th.classList.toggle('is-sorted', th.dataset.sort === sortKey));
-        tbody.innerHTML = renderLeaderboardRows(list, { board, sortKey, sortDir, fullCols: true });
+        tbody.innerHTML = renderLeaderboardRows(list, { board, offset, limit: pageSize, sortKey, sortDir, fullCols: true });
+
+        pagerHost.innerHTML = `
+          <button class="md-btn sm" data-page-act="prev" type="button" ${page <= 1 ? 'disabled style="opacity:.45;cursor:not-allowed;"' : ''}>上一页</button>
+          <span style="font-family:var(--mono);font-size:12.5px;color:var(--md-muted);padding:0 4px;">${page} / ${totalPages}</span>
+          <button class="md-btn sm" data-page-act="next" type="button" ${page >= totalPages ? 'disabled style="opacity:.45;cursor:not-allowed;"' : ''}>下一页</button>
+          <select id="lbPageSizeSel" class="md-select" style="min-height:34px;font-size:12.5px;" aria-label="每页显示条数">
+            <option value="20" ${pageSize === 20 ? 'selected' : ''}>20 条/页</option>
+            <option value="50" ${pageSize === 50 ? 'selected' : ''}>50 条/页</option>
+            <option value="100" ${pageSize === 100 ? 'selected' : ''}>100 条/页</option>
+          </select>
+        `;
       } else if (view === 'bars') {
+        pagerHost.innerHTML = '';
         const evalList = sortModels(list.filter((m) => m.evaluated), board, 'desc');
         const maxVal = Math.max(...evalList.map((m) => m.scores[board]), 1);
         barsHost.innerHTML = evalList.length
@@ -473,8 +498,9 @@
                 `,
               )
               .join('')
-          : '<p style="color:var(--md-faint);padding:24px 0;">当前筛选条件下暂无已评分模型，切回「数据表」查看全部目录模型。</p>';
+          : '<p style="color:var(--md-faint);padding:24px 0;">当前筛选条件下暂无已评分模型，切回「榜单」查看全部目录模型。</p>';
       } else {
+        pagerHost.innerHTML = '';
         const pList = list.filter((m) => m.evaluated && m.blendedUsd > 0);
         if (!pList.some((m) => m.id === paretoSelId)) paretoSelId = pList[0]?.id || data.models[0].id;
         paretoHost.innerHTML = pList.length
@@ -486,16 +512,30 @@
     render();
 
     document.querySelectorAll('[data-lb-board]').forEach((btn) => {
-      btn.addEventListener('click', () => { board = btn.dataset.lbBoard; sortKey = board; sortDir = 'desc'; render(); });
+      btn.addEventListener('click', () => { board = btn.dataset.lbBoard; sortKey = board; sortDir = 'desc'; page = 1; render(); });
     });
     document.querySelectorAll('[data-lb-view]').forEach((btn) => {
       btn.addEventListener('click', () => { view = btn.dataset.lbView; render(); });
     });
     document.querySelectorAll('[data-lb-scope]').forEach((btn) => {
-      btn.addEventListener('click', () => { scope = btn.dataset.lbScope; render(); });
+      btn.addEventListener('click', () => { scope = btn.dataset.lbScope; page = 1; render(); });
     });
-    vSel.addEventListener('change', (e) => { vendor = e.target.value; render(); });
-    document.getElementById('lbSearch').addEventListener('input', (e) => { query = e.target.value; render(); });
+    vSel.addEventListener('change', (e) => { vendor = e.target.value; page = 1; render(); });
+    document.getElementById('lbSearch').addEventListener('input', (e) => { query = e.target.value; page = 1; render(); });
+    pagerHost.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-page-act]');
+      if (!btn || btn.disabled) return;
+      page += btn.dataset.pageAct === 'next' ? 1 : -1;
+      render();
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+    });
+    pagerHost.addEventListener('change', (e) => {
+      if (e.target.id === 'lbPageSizeSel') {
+        pageSize = Number(e.target.value);
+        page = 1;
+        render();
+      }
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
         e.preventDefault();
@@ -820,6 +860,7 @@
     let scope = 'all';
     let sortBy = 'effOutUsd';
     let view = 'table';
+    let effExpanded = false;
     let selA = rows[0].id;
     let selB = rows[2]?.id || rows[1].id;
     let volM = 50;
@@ -838,13 +879,20 @@
         return true;
       });
       list.sort((a, b) => a[sortBy] - b[sortBy]);
+      const visible = effExpanded ? list : list.slice(0, 15);
 
       document.getElementById('effTableWrap').hidden = view !== 'table';
       document.getElementById('effScatterWrap').hidden = view !== 'scatter';
 
       if (view === 'table') {
         const maxMult = Math.max(...list.map((r) => r.mult), 1);
-        document.getElementById('effTableBody').innerHTML = list
+        document.getElementById('effSummary').textContent = `当前显示 ${visible.length} / ${list.length} 款`;
+        const expBtn = document.getElementById('effExpandBtn');
+        if (expBtn) {
+          expBtn.hidden = list.length <= 15;
+          expBtn.textContent = effExpanded ? '收起为前 15 款' : `展开全部 ${list.length} 款`;
+        }
+        document.getElementById('effTableBody').innerHTML = visible
           .map(
             (r, i) => `
               <tr data-href="/model/?id=${esc(r.id)}">
@@ -929,6 +977,7 @@
     });
     estSelA.addEventListener('change', (e) => { selA = e.target.value; render(); });
     estSelB.addEventListener('change', (e) => { selB = e.target.value; render(); });
+    document.getElementById('effExpandBtn')?.addEventListener('click', () => { effExpanded = !effExpanded; render(); });
     document.getElementById('effTableBody').addEventListener('click', (e) => {
       const pick = e.target.closest('[data-eff-pick]');
       if (pick) { selB = pick.dataset.effPick; render(); return; }

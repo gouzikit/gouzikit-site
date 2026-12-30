@@ -6,7 +6,7 @@
   <title>全量 325 模型多维实测榜单 — GouziKit</title>
   <meta name="description" content="覆盖全部 325 个 OpenRouter 在售模型与 55 家厂商：6 维能力榜单、近期上新追踪、每厂最佳与开源筛选、梯队柱状图及帕累托性价比散点图。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/assets/design.css?v=5" />
+  <link rel="stylesheet" href="/assets/design.css?v=6" />
 </head>
 <body data-page="leaderboard">
   <div id="siteHeaderHost"></div>
@@ -39,9 +39,9 @@
     <!-- Row 2: Scope Pills + Search + 55-Vendor Filter -->
     <div class="board-sub-row">
       <div class="scope-switch" role="group" aria-label="范围筛选">
-        <button class="scope-btn is-active" data-lb-scope="all" type="button">全部 <span id="lbAllCount" style="opacity:.75;">325</span></button>
+        <button class="scope-btn is-active" data-lb-scope="evaluated" type="button">多维已评 <span id="lbEvalCount" style="opacity:.75;">42</span></button>
+        <button class="scope-btn" data-lb-scope="all" type="button">全量目录 <span id="lbAllCount" style="opacity:.75;">325</span></button>
         <button class="scope-btn" data-lb-scope="new" type="button">近期上新 <span id="lbNewCount" style="color:var(--md-accent);font-weight:700;">12</span></button>
-        <button class="scope-btn" data-lb-scope="evaluated" type="button">多维已评 <span id="lbEvalCount" style="opacity:.75;">42</span></button>
         <button class="scope-btn" data-lb-scope="best-vendor" type="button">每厂最佳</button>
         <button class="scope-btn" data-lb-scope="open" type="button">开源</button>
         <button class="scope-btn" data-lb-scope="cn" type="button">国产</button>
@@ -49,7 +49,7 @@
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <input id="lbSearch" class="md-input" type="search" placeholder="搜索全部 325 个模型或厂商 ( / )" aria-label="搜索模型" style="min-width:220px;" />
+        <input id="lbSearch" class="md-input" type="search" placeholder="搜全库 325 个模型或厂商 ( / )" aria-label="搜索模型" style="min-width:220px;" />
         <select id="lbVendorSelect" class="md-select" aria-label="按厂商筛选"></select>
       </div>
     </div>
@@ -91,7 +91,7 @@
 
     <div class="table-footer-bar">
       <span id="lbSummary">正在加载全量模型库...</span>
-      <span>点击任意模型行即可进入独立详情页</span>
+      <div id="lbPager" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"></div>
     </div>
 
     <!-- Collapsible 55-Vendor Quick Jump Grid -->
@@ -103,8 +103,8 @@
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=5"></script>
-  <script src="/assets/charts.js?v=5"></script>
-  <script src="/assets/pages.js?v=5"></script>
+  <script src="/assets/shell.js?v=6"></script>
+  <script src="/assets/charts.js?v=6"></script>
+  <script src="/assets/pages.js?v=6"></script>
 </body>
 </html>
