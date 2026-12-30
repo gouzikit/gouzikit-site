@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2026-12-30T05:36:10.254Z",
+    "syncedAt": "2026-12-30T06:57:42.721Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 491,
     "modelCount": 325,
@@ -1001,7 +1001,7 @@
         "reasoning": 79.6,
         "webdev": 73.5,
         "antiHallucination": 76,
-        "value": 85.8
+        "value": 83.7
       },
       "algo": {
         "weightedBase": 77.31,
@@ -1011,9 +1011,9 @@
         "publicSource": null
       },
       "bestFor": "极致性价比帕累托前沿：$0.15/$0.60 跑出接近旗舰的编码与推理",
-      "priceInUsd": 0.15,
-      "priceOutUsd": 0.6,
-      "blendedUsd": 0.26,
+      "priceInUsd": 0.3,
+      "priceOutUsd": 1.2,
+      "blendedUsd": 0.52,
       "contextLength": 1048576,
       "releaseDate": "2026-12-14",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
@@ -1329,7 +1329,7 @@
       "contextLength": 1024000,
       "releaseDate": "2026-11-10",
       "openrouterUrl": "https://openrouter.ai/baidu/ernie-5.5-flash-preview",
-      "onPareto": false
+      "onPareto": true
     },
     {
       "id": "ling-3-2-air",
@@ -6069,9 +6069,9 @@
       },
       "algo": null,
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.89,
-      "priceOutUsd": 1.51,
-      "blendedUsd": 1.05,
+      "priceInUsd": 0.9,
+      "priceOutUsd": 1.7,
+      "blendedUsd": 1.1,
       "contextLength": 1048576,
       "releaseDate": "2026-04-24",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4-pro",
@@ -6300,9 +6300,9 @@
       },
       "algo": null,
       "bestFor": "Google 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.06,
-      "priceOutUsd": 0.19,
-      "blendedUsd": 0.09,
+      "priceInUsd": 0.08,
+      "priceOutUsd": 0.22,
+      "blendedUsd": 0.12,
       "contextLength": 262144,
       "releaseDate": "2026-04-03",
       "openrouterUrl": "https://openrouter.ai/google/gemma-4-26b-a4b-it",
@@ -11069,7 +11069,7 @@
       "description": "All Systems Operational",
       "activeIncidents": 0,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2026-12-30T01:54:30.287Z"
+      "updatedAt": "2026-12-30T06:34:46.378Z"
     },
     {
       "id": "openai",
@@ -11087,7 +11087,7 @@
       "description": "All Systems Operational",
       "activeIncidents": 0,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2026-12-30T05:36:16.576Z"
+      "updatedAt": "2026-12-30T06:57:36.174Z"
     },
     {
       "id": "github",
@@ -11096,7 +11096,7 @@
       "description": "All Systems Operational",
       "activeIncidents": 0,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2026-12-30T04:46:36.191Z"
+      "updatedAt": "2026-12-30T06:34:26.074Z"
     }
   ],
   "openBenchmarks": {
@@ -11169,7 +11169,7 @@
       "featured": true,
       "extraUrl": "https://gouzikit.github.io/claude-defender/",
       "extraText": "在线配置页",
-      "stars": 110,
+      "stars": 111,
       "forks": 13,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/gouzikit/claude-defender"
@@ -11183,7 +11183,7 @@
       "featured": true,
       "extraUrl": "https://github.com/gouzikit/loop/releases",
       "extraText": "下载安装包",
-      "stars": 101,
+      "stars": 102,
       "forks": 8,
       "pushedAt": "2026-12-29",
       "url": "https://github.com/gouzikit/loop"
@@ -11195,8 +11195,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 237718,
-      "forks": 32966,
+      "stars": 237731,
+      "forks": 32971,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -11207,7 +11207,7 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 160950,
+      "stars": 160953,
       "forks": 24915,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/anthropics/claude-code"
@@ -11219,8 +11219,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 140630,
-      "forks": 22280,
+      "stars": 140646,
+      "forks": 22279,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -11231,8 +11231,8 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93297,
-      "forks": 12115,
+      "stars": 93299,
+      "forks": 12114,
       "pushedAt": "2026-12-26",
       "url": "https://github.com/modelcontextprotocol/servers"
     },
@@ -11243,8 +11243,8 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72438,
-      "forks": 8298,
+      "stars": 72443,
+      "forks": 8297,
       "pushedAt": "2026-12-23",
       "url": "https://github.com/cline/cline"
     },
