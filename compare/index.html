@@ -3,67 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>双模型同场对比 — GouziKit</title>
-  <meta name="description" content="自由选择任意两个 AI 模型，并排对比五维能力分差、叠加雷达、1M 综合单价、吞吐速度与上下文窗口。" />
+  <title>多模型深度对比工作台 — GouziKit</title>
+  <meta name="description" content="支持 2 至 5 个模型同场对比，切换基准模型实时看 +/- 分差、消耗与速度条、五维叠加雷达与逐项规格明细。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/assets/design.css?v=6" />
+  <link rel="stylesheet" href="/assets/design.css?v=7" />
 </head>
 <body data-page="compare">
   <div id="siteHeaderHost"></div>
 
   <main class="md-wrap">
     <section class="page-hero">
-      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>双模型对比</span></div>
+      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>多模型对比</span></div>
       <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
         <div>
-          <h1>双模型同场对比</h1>
-          <p>支持 URL 参数直接分享对比链接，实时联动全局美元 / 人民币单价换算。</p>
+          <h1>多模型深度对比工作台</h1>
+          <p>最多同时加入 5 个模型，任意切换「当前基准」即可查看其余模型的分差、价格倍率与速度差异，URL 自动同步支持一键分享。</p>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <select id="cmpSelA" class="md-select" aria-label="选择模型 A"></select>
-          <button id="cmpSwapBtn" class="md-btn sm" type="button" title="互换两个模型">⇄</button>
-          <select id="cmpSelB" class="md-select" aria-label="选择模型 B"></select>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="cmpAddSelect" class="md-select" aria-label="添加对比模型" style="max-width:250px;"></select>
+          <button id="cmpAddBtn" class="md-btn primary sm" type="button">+ 加入对比</button>
           <button id="cmpCopyLinkBtn" class="md-btn sm" type="button">复制对比链接</button>
         </div>
       </div>
     </section>
 
-    <div class="home-cmp-grid" style="margin-bottom:28px;">
-      <div id="cmpMirrorHost" class="soft-card"></div>
-      <div class="soft-card white" style="display:flex;flex-direction:column;justify-content:center;">
-        <h2 style="margin:0 0 8px;font-size:16px;font-weight:650;">五维能力叠加雷达</h2>
-        <div id="cmpRadarHost"></div>
-        <div style="font-size:12px;color:var(--md-faint);text-align:center;">实线蓝：模型 A / 虚线墨黑：模型 B</div>
+    <!-- Selected Model Tray (up to 5 models, baseline toggle + remove) -->
+    <div id="cmpTray" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;"></div>
+
+    <!-- 4 Workspace View Tabs -->
+    <div class="lb-pill-bar">
+      <div class="axis-pill-track" role="tablist" aria-label="对比视图">
+        <button class="axis-pill-btn is-active" data-cmp-tab="overview" type="button">成绩概览</button>
+        <button class="axis-pill-btn" data-cmp-tab="cost" type="button">消耗与速度</button>
+        <button class="axis-pill-btn" data-cmp-tab="radar" type="button">能力轮廓雷达</button>
+        <button class="axis-pill-btn" data-cmp-tab="specs" type="button">完整规格明细</button>
       </div>
+      <span id="cmpTrayCount" style="font-size:13px;color:var(--md-muted);font-family:var(--mono);">已选 2 / 5</span>
     </div>
 
-    <div class="detail-2col">
-      <div>
-        <h2 style="margin:0 0 14px;font-size:18px;font-weight:650;">核心规格逐项对照</h2>
-        <div class="table-scroll">
-          <table class="md-table">
-            <thead>
-              <tr>
-                <th>指标</th>
-                <th>模型 A</th>
-                <th>模型 B</th>
-              </tr>
-            </thead>
-            <tbody id="cmpSpecRows"></tbody>
-          </table>
+    <div id="cmpWorkspace" style="margin-bottom:32px;"></div>
+
+    <section class="md-section" style="padding-top:24px;">
+      <div class="sec-head" style="margin-bottom:14px;">
+        <div>
+          <h2 style="font-size:19px;">热门专题对比组合</h2>
+          <p style="font-size:13.5px;">点击一键载入多组高频选型对照</p>
         </div>
       </div>
-      <div>
-        <h2 style="margin:0 0 14px;font-size:18px;font-weight:650;">热门旗舰组合</h2>
-        <div id="cmpPresets" class="preset-list"></div>
-      </div>
-    </div>
+      <div id="cmpPresets" class="dir-grid-3" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));"></div>
+    </section>
   </main>
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=6"></script>
-  <script src="/assets/charts.js?v=6"></script>
-  <script src="/assets/pages.js?v=6"></script>
+  <script src="/assets/shell.js?v=7"></script>
+  <script src="/assets/charts.js?v=7"></script>
+  <script src="/assets/pages.js?v=7"></script>
 </body>
 </html>

@@ -667,74 +667,239 @@
           `,
         )
         .join('');
+
+      // Same-vendor sibling models table
+      const siblings = data.models.filter((x) => x.vendor === model.vendor).slice(0, 15);
+      const sibWrap = document.getElementById('modelVendorSiblingsWrap');
+      const sibBody = document.getElementById('modelVendorSiblingsBody');
+      if (sibWrap && sibBody) {
+        document.getElementById('modelVendorSiblingsTitle').textContent = `${model.vendor} 同厂商在售型号对比（显示 ${siblings.length} 款）`;
+        sibBody.innerHTML = siblings
+          .map(
+            (s) => `
+              <tr data-href="/model/?id=${esc(s.id)}" class="${s.id === model.id ? 'is-rank-1' : ''}">
+                <td><strong>${esc(s.name)}</strong> ${s.id === model.id ? '<span class="new-badge">当前</span>' : ''}</td>
+                <td style="font-family:var(--mono);font-weight:650;color:${s.evaluated ? 'var(--md-accent)' : 'var(--md-faint)'};">${s.evaluated ? s.scores.overall.toFixed(1) : '目录'}</td>
+                <td class="td-price">${fmtCtx(s.contextLength)}</td>
+                <td class="td-price">${fmtPrice(s.priceInUsd)} / ${fmtPrice(s.priceOutUsd)}</td>
+                <td class="td-price">${fmtPrice(s.blendedUsd)}</td>
+                <td class="td-price">${esc(s.releaseDate)}</td>
+                <td class="td-act"><a class="plus-btn" href="/compare/?a=${esc(model.id)}&b=${esc(s.id)}" onclick="event.stopPropagation()" title="与当前模型对比">+</a></td>
+              </tr>
+            `,
+          )
+          .join('');
+        sibBody.onclick = (e) => {
+          const row = e.target.closest('tr[data-href]');
+          if (row) window.location.href = row.dataset.href;
+        };
+      }
     };
 
     render();
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
-  /* ==================== 4. MULTI-MODEL COMPARE (/compare/) ==================== */
+  /* ==================== 4. MULTI-MODEL COMPARE WORKBENCH (2-5 MODELS, 4 TABS) ==================== */
   function initCompare(data) {
     const params = new URLSearchParams(window.location.search);
     const evalModels = data.models.filter((m) => m.evaluated);
-    let idA = data.models.some((m) => m.id === params.get('a')) ? params.get('a') : evalModels[0].id;
-    let idB = data.models.some((m) => m.id === params.get('b')) ? params.get('b') : evalModels[1].id;
+    const palette = ['#345de3', '#1f2328', '#247557', '#d97757', '#7c3aed'];
+
+    let ids = [];
+    if (params.get('models')) {
+      ids = params.get('models').split(',').filter((x) => data.models.some((m) => m.id === x)).slice(0, 5);
+    } else if (params.get('a') || params.get('b')) {
+      [params.get('a'), params.get('b')].forEach((x) => {
+        if (x && data.models.some((m) => m.id === x) && !ids.includes(x)) ids.push(x);
+      });
+    }
+    if (ids.length < 2) {
+      ids = [evalModels[0].id, evalModels[1].id];
+    }
+    let baselineId = ids[0];
     let cmpTab = 'overview';
 
-    const selA = document.getElementById('cmpSelA');
-    const selB = document.getElementById('cmpSelB');
-    const opts = data.models
+    const addSel = document.getElementById('cmpAddSelect');
+    addSel.innerHTML = data.models
       .map((m) => `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.vendor)})${m.evaluated ? '' : ' [目录]'}</option>`)
       .join('');
-    selA.innerHTML = opts;
-    selB.innerHTML = opts;
+    addSel.value = evalModels[2]?.id || evalModels[0].id;
 
     const render = () => {
-      selA.value = idA;
-      selB.value = idB;
-      const a = data.models.find((m) => m.id === idA) || evalModels[0];
-      const b = data.models.find((m) => m.id === idB) || evalModels[1];
+      const picked = ids.map((id) => data.models.find((m) => m.id === id)).filter(Boolean);
+      if (!picked.some((m) => m.id === baselineId)) baselineId = picked[0].id;
+      const base = picked.find((m) => m.id === baselineId) || picked[0];
+
       const url = new URL(window.location.href);
-      url.searchParams.set('a', a.id);
-      url.searchParams.set('b', b.id);
+      url.searchParams.delete('a');
+      url.searchParams.delete('b');
+      url.searchParams.set('models', picked.map((m) => m.id).join(','));
       window.history.replaceState({}, '', url);
 
+      document.getElementById('cmpTrayCount').textContent = `已选 ${picked.length} / 5`;
       document.querySelectorAll('[data-cmp-tab]').forEach((t) => t.classList.toggle('is-active', t.dataset.cmpTab === cmpTab));
-      document.getElementById('cmpMirrorHost').innerHTML = renderMirrorComparison(a, b);
-      document.getElementById('cmpRadarHost').innerHTML =
-        a.evaluated && b.evaluated
-          ? C.renderRadar(a, b, 240)
-          : '<div style="padding:40px 0;text-align:center;color:var(--md-faint);font-size:13px;">两侧均为已评分模型时显示叠加雷达</div>';
 
-      const specs = [
-        ['综合指数', a.evaluated ? a.scores.overall.toFixed(1) : '目录同步', b.evaluated ? b.scores.overall.toFixed(1) : '目录同步'],
-        ['1M 输入 / 输出', `${fmtPrice(a.priceInUsd)} / ${fmtPrice(a.priceOutUsd)}`, `${fmtPrice(b.priceInUsd)} / ${fmtPrice(b.priceOutUsd)}`],
-        ['1M 综合单价 (3:1)', fmtPrice(a.blendedUsd), fmtPrice(b.blendedUsd)],
-        ['吞吐速度', a.speedTokSec ? `${a.speedTokSec} tok/s` : '—', b.speedTokSec ? `${b.speedTokSec} tok/s` : '—'],
-        ['首字延迟 (TTFT)', a.ttftSec ? `${a.ttftSec}s` : '—', b.ttftSec ? `${b.ttftSec}s` : '—'],
-        ['上下文窗口', fmtCtx(a.contextLength), fmtCtx(b.contextLength)],
-        ['权重开放', a.openWeight ? '开源权重' : '专有 API', b.openWeight ? '开源权重' : '专有 API'],
-        ['发布日期', a.releaseDate, b.releaseDate],
-      ];
-
-      document.getElementById('cmpSpecRows').innerHTML = specs
-        .map(
-          ([k, va, vb]) => `
-            <tr>
-              <td style="color:var(--md-muted)">${esc(k)}</td>
-              <td style="font-family:var(--mono);font-weight:600;color:var(--md-accent)">${esc(va)}</td>
-              <td style="font-family:var(--mono);font-weight:600;">${esc(vb)}</td>
-            </tr>
-          `,
-        )
+      document.getElementById('cmpTray').innerHTML = picked
+        .map((m, idx) => {
+          const isBase = m.id === base.id;
+          const color = palette[idx % palette.length];
+          return `
+            <div class="soft-card" style="padding:12px 15px;border-radius:16px;display:flex;align-items:center;gap:10px;${isBase ? 'box-shadow:0 0 0 1.5px var(--md-ink);background:var(--md-surface-raised);' : ''}">
+              <span style="width:9px;height:9px;border-radius:50%;background:${color};flex-shrink:0;"></span>
+              <div>
+                <a href="/model/?id=${esc(m.id)}" style="font-weight:650;font-size:13.5px;">${esc(m.name)}</a>
+                <div style="font-size:11.5px;color:var(--md-faint);font-family:var(--mono);">${m.evaluated ? m.scores.overall.toFixed(1) : '目录'} · ${fmtPrice(m.blendedUsd)}/1M</div>
+              </div>
+              <button class="soft-chip" data-set-base="${esc(m.id)}" type="button" style="border:0;cursor:pointer;${isBase ? 'background:var(--md-ink-fill);color:var(--md-on-ink);' : ''}">${isBase ? '当前基准' : '设为基准'}</button>
+              ${picked.length > 2 ? `<button class="plus-btn" data-rem-cmp="${esc(m.id)}" type="button" title="移除" style="width:26px;height:26px;font-size:15px;">×</button>` : ''}
+            </div>
+          `;
+        })
         .join('');
+
+      const ws = document.getElementById('cmpWorkspace');
+      if (cmpTab === 'overview') {
+        const axesAll = [{ key: 'overall', label: '综合指数' }, ...C.AXES];
+        ws.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;">
+            ${axesAll
+              .map((ax) => {
+                const maxSc = Math.max(...picked.map((m) => (m.evaluated ? m.scores[ax.key] : 0)), 1);
+                return `
+                  <div class="soft-card" style="padding:18px 20px;">
+                    <h3 style="margin:0 0 12px;font-size:15px;font-weight:650;">${esc(ax.label)}</h3>
+                    <div style="display:grid;gap:10px;">
+                      ${picked
+                        .map((m, idx) => {
+                          const v = m.evaluated ? m.scores[ax.key] : null;
+                          const bv = base.evaluated ? base.scores[ax.key] : null;
+                          const delta = v !== null && bv !== null && m.id !== base.id ? v - bv : null;
+                          const deltaTxt = delta === null ? (m.id === base.id ? '基准' : '—') : `${delta >= 0 ? '+' : ''}${delta.toFixed(1)}`;
+                          const deltaClr = delta > 0 ? 'var(--md-positive)' : delta < 0 ? 'var(--md-danger)' : 'var(--md-faint)';
+                          return `
+                            <div>
+                              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;font-variant-numeric:tabular-nums;">
+                                <span style="display:flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:${palette[idx % palette.length]};"></span><strong>${esc(m.name)}</strong></span>
+                                <span style="font-family:var(--mono);"><b>${v !== null ? v.toFixed(1) : '待评'}</b> <span style="color:${deltaClr};font-size:12px;margin-left:4px;">${deltaTxt}</span></span>
+                              </div>
+                              <div style="height:6px;border-radius:3px;background:var(--md-card-strong);overflow:hidden;">
+                                <div style="width:${v !== null ? ((v / maxSc) * 100).toFixed(1) : 0}%;height:100%;background:${palette[idx % palette.length]};border-radius:3px;"></div>
+                              </div>
+                            </div>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      } else if (cmpTab === 'cost') {
+        const maxPrice = Math.max(...picked.map((m) => m.blendedUsd || 0), 0.1);
+        const maxSpd = Math.max(...picked.map((m) => m.speedTokSec || 0), 1);
+        ws.innerHTML = `
+          <div class="bento-2">
+            <div class="soft-card">
+              <h3 style="margin:0 0 14px;font-size:16px;font-weight:650;">1M 综合单价对比（越低越省）</h3>
+              ${picked
+                .map((m, idx) => {
+                  const pctDiff = base.blendedUsd > 0 && m.id !== base.id ? (((m.blendedUsd - base.blendedUsd) / base.blendedUsd) * 100).toFixed(0) : null;
+                  const tag = pctDiff === null ? '基准' : `${Number(pctDiff) > 0 ? '+' : ''}${pctDiff}%`;
+                  return `
+                    <div style="margin-bottom:14px;">
+                      <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;font-variant-numeric:tabular-nums;">
+                        <strong>${esc(m.name)}</strong>
+                        <span style="font-family:var(--mono);"><b>${fmtPrice(m.blendedUsd)}</b> <span class="soft-chip" style="margin-left:6px;">${tag}</span></span>
+                      </div>
+                      <div style="height:8px;border-radius:4px;background:var(--md-card-strong);overflow:hidden;">
+                        <div style="width:${Math.max(4, (m.blendedUsd / maxPrice) * 100).toFixed(1)}%;height:100%;background:${palette[idx % palette.length]};border-radius:4px;"></div>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+            <div class="soft-card white">
+              <h3 style="margin:0 0 14px;font-size:16px;font-weight:650;">输出吞吐速度（tok/s，越高越快）</h3>
+              ${picked
+                .map((m, idx) => `
+                  <div style="margin-bottom:14px;">
+                    <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;font-variant-numeric:tabular-nums;">
+                      <strong>${esc(m.name)}</strong>
+                      <span style="font-family:var(--mono);">${m.speedTokSec ? `${m.speedTokSec} tok/s · 首字 ${m.ttftSec}s` : '目录待测'}</span>
+                    </div>
+                    <div style="height:8px;border-radius:4px;background:var(--md-card-strong);overflow:hidden;">
+                      <div style="width:${m.speedTokSec ? ((m.speedTokSec / maxSpd) * 100).toFixed(1) : 0}%;height:100%;background:${palette[idx % palette.length]};border-radius:4px;"></div>
+                    </div>
+                  </div>
+                `)
+                .join('')}
+            </div>
+          </div>
+        `;
+      } else if (cmpTab === 'radar') {
+        ws.innerHTML = `
+          <div class="bento-2">
+            <div class="soft-card white" style="display:flex;align-items:center;justify-content:center;">
+              ${C.renderMultiRadar(picked, 270)}
+            </div>
+            <div class="soft-card">
+              <h3 style="margin:0 0 14px;font-size:16px;font-weight:650;">图例与综合定位</h3>
+              <div style="display:grid;gap:12px;">
+                ${picked
+                  .map(
+                    (m, idx) => `
+                      <div style="padding:12px 14px;border-radius:14px;background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line-soft);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                          <span style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:50%;background:${palette[idx % palette.length]};"></span><strong>${esc(m.name)}</strong></span>
+                          <span style="font-family:var(--mono);font-weight:650;">${m.evaluated ? m.scores.overall.toFixed(1) : '目录'}</span>
+                        </div>
+                        <p style="margin:0;font-size:12.5px;color:var(--md-muted);">${esc(m.bestFor)}</p>
+                      </div>
+                    `,
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const specRows = [
+          ['厂商', (m) => m.vendor],
+          ['综合指数', (m) => (m.evaluated ? m.scores.overall.toFixed(1) : '目录')],
+          ['工程编码', (m) => (m.evaluated ? m.scores.coding.toFixed(1) : '—')],
+          ['自主交付', (m) => (m.evaluated ? m.scores.agent.toFixed(1) : '—')],
+          ['深度推理', (m) => (m.evaluated ? m.scores.reasoning.toFixed(1) : '—')],
+          ['前端视觉', (m) => (m.evaluated ? m.scores.webdev.toFixed(1) : '—')],
+          ['抗幻觉', (m) => (m.evaluated ? m.scores.antiHallucination.toFixed(1) : '—')],
+          ['1M 输入 / 输出', (m) => `${fmtPrice(m.priceInUsd)} / ${fmtPrice(m.priceOutUsd)}`],
+          ['1M 综合单价 (3:1)', (m) => fmtPrice(m.blendedUsd)],
+          ['上下文窗口', (m) => fmtCtx(m.contextLength)],
+          ['吞吐 / 首字', (m) => (m.speedTokSec ? `${m.speedTokSec} / ${m.ttftSec}s` : '—')],
+          ['权重开放', (m) => (m.openWeight ? '开源权重' : '专有 API')],
+          ['发布日期', (m) => m.releaseDate],
+        ];
+        ws.innerHTML = `
+          <div class="table-scroll">
+            <table class="md-table">
+              <thead><tr><th>规格项</th>${picked.map((m) => `<th>${esc(m.name)}</th>`).join('')}</tr></thead>
+              <tbody>
+                ${specRows.map(([k, fn]) => `<tr><td style="color:var(--md-muted)">${esc(k)}</td>${picked.map((m) => `<td style="font-family:var(--mono);font-weight:550;">${esc(fn(m))}</td>`).join('')}</tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
     };
 
     document.getElementById('cmpPresets').innerHTML = data.comparePresets
       .map(
         (p) => `
           <button class="preset-card" data-pa="${esc(p.a)}" data-pb="${esc(p.b)}" type="button" style="border:0;text-align:left;cursor:pointer;">
-            <div class="preset-card-top"><span>${esc(p.tag)}</span><span>切换对比</span></div>
+            <div class="preset-card-top"><span>${esc(p.tag)}</span><span>载入对比</span></div>
             <strong>${esc(p.label)}</strong>
             <p>${esc(p.question)}</p>
           </button>
@@ -743,10 +908,21 @@
       .join('');
 
     render();
-    selA.addEventListener('change', (e) => { idA = e.target.value; render(); });
-    selB.addEventListener('change', (e) => { idB = e.target.value; render(); });
-    document.getElementById('cmpSwapBtn').addEventListener('click', () => { [idA, idB] = [idB, idA]; render(); });
-    document.getElementById('cmpCopyLinkBtn')?.addEventListener('click', async (e) => {
+
+    document.getElementById('cmpAddBtn').addEventListener('click', () => {
+      const id = addSel.value;
+      if (id && !ids.includes(id) && ids.length < 5) { ids.push(id); render(); }
+    });
+    document.getElementById('cmpTray').addEventListener('click', (e) => {
+      const sb = e.target.closest('[data-set-base]');
+      if (sb) { baselineId = sb.dataset.setBase; render(); return; }
+      const rm = e.target.closest('[data-rem-cmp]');
+      if (rm && ids.length > 2) { ids = ids.filter((x) => x !== rm.dataset.remCmp); render(); }
+    });
+    document.querySelectorAll('[data-cmp-tab]').forEach((b) => {
+      b.addEventListener('click', () => { cmpTab = b.dataset.cmpTab; render(); });
+    });
+    document.getElementById('cmpCopyLinkBtn').addEventListener('click', async (e) => {
       try { await navigator.clipboard.writeText(window.location.href); } catch (_) {}
       e.currentTarget.textContent = '已复制链接';
       setTimeout(() => { e.currentTarget.textContent = '复制对比链接'; }, 1600);
@@ -754,8 +930,8 @@
     document.getElementById('cmpPresets').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-pa]');
       if (!btn) return;
-      idA = btn.dataset.pa;
-      idB = btn.dataset.pb;
+      ids = [btn.dataset.pa, btn.dataset.pb];
+      baselineId = ids[0];
       render();
     });
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
@@ -763,34 +939,37 @@
 
   /* ==================== 5. SUBSCRIPTIONS 4-TAB PAGE (/subscriptions/) ==================== */
   function initSubscriptions(data) {
+    let activeTab = 'plans';
     let budgetMax = Infinity;
+    let activePlat = 'all';
+    let activeWin = 'month';
+
+    const evalModels = data.models.filter((m) => m.evaluated);
     const sel = document.getElementById('subModelSel');
-    sel.innerHTML = data.models
-      .filter((m) => m.evaluated || m.blendedUsd > 0)
-      .slice(0, 80)
-      .map((m) => `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.vendor)})</option>`)
-      .join('');
+    const byModelSel = document.getElementById('subByModelSel');
+    const optHtml = evalModels.map((m) => `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.vendor)})</option>`).join('');
+    sel.innerHTML = optHtml;
+    byModelSel.innerHTML = optHtml;
     sel.value = 'claude-sonnet-5-6';
+    byModelSel.value = 'claude-sonnet-5-6';
 
     const turnsEl = document.getElementById('subTurns');
     const cacheEl = document.getElementById('subCache');
+    const remainEl = document.getElementById('subRemain');
+
+    const platforms = ['all', ...Array.from(new Set(data.subscriptions.map((s) => s.platform)))];
+    document.getElementById('subPlatPills').innerHTML = platforms
+      .map((p) => `<button class="scope-btn ${p === 'all' ? 'is-active' : ''}" data-sub-plat="${esc(p)}" type="button">${p === 'all' ? '全部平台' : esc(p)}</button>`)
+      .join('');
 
     const render = () => {
-      const m = data.models.find((x) => x.id === sel.value) || data.models[0];
-      const turns = Number(turnsEl.value);
-      const cache = Number(cacheEl.value);
-      document.getElementById('subTurnsVal').textContent = `${turns} 轮 / 天`;
-      document.getElementById('subCacheVal').textContent = `${cache}%`;
+      document.querySelectorAll('[data-sub-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.subTab === activeTab));
+      document.getElementById('subTabPlans').hidden = activeTab !== 'plans';
+      document.getElementById('subTabPlatform').hidden = activeTab !== 'platform';
+      document.getElementById('subTabByModel').hidden = activeTab !== 'by-model';
+      document.getElementById('subTabCalculator').hidden = activeTab !== 'calculator';
 
-      const inM = (turns * 18000 * 26) / 1e6;
-      const outM = (turns * 2200 * 26) / 1e6;
-      const effIn = (1 - cache / 100) + (cache / 100) * 0.1;
-      const monthlyUsd = inM * effIn * m.priceInUsd + outM * m.priceOutUsd;
-
-      document.getElementById('subCalcResult').innerHTML = `
-        按 <strong>${esc(m.name)}</strong> 每天 <strong>${turns} 轮</strong>（缓存命中 ${cache}%）估算：官方直连 API 月耗约 <strong style="color:var(--md-accent);font-size:18px;">${fmtPrice(monthlyUsd)}</strong>；按量直连（¥6 = $1）约 <strong>¥${(monthlyUsd * 6).toFixed(0)} / 月</strong>。
-      `;
-
+      // Tab 1: Plans
       const filteredPlans = data.subscriptions.filter((s) => s.priceUsd <= budgetMax);
       const paidPlans = filteredPlans.filter((s) => s.estApiValueUsd);
       const maxVal = Math.max(...paidPlans.map((p) => p.estApiValueUsd), 1);
@@ -827,9 +1006,108 @@
           `;
         })
         .join('');
+
+      // Tab 2: By Platform Matrix
+      const winFactor = activeWin === '5h' ? 1 / 48 : activeWin === 'week' ? 1 / 4.3 : 1;
+      const winLabel = activeWin === '5h' ? '单 5 小时窗口估算' : activeWin === 'week' ? '单周估算' : '月均估算';
+      const platPlans = data.subscriptions.filter((s) => activePlat === 'all' || s.platform === activePlat);
+      document.getElementById('subPlatformMatrix').innerHTML = `
+        <div class="dir-grid-3" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr));">
+          ${platPlans
+            .map((s) => {
+              const estWin = s.estApiValueUsd ? fmtPrice(s.estApiValueUsd * winFactor) : '按实际调用计费';
+              return `
+                <article class="soft-card" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                      <strong style="font-size:16px;">${esc(s.plan)}</strong>
+                      <span class="soft-chip">${esc(s.platform)}</span>
+                    </div>
+                    <div style="font-family:var(--mono);font-size:20px;font-weight:700;margin:6px 0;">${s.priceNote ? '按量无月租' : `${fmtPrice(s.priceUsd)} / 月`}</div>
+                    <div style="font-size:13px;color:var(--md-accent);font-weight:600;margin-bottom:8px;">${esc(winLabel)}等值：${esc(estWin)}</div>
+                    <p style="margin:0;font-size:13px;color:var(--md-muted);">${esc(s.mechanic)} · ${esc(s.fit)}</p>
+                  </div>
+                  <button class="md-btn sm" data-jump-subtab="calculator" type="button">带入用量计算器</button>
+                </article>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+
+      // Tab 3: By Model
+      const bm = evalModels.find((x) => x.id === byModelSel.value) || evalModels[0];
+      document.getElementById('subByModelHint').textContent = `当前参考：${bm.name} 官方 1M 综合单价 ${fmtPrice(bm.blendedUsd)}（输入 ${fmtPrice(bm.priceInUsd)} / 输出 ${fmtPrice(bm.priceOutUsd)}）`;
+      const relevant = data.subscriptions.filter((s) => {
+        if (s.platform === 'Gouzi API') return true;
+        if (bm.vendor === 'Anthropic') return s.platform === 'Anthropic';
+        if (bm.vendor === 'OpenAI') return s.platform === 'OpenAI';
+        return true;
+      });
+      document.getElementById('subByModelResult').innerHTML = `
+        <div class="table-scroll">
+          <table class="md-table">
+            <thead><tr><th>可用方案</th><th>月费</th><th>约合该模型 1M Token 吞吐量</th><th>每 $1 可得等值</th><th>说明</th></tr></thead>
+            <tbody>
+              ${relevant
+                .map((s) => {
+                  const estM = s.estApiValueUsd && bm.blendedUsd > 0 ? `${Math.round(s.estApiValueUsd / bm.blendedUsd)}M Tokens` : '无上限（按量）';
+                  const perDollar = s.estApiValueUsd ? `${fmtPrice(s.estApiValueUsd / s.priceUsd)} 等值` : '¥6 = $1 直充';
+                  return `<tr><td><strong>${esc(s.plan)}</strong> <span class="soft-chip">${esc(s.platform)}</span></td><td class="td-price">${s.priceNote ? '零月租' : fmtPrice(s.priceUsd)}</td><td style="font-family:var(--mono);font-weight:650;color:var(--md-accent);">${esc(estM)}</td><td class="td-price">${esc(perDollar)}</td><td style="color:var(--md-muted);">${esc(s.fit)}</td></tr>`;
+                })
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // Tab 4: Interactive Calculator + Coverage
+      const m = evalModels.find((x) => x.id === sel.value) || evalModels[0];
+      const turns = Number(turnsEl.value);
+      const cache = Number(cacheEl.value);
+      const remain = Number(remainEl.value);
+      document.getElementById('subTurnsVal').textContent = `${turns} 轮 / 天`;
+      document.getElementById('subCacheVal').textContent = `${cache}%`;
+      document.getElementById('subRemainVal').textContent = `${remain}%`;
+
+      const inM = (turns * 18000 * 26) / 1e6;
+      const outM = (turns * 2200 * 26) / 1e6;
+      const effIn = (1 - cache / 100) + (cache / 100) * 0.1;
+      const monthlyUsd = inM * effIn * m.priceInUsd + outM * m.priceOutUsd;
+
+      document.getElementById('subCalcResult').innerHTML = `
+        按 <strong>${esc(m.name)}</strong> 每天 <strong>${turns} 轮</strong>（缓存命中 ${cache}%）：直连官方 API 约 <strong style="color:var(--md-accent);font-size:18px;">${fmtPrice(monthlyUsd)} / 月</strong>；走 Gouzi API 按量透传约 <strong>¥${(monthlyUsd * 6).toFixed(0)} / 月</strong>。
+      `;
+
+      document.getElementById('subCoverageCards').innerHTML = data.subscriptions
+        .map((s) => {
+          if (!s.estApiValueUsd) {
+            return `<div style="padding:12px 14px;border-radius:14px;background:var(--md-card);display:flex;justify-content:space-between;align-items:center;"><div><strong>${esc(s.plan)}</strong><div style="font-size:12px;color:var(--md-muted);">无月费不限额 · 约 ¥${(monthlyUsd * 6).toFixed(0)} / 月</div></div><span class="soft-chip pareto">随时弹性</span></div>`;
+          }
+          const avail = s.estApiValueUsd * (remain / 100);
+          const pctUsed = Math.round((monthlyUsd / Math.max(avail, 1)) * 100);
+          const ok = pctUsed <= 100;
+          return `
+            <div style="padding:12px 14px;border-radius:14px;background:var(--md-card);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong>${esc(s.plan)} (${fmtPrice(s.priceUsd)})</strong>
+                <span class="soft-chip ${ok ? 'pareto' : ''}" style="${ok ? '' : 'background:var(--md-danger-bg);color:var(--md-danger);'}">${ok ? `够用 · 占 ${pctUsed}%` : `超额 ${pctUsed - 100}% · 建议升档`}</span>
+              </div>
+              <div style="height:6px;border-radius:3px;background:var(--md-card-strong);overflow:hidden;">
+                <div style="width:${Math.min(100, pctUsed)}%;height:100%;background:${ok ? 'var(--md-positive)' : 'var(--md-danger)'};border-radius:3px;"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
     };
 
     render();
+    document.querySelectorAll('[data-sub-tab]').forEach((b) => b.addEventListener('click', () => { activeTab = b.dataset.subTab; render(); }));
+    document.addEventListener('click', (e) => {
+      const jt = e.target.closest('[data-jump-subtab]');
+      if (jt) { activeTab = jt.dataset.jumpSubtab; render(); window.scrollTo({ top: 120, behavior: 'smooth' }); }
+    });
     document.querySelectorAll('[data-budget]').forEach((b) => {
       b.addEventListener('click', () => {
         document.querySelectorAll('[data-budget]').forEach((x) => x.classList.remove('is-active'));
@@ -838,9 +1116,27 @@
         render();
       });
     });
+    document.getElementById('subPlatPills').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sub-plat]');
+      if (!b) return;
+      document.querySelectorAll('[data-sub-plat]').forEach((x) => x.classList.remove('is-active'));
+      b.classList.add('is-active');
+      activePlat = b.dataset.subPlat;
+      render();
+    });
+    document.querySelectorAll('[data-sub-win]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-sub-win]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        activeWin = b.dataset.subWin;
+        render();
+      });
+    });
     sel.addEventListener('change', render);
+    byModelSel.addEventListener('change', render);
     turnsEl.addEventListener('input', render);
     cacheEl.addEventListener('input', render);
+    remainEl.addEventListener('input', render);
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
@@ -989,6 +1285,7 @@
 
   /* ==================== 7. STATUS PAGE (/status/) ==================== */
   function initStatus(data) {
+    bindCopyButtons();
     const renderStatuses = (source = 'GitHub Actions 定时快照') => {
       const list = S.store.statuses.length ? S.store.statuses : data.statuses;
       document.getElementById('stSourceMeta').textContent = `当前来源：${source} · 更新于 ${fmtTime(list[0]?.updatedAt || data.meta.syncedAt)}`;
@@ -1007,6 +1304,17 @@
           `;
         })
         .join('');
+
+      const chartHost = document.getElementById('stLatencyChart');
+      if (chartHost) chartHost.innerHTML = C.renderLatencyBars(list);
+
+      const incBox = document.getElementById('stIncidentsBox');
+      if (incBox) {
+        const active = list.flatMap((s) => (s.incidents || []).map((i) => ({ plat: s.name, ...i })));
+        incBox.innerHTML = active.length
+          ? active.map((a) => `<div><strong>${esc(a.plat)}</strong>：${esc(a.name)} (${esc(a.status)})</div>`).join('')
+          : '当前 4 大平台均无官方通报中的活跃故障事件（All Systems Operational）。';
+      }
     };
 
     const ob = data.openBenchmarks || {};

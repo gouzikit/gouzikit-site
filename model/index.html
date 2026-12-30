@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>模型深度评分卡 — GouziKit</title>
-  <meta name="description" content="查看单个 AI 模型的全榜排名、五维精密拨盘、实时输入输出定价、吞吐延迟与同价位竞品对比。" />
+  <meta name="description" content="查看单个 AI 模型的全榜排名、跨 5 维榜单名次、精密拨盘、子轴明细、同厂商系列对比与同价位竞品 PK。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/assets/design.css?v=6" />
+  <link rel="stylesheet" href="/assets/design.css?v=7" />
 </head>
 <body data-page="model">
   <div id="siteHeaderHost"></div>
@@ -14,7 +14,7 @@
   <main class="md-wrap">
     <section class="page-hero">
       <div class="breadcrumb">
-        <a href="/">首页</a><span>/</span><a href="/leaderboard/">完整榜单</a><span>/</span><span id="modelCrumbName">模型详情</span>
+        <a href="/">首页</a><span>/</span><a href="/leaderboard/">全量榜单</a><span>/</span><span id="modelCrumbName">模型详情</span>
       </div>
       <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
         <div>
@@ -29,7 +29,7 @@
     <div id="modelScorecards" class="scorecard-grid"></div>
     <div id="modelCrossBoards" class="scorecard-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:24px;"></div>
 
-    <div class="detail-2col">
+    <div class="detail-2col" style="margin-bottom:28px;">
       <div class="soft-card">
         <h2 style="margin:0 0 14px;font-size:18px;font-weight:650;">精密能力拨盘与五维拆解</h2>
         <div id="modelDialBox" style="margin-bottom:14px;"></div>
@@ -47,12 +47,33 @@
         </div>
       </div>
     </div>
+
+    <!-- Same-Vendor Sibling Models Matrix -->
+    <section id="modelVendorSiblingsWrap" class="md-section" style="padding-top:12px;">
+      <h2 id="modelVendorSiblingsTitle" style="margin:0 0 14px;font-size:18px;font-weight:650;">同厂商其他在售型号对比</h2>
+      <div class="table-scroll">
+        <table class="md-table">
+          <thead>
+            <tr>
+              <th>型号</th>
+              <th>综合分</th>
+              <th>上下文</th>
+              <th>1M 输入 / 输出</th>
+              <th>1M 综合单价</th>
+              <th>发布日期</th>
+              <th class="td-act">对比</th>
+            </tr>
+          </thead>
+          <tbody id="modelVendorSiblingsBody"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=6"></script>
-  <script src="/assets/charts.js?v=6"></script>
-  <script src="/assets/pages.js?v=6"></script>
+  <script src="/assets/shell.js?v=7"></script>
+  <script src="/assets/charts.js?v=7"></script>
+  <script src="/assets/pages.js?v=7"></script>
 </body>
 </html>

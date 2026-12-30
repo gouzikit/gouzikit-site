@@ -311,5 +311,66 @@
     `;
   }
 
-  window.GouziCharts = { AXES, renderPrecisionDial, renderRadar, renderPareto, renderTokenEfficiencyScatter, renderScoreRing };
+  function renderMultiRadar(models, size = 246) {
+    const palette = ['#345de3', '#1f2328', '#247557', '#d97757', '#7c3aed'];
+    const vbW = size + 104;
+    const vbH = size + 16;
+    const cx = vbW / 2;
+    const cy = vbH / 2 + 4;
+    const r = size * 0.34;
+    const rings = [0.4, 0.7, 1.0];
+
+    const poly = (sc) =>
+      AXES.map((ax, i) => {
+        const frac = Math.max(0.15, Math.min(1, ((sc[ax.key] || 60) - 50) / 50));
+        const [x, y] = polar(cx, cy, r * frac, (360 / AXES.length) * i);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+
+    const grid = rings
+      .map((f) => `<polygon points="${AXES.map((_, i) => polar(cx, cy, r * f, (360 / AXES.length) * i).map((n) => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--md-line)" stroke-width="1"/>`)
+      .join('');
+
+    const spokes = AXES.map((ax, i) => {
+      const deg = (360 / AXES.length) * i;
+      const [x, y] = polar(cx, cy, r, deg);
+      const [lx, ly] = polar(cx, cy, r + 16, deg);
+      const anchor = lx < cx - 8 ? 'end' : lx > cx + 8 ? 'start' : 'middle';
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--md-line)" stroke-width="1"/><text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="var(--md-muted)" font-size="11.5" font-weight="550">${esc(ax.label)}</text>`;
+    }).join('');
+
+    const polys = models
+      .filter((m) => m.evaluated)
+      .map((m, idx) => {
+        const c = palette[idx % palette.length];
+        return `<polygon points="${poly(m.scores)}" fill="${c}" fill-opacity="0.12" stroke="${c}" stroke-width="2" ${idx > 0 ? 'stroke-dasharray="5 3"' : ''}/>`;
+      })
+      .join('');
+
+    return `<svg viewBox="0 0 ${vbW} ${vbH}" width="100%" height="${size}" role="img" aria-label="多模型五维叠加雷达图">${grid}${spokes}${polys}</svg>`;
+  }
+
+  function renderLatencyBars(statuses) {
+    const items = statuses.map((s) => ({ name: s.name.split(' ')[0], ms: typeof s.latencyMs === 'number' ? s.latencyMs : null, ok: s.indicator === 'none' }));
+    const maxMs = Math.max(...items.map((x) => x.ms || 0), 400);
+    return items
+      .map((it) => {
+        const pct = it.ms !== null ? Math.max(8, Math.min(100, (it.ms / maxMs) * 100)) : 0;
+        const barColor = !it.ok ? 'var(--md-warning)' : (it.ms || 0) > 600 ? 'var(--md-warning)' : 'var(--md-accent)';
+        return `
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;font-variant-numeric:tabular-nums;">
+              <strong>${esc(it.name)}</strong>
+              <span style="font-family:var(--mono);color:var(--md-muted);">${it.ms !== null ? it.ms + ' ms' : '等待探测'}</span>
+            </div>
+            <div style="height:8px;border-radius:4px;background:var(--md-card-strong);overflow:hidden;">
+              <div style="width:${pct.toFixed(0)}%;height:100%;background:${barColor};border-radius:4px;"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  window.GouziCharts = { AXES, renderPrecisionDial, renderRadar, renderMultiRadar, renderPareto, renderTokenEfficiencyScatter, renderScoreRing, renderLatencyBars };
 })();

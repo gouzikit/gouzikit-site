@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>降智监测与官方实时状态 — GouziKit</title>
-  <meta name="description" content="通过 Cloudflare Edge 实时探测 Claude、OpenAI、Cursor、GitHub 官方状态，同步 SWE-bench 与 Aider 公开榜单并记录每日开发体感。" />
+  <meta name="description" content="Cloudflare Edge 实时探测 Claude、OpenAI、Cursor、GitHub 官方状态、活跃事件、响应延迟趋势、每日开发体感与 SWE-bench / Aider 公开基准同步。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/assets/design.css?v=6" />
+  <link rel="stylesheet" href="/assets/design.css?v=7" />
 </head>
 <body data-page="status">
   <div id="siteHeaderHost"></div>
@@ -17,31 +17,44 @@
       <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
         <div>
           <h1>官方状态与降智实时监测</h1>
-          <p id="stSourceMeta">直连 Claude / OpenAI / Cursor / GitHub 官方 Statuspage 实时探测在线健康度。</p>
+          <p id="stSourceMeta">直连 Claude / OpenAI / Cursor / GitHub 官方 Statuspage 实时探测在线健康度与接口响应耗时。</p>
         </div>
-        <button id="stProbeBtn" class="md-btn primary sm" type="button">立即实时探测</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="md-btn sm" href="/network-detector/">检查本机出口</a>
+          <button id="stProbeBtn" class="md-btn primary sm" type="button">立即实时探测</button>
+        </div>
       </div>
     </section>
 
     <div id="stCards" class="scorecard-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));"></div>
 
+    <!-- Latency & Live Probe History Chart + Active Incidents -->
     <div class="bento-2" style="margin-bottom:28px;">
+      <div class="soft-card white">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0 0 2px;font-size:17px;font-weight:650;">实时探测延迟与历史记录</h2>
+            <p style="margin:0;font-size:12.5px;color:var(--md-muted);">每次点击探测自动记录真实 Cloudflare Edge → 官方状态源耗时（保存在本机）</p>
+          </div>
+          <span class="soft-chip pareto">实时采集</span>
+        </div>
+        <div id="stLatencyChart"></div>
+      </div>
+
       <div class="soft-card">
-        <h2 style="margin:0 0 8px;font-size:18px;font-weight:650;">今日开发体感快投</h2>
-        <p style="margin:0 0 16px;font-size:13.5px;color:var(--md-muted);">记录你今天使用主力模型时的体感变化（仅存于本机浏览器，无需登录）。</p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <h2 style="margin:0 0 8px;font-size:17px;font-weight:650;">官方活跃事件与今日开发体感</h2>
+        <div id="stIncidentsBox" style="margin-bottom:16px;padding:12px 14px;border-radius:14px;background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);font-size:13px;color:var(--md-muted);">
+          正在检查官方活跃故障事件...
+        </div>
+        <div style="margin-bottom:10px;font-size:13px;color:var(--md-muted);">记录你今天使用主力模型时的真实体感（本机统计，无需登录）：</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
           <button class="md-btn sm" data-pulse="normal" type="button">稳定满血 · <span>0</span></button>
           <button class="md-btn sm" data-pulse="slow" type="button">明显变慢 · <span>0</span></button>
           <button class="md-btn sm" data-pulse="degraded" type="button">疑似降智 · <span>0</span></button>
         </div>
-      </div>
-
-      <div class="soft-card">
-        <h2 style="margin:0 0 8px;font-size:18px;font-weight:650;">开工前先查账号网络环境</h2>
-        <p style="margin:0 0 14px;font-size:13.5px;color:var(--md-muted);">遇到莫名限流、降级或人机验证，很多时候是出口 IP 污点或 DNS / IPv6 泄露导致。用开源工具一行自检：</p>
         <div class="copy-inline">
-          <code>npx skills add gouzikit/claude-defender</code>
-          <a class="md-btn primary sm" href="https://github.com/gouzikit/claude-defender" target="_blank" rel="noopener">查看仓库</a>
+          <code>curl -s https://gouzikit.com/api/live-status</code>
+          <button class="md-btn sm" data-copy="curl -s https://gouzikit.com/api/live-status" type="button">复制 API</button>
         </div>
       </div>
     </div>
@@ -60,8 +73,8 @@
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=6"></script>
-  <script src="/assets/charts.js?v=6"></script>
-  <script src="/assets/pages.js?v=6"></script>
+  <script src="/assets/shell.js?v=7"></script>
+  <script src="/assets/charts.js?v=7"></script>
+  <script src="/assets/pages.js?v=7"></script>
 </body>
 </html>

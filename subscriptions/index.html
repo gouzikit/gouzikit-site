@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>订阅套餐额度实测与用量计算 — GouziKit</title>
-  <meta name="description" content="测算 Claude Pro / Max、ChatGPT Plus / Pro 与按量 API 的真实月费等值倍率，结合提示词缓存命中率找到最省钱方案。" />
+  <meta name="description" content="4 大视图：选套餐预算筛选、按平台额度矩阵、按模型找最值套餐、交互式多方案用量与剩余额度计算器。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/assets/design.css?v=6" />
+  <link rel="stylesheet" href="/assets/design.css?v=7" />
 </head>
 <body data-page="subscriptions">
   <div id="siteHeaderHost"></div>
@@ -14,66 +14,132 @@
   <main class="md-wrap">
     <section class="page-hero">
       <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>额度实测</span></div>
-      <h1>订阅套餐真实额度与用量计算</h1>
-      <p>结合主力模型单价、日均重度编程轮次与提示词缓存命中率，直观对比月费订阅与按量 API 的真实账单差距。</p>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h1>订阅套餐真实额度与用量计算</h1>
+          <p>支持按套餐预算、按平台矩阵、按目标模型、以及自定义日均轮次与缓存命中率 4 种角度测算真实性价比。</p>
+        </div>
+        <div class="scope-switch" role="tablist" aria-label="额度视图切换">
+          <button class="scope-btn is-active" data-sub-tab="plans" type="button">选套餐</button>
+          <button class="scope-btn" data-sub-tab="platform" type="button">按平台</button>
+          <button class="scope-btn" data-sub-tab="by-model" type="button">按模型</button>
+          <button class="scope-btn" data-sub-tab="calculator" type="button">用量计算</button>
+        </div>
+      </div>
     </section>
 
-    <div class="bento-2" style="margin-bottom:32px;">
-      <div class="soft-card">
-        <h2 style="margin:0 0 16px;font-size:18px;font-weight:650;">个人月度用量测算</h2>
-        <div style="display:grid;gap:16px;">
-          <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
-            <span>主力模型</span>
-            <select id="subModelSel" class="md-select"></select>
-          </label>
-          <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
-            <span style="display:flex;justify-content:space-between;"><span>日均重度编程轮次（按 26 天/月）</span><strong id="subTurnsVal" style="color:var(--md-ink);font-family:var(--mono);">40 轮 / 天</strong></span>
-            <input id="subTurns" type="range" min="5" max="150" step="5" value="40" style="accent-color:var(--md-ink);" />
-          </label>
-          <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
-            <span style="display:flex;justify-content:space-between;"><span>提示词缓存命中率</span><strong id="subCacheVal" style="color:var(--md-ink);font-family:var(--mono);">70%</strong></span>
-            <input id="subCache" type="range" min="0" max="90" step="10" value="70" style="accent-color:var(--md-ink);" />
-          </label>
-          <div id="subCalcResult" style="padding:16px 18px;border-radius:16px;background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);font-size:14px;"></div>
+    <!-- Tab 1: 选套餐 -->
+    <div id="subTabPlans">
+      <div class="bento-2" style="margin-bottom:28px;">
+        <div class="soft-card white">
+          <h2 style="margin:0 0 14px;font-size:17px;font-weight:650;">各价位套餐 API 等值倍率对比</h2>
+          <div id="subBarsHost"></div>
+          <p style="margin:12px 0 0;font-size:12.5px;color:var(--md-faint);">按高频重度开发并合理利用 5 小时窗口重置测算；低频轻度使用建议切至「用量计算」对比按量直连。</p>
+        </div>
+        <div class="soft-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <h2 style="margin:0 0 8px;font-size:17px;font-weight:650;">怎么选才不花冤枉钱？</h2>
+            <ul style="margin:10px 0 0;padding-left:18px;font-size:13.5px;color:var(--md-muted);display:grid;gap:8px;">
+              <li><strong>每天 &lt; 15 轮或仅偶尔跑重构</strong>：直接按量 API（开启提示词缓存）比 $20 月费更省，零闲置浪费。</li>
+              <li><strong>全职日常 Coding（30–80 轮/天）</strong>：Claude Max 5x（$100）或 Pro（$20）配国产主力 API 分流最均衡。</li>
+              <li><strong>多终端并行重度 Opus / Codex</strong>：Claude Max 20x（$200）或 ChatGPT Pro（$200）的 API 等值倍率最高。</li>
+            </ul>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="md-btn primary sm" data-jump-subtab="calculator" type="button">打开用量计算器</button>
+            <a class="md-btn sm" href="/token-efficiency/">查看 Token 效率</a>
+          </div>
         </div>
       </div>
 
-      <div class="soft-card white">
-        <h2 style="margin:0 0 16px;font-size:18px;font-weight:650;">主流月费套餐 API 等值倍率</h2>
-        <div id="subBarsHost"></div>
-        <p style="margin:12px 0 0;font-size:12.5px;color:var(--md-faint);">注：按高频重度使用且充分利用 5 小时重置窗口估算；若每天只用几轮，按量直连更划算。</p>
+      <div class="board-sub-row">
+        <h2 style="margin:0;font-size:18px;font-weight:650;">全部订阅与按量方案</h2>
+        <div class="scope-switch" role="group" aria-label="按月费预算筛选">
+          <button class="scope-btn is-active" data-budget="all" type="button">不限预算</button>
+          <button class="scope-btn" data-budget="25" type="button">≤ $25</button>
+          <button class="scope-btn" data-budget="105" type="button">≤ $105</button>
+          <button class="scope-btn" data-budget="210" type="button">≤ $210</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="md-table">
+          <thead>
+            <tr>
+              <th>方案与平台</th>
+              <th>参考费用</th>
+              <th>等值倍率</th>
+              <th>额度机制</th>
+              <th>适用人群</th>
+            </tr>
+          </thead>
+          <tbody id="subTableBody"></tbody>
+        </table>
       </div>
     </div>
 
-    <div class="board-sub-row">
-      <h2 style="margin:0;font-size:19px;font-weight:650;">订阅与按量方案全表对比</h2>
-      <div class="scope-switch" role="group" aria-label="按月费预算筛选">
-        <button class="scope-btn is-active" data-budget="all" type="button">不限预算</button>
-        <button class="scope-btn" data-budget="25" type="button">≤ $25</button>
-        <button class="scope-btn" data-budget="105" type="button">≤ $105</button>
-        <button class="scope-btn" data-budget="210" type="button">≤ $210</button>
+    <!-- Tab 2: 按平台矩阵 -->
+    <div id="subTabPlatform" hidden>
+      <div class="lb-pill-bar">
+        <div id="subPlatPills" class="scope-switch"></div>
+        <div class="scope-switch" role="group" aria-label="额度窗口周期">
+          <button class="scope-btn" data-sub-win="5h" type="button">五小时窗口</button>
+          <button class="scope-btn" data-sub-win="week" type="button">每周窗口</button>
+          <button class="scope-btn is-active" data-sub-win="month" type="button">平均月度</button>
+        </div>
       </div>
+      <div id="subPlatformMatrix"></div>
     </div>
-    <div class="table-scroll">
-      <table class="md-table">
-        <thead>
-          <tr>
-            <th>方案与平台</th>
-            <th>参考费用</th>
-            <th>等值倍率</th>
-            <th>额度机制</th>
-            <th>适用人群</th>
-          </tr>
-        </thead>
-        <tbody id="subTableBody"></tbody>
-      </table>
+
+    <!-- Tab 3: 按模型找最值方案 -->
+    <div id="subTabByModel" hidden>
+      <div class="board-sub-row">
+        <label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;">
+          <span>选择目标模型：</span>
+          <select id="subByModelSel" class="md-select"></select>
+        </label>
+        <span id="subByModelHint" style="font-size:13px;color:var(--md-muted);"></span>
+      </div>
+      <div id="subByModelResult"></div>
+    </div>
+
+    <!-- Tab 4: 交互式用量计算器 -->
+    <div id="subTabCalculator" hidden>
+      <div class="bento-2">
+        <div class="soft-card">
+          <h2 style="margin:0 0 16px;font-size:18px;font-weight:650;">自定义用量与缓存参数</h2>
+          <div style="display:grid;gap:16px;">
+            <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
+              <span>主力模型</span>
+              <select id="subModelSel" class="md-select"></select>
+            </label>
+            <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
+              <span style="display:flex;justify-content:space-between;"><span>日均重度编程轮次（26 天/月）</span><strong id="subTurnsVal" style="color:var(--md-ink);font-family:var(--mono);">40 轮 / 天</strong></span>
+              <input id="subTurns" type="range" min="5" max="150" step="5" value="40" style="accent-color:var(--md-ink);" />
+            </label>
+            <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
+              <span style="display:flex;justify-content:space-between;"><span>提示词缓存命中率（透传缓存省费）</span><strong id="subCacheVal" style="color:var(--md-ink);font-family:var(--mono);">70%</strong></span>
+              <input id="subCache" type="range" min="0" max="90" step="10" value="70" style="accent-color:var(--md-ink);" />
+            </label>
+            <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
+              <span style="display:flex;justify-content:space-between;"><span>当前周期剩余额度估算</span><strong id="subRemainVal" style="color:var(--md-ink);font-family:var(--mono);">100%</strong></span>
+              <input id="subRemain" type="range" min="10" max="100" step="10" value="100" style="accent-color:var(--md-ink);" />
+            </label>
+            <div id="subCalcResult" style="padding:16px 18px;border-radius:16px;background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);font-size:14px;"></div>
+          </div>
+        </div>
+
+        <div class="soft-card white">
+          <h2 style="margin:0 0 14px;font-size:17px;font-weight:650;">各方案够不够用（实时覆盖率）</h2>
+          <div id="subCoverageCards" style="display:grid;gap:10px;"></div>
+        </div>
+      </div>
     </div>
   </main>
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=6"></script>
-  <script src="/assets/charts.js?v=6"></script>
-  <script src="/assets/pages.js?v=6"></script>
+  <script src="/assets/shell.js?v=7"></script>
+  <script src="/assets/charts.js?v=7"></script>
+  <script src="/assets/pages.js?v=7"></script>
 </body>
 </html>
