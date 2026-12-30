@@ -3,484 +3,211 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GouziKit — AI 模型实测榜单、实时状态与编程实战导航</title>
-  <meta name="description" content="GouziKit（gouzikit.com）：融合实时模型定价同步、多维能力拨盘与帕累托性价比分析、官方状态与订阅额度计算器、以及 AI 编程开源实战导航站。" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="styles.css" />
+  <title>GouziKit — 测清模型真实能力，盯住额度与日常降智</title>
+  <meta name="description" content="GouziKit（gouzikit.com）：独立 AI 模型多维实测榜单、实时定价与帕累托性价比分析、官方状态与订阅额度实测，以及 AI 编程实战导航。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/design.css" />
 </head>
-<body>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#top">
-        <img src="favicon.svg" alt="" width="26" height="26" aria-hidden="true" />
-        <span class="brand-name">GouziKit</span>
-        <span class="brand-host">gouzikit.com</span>
-      </a>
+<body data-page="home">
+  <div id="siteHeaderHost"></div>
 
-      <nav class="nav-links" aria-label="主导航">
-        <a href="#leaderboard">实测榜单</a>
-        <a href="#pareto">表现与消耗</a>
-        <a href="#compare">双模型对比</a>
-        <a href="#telemetry">状态与额度</a>
-        <a href="#portal">AI 编程导航</a>
-      </nav>
+  <main class="md-wrap">
+    <!-- Inline Live Telemetry Strip (No Box) -->
+    <div id="homeTicker" class="ticker-line" aria-live="polite">
+      <span class="ticker-seg"><span class="live-dot"></span><span>正在读取实时遥测状态</span></span>
+    </div>
 
-      <div class="header-actions">
-        <div class="currency-switch" role="group" aria-label="计价货币切换">
-          <button class="curr-btn is-active" data-currency="USD" type="button">USD $</button>
-          <button class="curr-btn" data-currency="CNY" type="button">CNY ¥</button>
+    <!-- Split Hero + Unboxed Precision Tachometer Dial (ModelDial Signature) -->
+    <section class="home-hero">
+      <div class="hero-copy">
+        <h1>测清模型真实能力<br />盯住额度与日常降智</h1>
+        <p>
+          实时同步在售旗舰定价与上下文，结合多维编码基准、订阅额度测算与官方状态探测，帮你选对趁手模型与档位，开工前先看今天稳不稳。
+        </p>
+
+        <div class="hero-action-row">
+          <a class="md-btn primary" href="/leaderboard/">
+            <span>查看完整榜单</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="text-link" href="/subscriptions/">额度实测 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          <a class="text-link" href="/detector/">模型检测 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          <a class="text-link" href="/nav/">编程导航 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
         </div>
 
-        <button id="themeToggle" class="stretch-toggle" type="button" role="switch" aria-checked="false" aria-label="切换深浅色主题">
-          <span class="toggle-track" aria-hidden="true">
-            <span class="toggle-thumb">
-              <svg class="icon-sun" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-              <svg class="icon-moon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            </span>
-          </span>
-        </button>
+        <div class="hero-coverage">
+          <div class="cov-stat">
+            <b id="kpiVendors">9</b>
+            <span>家厂商</span>
+          </div>
+          <div class="cov-stat">
+            <b id="kpiModels">19</b>
+            <span>个追踪旗舰</span>
+          </div>
+          <div class="cov-stat">
+            <b id="kpiPool">491</b>
+            <span>在售模型池</span>
+          </div>
+        </div>
+      </div>
 
-        <a class="keycap-btn keycap-primary" href="https://gouziapi.com" target="_blank" rel="noopener">
-          <span>Gouzi API</span>
-          <svg class="icon-nudge" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+      <aside class="home-dial-stage" aria-label="编程能力拨盘 Top 5">
+        <div class="dial-top">
+          <span class="dial-caption">编程能力拨盘 · Top 5</span>
+          <button id="dialToggleBtn" class="dial-toggle-pill" type="button">拆开看雷达</button>
+        </div>
+        <div id="homeDialSvg" class="dial-svg-box"></div>
+        <div id="homePodium" class="podium-strip" role="tablist" aria-label="Top 5 旗舰切换"></div>
+      </aside>
+    </section>
+
+    <!-- Hairline-Ruled Recent New Models Bar -->
+    <div class="drops-bar">
+      <span class="drops-lead">新模型同步</span>
+      <div id="homeDrops" class="drops-items"></div>
+      <a class="text-link sm" href="/leaderboard/">全部入榜 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+    </div>
+
+    <!-- Editorial 6-Board Leaderboard (Top 10 Preview -> Links to /leaderboard/ and /model/?id=...) -->
+    <section aria-label="首页精选榜单">
+      <div class="board-header-row">
+        <div class="board-typo-tabs" role="tablist" aria-label="切换评测榜单">
+          <button class="board-tab-btn is-active" data-home-board="overall" type="button">编程能力榜</button>
+          <button class="board-tab-btn" data-home-board="coding" type="button">工程编码榜</button>
+          <button class="board-tab-btn" data-home-board="agent" type="button">自主执行榜</button>
+          <button class="board-tab-btn" data-home-board="reasoning" type="button">深度推理榜</button>
+          <button class="board-tab-btn" data-home-board="webdev" type="button">前端视觉榜</button>
+          <button class="board-tab-btn" data-home-board="antiHallucination" type="button">抗幻觉榜</button>
+        </div>
+        <div style="display:flex;gap:16px;padding-bottom:10px;">
+          <a class="text-link sm" href="/leaderboard/?view=bars">梯队图 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          <a class="text-link sm" href="/leaderboard/" style="color:var(--md-ink);font-weight:600;">完整榜单 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+        </div>
+      </div>
+
+      <div class="board-sub-row">
+        <p id="homeBoardDesc" class="board-desc">综合多文件工程、自主交付、推理深度与真实单价，衡量日常主力编程表现。</p>
+        <div class="scope-switch" role="group" aria-label="模型范围筛选">
+          <button class="scope-btn is-active" data-home-scope="all" type="button">综合 Top 10</button>
+          <button class="scope-btn" data-home-scope="best-vendor" type="button">每厂最佳</button>
+          <button class="scope-btn" data-home-scope="open" type="button">开源</button>
+          <button class="scope-btn" data-home-scope="cn" type="button">国产</button>
+          <button class="scope-btn" data-home-scope="global" type="button">海外</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="md-table">
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>模型</th>
+              <th>综合 ↓</th>
+              <th>工程编码</th>
+              <th>自主交付</th>
+              <th>深度推理</th>
+              <th>前端视觉</th>
+              <th>抗幻觉</th>
+              <th>1M 单价</th>
+              <th class="td-act">对比</th>
+            </tr>
+          </thead>
+          <tbody id="homeTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-footer-bar">
+        <span><span style="color:var(--md-accent);font-weight:700;">•</span> 蓝色标注各维度第一名；点击任意模型行查看独立评分卡</span>
+        <a class="text-link sm" href="/leaderboard/" style="color:var(--md-ink);font-weight:600;">查看全部 19 个模型与完整明细 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      </div>
+    </section>
+
+    <!-- Popular Flagship Comparisons (Links to /compare/) -->
+    <section class="md-section">
+      <div class="sec-head">
+        <div>
+          <h2>热门旗舰与档位对比</h2>
+          <p>直接看各维度分差与 1M 综合单价倍数，决定主力任务该用哪一档。</p>
+        </div>
+        <a class="text-link sm" href="/compare/">自由选择模型对比 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      </div>
+      <div class="home-cmp-grid">
+        <div id="homeCompareHero" class="soft-card"></div>
+        <div id="homeComparePresets" class="preset-list"></div>
+      </div>
+    </section>
+
+    <!-- Telemetry, Tools & Coding Navigation Bento (Links to /status/, /subscriptions/, /detector/, /nav/) -->
+    <section class="md-section">
+      <div class="sec-head">
+        <div>
+          <h2>实测工具与 AI 编程导航</h2>
+          <p>每个工具均为独立专页，按需进入查看实时探测、套餐测算或开源资源目录。</p>
+        </div>
+      </div>
+      <div class="bento-2">
+        <a class="soft-card" href="/status/" style="display:flex;flex-direction:column;justify-content:space-between;gap:18px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--md-positive);font-weight:600;margin-bottom:10px;">
+              <span class="live-dot"></span><span>官方状态实时探测</span>
+            </div>
+            <h3 style="margin:0 0 8px;font-size:21px;font-weight:650;">降智与服务可用性监测</h3>
+            <p style="margin:0;font-size:14.5px;color:var(--md-muted);">直连 Claude、OpenAI、Cursor、GitHub 官方状态接口，附 SWE-bench Verified 与 Aider Polyglot 公开基准快照及日常体感记录。</p>
+          </div>
+          <span class="text-link sm" style="color:var(--md-ink);font-weight:600;">进入降智与状态专页 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </a>
-      </div>
-    </div>
-  </header>
 
-  <div class="telemetry-ticker" aria-live="polite">
-    <div class="wrap ticker-inner">
-      <div id="tickerStatus" class="ticker-group">
-        <span class="ticker-item">正在连接实时数据源</span>
-      </div>
-      <div class="ticker-right">
-        <span id="syncStamp" class="ticker-stamp">自动同步周期：每 2 小时</span>
-        <button id="refreshLiveBtn" class="ticker-refresh" type="button">刷新状态</button>
-      </div>
-    </div>
-  </div>
-
-  <main id="top">
-    <!-- Hero + Interactive 5-Axis Dial Gauge (ModelDial inspired) -->
-    <section class="hero-band">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <h1>测清模型真实能力，盯住额度与日常降智</h1>
-          <p class="hero-lead">
-            每 2 小时自动同步 OpenRouter 在售模型定价、上下文、公开编码基准与主流官方服务状态，叠加多维能力拨盘、帕累托性价比分析与 AI 编程实战导航。
-          </p>
-
-          <div class="hero-actions">
-            <a class="keycap-btn keycap-primary" href="#leaderboard">
-              <span>查看完整榜单</span>
-              <svg class="icon-nudge" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-            </a>
-            <a class="keycap-btn" href="#compare">双模型 PK</a>
-            <a class="keycap-btn" href="#telemetry">额度计算器</a>
-            <a class="keycap-btn" href="#portal">AI 编程导航</a>
-          </div>
-
-          <dl class="hero-kpis" id="heroKpis">
+        <div class="bento-stack">
+          <a class="bento-link-card" href="/subscriptions/">
             <div>
-              <dt>覆盖厂商</dt>
-              <dd id="kpiVendors">9 家</dd>
+              <h3>订阅套餐额度与用量计算器</h3>
+              <p>对比 Claude Pro / Max、ChatGPT Plus / Pro 与按量直连的真实月耗与等值倍率</p>
             </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="bento-link-card" href="/detector/">
             <div>
-              <dt>跟踪旗舰</dt>
-              <dd id="kpiModels">19 个</dd>
+              <h3>模型延迟与真实性检测</h3>
+              <p>纯浏览器本地直连测首字延迟、返回模型标识，附免 Key 手动盲测指纹与环境自检</p>
             </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="bento-link-card" href="/nav/">
             <div>
-              <dt>同步模型池</dt>
-              <dd id="kpiPool">491 个</dd>
+              <h3>AI 编程实战导航与开源工具箱</h3>
+              <p>分类整理四步编程路线、Claude Defender、回环 Loop、主流客户端与 MCP 生态</p>
             </div>
-            <div>
-              <dt>帕累托前沿</dt>
-              <dd id="kpiPareto">8 个</dd>
-            </div>
-          </dl>
-        </div>
-
-        <aside class="dial-stage" aria-label="编程能力拨盘 Top 5">
-          <div class="dial-head">
-            <div class="dial-title-wrap">
-              <h2>编程能力拨盘</h2>
-              <span class="dial-sub" id="dialSubtitle">Top 5 旗舰实时读数</span>
-            </div>
-            <div class="dial-mode-btns" role="group" aria-label="拨盘视图切换">
-              <button class="mini-pill is-active" data-dial-mode="gauge" type="button">能力拨盘</button>
-              <button class="mini-pill" data-dial-mode="radar" type="button">五维雷达</button>
-            </div>
-          </div>
-
-          <div id="heroDialCanvas" class="dial-canvas"></div>
-
-          <div id="dialTabs" class="dial-tabs" role="tablist" aria-label="Top 5 模型切换"></div>
-        </aside>
-      </div>
-
-      <!-- Recent New Model Drops Strip -->
-      <div class="wrap">
-        <div class="drops-strip">
-          <span class="drops-label">近期上新</span>
-          <div id="recentDropsList" class="drops-list"></div>
-          <a class="drops-more" href="#leaderboard">全部模型</a>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- Multi-Board High-Density Leaderboard (ModelDial + Artificial Analysis + OpenCompass) -->
-    <section id="leaderboard" class="band">
-      <div class="wrap">
-        <div class="band-head">
-          <div>
-            <h2>多维模型实测榜单</h2>
-            <p>支持按场景切榜、点击表头排序、展开明细列与点击任意模型打开右侧全维度评分卡。</p>
-          </div>
-          <div class="view-mode-group" role="tablist" aria-label="榜单展示模式">
-            <button class="view-btn is-active" data-lb-view="table" role="tab" aria-selected="true" type="button">数据表</button>
-            <button class="view-btn" data-lb-view="bars" role="tab" aria-selected="false" type="button">柱状梯队图</button>
-          </div>
+    <!-- Performance vs Cost Pareto Frontier -->
+    <section class="md-section">
+      <div class="sec-head">
+        <div>
+          <h2>表现与消耗</h2>
+          <p>对数刻度对照 1M Token 综合单价与模型得分，点击图中节点查看性价比帕累托前沿。</p>
         </div>
-
-        <div class="board-tabs-wrap">
-          <div id="boardRail" class="segmented-rail" role="tablist" aria-label="评测维度榜单">
-            <span id="boardIndicator" class="segmented-indicator" aria-hidden="true"></span>
-            <button class="seg-btn is-active" data-board="overall" role="tab" aria-selected="true" type="button">综合总榜</button>
-            <button class="seg-btn" data-board="coding" role="tab" aria-selected="false" type="button">工程编码</button>
-            <button class="seg-btn" data-board="agent" role="tab" aria-selected="false" type="button">Agent 自主</button>
-            <button class="seg-btn" data-board="reasoning" role="tab" aria-selected="false" type="button">深度推理</button>
-            <button class="seg-btn" data-board="webdev" role="tab" aria-selected="false" type="button">前端视觉</button>
-            <button class="seg-btn" data-board="antiHallucination" role="tab" aria-selected="false" type="button">抗幻觉复查</button>
-          </div>
-        </div>
-
-        <div class="filter-bar">
-          <div class="filter-pills" role="group" aria-label="模型筛选">
-            <button class="pill-btn is-active" data-scope="all" type="button">全部 <span class="pill-n" data-scount="all">19</span></button>
-            <button class="pill-btn" data-scope="best-vendor" type="button">每厂最佳</button>
-            <button class="pill-btn" data-scope="global" type="button">海外旗舰</button>
-            <button class="pill-btn" data-scope="cn" type="button">国产旗舰</button>
-            <button class="pill-btn" data-scope="open" type="button">开源权重</button>
-            <button class="pill-btn" data-scope="pareto" type="button">帕累托前沿</button>
-          </div>
-
-          <div class="filter-right">
-            <button id="expandColsBtn" class="pill-btn" type="button" aria-pressed="false">展开明细列</button>
-            <label class="search-field">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="searchInput" type="search" placeholder="搜模型、厂商或场景" aria-label="搜索模型" />
-              <kbd class="kbd-hint" aria-hidden="true">/</kbd>
-            </label>
-          </div>
-        </div>
-
-        <div id="tableViewContainer" class="table-frame">
-          <table class="bench-table" id="benchTable">
-            <thead>
-              <tr>
-                <th scope="col" class="col-rank">排名</th>
-                <th scope="col">模型与厂商</th>
-                <th scope="col" class="sortable" data-sort="overall">综合</th>
-                <th scope="col" class="sortable" data-sort="coding">工程编码</th>
-                <th scope="col" class="sortable" data-sort="agent">Agent 自主</th>
-                <th scope="col" class="sortable" data-sort="reasoning">深度推理</th>
-                <th scope="col" class="sortable" data-sort="webdev">前端视觉</th>
-                <th scope="col" class="sortable" data-sort="antiHallucination">抗幻觉</th>
-                <th scope="col" class="sortable" data-sort="blendedUsd">综合单价 (1M)</th>
-                <th scope="col" class="extra-col sortable" data-sort="speedTokSec">吞吐 tok/s</th>
-                <th scope="col" class="extra-col sortable" data-sort="ttftSec">首字延迟</th>
-                <th scope="col" class="extra-col">上下文 / 发布</th>
-                <th scope="col" class="col-action">对比</th>
-              </tr>
-            </thead>
-            <tbody id="leaderboardBody"></tbody>
-          </table>
-        </div>
-
-        <div id="barsViewContainer" class="bars-stage" hidden></div>
-
-        <div class="table-foot">
-          <span id="tableSummary">当前显示 19 个模型，点击任意行可查看完整评分卡与外部公开基准链接。</span>
-          <span id="fxNote">价格按 OpenRouter 实时同步，综合单价采用 3:1 输入输出加权（当前汇率 1 USD = 7.20 CNY）。</span>
+        <div class="scope-switch" role="group" aria-label="帕累托范围">
+          <button class="scope-btn is-active" data-pareto-scope="all" type="button">全部</button>
+          <button class="scope-btn" data-pareto-scope="cn" type="button">国产</button>
+          <button class="scope-btn" data-pareto-scope="global" type="button">海外</button>
+          <button class="scope-btn" data-pareto-scope="open" type="button">开源</button>
         </div>
       </div>
-    </section>
-
-    <!-- Pareto Frontier Scatter Plot (ModelDial + Artificial Analysis) -->
-    <section id="pareto" class="band band-tint">
-      <div class="wrap">
-        <div class="band-head">
-          <div>
-            <h2>表现与消耗：性价比帕累托前沿</h2>
-            <p>对数刻度横轴展示 1M Token 综合单价，纵轴展示所选维度得分；左上绿区为高分低耗甜点象限。</p>
-          </div>
-          <div class="pareto-controls">
-            <div class="filter-pills" role="group" aria-label="散点图区域筛选">
-              <button class="pill-btn is-active" data-pareto-region="all" type="button">全部</button>
-              <button class="pill-btn" data-pareto-region="global" type="button">海外</button>
-              <button class="pill-btn" data-pareto-region="cn" type="button">国产</button>
-              <button class="pill-btn" data-pareto-region="open" type="button">开源</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="pareto-layout">
-          <aside class="pareto-inspector" id="paretoInspector"></aside>
-          <div class="pareto-chart-wrap">
-            <div id="paretoLegend" class="pareto-legend"></div>
-            <div id="paretoSvgHost" class="pareto-svg-host"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Flagship Head-to-Head Comparator + 5-Axis Overlay Radar -->
-    <section id="compare" class="band">
-      <div class="wrap">
-        <div class="band-head">
-          <div>
-            <h2>双模型同场 PK 与五维能力雷达</h2>
-            <p>并排对照能力分差、五维叠加雷达与单价倍数，也可一键切换下方热门对比组合。</p>
-          </div>
-          <div class="compare-selectors">
-            <select id="compareSelectA" class="select-input" aria-label="选择对比模型 A"></select>
-            <span class="vs-badge">VS</span>
-            <select id="compareSelectB" class="select-input" aria-label="选择对比模型 B"></select>
-          </div>
-        </div>
-
-        <div class="compare-arena">
-          <div id="compareMainPanel" class="compare-main"></div>
-          <aside class="compare-presets">
-            <h3 class="side-title">热门对比组合</h3>
-            <div id="comparePresetList" class="preset-stack"></div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- Live Official Status, Downgrade Pulse & Subscription Quota Calculator (ModelDial /status & /subscriptions) -->
-    <section id="telemetry" class="band band-tint">
-      <div class="wrap">
-        <div class="band-head">
-          <div>
-            <h2>官方状态实时监测与订阅额度计算器</h2>
-            <p>直连官方 Statuspage 接口监测在线健康度，配合公开编码榜单与月度套餐等值测算帮你控成本。</p>
-          </div>
-        </div>
-
-        <div class="telemetry-grid">
-          <div class="telemetry-panel">
-            <div class="panel-header">
-              <div>
-                <h3>主流平台实时健康度</h3>
-                <p id="statusMeta">通过 Cloudflare Pages Function 直连官方状态源</p>
-              </div>
-              <button id="refreshStatusCardBtn" class="keycap-btn" type="button">立即探测</button>
-            </div>
-
-            <div id="statusGrid" class="status-list"></div>
-
-            <div class="pulse-box">
-              <div class="pulse-top">
-                <strong>今日开发体感快投（本机记录）</strong>
-                <span id="pulseNote">选择你当前使用主力模型时的体感</span>
-              </div>
-              <div class="pulse-actions">
-                <button class="pulse-btn" data-pulse="normal" type="button">稳定满血 <span data-pcount="normal">0</span></button>
-                <button class="pulse-btn" data-pulse="slow" type="button">明显变慢 <span data-pcount="slow">0</span></button>
-                <button class="pulse-btn" data-pulse="degraded" type="button">疑似降智 <span data-pcount="degraded">0</span></button>
-              </div>
-            </div>
-
-            <div class="open-bench-box">
-              <div class="open-bench-head">
-                <strong>公开开源榜单同步快照</strong>
-                <span>SWE-bench Verified / Aider Polyglot</span>
-              </div>
-              <div id="openBenchLists" class="open-bench-grid"></div>
-            </div>
-          </div>
-
-          <div class="telemetry-panel">
-            <div class="panel-header">
-              <div>
-                <h3>订阅套餐等值与用量计算器</h3>
-                <p>拖动滑块估算你的真实 API 月耗，判断该买月费套餐还是按量直连</p>
-              </div>
-            </div>
-
-            <div class="calc-controls">
-              <label class="calc-field">
-                <span>主力使用模型</span>
-                <select id="calcModelSelect" class="select-input"></select>
-              </label>
-
-              <label class="calc-field">
-                <span class="calc-row">
-                  <span>日均重度编程轮次</span>
-                  <strong id="calcTurnsVal">40 轮 / 天</strong>
-                </span>
-                <input id="calcTurnsSlider" type="range" min="5" max="150" step="5" value="40" />
-              </label>
-
-              <label class="calc-field">
-                <span class="calc-row">
-                  <span>提示词缓存命中率（透传缓存省费）</span>
-                  <strong id="calcCacheVal">70%</strong>
-                </span>
-                <input id="calcCacheSlider" type="range" min="0" max="90" step="10" value="70" />
-              </label>
-            </div>
-
-            <div id="calcSummary" class="calc-summary"></div>
-            <div id="subscriptionList" class="sub-plan-list"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CodeFather-Style AI Coding Portal (2-Column: Multi-Tab Resource Showcase + Right Quick-Entry & Live Hot Stars) -->
-    <section id="portal" class="band">
-      <div class="wrap">
-        <div class="band-head">
-          <div>
-            <h2>AI 编程实战导航与开源工具箱</h2>
-            <p>借鉴编程导航的分类检索体验，汇总开源防封隔离工具、学习路线、客户端、MCP 与实测资源。</p>
-          </div>
-        </div>
-
-        <div class="portal-layout">
-          <div class="portal-main">
-            <div class="portal-card">
-              <div class="portal-tabs" role="tablist" aria-label="AI 编程导航分类">
-                <button class="ptab-btn is-active" data-ptab="tools" role="tab" aria-selected="true" type="button">开源实战工具</button>
-                <button class="ptab-btn" data-ptab="roadmap" role="tab" aria-selected="false" type="button">四步学习路线</button>
-                <button class="ptab-btn" data-ptab="clients" role="tab" aria-selected="false" type="button">主流客户端</button>
-                <button class="ptab-btn" data-ptab="mcp" role="tab" aria-selected="false" type="button">MCP 与技能</button>
-                <button class="ptab-btn" data-ptab="benchmarks" role="tab" aria-selected="false" type="button">评测与数据源</button>
-              </div>
-              <div id="portalTabBody" class="portal-body"></div>
-            </div>
-          </div>
-
-          <aside class="portal-sidebar">
-            <div class="side-card">
-              <h3 class="side-title">常用直达</h3>
-              <div class="quick-grid">
-                <a class="quick-item" href="#leaderboard">
-                  <span class="quick-icon qi-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
-                  <span>查榜单</span>
-                </a>
-                <a class="quick-item" href="#pareto">
-                  <span class="quick-icon qi-green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="14" r="2"/><circle cx="15" cy="9" r="2"/><circle cx="19" cy="6" r="2"/><path d="M3 3v18h18"/></svg></span>
-                  <span>看性价比</span>
-                </a>
-                <a class="quick-item" href="#compare">
-                  <span class="quick-icon qi-indigo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 21H3v-5"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg></span>
-                  <span>模型 PK</span>
-                </a>
-                <a class="quick-item" href="#telemetry">
-                  <span class="quick-icon qi-amber"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
-                  <span>盯状态</span>
-                </a>
-                <a class="quick-item" href="https://github.com/gouzikit/claude-defender" target="_blank" rel="noopener">
-                  <span class="quick-icon qi-rose"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg></span>
-                  <span>防封隔离</span>
-                </a>
-                <a class="quick-item" href="https://github.com/gouzikit/loop" target="_blank" rel="noopener">
-                  <span class="quick-icon qi-teal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="14" x="3" y="4" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></span>
-                  <span>回环 Loop</span>
-                </a>
-                <a class="quick-item" href="https://gouziapi.com" target="_blank" rel="noopener">
-                  <span class="quick-icon qi-blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
-                  <span>直连中转</span>
-                </a>
-                <a class="quick-item" href="https://afdian.com/a/gouzikit" target="_blank" rel="noopener">
-                  <span class="quick-icon qi-amber"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span>
-                  <span>爱发电</span>
-                </a>
-              </div>
-            </div>
-
-            <div class="side-card">
-              <div class="side-head-row">
-                <h3 class="side-title">GitHub AI 编程热榜</h3>
-                <span class="side-tag">实时同步</span>
-              </div>
-              <ol id="hotReposList" class="hot-rank-list"></ol>
-            </div>
-
-            <div class="side-card gateway-side">
-              <h3 class="side-title">实测同款硅谷直连网关</h3>
-              <p>Gouzi API 原生透传 Anthropic / OpenAI / Gemini 协议与提示词缓存，双上游热备，开业汇率 ¥6.0 = $1.00，¥6 起充无月费。</p>
-              <div class="side-btn-row">
-                <a class="keycap-btn keycap-primary" href="https://gouziapi.com" target="_blank" rel="noopener">前往 gouziapi.com</a>
-                <a class="keycap-btn" href="https://afdian.com/a/gouzikit" target="_blank" rel="noopener">支持维护</a>
-              </div>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- Data Provenance & Transparency Band -->
-    <section id="methodology" class="band band-tint">
-      <div class="wrap">
-        <div class="band-head">
-          <div>
-            <h2>数据来源、动态同步机制与透明披露</h2>
-            <p>所有实时定价、官方状态与公开基准均标明来源与更新时间，拒绝黑盒改分。</p>
-          </div>
-        </div>
-        <div class="rules-grid">
-          <article class="rule-col">
-            <h3>自动动态同步链路</h3>
-            <p>GitHub Actions 每 2 小时自动拉取 OpenRouter 在售模型定价与上下文、SWE-bench / Aider 公开编码结果与 GitHub 仓库星标；官方服务状态由 Cloudflare Pages Function 实时探测。</p>
-          </article>
-          <article class="rule-col">
-            <h3>综合得分与自测标识</h3>
-            <p>当前榜单融合公开多维评测基线与实时成本参数，便于直观选型；后续每完成一轮 GouziKit 录屏真机盲测，将在对应模型旁标注第一方自测记录与过程留档。</p>
-          </article>
-          <article class="rule-col">
-            <h3>中立性与利益披露</h3>
-            <p>作者同时维护开源工具 Claude Defender、回环 Loop 与自营网关 Gouzi API，相关推荐均已明确标注，绝不因商业合作修改任何模型评分或排序。</p>
-          </article>
-        </div>
+      <div class="pareto-grid">
+        <aside id="homeParetoInspector" class="soft-card" style="display:flex;flex-direction:column;justify-content:space-between;"></aside>
+        <div id="homeParetoSvg" class="soft-card white" style="padding:18px 20px;"></div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div class="footer-brand">
-        <strong>GouziKit</strong>
-        <span>独立 AI 模型实测与开源工程导航站</span>
-      </div>
-      <div class="footer-links">
-        <a href="https://github.com/gouzikit/gouzikit-site" target="_blank" rel="noopener">本站源码</a>
-        <a href="https://github.com/gouzikit/claude-defender" target="_blank" rel="noopener">Claude Defender</a>
-        <a href="https://github.com/gouzikit/loop" target="_blank" rel="noopener">回环 Loop</a>
-        <a href="https://gouziapi.com" target="_blank" rel="noopener">Gouzi API</a>
-        <a href="https://afdian.com/a/gouzikit" target="_blank" rel="noopener">爱发电</a>
-      </div>
-    </div>
-  </footer>
+  <div id="siteFooterHost"></div>
 
-  <!-- Slide-Over Model Detail Drawer (Artificial Analysis + OpenCompass inspired) -->
-  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
-  <aside id="modelDrawer" class="model-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerModelName" hidden>
-    <div class="drawer-header">
-      <div>
-        <h2 id="drawerModelName">模型详情</h2>
-        <p id="drawerModelMeta" class="drawer-meta"></p>
-      </div>
-      <button id="closeDrawerBtn" class="keycap-btn" type="button" aria-label="关闭详情面板">关闭</button>
-    </div>
-    <div id="drawerContent" class="drawer-body"></div>
-  </aside>
-
-  <script src="charts.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="/assets/shell.js"></script>
+  <script src="/assets/charts.js"></script>
+  <script src="/assets/pages.js"></script>
 </body>
 </html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>降智监测与官方实时状态 — GouziKit</title>
+  <meta name="description" content="通过 Cloudflare Edge 实时探测 Claude、OpenAI、Cursor、GitHub 官方状态，同步 SWE-bench 与 Aider 公开榜单并记录每日开发体感。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/design.css" />
+</head>
+<body data-page="status">
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>降智与状态监测</span></div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h1>官方状态与降智实时监测</h1>
+          <p id="stSourceMeta">直连 Claude / OpenAI / Cursor / GitHub 官方 Statuspage 实时探测在线健康度。</p>
+        </div>
+        <button id="stProbeBtn" class="md-btn primary sm" type="button">立即实时探测</button>
+      </div>
+    </section>
+
+    <div id="stCards" class="scorecard-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));"></div>
+
+    <div class="bento-2" style="margin-bottom:28px;">
+      <div class="soft-card">
+        <h2 style="margin:0 0 8px;font-size:18px;font-weight:650;">今日开发体感快投</h2>
+        <p style="margin:0 0 16px;font-size:13.5px;color:var(--md-muted);">记录你今天使用主力模型时的体感变化（仅存于本机浏览器，无需登录）。</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button class="md-btn sm" data-pulse="normal" type="button">稳定满血 · <span>0</span></button>
+          <button class="md-btn sm" data-pulse="slow" type="button">明显变慢 · <span>0</span></button>
+          <button class="md-btn sm" data-pulse="degraded" type="button">疑似降智 · <span>0</span></button>
+        </div>
+      </div>
+
+      <div class="soft-card">
+        <h2 style="margin:0 0 8px;font-size:18px;font-weight:650;">开工前先查账号网络环境</h2>
+        <p style="margin:0 0 14px;font-size:13.5px;color:var(--md-muted);">遇到莫名限流、降级或人机验证，很多时候是出口 IP 污点或 DNS / IPv6 泄露导致。用开源工具一行自检：</p>
+        <div class="copy-inline">
+          <code>npx skills add gouzikit/claude-defender</code>
+          <a class="md-btn primary sm" href="https://github.com/gouzikit/claude-defender" target="_blank" rel="noopener">查看仓库</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="bento-2">
+      <div class="soft-card white">
+        <h2 style="margin:0 0 12px;font-size:17px;font-weight:650;">SWE-bench Verified 公开榜单同步</h2>
+        <ul id="stSweList" style="list-style:none;margin:0;padding:0;"></ul>
+      </div>
+      <div class="soft-card white">
+        <h2 style="margin:0 0 12px;font-size:17px;font-weight:650;">Aider Polyglot 公开编码榜同步</h2>
+        <ul id="stAiderList" style="list-style:none;margin:0;padding:0;"></ul>
+      </div>
+    </div>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="/assets/shell.js"></script>
+  <script src="/assets/charts.js"></script>
+  <script src="/assets/pages.js"></script>
+</body>
+</html>

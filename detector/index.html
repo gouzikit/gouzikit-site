@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>模型延迟与真伪检测 — GouziKit</title>
+  <meta name="description" content="纯浏览器本地直连测试第三方 API 的真实响应延迟与声明模型标识（密钥不经过本站服务器），附免 Key 手动盲测指纹与环境隔离自检。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/design.css" />
+</head>
+<body data-page="detector">
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>模型检测</span></div>
+      <h1>模型真实性与延迟检测</h1>
+      <p>怀疑第三方接口发生降级替换、吞缓存或延迟异常？可在下方纯本地直连探测，或直接复制免 API Key 盲测提示词与终端 curl 命令。</p>
+    </section>
+
+    <div class="bento-2">
+      <div class="soft-card">
+        <h2 style="margin:0 0 8px;font-size:18px;font-weight:650;">浏览器直连探测（零服务端中转）</h2>
+        <p style="margin:0 0 16px;font-size:13px;color:var(--md-muted);">所有请求直接从你的浏览器发往目标 Base URL，API Key 不会上传、记录或经过 GouziKit 服务器。</p>
+        <div style="display:grid;gap:12px;">
+          <input id="detBaseUrl" class="md-input" type="url" placeholder="API Base URL（例如 https://api.openai.com）" />
+          <input id="detApiKey" class="md-input" type="password" placeholder="API Key（仅在本地内存使用）" autocomplete="off" />
+          <input id="detModel" class="md-input" type="text" placeholder="待测模型名（例如 claude-sonnet-5-6 或 gpt-6.2-sol）" />
+          <div>
+            <button id="detRunBtn" class="md-btn primary sm" type="button">发起本地直连探测</button>
+          </div>
+          <div id="detOutput" style="padding:14px 16px;border-radius:14px;background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);font-size:13px;color:var(--md-muted);word-break:break-word;">
+            等待发起探测...
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:16px;align-content:start;">
+        <div class="soft-card white">
+          <h2 style="margin:0 0 8px;font-size:17px;font-weight:650;">免 API Key 手动盲测指纹</h2>
+          <p style="margin:0 0 12px;font-size:13.5px;color:var(--md-muted);">把下面这段结构化边界约束发给目标对话窗口，观察是否严格遵循多约束、不编造不存在的函数并准确返回代码补丁：</p>
+          <div class="copy-inline">
+            <code>Write a 12-line pure JS function parseCsvLine(s) supporting escaped quotes without regex; output ONLY code and 3 edge-case assertions.</code>
+            <button class="md-btn sm" data-copy="Write a 12-line pure JS function parseCsvLine(s) supporting escaped quotes without regex; output ONLY code and 3 edge-case assertions." type="button">复制</button>
+          </div>
+        </div>
+
+        <div class="soft-card white">
+          <h2 style="margin:0 0 8px;font-size:17px;font-weight:650;">终端检测提示词缓存透传（curl）</h2>
+          <p style="margin:0 0 12px;font-size:13.5px;color:var(--md-muted);">检查 Anthropic 原生通道连续两次请求中 <code>cache_read_input_tokens</code> 是否大于 0，判断接口是否真透传缓存：</p>
+          <div class="copy-inline">
+            <code>curl -s "$BASE_URL/v1/messages" -H "x-api-key: $API_KEY" -H "anthropic-version: 2023-06-01" -d '{"model":"claude-sonnet-5-6","max_tokens":32,"messages":[{"role":"user","content":"ping"}]}'</code>
+            <button class="md-btn sm" data-copy='curl -s "$BASE_URL/v1/messages" -H "x-api-key: $API_KEY" -H "anthropic-version: 2023-06-01" -d '\''{"model":"claude-sonnet-5-6","max_tokens":32,"messages":[{"role":"user","content":"ping"}]}'\''' type="button">复制</button>
+          </div>
+        </div>
+
+        <div class="soft-card">
+          <h2 style="margin:0 0 6px;font-size:17px;font-weight:650;">Claude 多账号网络环境检测</h2>
+          <p style="margin:0 0 12px;font-size:13.5px;color:var(--md-muted);">需要检查静态住宅 IP 纯净度、IPv6 / DNS / WebRTC 泄露与隔离浏览器环境，请使用开源的 Claude Defender：</p>
+          <a class="md-btn primary sm" href="https://github.com/gouzikit/claude-defender" target="_blank" rel="noopener">前往 Claude Defender</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="/assets/shell.js"></script>
+  <script src="/assets/charts.js"></script>
+  <script src="/assets/pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>模型深度评分卡 — GouziKit</title>
+  <meta name="description" content="查看单个 AI 模型的全榜排名、五维精密拨盘、实时输入输出定价、吞吐延迟与同价位竞品对比。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/design.css" />
+</head>
+<body data-page="model">
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap">
+    <section class="page-hero">
+      <div class="breadcrumb">
+        <a href="/">首页</a><span>/</span><a href="/leaderboard/">完整榜单</a><span>/</span><span id="modelCrumbName">模型详情</span>
+      </div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h1 id="modelTitle">正在加载模型...</h1>
+          <p id="modelMetaLine" style="margin-bottom:6px;"></p>
+          <p id="modelDesc" style="color:var(--md-ink);"></p>
+        </div>
+        <div id="modelTopActions" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+      </div>
+    </section>
+
+    <div id="modelScorecards" class="scorecard-grid"></div>
+
+    <div class="detail-2col">
+      <div class="soft-card">
+        <h2 style="margin:0 0 14px;font-size:18px;font-weight:650;">精密能力拨盘与五维拆解</h2>
+        <div id="modelDialBox" style="margin-bottom:14px;"></div>
+        <div id="modelAxisBars"></div>
+      </div>
+
+      <div style="display:grid;gap:18px;align-content:start;">
+        <div class="soft-card white">
+          <h2 style="margin:0 0 10px;font-size:17px;font-weight:650;">五维轮廓雷达</h2>
+          <div id="modelRadarBox"></div>
+        </div>
+        <div>
+          <h2 style="margin:0 0 12px;font-size:17px;font-weight:650;">同价位竞品快捷对比</h2>
+          <div id="modelPeers" class="preset-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="/assets/shell.js"></script>
+  <script src="/assets/charts.js"></script>
+  <script src="/assets/pages.js"></script>
+</body>
+</html>

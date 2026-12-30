@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>订阅套餐额度实测与用量计算 — GouziKit</title>
+  <meta name="description" content="测算 Claude Pro / Max、ChatGPT Plus / Pro 与按量 API 的真实月费等值倍率，结合提示词缓存命中率找到最省钱方案。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/design.css" />
+</head>
+<body data-page="subscriptions">
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>额度实测</span></div>
+      <h1>订阅套餐真实额度与用量计算</h1>
+      <p>结合主力模型单价、日均重度编程轮次与提示词缓存命中率，直观对比月费订阅与按量 API 的真实账单差距。</p>
+    </section>
+
+    <div class="bento-2" style="margin-bottom:32px;">
+      <div class="soft-card">
+        <h2 style="margin:0 0 16px;font-size:18px;font-weight:650;">个人月度用量测算</h2>
+        <div style="display:grid;gap:16px;">
+          <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
+            <span>主力模型</span>
+            <select id="subModelSel" class="md-select"></select>
+          </label>
+          <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
+            <span style="display:flex;justify-content:space-between;"><span>日均重度编程轮次（按 26 天/月）</span><strong id="subTurnsVal" style="color:var(--md-ink);font-family:var(--mono);">40 轮 / 天</strong></span>
+            <input id="subTurns" type="range" min="5" max="150" step="5" value="40" style="accent-color:var(--md-ink);" />
+          </label>
+          <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
+            <span style="display:flex;justify-content:space-between;"><span>提示词缓存命中率</span><strong id="subCacheVal" style="color:var(--md-ink);font-family:var(--mono);">70%</strong></span>
+            <input id="subCache" type="range" min="0" max="90" step="10" value="70" style="accent-color:var(--md-ink);" />
+          </label>
+          <div id="subCalcResult" style="padding:16px 18px;border-radius:16px;background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);font-size:14px;"></div>
+        </div>
+      </div>
+
+      <div class="soft-card white">
+        <h2 style="margin:0 0 16px;font-size:18px;font-weight:650;">主流月费套餐 API 等值倍率</h2>
+        <div id="subBarsHost"></div>
+        <p style="margin:12px 0 0;font-size:12.5px;color:var(--md-faint);">注：按高频重度使用且充分利用 5 小时重置窗口估算；若每天只用几轮，按量直连更划算。</p>
+      </div>
+    </div>
+
+    <h2 style="margin:0 0 14px;font-size:19px;font-weight:650;">订阅与按量方案全表对比</h2>
+    <div class="table-scroll">
+      <table class="md-table">
+        <thead>
+          <tr>
+            <th>方案与平台</th>
+            <th>参考费用</th>
+            <th>等值倍率</th>
+            <th>额度机制</th>
+            <th>适用人群</th>
+          </tr>
+        </thead>
+        <tbody id="subTableBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="/assets/shell.js"></script>
+  <script src="/assets/charts.js"></script>
+  <script src="/assets/pages.js"></script>
+</body>
+</html>

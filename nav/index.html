@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 编程实战导航与开源工具箱 — GouziKit</title>
+  <meta name="description" content="分类整理 AI 编程开源工具箱、四步落地实战路线、主流编码客户端、MCP 技能生态与实时 GitHub Stars 热榜。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/design.css" />
+</head>
+<body data-page="nav">
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>AI 编程导航</span></div>
+      <h1>AI 编程实战导航与开源工具箱</h1>
+      <p>围绕真实高频开发沉淀的开源工具、四步学习路线、终端编码客户端、MCP 生态与实时 GitHub 热门仓库榜。</p>
+    </section>
+
+    <div class="nav-portal-grid">
+      <div>
+        <div class="board-header-row" style="margin-bottom:20px;">
+          <div class="board-typo-tabs" role="tablist">
+            <button class="board-tab-btn is-active" data-nav-tab="tools" type="button">开源实战工具</button>
+            <button class="board-tab-btn" data-nav-tab="roadmap" type="button">四步学习路线</button>
+            <button class="board-tab-btn" data-nav-tab="clients" type="button">主流客户端</button>
+            <button class="board-tab-btn" data-nav-tab="mcp" type="button">MCP 与技能</button>
+            <button class="board-tab-btn" data-nav-tab="benchmarks" type="button">评测与数据源</button>
+          </div>
+        </div>
+        <div id="navTabBody"></div>
+      </div>
+
+      <aside style="display:grid;gap:16px;">
+        <div class="soft-card" style="padding:20px 22px;">
+          <h2 style="margin:0 0 12px;font-size:15.5px;font-weight:650;">站内功能直达</h2>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+            <a class="md-btn sm" style="background:var(--md-surface-raised);" href="/leaderboard/">完整榜单</a>
+            <a class="md-btn sm" style="background:var(--md-surface-raised);" href="/compare/">双模型 PK</a>
+            <a class="md-btn sm" style="background:var(--md-surface-raised);" href="/subscriptions/">额度计算</a>
+            <a class="md-btn sm" style="background:var(--md-surface-raised);" href="/status/">官方状态</a>
+            <a class="md-btn sm" style="background:var(--md-surface-raised);" href="/detector/">模型检测</a>
+            <a class="md-btn sm" style="background:var(--md-surface-raised);" href="/model/?id=claude-opus-5-6">Opus 5.6</a>
+          </div>
+        </div>
+
+        <div class="soft-card white" style="padding:20px 22px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <h2 style="margin:0;font-size:15.5px;font-weight:650;">GitHub AI 编程热榜</h2>
+            <span class="soft-chip pareto">实时同步</span>
+          </div>
+          <ol id="navHotRepos" style="list-style:none;margin:0;padding:0;"></ol>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="/assets/shell.js"></script>
+  <script src="/assets/charts.js"></script>
+  <script src="/assets/pages.js"></script>
+</body>
+</html>

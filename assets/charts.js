@@ -1,0 +1,232 @@
+/**
+ * GouziKit Precision Instrument SVG Charts (ModelDial exact geometry)
+ * - renderPrecisionDial(): 0-100 tachometer ticks + segmented #345de3 arcs + #1f2328 needle
+ * - renderRadar(): 5-axis polygon radar (single or dual model)
+ * - renderPareto(): Log-scale cost vs score scatter plot with Pareto curve
+ * - renderSubscriptionBars(): Grouped API-equivalent value bars
+ */
+(() => {
+  'use strict';
+
+  const AXES = [
+    { key: 'coding', label: '工程编码' },
+    { key: 'agent', label: '自主交付' },
+    { key: 'reasoning', label: '深度推理' },
+    { key: 'webdev', label: '前端视觉' },
+    { key: 'antiHallucination', label: '抗幻觉' },
+  ];
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function polar(cx, cy, r, deg) {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+
+  function arcPath(cx, cy, r, a0, a1) {
+    const [sx, sy] = polar(cx, cy, r, a0);
+    const [ex, ey] = polar(cx, cy, r, a1);
+    const large = a1 - a0 > 180 ? 1 : 0;
+    return `M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${r} ${r} 0 ${large} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+  }
+
+  /* ModelDial Signature Precision Tachometer Dial (0..100 ticks, #345de3 segments, #1f2328 pointer) */
+  function renderPrecisionDial(model) {
+    const cx = 220;
+    const cy = 148;
+    const r = 92;
+    const startDeg = -132;
+    const endDeg = 132;
+    const span = endDeg - startDeg;
+    const gap = 5;
+    const segSpan = (span - gap * (AXES.length - 1)) / AXES.length;
+
+    // 0..100 precision ticks inside the ring
+    const ticks = [];
+    for (let v = 0; v <= 100; v += 4) {
+      const deg = startDeg + (span * v) / 100;
+      const major = v % 20 === 0;
+      const [x1, y1] = polar(cx, cy, r - 12, deg);
+      const [x2, y2] = polar(cx, cy, r - (major ? 22 : 17), deg);
+      ticks.push(
+        `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${major ? 'var(--md-faint)' : 'var(--md-line-strong)'}" stroke-width="${major ? 1.3 : 0.9}"/>`,
+      );
+      if (major) {
+        const [tx, ty] = polar(cx, cy, r - 33, deg);
+        ticks.push(
+          `<text x="${tx.toFixed(1)}" y="${(ty + 3.5).toFixed(1)}" text-anchor="middle" fill="var(--md-faint)" font-family="var(--mono)" font-size="10" font-weight="500">${v}</text>`,
+        );
+      }
+    }
+
+    // 5 outer segmented score arcs in #345de3
+    const arcs = AXES.map((ax, i) => {
+      const a0 = startDeg + i * (segSpan + gap);
+      const a1 = a0 + segSpan;
+      const val = Math.max(0, Math.min(100, model.scores[ax.key] || 0));
+      const fillA1 = a0 + (segSpan * val) / 100;
+      const mid = (a0 + a1) / 2;
+      const [lx, ly] = polar(cx, cy, r + 29, mid);
+      const anchor = mid < -30 ? 'end' : mid > 30 ? 'start' : 'middle';
+      return `
+        <path d="${arcPath(cx, cy, r, a0, a1)}" fill="none" stroke="var(--md-card-strong)" stroke-width="11" stroke-linecap="butt"/>
+        <path d="${arcPath(cx, cy, r, a0, fillA1)}" fill="none" stroke="var(--md-accent)" stroke-width="11" stroke-linecap="butt"/>
+        <text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}" fill="var(--md-muted)" font-size="11.5" font-weight="500">${esc(ax.label)}</text>
+        <text x="${lx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" text-anchor="${anchor}" fill="var(--md-ink)" font-family="var(--mono)" font-size="12.5" font-weight="650">${val.toFixed(1)}</text>
+      `;
+    }).join('');
+
+    // Crisp dark pointer needle along outer rim at overall score
+    const needleDeg = startDeg + (span * Math.max(0, Math.min(100, model.scores.overall))) / 100;
+    const [p1x, p1y] = polar(cx, cy, r - 24, needleDeg);
+    const [p2x, p2y] = polar(cx, cy, r + 6, needleDeg);
+
+    return `
+      <svg viewBox="0 0 440 264" width="100%" height="260" role="img" aria-label="${esc(model.name)} 精密能力拨盘">
+        ${ticks.join('')}
+        ${arcs}
+        <line x1="${p1x.toFixed(1)}" y1="${p1y.toFixed(1)}" x2="${p2x.toFixed(1)}" y2="${p2y.toFixed(1)}" stroke="var(--md-ink)" stroke-width="2.6" stroke-linecap="round"/>
+        <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="var(--md-ink)" font-size="40" font-weight="650" letter-spacing="-0.03em">${model.scores.overall.toFixed(1)}</text>
+        <text x="${cx}" y="${cy + 33}" text-anchor="middle" fill="var(--md-faint)" font-size="12" font-weight="500">综合指数</text>
+        <text x="${cx}" y="250" text-anchor="middle" fill="var(--md-ink)" font-size="14" font-weight="650">${esc(model.name)} · ${esc(model.vendor)}</text>
+      </svg>
+    `;
+  }
+
+  function renderRadar(modelA, modelB = null, size = 230) {
+    const vbW = size + 96;
+    const vbH = size + 16;
+    const cx = vbW / 2;
+    const cy = vbH / 2 + 4;
+    const r = size * 0.34;
+    const rings = [0.4, 0.7, 1.0];
+
+    const poly = (sc) =>
+      AXES.map((ax, i) => {
+        const frac = Math.max(0.15, Math.min(1, ((sc[ax.key] || 60) - 50) / 50));
+        const [x, y] = polar(cx, cy, r * frac, (360 / AXES.length) * i);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+
+    const grid = rings
+      .map((f) => {
+        const pts = AXES.map((_, i) => polar(cx, cy, r * f, (360 / AXES.length) * i).map((n) => n.toFixed(1)).join(',')).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="var(--md-line)" stroke-width="1"/>`;
+      })
+      .join('');
+
+    const spokes = AXES.map((ax, i) => {
+      const deg = (360 / AXES.length) * i;
+      const [x, y] = polar(cx, cy, r, deg);
+      const [lx, ly] = polar(cx, cy, r + 16, deg);
+      const anchor = lx < cx - 8 ? 'end' : lx > cx + 8 ? 'start' : 'middle';
+      return `
+        <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--md-line)" stroke-width="1"/>
+        <text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" fill="var(--md-muted)" font-size="11.5" font-weight="550">${esc(ax.label)}</text>
+      `;
+    }).join('');
+
+    return `
+      <svg viewBox="0 0 ${vbW} ${vbH}" width="100%" height="${size}" role="img" aria-label="五维能力雷达图">
+        ${grid}
+        ${spokes}
+        <polygon points="${poly(modelA.scores)}" fill="var(--md-accent)" fill-opacity="0.16" stroke="var(--md-accent)" stroke-width="2"/>
+        ${modelB ? `<polygon points="${poly(modelB.scores)}" fill="var(--md-ink)" fill-opacity="0.1" stroke="var(--md-ink)" stroke-width="2" stroke-dasharray="4 3"/>` : ''}
+      </svg>
+    `;
+  }
+
+  function renderPareto({ models, boardKey = 'overall', selectedId, currency = 'USD', fxRate = 7.2 }) {
+    const W = 760;
+    const H = 340;
+    const pad = { top: 24, right: 34, bottom: 44, left: 48 };
+    const iw = W - pad.left - pad.right;
+    const ih = H - pad.top - pad.bottom;
+
+    const minCost = 0.08;
+    const maxCost = 28;
+    const logMin = Math.log10(minCost);
+    const logMax = Math.log10(maxCost);
+    const vals = models.map((m) => m.scores[boardKey] || m.scores.overall);
+    const minScore = Math.max(60, Math.floor(Math.min(...vals) - 3));
+    const maxScore = Math.min(98, Math.ceil(Math.max(...vals) + 2));
+
+    const sx = (usd) => pad.left + ((Math.log10(Math.max(minCost, Math.min(maxCost, usd || 0.1))) - logMin) / (logMax - logMin)) * iw;
+    const sy = (sc) => pad.top + ih - ((sc - minScore) / (maxScore - minScore)) * ih;
+
+    const sorted = [...models].sort((a, b) => a.blendedUsd - b.blendedUsd || b.scores[boardKey] - a.scores[boardKey]);
+    const frontier = [];
+    let best = -Infinity;
+    for (const m of sorted) {
+      if (m.scores[boardKey] > best) {
+        frontier.push(m);
+        best = m.scores[boardKey];
+      }
+    }
+
+    const linePath = frontier.map((m, i) => `${i === 0 ? 'M' : 'L'} ${sx(m.blendedUsd).toFixed(1)} ${sy(m.scores[boardKey]).toFixed(1)}`).join(' ');
+    const areaPath = frontier.length
+      ? `${linePath} L ${sx(frontier[frontier.length - 1].blendedUsd).toFixed(1)} ${(pad.top + ih).toFixed(1)} L ${sx(frontier[0].blendedUsd).toFixed(1)} ${(pad.top + ih).toFixed(1)} Z`
+      : '';
+
+    const xTicks = [0.1, 0.3, 1, 3, 10, 20];
+    const xGrid = xTicks
+      .map((v) => {
+        const x = sx(v);
+        const lbl = currency === 'CNY' ? `¥${(v * fxRate).toFixed(v < 0.3 ? 1 : 0)}` : `$${v}`;
+        return `<line x1="${x.toFixed(1)}" y1="${pad.top}" x2="${x.toFixed(1)}" y2="${pad.top + ih}" stroke="var(--md-line-soft)"/><text x="${x.toFixed(1)}" y="${H - 18}" text-anchor="middle" fill="var(--md-faint)" font-family="var(--mono)" font-size="11">${lbl}</text>`;
+      })
+      .join('');
+
+    const yGrid = [0, 1, 2, 3, 4]
+      .map((i) => {
+        const v = minScore + ((maxScore - minScore) * i) / 4;
+        const y = sy(v);
+        return `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${pad.left + iw}" y2="${y.toFixed(1)}" stroke="var(--md-line-soft)"/><text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--md-faint)" font-family="var(--mono)" font-size="11">${v.toFixed(0)}</text>`;
+      })
+      .join('');
+
+    const placed = [];
+    const pts = models
+      .map((m) => {
+        const x = sx(m.blendedUsd);
+        const y = sy(m.scores[boardKey]);
+        const isSel = m.id === selectedId;
+        const isF = frontier.some((f) => f.id === m.id);
+        const showLbl = isSel || isF;
+        let ly = y - 11 < pad.top + 12 ? y + 17 : y - 11;
+        if (showLbl) {
+          if (placed.some((p) => Math.abs(p.x - x) < 78 && Math.abs(p.y - ly) < 15)) ly = y + 18;
+          placed.push({ x, y: ly });
+        }
+        return `
+          <g data-pareto-id="${esc(m.id)}" tabindex="0" role="button" aria-label="${esc(m.name)}" style="cursor:pointer;">
+            ${isSel ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13" fill="var(--md-accent)" fill-opacity="0.16"/>` : ''}
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isSel ? 7.5 : isF ? 5.5 : 4.5}" fill="${isSel || isF ? 'var(--md-accent)' : 'var(--md-faint)'}" stroke="var(--md-surface-raised)" stroke-width="2"/>
+            ${showLbl ? `<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="var(--md-ink)" font-size="${isSel ? 11.5 : 10.5}" font-weight="${isSel ? 650 : 500}">${esc(m.name)}</text>` : ''}
+          </g>
+        `;
+      })
+      .join('');
+
+    return `
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="340" role="img" aria-label="表现与消耗帕累托散点图">
+        ${xGrid}
+        ${yGrid}
+        ${areaPath ? `<path d="${areaPath}" fill="var(--md-accent)" fill-opacity="0.06"/>` : ''}
+        <path d="${linePath}" fill="none" stroke="var(--md-accent)" stroke-width="2"/>
+        <text x="${pad.left + 10}" y="${pad.top + 16}" fill="var(--md-muted)" font-size="11.5" font-weight="550">↖ 高分 · 低耗最优方向</text>
+        ${pts}
+        <text x="${pad.left + iw / 2}" y="${H - 2}" text-anchor="middle" fill="var(--md-faint)" font-size="11">1M Token 综合单价（对数刻度）</text>
+      </svg>
+    `;
+  }
+
+  window.GouziCharts = { AXES, renderPrecisionDial, renderRadar, renderPareto };
+})();
