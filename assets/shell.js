@@ -77,9 +77,39 @@
       MiniMax: 'M',
       DeepSeek: 'DS',
       Mistral: 'Mi',
+      xAI: 'xA',
+      StepFun: 'ST',
+      Tencent: 'HY',
+      Meta: 'Me',
     };
     return map[vendor] || vendor.slice(0, 2).toUpperCase();
   }
+
+  function vendorBadgeStyle(vendor) {
+    const map = {
+      Anthropic: 'color:#c96442;background:color-mix(in srgb,#c96442 12%,var(--md-card));border-color:color-mix(in srgb,#c96442 22%,transparent);',
+      OpenAI: 'color:var(--md-ink);background:var(--md-card-strong);border-color:var(--md-line);',
+      Google: 'color:#345de3;background:color-mix(in srgb,#345de3 11%,var(--md-card));border-color:color-mix(in srgb,#345de3 22%,transparent);',
+      DeepSeek: 'color:#2563eb;background:color-mix(in srgb,#2563eb 11%,var(--md-card));border-color:color-mix(in srgb,#2563eb 22%,transparent);',
+      Qwen: 'color:#6d28d9;background:color-mix(in srgb,#6d28d9 11%,var(--md-card));border-color:color-mix(in srgb,#6d28d9 22%,transparent);',
+      Moonshot: 'color:#0f766e;background:color-mix(in srgb,#0f766e 12%,var(--md-card));border-color:color-mix(in srgb,#0f766e 22%,transparent);',
+      'Z.ai': 'color:#0284c7;background:color-mix(in srgb,#0284c7 11%,var(--md-card));border-color:color-mix(in srgb,#0284c7 22%,transparent);',
+      MiniMax: 'color:#be185d;background:color-mix(in srgb,#be185d 11%,var(--md-card));border-color:color-mix(in srgb,#be185d 22%,transparent);',
+      xAI: 'color:var(--md-ink);background:var(--md-card-strong);border-color:var(--md-line);',
+      StepFun: 'color:#4f46e5;background:color-mix(in srgb,#4f46e5 11%,var(--md-card));border-color:color-mix(in srgb,#4f46e5 22%,transparent);',
+    };
+    return map[vendor] || '';
+  }
+
+  const BRAND_MARK_SVG = `
+    <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="16" fill="var(--md-ink-fill)"/>
+      <path d="M 45.2 18.8 A 18.6 18.6 0 1 0 50.6 32.8 H 37.5" stroke="var(--md-on-ink)" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 32 32 L 49.5 15.2" stroke="var(--md-accent)" stroke-width="6.4" stroke-linecap="round"/>
+      <circle cx="32" cy="32" r="4.8" fill="var(--md-accent)"/>
+      <circle cx="32" cy="32" r="2.1" fill="var(--md-ink-fill)"/>
+    </svg>
+  `;
 
   function applyTheme(theme) {
     const isDark = theme === 'dark';
@@ -103,13 +133,7 @@
         <header class="site-header" id="siteHeader">
           <div class="header-pill">
             <a class="brand-mark" href="/">
-              <span class="brand-glyph" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
-                  <path d="M5 19a9 9 0 1 1 18 0" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-                  <path d="M14 19l5.2-5.6" stroke="#345de3" stroke-width="2.6" stroke-linecap="round"/>
-                  <circle cx="14" cy="19" r="2.2" fill="currentColor"/>
-                </svg>
-              </span>
+              <span class="brand-glyph" aria-hidden="true">${BRAND_MARK_SVG}</span>
               <span>gouzikit</span>
             </a>
 
@@ -144,6 +168,7 @@
             <div class="footer-grid">
               <div class="footer-col">
                 <a class="brand-mark" href="/" style="margin-bottom:10px;">
+                  <span class="brand-glyph" aria-hidden="true" style="width:24px;height:24px;">${BRAND_MARK_SVG}</span>
                   <span>gouzikit</span>
                 </a>
                 <p style="margin:0;font-size:13px;color:var(--md-muted);max-width:26em;">
@@ -263,6 +288,7 @@
     fmtStars,
     fmtTime,
     vendorShort,
+    vendorBadgeStyle,
     loadData,
     refreshLiveStatus,
     onUpdate,

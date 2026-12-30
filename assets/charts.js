@@ -65,34 +65,35 @@
       }
     }
 
-    // 5 outer segmented score arcs in #345de3
+    // 5 outer segmented score arcs in #345de3 with refined watchmaking round caps
     const arcs = AXES.map((ax, i) => {
-      const a0 = startDeg + i * (segSpan + gap);
-      const a1 = a0 + segSpan;
+      const a0 = startDeg + i * (segSpan + gap) + 1.5;
+      const a1 = a0 + segSpan - 3;
       const val = Math.max(0, Math.min(100, model.scores[ax.key] || 0));
-      const fillA1 = a0 + (segSpan * val) / 100;
+      const fillA1 = a0 + ((a1 - a0) * val) / 100;
       const mid = (a0 + a1) / 2;
-      const [lx, ly] = polar(cx, cy, r + 29, mid);
+      const [lx, ly] = polar(cx, cy, r + 30, mid);
       const anchor = mid < -30 ? 'end' : mid > 30 ? 'start' : 'middle';
       return `
-        <path d="${arcPath(cx, cy, r, a0, a1)}" fill="none" stroke="var(--md-card-strong)" stroke-width="11" stroke-linecap="butt"/>
-        <path d="${arcPath(cx, cy, r, a0, fillA1)}" fill="none" stroke="var(--md-accent)" stroke-width="11" stroke-linecap="butt"/>
+        <path d="${arcPath(cx, cy, r, a0, a1)}" fill="none" stroke="var(--md-card-strong)" stroke-width="10.5" stroke-linecap="round"/>
+        <path d="${arcPath(cx, cy, r, a0, fillA1)}" fill="none" stroke="var(--md-accent)" stroke-width="10.5" stroke-linecap="round"/>
         <text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anchor}" fill="var(--md-muted)" font-size="11.5" font-weight="500">${esc(ax.label)}</text>
         <text x="${lx.toFixed(1)}" y="${(ly + 13).toFixed(1)}" text-anchor="${anchor}" fill="var(--md-ink)" font-family="var(--mono)" font-size="12.5" font-weight="650">${val.toFixed(1)}</text>
       `;
     }).join('');
 
-    // Crisp dark pointer needle along outer rim at overall score
+    // Crisp dark pointer needle + indicator dot along outer rim at overall score
     const needleDeg = startDeg + (span * Math.max(0, Math.min(100, model.scores.overall))) / 100;
-    const [p1x, p1y] = polar(cx, cy, r - 24, needleDeg);
-    const [p2x, p2y] = polar(cx, cy, r + 6, needleDeg);
+    const [p1x, p1y] = polar(cx, cy, r - 22, needleDeg);
+    const [p2x, p2y] = polar(cx, cy, r + 8, needleDeg);
 
     return `
       <svg viewBox="0 0 440 264" width="100%" height="260" role="img" aria-label="${esc(model.name)} 精密能力拨盘">
         ${ticks.join('')}
         ${arcs}
-        <line x1="${p1x.toFixed(1)}" y1="${p1y.toFixed(1)}" x2="${p2x.toFixed(1)}" y2="${p2y.toFixed(1)}" stroke="var(--md-ink)" stroke-width="2.6" stroke-linecap="round"/>
-        <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="var(--md-ink)" font-size="40" font-weight="650" letter-spacing="-0.03em">${model.scores.overall.toFixed(1)}</text>
+        <line x1="${p1x.toFixed(1)}" y1="${p1y.toFixed(1)}" x2="${p2x.toFixed(1)}" y2="${p2y.toFixed(1)}" stroke="var(--md-ink)" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="${p2x.toFixed(1)}" cy="${p2y.toFixed(1)}" r="3.2" fill="var(--md-accent)" stroke="var(--md-page)" stroke-width="1.5"/>
+        <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="var(--md-ink)" font-size="42" font-weight="700" letter-spacing="-0.035em">${model.scores.overall.toFixed(1)}</text>
         <text x="${cx}" y="${cy + 33}" text-anchor="middle" fill="var(--md-faint)" font-size="12" font-weight="500">综合指数</text>
         <text x="${cx}" y="250" text-anchor="middle" fill="var(--md-ink)" font-size="14" font-weight="650">${esc(model.name)} · ${esc(model.vendor)}</text>
       </svg>

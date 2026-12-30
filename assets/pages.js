@@ -7,7 +7,16 @@
 
   const S = window.GouziShell;
   const C = window.GouziCharts;
-  const { esc, fmtPrice, fmtCtx, fmtStars, fmtTime, vendorShort } = S;
+  const { esc, fmtPrice, fmtCtx, fmtStars, fmtTime, vendorShort, vendorBadgeStyle } = S;
+
+  function shortPodiumName(name) {
+    return String(name || '')
+      .replace(/^Claude\s+/i, '')
+      .replace(/^Gemini\s+/i, 'Gem ')
+      .replace(/^GPT-6\.2 Astra Pro$/i, 'Astra Pro')
+      .replace(/^GPT-6\.3 Astra$/i, 'GPT-6.3')
+      .replace(/^GPT-6\.2 Astra$/i, 'GPT-6.2');
+  }
 
   const BOARD_META = {
     overall: { title: '综合能力榜', desc: '五维加权均值（编码28%+自主24%+推理20%+前端14%+抗幻觉14%）结合偏科方差惩罚与公开基准校准。' },
@@ -173,7 +182,7 @@
             <td class="td-rank">${String(rank).padStart(2, '0')}</td>
             <td>
               <div class="model-cell-flex">
-                <span class="vendor-badge" aria-hidden="true">${esc(vendorShort(m.vendor))}</span>
+                <span class="vendor-badge" style="${esc(vendorBadgeStyle ? vendorBadgeStyle(m.vendor) : '')}" aria-hidden="true">${esc(vendorShort(m.vendor))}</span>
                 <div>
                   <div class="model-title-line">
                     <strong>${esc(m.name)}</strong>
@@ -286,12 +295,12 @@
       document.getElementById('homePodium').innerHTML = top5
         .map(
           (m, i) => `
-            <button class="podium-btn" data-dial="${esc(m.id)}" role="tab" aria-selected="${m.id === active.id}" type="button">
+            <button class="podium-btn" data-dial="${esc(m.id)}" title="${esc(m.name)}" role="tab" aria-selected="${m.id === active.id}" type="button">
               <div class="podium-top">
                 <span>0${i + 1}</span>
                 <span class="podium-vendor-dot" style="background-color:${esc(m.vendorColor)}"></span>
               </div>
-              <span class="podium-name">${esc(m.name)}</span>
+              <span class="podium-name">${esc(shortPodiumName(m.name))}</span>
               <span class="podium-score">${m.scores.overall.toFixed(1)}</span>
             </button>
           `,
@@ -366,8 +375,8 @@
     document.getElementById('kpiModels').textContent = String(data.meta.modelCount);
     document.getElementById('kpiPool').textContent = String(data.meta.evaluatedCount);
     document.getElementById('homeDrops').innerHTML = data.recentDrops
-      .slice(0, 5)
-      .map((d) => `<a class="drop-item" href="/model/?id=${esc(d.id)}"><strong>${esc(d.name)}</strong><span class="sc">${d.score.toFixed(1)}</span><span class="dt">${esc(d.releaseDate)}</span></a>`)
+      .slice(0, 4)
+      .map((d) => `<a class="drop-item" href="/model/?id=${esc(d.id)}"><strong>${esc(d.name)}</strong><span class="sc">${d.score.toFixed(1)}</span><span class="dt">${esc(d.releaseDate.slice(5))}</span></a>`)
       .join('');
 
     renderTicker();
