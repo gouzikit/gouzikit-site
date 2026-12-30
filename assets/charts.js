@@ -228,5 +228,88 @@
     `;
   }
 
-  window.GouziCharts = { AXES, renderPrecisionDial, renderRadar, renderPareto };
+  function renderTokenEfficiencyScatter({ rows, selectedId, currency = 'USD', fxRate = 7.2 }) {
+    const W = 760;
+    const H = 340;
+    const pad = { top: 24, right: 34, bottom: 44, left: 56 };
+    const iw = W - pad.left - pad.right;
+    const ih = H - pad.top - pad.bottom;
+
+    const minX = 0.08;
+    const maxX = 80;
+    const minY = 0.08;
+    const maxY = 260;
+    const sx = (v) => pad.left + ((Math.log10(Math.max(minX, Math.min(maxX, v))) - Math.log10(minX)) / (Math.log10(maxX) - Math.log10(minX))) * iw;
+    const sy = (v) => pad.top + ih - ((Math.log10(Math.max(minY, Math.min(maxY, v))) - Math.log10(minY)) / (Math.log10(maxY) - Math.log10(minY))) * ih;
+
+    // Diagonal iso-multiplier lines (1x, 2x, 4x)
+    const multLines = [1, 2, 4]
+      .map((k) => {
+        const x0 = minX;
+        const y0 = x0 * k;
+        const x1 = Math.min(maxX, maxY / k);
+        const y1 = x1 * k;
+        return `
+          <line x1="${sx(x0).toFixed(1)}" y1="${sy(y0).toFixed(1)}" x2="${sx(x1).toFixed(1)}" y2="${sy(y1).toFixed(1)}" stroke="var(--md-line)" stroke-dasharray="4 4"/>
+          <text x="${(sx(x1) - 4).toFixed(1)}" y="${(sy(y1) - 5).toFixed(1)}" text-anchor="end" fill="var(--md-faint)" font-family="var(--mono)" font-size="10.5">${k}×</text>
+        `;
+      })
+      .join('');
+
+    const ticks = [0.1, 0.5, 2, 10, 40];
+    const xGrid = ticks
+      .map((v) => `<line x1="${sx(v).toFixed(1)}" y1="${pad.top}" x2="${sx(v).toFixed(1)}" y2="${pad.top + ih}" stroke="var(--md-line-soft)"/><text x="${sx(v).toFixed(1)}" y="${H - 18}" text-anchor="middle" fill="var(--md-faint)" font-family="var(--mono)" font-size="11">${currency === 'CNY' ? '¥' + (v * fxRate).toFixed(v < 1 ? 1 : 0) : '$' + v}</text>`)
+      .join('');
+    const yGrid = [0.2, 1, 5, 25, 100]
+      .map((v) => `<line x1="${pad.left}" y1="${sy(v).toFixed(1)}" x2="${pad.left + iw}" y2="${sy(v).toFixed(1)}" stroke="var(--md-line-soft)"/><text x="${pad.left - 8}" y="${(sy(v) + 4).toFixed(1)}" text-anchor="end" fill="var(--md-faint)" font-family="var(--mono)" font-size="11">${currency === 'CNY' ? '¥' + (v * fxRate).toFixed(0) : '$' + v}</text>`)
+      .join('');
+
+    const placed = [];
+    const pts = rows
+      .map((r, idx) => {
+        const x = sx(r.priceOutUsd);
+        const y = sy(r.effOutUsd);
+        const isSel = r.id === selectedId;
+        const showLbl = isSel || idx < 6;
+        let ly = y - 10;
+        if (showLbl) {
+          if (placed.some((p) => Math.abs(p.x - x) < 78 && Math.abs(p.y - ly) < 15)) ly = y + 17;
+          placed.push({ x, y: ly });
+        }
+        return `
+          <g data-eff-id="${esc(r.id)}" style="cursor:pointer;">
+            ${isSel ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="var(--md-accent)" fill-opacity="0.16"/>` : ''}
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isSel ? 7 : 5}" fill="${isSel ? 'var(--md-accent)' : 'var(--md-ink)'}" opacity="${isSel ? 1 : 0.72}" stroke="var(--md-surface-raised)" stroke-width="1.8"/>
+            ${showLbl ? `<text x="${x.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="var(--md-ink)" font-size="10.5" font-weight="${isSel ? 650 : 500}">${esc(r.name)}</text>` : ''}
+          </g>
+        `;
+      })
+      .join('');
+
+    return `
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="340" role="img" aria-label="官方输出标价与等效输出价双对数散点图">
+        ${xGrid}${yGrid}${multLines}${pts}
+        <text x="${pad.left + iw / 2}" y="${H - 2}" text-anchor="middle" fill="var(--md-faint)" font-size="11">官方输出标价 / 1M（横轴） → 含思考等效输出价 / 1M（纵轴，越低越省）</text>
+      </svg>
+    `;
+  }
+
+  function renderScoreRing(score, grade) {
+    const r = 56;
+    const c = 2 * Math.PI * r;
+    const clamped = Math.max(0, Math.min(100, score));
+    const offset = c * (1 - clamped / 100);
+    const stroke = clamped >= 85 ? 'var(--md-positive)' : clamped >= 65 ? 'var(--md-accent)' : 'var(--md-warning)';
+    return `
+      <svg viewBox="0 0 150 150" width="146" height="146" role="img" aria-label="环境评分 ${clamped}">
+        <circle cx="75" cy="75" r="${r}" fill="none" stroke="var(--md-card-strong)" stroke-width="11"/>
+        <circle cx="75" cy="75" r="${r}" fill="none" stroke="${stroke}" stroke-width="11" stroke-linecap="round"
+          stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 75 75)"/>
+        <text x="75" y="76" text-anchor="middle" fill="var(--md-ink)" font-size="32" font-weight="700" font-family="var(--mono)">${clamped}</text>
+        <text x="75" y="96" text-anchor="middle" fill="var(--md-muted)" font-size="12" font-weight="600">评级 ${esc(grade)}</text>
+      </svg>
+    `;
+  }
+
+  window.GouziCharts = { AXES, renderPrecisionDial, renderRadar, renderPareto, renderTokenEfficiencyScatter, renderScoreRing };
 })();

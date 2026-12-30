@@ -45,7 +45,15 @@
       </div>
     </div>
 
-    <h2 style="margin:0 0 14px;font-size:19px;font-weight:650;">订阅与按量方案全表对比</h2>
+    <div class="board-sub-row">
+      <h2 style="margin:0;font-size:19px;font-weight:650;">订阅与按量方案全表对比</h2>
+      <div class="scope-switch" role="group" aria-label="按月费预算筛选">
+        <button class="scope-btn is-active" data-budget="all" type="button">不限预算</button>
+        <button class="scope-btn" data-budget="25" type="button">≤ $25</button>
+        <button class="scope-btn" data-budget="105" type="button">≤ $105</button>
+        <button class="scope-btn" data-budget="210" type="button">≤ $210</button>
+      </div>
+    </div>
     <div class="table-scroll">
       <table class="md-table">
         <thead>

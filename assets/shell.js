@@ -10,8 +10,9 @@
     { key: 'leaderboard', label: '榜单', href: '/leaderboard/' },
     { key: 'compare', label: '对比', href: '/compare/' },
     { key: 'subscriptions', label: '额度实测', href: '/subscriptions/' },
+    { key: 'token-efficiency', label: 'Token 效率', href: '/token-efficiency/' },
     { key: 'status', label: '降智监测', href: '/status/' },
-    { key: 'detector', label: '模型检测', href: '/detector/' },
+    { key: 'network-detector', label: 'Claude 检测', href: '/network-detector/' },
     { key: 'nav', label: '编程导航', href: '/nav/' },
   ];
 
@@ -150,19 +151,19 @@
               <div class="footer-col">
                 <h3>模型评测</h3>
                 <ul>
-                  <li><a href="/leaderboard/">多维完整榜单</a></li>
-                  <li><a href="/compare/">双模型同场对比</a></li>
+                  <li><a href="/leaderboard/">全量 325 模型榜单</a></li>
+                  <li><a href="/compare/">多模型同场对比</a></li>
                   <li><a href="/subscriptions/">订阅额度与用量计算</a></li>
-                  <li><a href="/status/">官方状态与降智监测</a></li>
+                  <li><a href="/token-efficiency/">Token 效率与等效价</a></li>
                 </ul>
               </div>
               <div class="footer-col">
-                <h3>工具与导航</h3>
+                <h3>监测与排障</h3>
                 <ul>
+                  <li><a href="/status/">官方状态与降智监测</a></li>
+                  <li><a href="/network-detector/">Claude 网络环境体检</a></li>
                   <li><a href="/detector/">模型延迟与真伪检测</a></li>
                   <li><a href="/nav/">AI 编程实战导航</a></li>
-                  <li><a href="https://github.com/gouzikit/claude-defender" target="_blank" rel="noopener">Claude Defender 防封隔离</a></li>
-                  <li><a href="https://github.com/gouzikit/loop" target="_blank" rel="noopener">回环 Loop 多端工作台</a></li>
                 </ul>
               </div>
               <div class="footer-col">

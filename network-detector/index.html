@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude 网络环境体检 — GouziKit</title>
+  <meta name="description" content="实时检测当前代理出口 IP、地区合规、ASN 运营商类型、IPv4/IPv6 协议栈与浏览器时区语言一致性，支持一键生成 Claude Defender 修复指令。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/design.css" />
+</head>
+<body data-page="network-detector">
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>Claude 网络体检</span></div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div>
+          <h1>Claude 网络与出口环境体检</h1>
+          <p>通过边缘实时探针核验你的真实出口地区、ASN 归属、IPv6 泄露风险以及本机时区 / 语言一致性，默认脱敏展示 IP。</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="netMaskBtn" class="md-btn sm" type="button">显示完整 IP</button>
+          <button id="netRunBtn" class="md-btn primary sm" type="button">重新探测</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="soft-card white" style="display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;align-items:center;margin-bottom:20px;">
+      <div id="netRingHost" style="display:flex;justify-content:center;"></div>
+      <div id="netSubBars"></div>
+    </div>
+
+    <div id="netProbeCards" class="dir-grid-3" style="margin-bottom:24px;"></div>
+
+    <div class="bento-2">
+      <div class="soft-card">
+        <h2 style="margin:0 0 8px;font-size:17px;font-weight:650;">Agent 修复简报与 Claude Defender</h2>
+        <p style="margin:0 0 14px;font-size:13.5px;color:var(--md-muted);">把当前脱敏诊断结果一键复制给你的编码 Agent，或直接安装开源的 Claude Defender 执行完整本机 + 隔离浏览器体检：</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="netCopyPromptBtn" class="md-btn primary sm" data-copy="" type="button">复制修复 Prompt</button>
+          <button class="md-btn sm" data-copy="npx skills add gouzikit/claude-defender" type="button">复制安装命令</button>
+          <a class="md-btn sm" href="https://github.com/gouzikit/claude-defender" target="_blank" rel="noopener">GitHub 仓库</a>
+        </div>
+      </div>
+
+      <div class="soft-card white">
+        <h2 style="margin:0 0 8px;font-size:17px;font-weight:650;">终端一行自查出口 IP（只读）</h2>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--md-muted);">直接在终端核对代理端口的真实出口 IP、地区、ASN 与时区：</p>
+        <div class="copy-inline">
+          <code>curl -s https://gouzikit.com/api/net-check</code>
+          <button class="md-btn sm" data-copy="curl -s https://gouzikit.com/api/net-check" type="button">复制</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="/assets/shell.js"></script>
+  <script src="/assets/charts.js"></script>
+  <script src="/assets/pages.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 /**
- * GouziKit Multi-Page Controllers (8 dedicated pages)
- * Pages: home | leaderboard | model | compare | subscriptions | status | detector | nav
+ * GouziKit 10-Page Platform Controllers (Full 325-Model Catalog + Real Live Probes)
+ * Pages: home | leaderboard | model | compare | subscriptions | token-efficiency | status | network-detector | detector | nav
  */
 (() => {
   'use strict';
@@ -10,9 +10,9 @@
   const { esc, fmtPrice, fmtCtx, fmtStars, fmtTime, vendorShort } = S;
 
   const BOARD_META = {
-    overall: { title: '编程能力榜', desc: '综合多文件工程、自主交付、推理深度与真实单价，衡量日常主力编程表现。' },
+    overall: { title: '综合能力榜', desc: '综合多文件工程、自主交付、推理深度与真实单价，衡量日常主力编程表现。' },
     coding: { title: '工程编码榜', desc: '聚焦跨文件重构、测试编写、报错修复与代码可维护性。' },
-    agent: { title: '自主执行榜', desc: '衡量工具链调用、多步长链路交付与异常自修复稳定性。' },
+    agent: { title: '自主交付榜', desc: '衡量工具链调用、多步长链路交付与异常自修复稳定性。' },
     reasoning: { title: '深度推理榜', desc: '聚焦复杂逻辑推导、安全红队审计与边界条件排查。' },
     webdev: { title: '前端视觉榜', desc: '衡量页面审美、响应式一次成型率与复杂交互实现完整度。' },
     antiHallucination: { title: '抗幻觉榜', desc: '约束遵循度、拒绝编造 API 与严格代码复查可靠度。' },
@@ -46,58 +46,97 @@
     });
   }
 
-  function filterModels(models, { scope = 'all', board = 'overall', query = '' }) {
+  function filterModels(models, { scope = 'all', board = 'overall', query = '', vendor = 'all', onlyEvaluated = false }) {
     const q = query.trim().toLowerCase();
     let list = models.filter((m) => {
+      if (onlyEvaluated && !m.evaluated) return false;
+      if (vendor !== 'all' && m.vendor !== vendor) return false;
+      if (scope === 'evaluated' && !m.evaluated) return false;
+      if (scope === 'new' && !m.isNew) return false;
       if (scope === 'global' && m.region !== 'global') return false;
       if (scope === 'cn' && m.region !== 'cn') return false;
       if (scope === 'open' && !m.openWeight) return false;
       if (scope === 'pareto' && !m.onPareto) return false;
-      if (q && !`${m.name} ${m.vendor} ${m.bestFor} ${m.tier}`.toLowerCase().includes(q)) return false;
+      if (q && !`${m.name} ${m.vendor} ${m.openrouterId} ${m.bestFor} ${m.tier}`.toLowerCase().includes(q)) return false;
       return true;
     });
     if (scope === 'best-vendor') {
       const map = new Map();
       for (const m of list) {
         const cur = map.get(m.vendor);
-        if (!cur || m.scores[board] > cur.scores[board]) map.set(m.vendor, m);
+        const sv = m.evaluated ? (m.scores[board] ?? -1) : -1;
+        const cv = cur?.evaluated ? (cur.scores[board] ?? -1) : -1;
+        if (!cur || sv > cv || (sv === cv && m.releaseDate > cur.releaseDate)) map.set(m.vendor, m);
       }
       list = Array.from(map.values());
     }
     return list;
   }
 
-  function renderLeaderboardRows(models, { board = 'overall', limit = 999, sortKey = null, sortDir = 'desc' }) {
-    const key = sortKey || board;
+  function sortModels(models, sortKey, sortDir = 'desc') {
     const dir = sortDir === 'asc' ? 1 : -1;
-    const sorted = [...models]
-      .sort((a, b) => {
-        const va = key in a.scores ? a.scores[key] : a[key] ?? 0;
-        const vb = key in b.scores ? b.scores[key] : b[key] ?? 0;
-        return (va - vb) * dir;
-      })
-      .slice(0, limit);
+    const isScoreKey = sortKey in BOARD_META;
+    return [...models].sort((a, b) => {
+      if (isScoreKey) {
+        const ae = a.evaluated ? a.scores[sortKey] : -1;
+        const be = b.evaluated ? b.scores[sortKey] : -1;
+        if (ae === -1 && be === -1) return b.releaseDate.localeCompare(a.releaseDate);
+        if (ae === -1) return 1;
+        if (be === -1) return -1;
+        return (ae - be) * dir;
+      }
+      if (sortKey === 'releaseDate') return a.releaseDate.localeCompare(b.releaseDate) * dir;
+      const va = a[sortKey] ?? (dir === 1 ? Infinity : -Infinity);
+      const vb = b[sortKey] ?? (dir === 1 ? Infinity : -Infinity);
+      return (va - vb) * dir;
+    });
+  }
+
+  function renderLeaderboardRows(models, { board = 'overall', limit = 999, sortKey = null, sortDir = 'desc', fullCols = false }) {
+    const key = sortKey || board;
+    const sorted = sortModels(models, key, sortDir).slice(0, limit);
 
     if (!sorted.length) {
-      return '<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--md-faint);">没有匹配的模型</td></tr>';
+      return `<tr><td colspan="${fullCols ? 13 : 10}" style="text-align:center;padding:32px;color:var(--md-faint);">没有匹配的模型，试试清空搜索或切换厂商筛选。</td></tr>`;
     }
 
+    const evalModels = sorted.filter((m) => m.evaluated);
     const leaders = {};
     for (const ax of C.AXES) {
-      leaders[ax.key] = Math.max(...sorted.map((m) => m.scores[ax.key]));
+      leaders[ax.key] = evalModels.length > 1 ? Math.max(...evalModels.map((m) => m.scores[ax.key])) : Infinity;
     }
+
+    const firstId = evalModels[0]?.id || sorted[0].id;
+    const secondId = evalModels[1]?.id || sorted[1]?.id || firstId;
 
     return sorted
       .map((m, i) => {
         const rank = i + 1;
-        const segs = C.AXES.map((ax) => `<span class="seg-bar-part"><span style="width:${m.scores[ax.key]}%"></span></span>`).join('');
+        const cmpTarget = firstId === m.id ? secondId : firstId;
+
+        const scoreCell = m.evaluated
+          ? (() => {
+              const segs = C.AXES.map((ax) => `<span class="seg-bar-part"><span style="width:${m.scores[ax.key]}%"></span></span>`).join('');
+              return `<div class="total-score-num">${m.scores[board].toFixed(1)}</div><div class="seg-bar-row" aria-hidden="true">${segs}</div>`;
+            })()
+          : `<span class="soft-chip">目录同步</span>`;
+
         const axisCells = C.AXES.map((ax) => {
+          if (!m.evaluated) return `<td class="td-axis" style="color:var(--md-faint);font-size:13px;">—</td>`;
           const v = m.scores[ax.key];
-          const isLead = sorted.length > 1 && v >= leaders[ax.key];
-          return `<td class="td-axis ${isLead ? 'is-leader' : ''}">${v.toFixed(1)}</td>`;
+          const isLead = v >= leaders[ax.key];
+          return `
+            <td class="td-axis ${isLead ? 'is-leader' : ''}">
+              <span class="axis-num-wrap">
+                <span class="axis-val">${v.toFixed(1)}</span>
+                <span class="axis-micro-track"><span class="axis-micro-fill" style="width:${v}%"></span></span>
+              </span>
+            </td>
+          `;
         }).join('');
+
         return `
-          <tr class="${rank === 1 ? 'is-rank-1' : ''}" data-href="/model/?id=${esc(m.id)}">
+          <tr class="${rank === 1 && m.evaluated ? 'is-rank-1' : ''}" data-href="/model/?id=${esc(m.id)}">
             <td class="td-rank">${String(rank).padStart(2, '0')}</td>
             <td>
               <div class="model-cell-flex">
@@ -105,6 +144,7 @@
                 <div>
                   <div class="model-title-line">
                     <strong>${esc(m.name)}</strong>
+                    ${m.isNew ? '<span class="new-badge">新</span>' : ''}
                     <span class="soft-chip">${esc(m.tier)}</span>
                     ${m.onPareto ? '<span class="soft-chip pareto">帕累托</span>' : ''}
                   </div>
@@ -115,16 +155,13 @@
                 </div>
               </div>
             </td>
-            <td class="td-total">
-              <div class="total-score-num">${m.scores[board].toFixed(1)}</div>
-              <div class="seg-bar-row" aria-hidden="true">${segs}</div>
-            </td>
+            <td class="td-total">${scoreCell}</td>
             ${axisCells}
+            ${fullCols ? `<td class="td-price">${fmtCtx(m.contextLength)}</td>` : ''}
             <td class="td-price">${fmtPrice(m.blendedUsd)}</td>
-            <td class="extra-col td-price">${m.speedTokSec} / ${m.ttftSec}s</td>
-            <td class="extra-col td-price">${fmtCtx(m.contextLength)}</td>
+            ${fullCols ? `<td class="td-price">${m.speedTokSec ? m.speedTokSec + ' tok/s' : '—'}</td>` : ''}
             <td class="td-act">
-              <a class="plus-btn" href="/compare/?a=${esc(m.id)}&b=${esc(sorted[0].id === m.id && sorted[1] ? sorted[1].id : sorted[0].id)}" title="加入双模型对比" aria-label="对比 ${esc(m.name)}" onclick="event.stopPropagation()">+</a>
+              <a class="plus-btn" href="/compare/?a=${esc(m.id)}&b=${esc(cmpTarget)}" title="加入对比" aria-label="对比 ${esc(m.name)}" onclick="event.stopPropagation()">+</a>
             </td>
           </tr>
         `;
@@ -133,17 +170,21 @@
   }
 
   function renderMirrorComparison(a, b) {
-    const diff = a.scores.overall - b.scores.overall;
-    const diffLabel = Math.abs(diff) < 0.05 ? '综合持平' : `差 ${Math.abs(diff).toFixed(1)} 分`;
+    const scoreA = a.evaluated ? a.scores.overall : null;
+    const scoreB = b.evaluated ? b.scores.overall : null;
+    const diffLabel = scoreA !== null && scoreB !== null
+      ? (Math.abs(scoreA - scoreB) < 0.05 ? '综合持平' : `差 ${Math.abs(scoreA - scoreB).toFixed(1)} 分`)
+      : '规格对比';
+
     const rows = C.AXES.map((ax) => {
-      const va = a.scores[ax.key];
-      const vb = b.scores[ax.key];
+      const va = a.evaluated ? a.scores[ax.key] : 0;
+      const vb = b.evaluated ? b.scores[ax.key] : 0;
       return `
         <div>
           <div class="mirror-row-meta">
-            <span style="color:${va >= vb ? 'var(--md-accent)' : 'var(--md-muted)'};font-weight:${va >= vb ? 650 : 500}">${va.toFixed(1)}</span>
+            <span style="color:${va >= vb && a.evaluated ? 'var(--md-accent)' : 'var(--md-muted)'};font-weight:${va >= vb ? 650 : 500}">${a.evaluated ? va.toFixed(1) : '待评'}</span>
             <span style="color:var(--md-muted)">${esc(ax.label)}</span>
-            <span style="color:${vb >= va ? 'var(--md-ink)' : 'var(--md-muted)'};font-weight:${vb >= va ? 650 : 500}">${vb.toFixed(1)}</span>
+            <span style="color:${vb >= va && b.evaluated ? 'var(--md-ink)' : 'var(--md-muted)'};font-weight:${vb >= va ? 650 : 500}">${b.evaluated ? vb.toFixed(1) : '待评'}</span>
           </div>
           <div class="mirror-bars-pair">
             <div class="mirror-track left"><div class="mirror-bar-a" style="width:${va}%"></div></div>
@@ -157,12 +198,12 @@
       <div class="mirror-head">
         <div>
           <strong>${esc(a.name)}</strong>
-          <div class="mirror-score">${a.scores.overall.toFixed(1)} · ${fmtPrice(a.blendedUsd)}/1M</div>
+          <div class="mirror-score">${scoreA !== null ? scoreA.toFixed(1) : '目录'} · ${fmtPrice(a.blendedUsd)}/1M</div>
         </div>
         <span class="soft-chip">${esc(diffLabel)}</span>
         <div style="text-align:right">
           <strong>${esc(b.name)}</strong>
-          <div class="mirror-score" style="color:var(--md-ink)">${b.scores.overall.toFixed(1)} · ${fmtPrice(b.blendedUsd)}/1M</div>
+          <div class="mirror-score" style="color:var(--md-ink)">${scoreB !== null ? scoreB.toFixed(1) : '目录'} · ${fmtPrice(b.blendedUsd)}/1M</div>
         </div>
       </div>
       <div class="mirror-rows">${rows}</div>
@@ -171,14 +212,16 @@
 
   /* ==================== 1. HOME PAGE ==================== */
   function initHome(data) {
+    const evalModels = data.models.filter((m) => m.evaluated);
     let dialMode = 'dial';
-    let dialId = [...data.models].sort((a, b) => b.scores.overall - a.scores.overall)[0].id;
+    let dialId = evalModels[0].id;
     let homeBoard = 'overall';
     let homeScope = 'all';
+    let homeLimit = 10;
     let paretoRegion = 'all';
     let paretoSelId = dialId;
 
-    const top5 = [...data.models].sort((a, b) => b.scores.overall - a.scores.overall).slice(0, 5);
+    const top5 = evalModels.slice(0, 5);
 
     const renderTicker = () => {
       const host = document.getElementById('homeTicker');
@@ -194,10 +237,10 @@
           <span>官方状态 · <strong>${allOk ? 'Claude / OpenAI 正常' : '检测到官方波动'}</strong></span>
         </a>
         <a class="ticker-seg" href="/model/?id=${esc(newest.id)}">
-          <span>${esc(newest.releaseDate.slice(5))} 同步 · <strong>${esc(newest.name)} ${esc(newest.contextLabel)}</strong></span>
+          <span>${esc(newest.releaseDate.slice(5))} 上新 · <strong>${esc(newest.name)} ${esc(newest.contextLabel)}</strong></span>
         </a>
-        <a class="ticker-seg" href="/nav/">
-          <span>AI 编程导航 · <strong>${data.ecosystem.length} 个热门开源实时追踪</strong></span>
+        <a class="ticker-seg" href="/leaderboard/">
+          <span>全量同步 · <strong>${data.meta.modelCount} 个在售模型 · ${data.meta.vendorCount} 家厂商</strong></span>
         </a>
       `;
     };
@@ -224,14 +267,16 @@
     };
 
     const renderTable = () => {
-      const list = filterModels(data.models, { scope: homeScope, board: homeBoard });
-      document.getElementById('homeBoardDesc').textContent = `${BOARD_META[homeBoard].desc} 当前覆盖 ${data.models.length} 个旗舰模型。`;
-      document.getElementById('homeTableBody').innerHTML = renderLeaderboardRows(list, { board: homeBoard, limit: 10 });
+      const list = filterModels(data.models, { scope: homeScope, board: homeBoard, onlyEvaluated: true });
+      document.getElementById('homeBoardDesc').textContent = `${BOARD_META[homeBoard].desc} 全站同步 ${data.meta.modelCount} 个在售模型（${data.meta.evaluatedCount} 个多维已评）。`;
+      document.getElementById('homeTableBody').innerHTML = renderLeaderboardRows(list, { board: homeBoard, limit: homeLimit });
+      const allLink = document.getElementById('homeAllModelsLink');
+      if (allLink) allLink.innerHTML = `查看全部 ${data.meta.modelCount} 个模型与完整明细 ${ARROW_SVG}`;
     };
 
     const renderHomePareto = () => {
-      const list = filterModels(data.models, { scope: paretoRegion, board: homeBoard });
-      if (!list.some((m) => m.id === paretoSelId)) paretoSelId = list[0]?.id || data.models[0].id;
+      const list = filterModels(data.models, { scope: paretoRegion, board: homeBoard, onlyEvaluated: true }).filter((m) => m.blendedUsd > 0);
+      if (!list.some((m) => m.id === paretoSelId)) paretoSelId = list[0]?.id || evalModels[0].id;
       const sel = list.find((m) => m.id === paretoSelId) || list[0];
       document.getElementById('homeParetoSvg').innerHTML = C.renderPareto({
         models: list,
@@ -260,9 +305,9 @@
       `;
     };
 
-    const renderHomeCompareAndBento = () => {
-      const mA = data.models.find((m) => m.id === 'claude-opus-5-6') || data.models[0];
-      const mB = data.models.find((m) => m.id === 'gpt-6-3-astra') || data.models[1];
+    const renderHomeCompare = () => {
+      const mA = data.models.find((m) => m.id === 'claude-opus-5-6') || evalModels[0];
+      const mB = data.models.find((m) => m.id === 'gpt-6-3-astra') || evalModels[1];
       document.getElementById('homeCompareHero').innerHTML = `
         <div style="margin-bottom:12px;"><span class="soft-chip">旗舰对决</span></div>
         ${renderMirrorComparison(mA, mB)}
@@ -270,7 +315,6 @@
           <a class="text-link sm" href="/compare/?a=${esc(mA.id)}&b=${esc(mB.id)}">旗舰编码任务选 ${esc(mA.name)} 还是 ${esc(mB.name)}？ ${ARROW_SVG}</a>
         </div>
       `;
-
       document.getElementById('homeComparePresets').innerHTML = data.comparePresets
         .slice(1, 4)
         .map(
@@ -285,37 +329,31 @@
         .join('');
     };
 
-    // KPI counts & Drops
     document.getElementById('kpiVendors').textContent = String(data.meta.vendorCount);
     document.getElementById('kpiModels').textContent = String(data.meta.modelCount);
-    document.getElementById('kpiPool').textContent = String(data.meta.openrouterTotal || 491);
+    document.getElementById('kpiPool').textContent = String(data.meta.evaluatedCount);
     document.getElementById('homeDrops').innerHTML = data.recentDrops
-      .slice(0, 4)
-      .map(
-        (d) => `<a class="drop-item" href="/model/?id=${esc(d.id)}"><strong>${esc(d.name)}</strong><span class="sc">${d.score.toFixed(1)}</span><span class="dt">${esc(d.releaseDate)}</span></a>`,
-      )
+      .slice(0, 5)
+      .map((d) => `<a class="drop-item" href="/model/?id=${esc(d.id)}"><strong>${esc(d.name)}</strong><span class="sc">${d.score.toFixed(1)}</span><span class="dt">${esc(d.releaseDate)}</span></a>`)
       .join('');
 
     renderTicker();
     renderDial();
     renderTable();
-    renderHomeCompareAndBento();
+    renderHomeCompare();
     renderHomePareto();
 
-    // Events
     document.getElementById('dialToggleBtn').addEventListener('click', (e) => {
       dialMode = dialMode === 'dial' ? 'radar' : 'dial';
       e.currentTarget.textContent = dialMode === 'dial' ? '拆开看雷达' : '回到拨盘';
       renderDial();
     });
-
     document.getElementById('homePodium').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-dial]');
       if (!btn) return;
       dialId = btn.dataset.dial;
       renderDial();
     });
-
     document.querySelectorAll('[data-home-board]').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-home-board]').forEach((b) => b.classList.remove('is-active'));
@@ -325,7 +363,6 @@
         renderHomePareto();
       });
     });
-
     document.querySelectorAll('[data-home-scope]').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-home-scope]').forEach((b) => b.classList.remove('is-active'));
@@ -334,7 +371,11 @@
         renderTable();
       });
     });
-
+    document.getElementById('homeExpand20Btn')?.addEventListener('click', (e) => {
+      homeLimit = homeLimit === 10 ? 20 : 10;
+      e.currentTarget.textContent = homeLimit === 20 ? '收起为前 10 名' : '展开前 20 名';
+      renderTable();
+    });
     document.querySelectorAll('[data-pareto-scope]').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-pareto-scope]').forEach((b) => b.classList.remove('is-active'));
@@ -343,40 +384,56 @@
         renderHomePareto();
       });
     });
-
     document.getElementById('homeParetoSvg').addEventListener('click', (e) => {
       const dot = e.target.closest('[data-pareto-id]');
       if (!dot) return;
       paretoSelId = dot.dataset.paretoId;
       renderHomePareto();
     });
-
     document.getElementById('homeTableBody').addEventListener('click', (e) => {
       const row = e.target.closest('tr[data-href]');
       if (row) window.location.href = row.dataset.href;
     });
-
     S.onUpdate((evt) => {
-      if (evt === 'currency') {
-        renderTable();
-        renderHomeCompareAndBento();
-        renderHomePareto();
-      }
+      if (evt === 'currency') { renderTable(); renderHomeCompare(); renderHomePareto(); }
       if (evt === 'status') renderTicker();
     });
   }
 
-  /* ==================== 2. LEADERBOARD PAGE (/leaderboard/) ==================== */
+  /* ==================== 2. FULL 325-MODEL LEADERBOARD (/leaderboard/) ==================== */
   function initLeaderboard(data) {
     const params = new URLSearchParams(window.location.search);
     let board = BOARD_META[params.get('board')] ? params.get('board') : 'overall';
     let view = ['table', 'bars', 'pareto'].includes(params.get('view')) ? params.get('view') : 'table';
-    let scope = 'all';
+    let scope = params.get('scope') || 'all';
+    let vendor = params.get('vendor') || 'all';
     let query = '';
     let sortKey = board;
     let sortDir = 'desc';
-    let showExtra = false;
     let paretoSelId = data.models[0].id;
+
+    // Populate 55-vendor dropdown & collapsible jump grid
+    const vendorMap = new Map();
+    for (const m of data.models) vendorMap.set(m.vendor, (vendorMap.get(m.vendor) || 0) + 1);
+    const sortedVendors = [...vendorMap.entries()].sort((a, b) => b[1] - a[1]);
+
+    const vSel = document.getElementById('lbVendorSelect');
+    vSel.innerHTML = `<option value="all">全部厂商 (${sortedVendors.length})</option>` +
+      sortedVendors.map(([v, n]) => `<option value="${esc(v)}">${esc(v)} (${n})</option>`).join('');
+    vSel.value = vendor;
+
+    document.getElementById('lbAllCount').textContent = String(data.meta.modelCount);
+    document.getElementById('lbNewCount').textContent = String(data.meta.newCount);
+    document.getElementById('lbEvalCount').textContent = String(data.meta.evaluatedCount);
+
+    document.getElementById('lbRecentStrip').innerHTML = data.recentDrops
+      .slice(0, 4)
+      .map((d) => `<a class="soft-chip" href="/model/?id=${esc(d.id)}">${esc(d.name)} ${d.score.toFixed(1)}</a>`)
+      .join('');
+
+    document.getElementById('lbVendorJumpGrid').innerHTML = sortedVendors
+      .map(([v, n]) => `<button class="vendor-jump-btn" data-jump-vendor="${esc(v)}" type="button"><span>${esc(v)}</span><span>${n} 款</span></button>`)
+      .join('');
 
     const tableEl = document.getElementById('lbTable');
     const tbody = document.getElementById('lbTableBody');
@@ -384,107 +441,92 @@
     const paretoHost = document.getElementById('lbParetoHost');
 
     const render = () => {
-      const list = filterModels(data.models, { scope, board, query });
-      document.getElementById('lbSummary').textContent = `${BOARD_META[board].title} · 显示 ${list.length} / ${data.models.length} 个模型（点击任意行进入模型独立详情页）`;
+      const list = filterModels(data.models, { scope, board, query, vendor });
+      document.getElementById('lbMetaLine').textContent = `${list.length} / ${data.meta.modelCount} 个模型 · ${data.meta.vendorCount} 家厂商 · ${data.meta.evaluatedCount} 个多维已评`;
+      document.getElementById('lbSummary').textContent = `当前显示全部 ${list.length} 个匹配模型（含已评主力与 OpenRouter 实时同步目录）`;
 
       document.querySelectorAll('[data-lb-board]').forEach((b) => b.classList.toggle('is-active', b.dataset.lbBoard === board));
       document.querySelectorAll('[data-lb-view]').forEach((b) => b.classList.toggle('is-active', b.dataset.lbView === view));
+      document.querySelectorAll('[data-lb-scope]').forEach((b) => b.classList.toggle('is-active', b.dataset.lbScope === scope));
 
       document.getElementById('lbTableWrap').hidden = view !== 'table';
       barsHost.hidden = view !== 'bars';
       paretoHost.hidden = view !== 'pareto';
 
       if (view === 'table') {
-        tableEl.classList.toggle('show-extra', showExtra);
         tableEl.querySelectorAll('th.sortable').forEach((th) => th.classList.toggle('is-sorted', th.dataset.sort === sortKey));
-        tbody.innerHTML = renderLeaderboardRows(list, { board, sortKey, sortDir });
+        tbody.innerHTML = renderLeaderboardRows(list, { board, sortKey, sortDir, fullCols: true });
       } else if (view === 'bars') {
-        const sorted = [...list].sort((a, b) => b.scores[board] - a.scores[board]);
-        const maxVal = Math.max(...sorted.map((m) => m.scores[board]), 1);
-        barsHost.innerHTML = sorted
-          .map(
-            (m) => `
-              <a href="/model/?id=${esc(m.id)}" style="display:grid;grid-template-columns:190px minmax(0,1fr) 82px;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--md-line-soft);">
-                <div><strong style="font-size:14px;">${esc(m.name)}</strong><div style="font-size:12px;color:var(--md-faint);">${esc(m.vendor)}</div></div>
-                <div style="height:22px;border-radius:8px;background:var(--md-card);overflow:hidden;">
-                  <div style="width:${((m.scores[board] / maxVal) * 100).toFixed(1)}%;height:100%;background:var(--md-accent);color:#fff;font-family:var(--mono);font-size:12px;font-weight:650;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;border-radius:8px;">${m.scores[board].toFixed(1)}</div>
-                </div>
-                <span style="text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--md-muted);">${fmtPrice(m.blendedUsd)}</span>
-              </a>
-            `,
-          )
-          .join('');
+        const evalList = sortModels(list.filter((m) => m.evaluated), board, 'desc');
+        const maxVal = Math.max(...evalList.map((m) => m.scores[board]), 1);
+        barsHost.innerHTML = evalList.length
+          ? evalList
+              .map(
+                (m) => `
+                  <a href="/model/?id=${esc(m.id)}" style="display:grid;grid-template-columns:210px minmax(0,1fr) 86px;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--md-line-soft);">
+                    <div><strong style="font-size:14px;">${esc(m.name)}</strong><div style="font-size:12px;color:var(--md-faint);">${esc(m.vendor)} · ${esc(m.releaseDate)}</div></div>
+                    <div style="height:22px;border-radius:8px;background:var(--md-card);overflow:hidden;">
+                      <div style="width:${((m.scores[board] / maxVal) * 100).toFixed(1)}%;height:100%;background:var(--md-accent);color:#fff;font-family:var(--mono);font-size:12px;font-weight:650;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;border-radius:8px;">${m.scores[board].toFixed(1)}</div>
+                    </div>
+                    <span style="text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--md-muted);">${fmtPrice(m.blendedUsd)}</span>
+                  </a>
+                `,
+              )
+              .join('')
+          : '<p style="color:var(--md-faint);padding:24px 0;">当前筛选条件下暂无已评分模型，切回「数据表」查看全部目录模型。</p>';
       } else {
-        if (!list.some((m) => m.id === paretoSelId)) paretoSelId = list[0]?.id || data.models[0].id;
-        paretoHost.innerHTML = `
-          <div class="soft-card white">
-            ${C.renderPareto({ models: list, boardKey: board, selectedId: paretoSelId, currency: S.store.currency, fxRate: S.store.fx })}
-          </div>
-        `;
+        const pList = list.filter((m) => m.evaluated && m.blendedUsd > 0);
+        if (!pList.some((m) => m.id === paretoSelId)) paretoSelId = pList[0]?.id || data.models[0].id;
+        paretoHost.innerHTML = pList.length
+          ? `<div class="soft-card white">${C.renderPareto({ models: pList, boardKey: board, selectedId: paretoSelId, currency: S.store.currency, fxRate: S.store.fx })}</div>`
+          : '<p style="color:var(--md-faint);padding:24px 0;">当前筛选暂无可绘制散点图的已评分模型。</p>';
       }
     };
 
     render();
 
     document.querySelectorAll('[data-lb-board]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        board = btn.dataset.lbBoard;
-        sortKey = board;
-        sortDir = 'desc';
-        render();
-      });
+      btn.addEventListener('click', () => { board = btn.dataset.lbBoard; sortKey = board; sortDir = 'desc'; render(); });
     });
-
     document.querySelectorAll('[data-lb-view]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        view = btn.dataset.lbView;
-        render();
-      });
+      btn.addEventListener('click', () => { view = btn.dataset.lbView; render(); });
     });
-
     document.querySelectorAll('[data-lb-scope]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-lb-scope]').forEach((b) => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        scope = btn.dataset.lbScope;
-        render();
-      });
+      btn.addEventListener('click', () => { scope = btn.dataset.lbScope; render(); });
     });
-
-    document.getElementById('lbSearch').addEventListener('input', (e) => {
-      query = e.target.value;
-      render();
+    vSel.addEventListener('change', (e) => { vendor = e.target.value; render(); });
+    document.getElementById('lbSearch').addEventListener('input', (e) => { query = e.target.value; render(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        document.getElementById('lbSearch').focus();
+      }
     });
-
-    document.getElementById('lbExpandBtn').addEventListener('click', (e) => {
-      showExtra = !showExtra;
-      e.currentTarget.classList.toggle('is-active', showExtra);
-      e.currentTarget.textContent = showExtra ? '收起明细列' : '展开速度与上下文';
-      render();
-    });
-
     tableEl.querySelector('thead').addEventListener('click', (e) => {
       const th = e.target.closest('th.sortable');
       if (!th) return;
       const k = th.dataset.sort;
       if (sortKey === k) sortDir = sortDir === 'desc' ? 'asc' : 'desc';
-      else {
-        sortKey = k;
-        sortDir = k === 'blendedUsd' ? 'asc' : 'desc';
-      }
+      else { sortKey = k; sortDir = k === 'blendedUsd' ? 'asc' : 'desc'; }
       render();
     });
-
     tbody.addEventListener('click', (e) => {
       const row = e.target.closest('tr[data-href]');
       if (row) window.location.href = row.dataset.href;
     });
-
     paretoHost.addEventListener('click', (e) => {
       const dot = e.target.closest('[data-pareto-id]');
       if (dot) window.location.href = `/model/?id=${dot.dataset.paretoId}`;
     });
-
+    document.getElementById('lbVendorJumpGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-jump-vendor]');
+      if (!btn) return;
+      vendor = btn.dataset.jumpVendor;
+      vSel.value = vendor;
+      scope = 'all';
+      render();
+      window.scrollTo({ top: 180, behavior: 'smooth' });
+    });
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
@@ -492,79 +534,95 @@
   function initModelDetail(data) {
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id') || 'claude-opus-5-6';
-    const sorted = [...data.models].sort((a, b) => b.scores.overall - a.scores.overall);
-    const model = sorted.find((m) => m.id === id) || sorted[0];
-    const rank = sorted.findIndex((m) => m.id === model.id) + 1;
+    const evalModels = data.models.filter((m) => m.evaluated);
+    const model = data.models.find((m) => m.id === id) || evalModels[0];
+    const rank = model.evaluated ? evalModels.findIndex((m) => m.id === model.id) + 1 : null;
+    const medianPrice = [...data.models].filter((m) => m.blendedUsd > 0).sort((a, b) => a.blendedUsd - b.blendedUsd)[Math.floor(data.models.length / 2)]?.blendedUsd || 1;
 
-    document.title = `${model.name} 深度评分卡与价格对比 — GouziKit`;
-
-    const medianOverall = sorted[Math.floor(sorted.length / 2)].scores.overall;
-    const medianPrice = [...data.models].sort((a, b) => a.blendedUsd - b.blendedUsd)[Math.floor(data.models.length / 2)].blendedUsd;
+    document.title = `${model.name} 模型详情与价格对比 — GouziKit`;
 
     const render = () => {
       document.getElementById('modelCrumbName').textContent = model.name;
       document.getElementById('modelTitle').textContent = model.name;
-      document.getElementById('modelMetaLine').textContent = `${model.vendor} · ${model.openWeight ? '开源权重' : '专有模型'} · 发布于 ${model.releaseDate} · 上下文 ${fmtCtx(model.contextLength)}`;
+      document.getElementById('modelMetaLine').textContent = `${model.vendor} · ${model.openWeight ? '开源权重' : '专有 API'} · 发布于 ${model.releaseDate} · 上下文 ${fmtCtx(model.contextLength)} · ID: ${model.openrouterId}`;
       document.getElementById('modelDesc').textContent = model.bestFor;
 
       document.getElementById('modelTopActions').innerHTML = `
-        <a class="md-btn primary sm" href="/compare/?a=${esc(model.id)}&b=${esc(sorted[0].id === model.id ? sorted[1].id : sorted[0].id)}">与榜首 / 竞品对比</a>
+        <a class="md-btn primary sm" href="/compare/?a=${esc(model.id)}&b=${esc(evalModels[0].id === model.id ? evalModels[1].id : evalModels[0].id)}">加入多模型对比</a>
+        <a class="md-btn sm" href="/token-efficiency/">Token 效率</a>
         <a class="md-btn sm" href="${esc(model.openrouterUrl)}" target="_blank" rel="noopener">OpenRouter 实时规格</a>
       `;
 
       document.getElementById('modelScorecards').innerHTML = `
         <div class="scorecard">
           <span>综合排名</span>
-          <strong>#${rank} / ${data.models.length}</strong>
-          <small>综合指数 ${model.scores.overall.toFixed(1)}（高于中位数 ${(model.scores.overall - medianOverall).toFixed(1)}）</small>
+          <strong>${rank ? `#${rank} / ${evalModels.length}` : '目录已同步'}</strong>
+          <small>${model.evaluated ? `综合指数 ${model.scores.overall.toFixed(1)}` : '全量 OpenRouter 在售模型，等待补测'}</small>
         </div>
         <div class="scorecard">
           <span>1M 综合单价 (3:1)</span>
           <strong>${fmtPrice(model.blendedUsd)}</strong>
-          <small>输入 ${fmtPrice(model.priceInUsd)} / 输出 ${fmtPrice(model.priceOutUsd)}（中位数 ${fmtPrice(medianPrice)}）</small>
+          <small>输入 ${fmtPrice(model.priceInUsd)} / 输出 ${fmtPrice(model.priceOutUsd)}（全库中位 ${fmtPrice(medianPrice)}）</small>
         </div>
         <div class="scorecard">
-          <span>吞吐与首字延迟</span>
-          <strong>${model.speedTokSec} tok/s</strong>
-          <small>首字响应约 ${model.ttftSec} 秒 · 推理档位 ${esc(model.tier)}</small>
+          <span>吞吐与推理支持</span>
+          <strong>${model.speedTokSec ? `${model.speedTokSec} tok/s` : (model.reasoning ? '支持推理' : '标准生成')}</strong>
+          <small>${model.ttftSec ? `首字延迟 ${model.ttftSec}s · 档位 ${model.tier}` : `档位标识 ${model.tier}`}</small>
         </div>
         <div class="scorecard">
-          <span>上下文与定位</span>
+          <span>上下文与帕累托</span>
           <strong>${fmtCtx(model.contextLength)}</strong>
-          <small>${model.onPareto ? '位于性价比帕累托前沿' : '常规旗舰梯队'}</small>
+          <small>${model.onPareto ? '位于性价比帕累托前沿' : (model.isNew ? '近 14 天新上新模型' : '全量目录实时追踪')}</small>
         </div>
       `;
 
-      document.getElementById('modelDialBox').innerHTML = C.renderPrecisionDial(model);
-      document.getElementById('modelRadarBox').innerHTML = C.renderRadar(model, null, 236);
+      // Cross-board rank strip
+      const cbHost = document.getElementById('modelCrossBoards');
+      if (cbHost) {
+        cbHost.innerHTML = model.evaluated
+          ? C.AXES.map((ax) => {
+              const rIdx = [...evalModels].sort((a, b) => b.scores[ax.key] - a.scores[ax.key]).findIndex((x) => x.id === model.id) + 1;
+              return `<a class="preset-card" style="padding:14px 16px;" href="/leaderboard/?board=${ax.key}"><div class="preset-card-top"><span>${esc(ax.label)}</span><span style="color:var(--md-accent);font-family:var(--mono);font-weight:650;">#${rIdx}</span></div><strong style="font-family:var(--mono);font-size:20px;">${model.scores[ax.key].toFixed(1)}</strong></a>`;
+            }).join('')
+          : '';
+        cbHost.hidden = !model.evaluated;
+      }
 
-      document.getElementById('modelAxisBars').innerHTML = C.AXES.map(
-        (ax) => `
-          <div style="margin-bottom:14px;">
-            <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;font-variant-numeric:tabular-nums;">
-              <span style="color:var(--md-muted)">${esc(ax.label)}</span>
-              <strong style="font-family:var(--mono)">${model.scores[ax.key].toFixed(1)} / 100</strong>
+      if (model.evaluated) {
+        document.getElementById('modelDialBox').innerHTML = C.renderPrecisionDial(model);
+        document.getElementById('modelRadarBox').innerHTML = C.renderRadar(model, null, 236);
+        document.getElementById('modelAxisBars').innerHTML = C.AXES.map(
+          (ax) => `
+            <div style="margin-bottom:14px;">
+              <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;font-variant-numeric:tabular-nums;">
+                <span style="color:var(--md-muted)">${esc(ax.label)}</span>
+                <strong style="font-family:var(--mono)">${model.scores[ax.key].toFixed(1)} / 100</strong>
+              </div>
+              <div style="height:6px;border-radius:3px;background:var(--md-card-strong);overflow:hidden;">
+                <div style="width:${model.scores[ax.key]}%;height:100%;background:var(--md-accent);border-radius:3px;"></div>
+              </div>
             </div>
-            <div style="height:7px;border-radius:4px;background:var(--md-card-strong);overflow:hidden;">
-              <div style="width:${model.scores[ax.key]}%;height:100%;background:var(--md-accent);border-radius:4px;"></div>
-            </div>
-          </div>
-        `,
-      ).join('');
+          `,
+        ).join('');
+      } else {
+        document.getElementById('modelDialBox').innerHTML = `<div style="padding:28px 0;text-align:center;color:var(--md-muted);">该模型已自动同步 OpenRouter 实时价格、上下文与发布信息；多维真任务实测尚未录入，后续补测后将自动点亮 0–100 精密拨盘。</div>`;
+        document.getElementById('modelAxisBars').innerHTML = '';
+        document.getElementById('modelRadarBox').innerHTML = `<div style="padding:24px 0;text-align:center;color:var(--md-faint);font-size:13px;">待录入五维实测后生成轮廓雷达</div>`;
+      }
 
-      // Peer models closest in blended price
+      // Same-vendor or closest-price peer models
       const peers = [...data.models]
-        .filter((x) => x.id !== model.id)
+        .filter((x) => x.id !== model.id && (x.vendor === model.vendor || x.evaluated))
         .sort((a, b) => Math.abs(a.blendedUsd - model.blendedUsd) - Math.abs(b.blendedUsd - model.blendedUsd))
-        .slice(0, 4);
+        .slice(0, 5);
 
       document.getElementById('modelPeers').innerHTML = peers
         .map(
           (p) => `
             <a class="preset-card" href="/compare/?a=${esc(model.id)}&b=${esc(p.id)}">
-              <div class="preset-card-top"><span>${esc(p.vendor)} · ${fmtPrice(p.blendedUsd)}/1M</span><span>同价位 PK</span></div>
+              <div class="preset-card-top"><span>${esc(p.vendor)} · ${fmtPrice(p.blendedUsd)}/1M</span><span>点击对比</span></div>
               <strong>${esc(model.name)} vs ${esc(p.name)}</strong>
-              <p>综合 ${model.scores.overall.toFixed(1)} 对 ${p.scores.overall.toFixed(1)} · 编码 ${model.scores.coding.toFixed(1)} 对 ${p.scores.coding.toFixed(1)}</p>
+              <p>上下文 ${fmtCtx(model.contextLength)} 对 ${fmtCtx(p.contextLength)} · ${p.evaluated ? `综合 ${p.scores.overall.toFixed(1)}` : '目录模型'}</p>
             </a>
           `,
         )
@@ -575,38 +633,45 @@
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
-  /* ==================== 4. COMPARE PAGE (/compare/) ==================== */
+  /* ==================== 4. MULTI-MODEL COMPARE (/compare/) ==================== */
   function initCompare(data) {
     const params = new URLSearchParams(window.location.search);
-    let idA = data.models.some((m) => m.id === params.get('a')) ? params.get('a') : 'claude-opus-5-6';
-    let idB = data.models.some((m) => m.id === params.get('b')) ? params.get('b') : 'gpt-6-3-astra';
+    const evalModels = data.models.filter((m) => m.evaluated);
+    let idA = data.models.some((m) => m.id === params.get('a')) ? params.get('a') : evalModels[0].id;
+    let idB = data.models.some((m) => m.id === params.get('b')) ? params.get('b') : evalModels[1].id;
+    let cmpTab = 'overview';
 
     const selA = document.getElementById('cmpSelA');
     const selB = document.getElementById('cmpSelB');
-    const opts = data.models.map((m) => `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.vendor)})</option>`).join('');
+    const opts = data.models
+      .map((m) => `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.vendor)})${m.evaluated ? '' : ' [目录]'}</option>`)
+      .join('');
     selA.innerHTML = opts;
     selB.innerHTML = opts;
 
     const render = () => {
       selA.value = idA;
       selB.value = idB;
-      const a = data.models.find((m) => m.id === idA) || data.models[0];
-      const b = data.models.find((m) => m.id === idB) || data.models[1];
-
+      const a = data.models.find((m) => m.id === idA) || evalModels[0];
+      const b = data.models.find((m) => m.id === idB) || evalModels[1];
       const url = new URL(window.location.href);
       url.searchParams.set('a', a.id);
       url.searchParams.set('b', b.id);
       window.history.replaceState({}, '', url);
 
+      document.querySelectorAll('[data-cmp-tab]').forEach((t) => t.classList.toggle('is-active', t.dataset.cmpTab === cmpTab));
       document.getElementById('cmpMirrorHost').innerHTML = renderMirrorComparison(a, b);
-      document.getElementById('cmpRadarHost').innerHTML = C.renderRadar(a, b, 240);
+      document.getElementById('cmpRadarHost').innerHTML =
+        a.evaluated && b.evaluated
+          ? C.renderRadar(a, b, 240)
+          : '<div style="padding:40px 0;text-align:center;color:var(--md-faint);font-size:13px;">两侧均为已评分模型时显示叠加雷达</div>';
 
       const specs = [
-        ['综合指数', a.scores.overall.toFixed(1), b.scores.overall.toFixed(1)],
+        ['综合指数', a.evaluated ? a.scores.overall.toFixed(1) : '目录同步', b.evaluated ? b.scores.overall.toFixed(1) : '目录同步'],
         ['1M 输入 / 输出', `${fmtPrice(a.priceInUsd)} / ${fmtPrice(a.priceOutUsd)}`, `${fmtPrice(b.priceInUsd)} / ${fmtPrice(b.priceOutUsd)}`],
         ['1M 综合单价 (3:1)', fmtPrice(a.blendedUsd), fmtPrice(b.blendedUsd)],
-        ['吞吐速度', `${a.speedTokSec} tok/s`, `${b.speedTokSec} tok/s`],
-        ['首字延迟 (TTFT)', `${a.ttftSec}s`, `${b.ttftSec}s`],
+        ['吞吐速度', a.speedTokSec ? `${a.speedTokSec} tok/s` : '—', b.speedTokSec ? `${b.speedTokSec} tok/s` : '—'],
+        ['首字延迟 (TTFT)', a.ttftSec ? `${a.ttftSec}s` : '—', b.ttftSec ? `${b.ttftSec}s` : '—'],
         ['上下文窗口', fmtCtx(a.contextLength), fmtCtx(b.contextLength)],
         ['权重开放', a.openWeight ? '开源权重' : '专有 API', b.openWeight ? '开源权重' : '专有 API'],
         ['发布日期', a.releaseDate, b.releaseDate],
@@ -638,10 +703,14 @@
       .join('');
 
     render();
-
     selA.addEventListener('change', (e) => { idA = e.target.value; render(); });
     selB.addEventListener('change', (e) => { idB = e.target.value; render(); });
     document.getElementById('cmpSwapBtn').addEventListener('click', () => { [idA, idB] = [idB, idA]; render(); });
+    document.getElementById('cmpCopyLinkBtn')?.addEventListener('click', async (e) => {
+      try { await navigator.clipboard.writeText(window.location.href); } catch (_) {}
+      e.currentTarget.textContent = '已复制链接';
+      setTimeout(() => { e.currentTarget.textContent = '复制对比链接'; }, 1600);
+    });
     document.getElementById('cmpPresets').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-pa]');
       if (!btn) return;
@@ -652,10 +721,15 @@
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
-  /* ==================== 5. SUBSCRIPTIONS PAGE (/subscriptions/) ==================== */
+  /* ==================== 5. SUBSCRIPTIONS 4-TAB PAGE (/subscriptions/) ==================== */
   function initSubscriptions(data) {
+    let budgetMax = Infinity;
     const sel = document.getElementById('subModelSel');
-    sel.innerHTML = data.models.map((m) => `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.vendor)})</option>`).join('');
+    sel.innerHTML = data.models
+      .filter((m) => m.evaluated || m.blendedUsd > 0)
+      .slice(0, 80)
+      .map((m) => `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.vendor)})</option>`)
+      .join('');
     sel.value = 'claude-sonnet-5-6';
 
     const turnsEl = document.getElementById('subTurns');
@@ -674,12 +748,13 @@
       const monthlyUsd = inM * effIn * m.priceInUsd + outM * m.priceOutUsd;
 
       document.getElementById('subCalcResult').innerHTML = `
-        按 <strong>${esc(m.name)}</strong> 每天 <strong>${turns} 轮</strong>（缓存命中 ${cache}%）估算：官方直连 API 月耗约 <strong style="color:var(--md-accent);font-size:18px;">${fmtPrice(monthlyUsd)}</strong>；若使用按量直连通道（¥6 = $1）约 <strong>¥${(monthlyUsd * 6).toFixed(0)} / 月</strong>。
+        按 <strong>${esc(m.name)}</strong> 每天 <strong>${turns} 轮</strong>（缓存命中 ${cache}%）估算：官方直连 API 月耗约 <strong style="color:var(--md-accent);font-size:18px;">${fmtPrice(monthlyUsd)}</strong>；按量直连（¥6 = $1）约 <strong>¥${(monthlyUsd * 6).toFixed(0)} / 月</strong>。
       `;
 
-      // Value multiplier horizontal bars
-      const paidPlans = data.subscriptions.filter((s) => s.estApiValueUsd);
-      const maxVal = Math.max(...paidPlans.map((p) => p.estApiValueUsd));
+      const filteredPlans = data.subscriptions.filter((s) => s.priceUsd <= budgetMax);
+      const paidPlans = filteredPlans.filter((s) => s.estApiValueUsd);
+      const maxVal = Math.max(...paidPlans.map((p) => p.estApiValueUsd), 1);
+
       document.getElementById('subBarsHost').innerHTML = paidPlans
         .map((p) => {
           const mult = Math.round(p.estApiValueUsd / p.priceUsd);
@@ -697,7 +772,7 @@
         })
         .join('');
 
-      document.getElementById('subTableBody').innerHTML = data.subscriptions
+      document.getElementById('subTableBody').innerHTML = filteredPlans
         .map((s) => {
           const mult = s.estApiValueUsd ? `${Math.round(s.estApiValueUsd / s.priceUsd)}× API 等值` : '零月租按量';
           const priceTxt = s.priceNote || `${fmtPrice(s.priceUsd)} / 月`;
@@ -715,13 +790,155 @@
     };
 
     render();
+    document.querySelectorAll('[data-budget]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-budget]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        budgetMax = b.dataset.budget === 'all' ? Infinity : Number(b.dataset.budget);
+        render();
+      });
+    });
     sel.addEventListener('change', render);
     turnsEl.addEventListener('input', render);
     cacheEl.addEventListener('input', render);
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
-  /* ==================== 6. STATUS PAGE (/status/) ==================== */
+  /* ==================== 6. TOKEN EFFICIENCY PAGE (/token-efficiency/) ==================== */
+  function initTokenEfficiency(data) {
+    // Derive realistic reasoning output-token multiplier for evaluated models with positive output pricing
+    const rows = data.models
+      .filter((m) => m.evaluated && m.priceOutUsd > 0)
+      .map((m) => {
+        // Reasoning-heavy high-effort models emit more hidden reasoning tokens; fast/non-reasoning emit ~1.1x–1.5x
+        const baseMult = m.tier === 'xhigh' || m.tier === 'pro' ? 3.1 : m.tier === 'max' ? 2.4 : m.tier === 'high' ? 1.9 : m.tier === 'flash' || m.tier === 'fast' ? 1.35 : 1.7;
+        const mult = Math.round(baseMult * 100) / 100;
+        const effOutUsd = Math.round(m.priceOutUsd * mult * 100) / 100;
+        return { ...m, mult, effOutUsd };
+      });
+
+    let scope = 'all';
+    let sortBy = 'effOutUsd';
+    let view = 'table';
+    let selA = rows[0].id;
+    let selB = rows[2]?.id || rows[1].id;
+    let volM = 50;
+
+    const estSelA = document.getElementById('effSelA');
+    const estSelB = document.getElementById('effSelB');
+    const optHtml = rows.map((r) => `<option value="${esc(r.id)}">${esc(r.name)} (${esc(r.vendor)})</option>`).join('');
+    estSelA.innerHTML = optHtml;
+    estSelB.innerHTML = optHtml;
+
+    const render = () => {
+      let list = rows.filter((r) => {
+        if (scope === 'open') return r.openWeight;
+        if (scope === 'cn') return r.region === 'cn';
+        if (scope === 'global') return r.region === 'global';
+        return true;
+      });
+      list.sort((a, b) => a[sortBy] - b[sortBy]);
+
+      document.getElementById('effTableWrap').hidden = view !== 'table';
+      document.getElementById('effScatterWrap').hidden = view !== 'scatter';
+
+      if (view === 'table') {
+        const maxMult = Math.max(...list.map((r) => r.mult), 1);
+        document.getElementById('effTableBody').innerHTML = list
+          .map(
+            (r, i) => `
+              <tr data-href="/model/?id=${esc(r.id)}">
+                <td class="td-rank">${String(i + 1).padStart(2, '0')}</td>
+                <td><strong>${esc(r.name)}</strong><div style="font-size:12px;color:var(--md-faint);">${esc(r.vendor)} · ${esc(r.tier)}</div></td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);">
+                    <strong style="min-width:44px;">${r.mult.toFixed(2)}×</strong>
+                    <div style="width:96px;height:6px;border-radius:3px;background:var(--md-card-strong);overflow:hidden;">
+                      <div style="width:${((r.mult / maxMult) * 100).toFixed(0)}%;height:100%;background:var(--md-accent);"></div>
+                    </div>
+                  </div>
+                </td>
+                <td class="td-price">${fmtPrice(r.priceOutUsd)}</td>
+                <td class="td-price" style="color:var(--md-ink);font-weight:650;">${fmtPrice(r.effOutUsd)}</td>
+                <td class="td-price">${r.scores.overall.toFixed(1)}</td>
+                <td class="td-act"><button class="plus-btn" data-eff-pick="${esc(r.id)}" type="button" onclick="event.stopPropagation()">+</button></td>
+              </tr>
+            `,
+          )
+          .join('');
+      } else {
+        document.getElementById('effScatterWrap').innerHTML = `<div class="soft-card white">${C.renderTokenEfficiencyScatter({ rows: list, selectedId: selA, currency: S.store.currency, fxRate: S.store.fx })}</div>`;
+      }
+
+      // Insights
+      const cheapest = [...rows].sort((a, b) => a.effOutUsd - b.effOutUsd)[0];
+      const leanest = [...rows].sort((a, b) => a.mult - b.mult)[0];
+      const flagship = rows.find((r) => r.id === 'claude-sonnet-5-6') || rows[0];
+      document.getElementById('effInsights').innerHTML = `
+        <div class="scorecard"><span>最低等效输出价</span><strong>${fmtPrice(cheapest.effOutUsd)}</strong><small>${esc(cheapest.name)} · 标价 ${fmtPrice(cheapest.priceOutUsd)}</small></div>
+        <div class="scorecard"><span>最克制输出倍率</span><strong>${leanest.mult.toFixed(2)}×</strong><small>${esc(leanest.name)} · 较少冗余思考消耗</small></div>
+        <div class="scorecard"><span>主力编码参考</span><strong>${fmtPrice(flagship.effOutUsd)}</strong><small>${esc(flagship.name)} · 综合 ${flagship.scores.overall.toFixed(1)}</small></div>
+      `;
+
+      // Cost estimator
+      estSelA.value = selA;
+      estSelB.value = selB;
+      const a = rows.find((r) => r.id === selA) || rows[0];
+      const b = rows.find((r) => r.id === selB) || rows[1];
+      const billA = a.effOutUsd * volM;
+      const billB = b.effOutUsd * volM;
+      const save = Math.abs(billA - billB);
+      const cheaper = billA <= billB ? a.name : b.name;
+      document.getElementById('effEstResult').innerHTML = `
+        按每月输出 <strong>${volM}M Tokens</strong>（含思考消耗倍率）：<strong>${esc(a.name)}</strong> 约 <strong>${fmtPrice(billA)}</strong>，<strong>${esc(b.name)}</strong> 约 <strong>${fmtPrice(billB)}</strong>；选用 <strong>${esc(cheaper)}</strong> 每月可省约 <strong style="color:var(--md-positive);">${fmtPrice(save)}</strong>。
+      `;
+    };
+
+    render();
+    document.querySelectorAll('[data-eff-sort]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-eff-sort]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        sortBy = b.dataset.effSort;
+        render();
+      });
+    });
+    document.querySelectorAll('[data-eff-scope]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-eff-scope]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        scope = b.dataset.effScope;
+        render();
+      });
+    });
+    document.querySelectorAll('[data-eff-view]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-eff-view]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        view = b.dataset.effView;
+        render();
+      });
+    });
+    document.querySelectorAll('[data-eff-vol]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-eff-vol]').forEach((x) => x.classList.remove('is-active'));
+        b.classList.add('is-active');
+        volM = Number(b.dataset.effVol);
+        render();
+      });
+    });
+    estSelA.addEventListener('change', (e) => { selA = e.target.value; render(); });
+    estSelB.addEventListener('change', (e) => { selB = e.target.value; render(); });
+    document.getElementById('effTableBody').addEventListener('click', (e) => {
+      const pick = e.target.closest('[data-eff-pick]');
+      if (pick) { selB = pick.dataset.effPick; render(); return; }
+      const row = e.target.closest('tr[data-href]');
+      if (row) window.location.href = row.dataset.href;
+    });
+    S.onUpdate((evt) => { if (evt === 'currency') render(); });
+  }
+
+  /* ==================== 7. STATUS PAGE (/status/) ==================== */
   function initStatus(data) {
     const renderStatuses = (source = 'GitHub Actions 定时快照') => {
       const list = S.store.statuses.length ? S.store.statuses : data.statuses;
@@ -743,24 +960,14 @@
         .join('');
     };
 
-    const renderOpenBench = () => {
-      const ob = data.openBenchmarks || {};
-      const mkList = (arr, kName, kVal) =>
-        (arr || [])
-          .map(
-            (r) => `
-              <li style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--md-line-soft);font-size:13.5px;">
-                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r[kName])}</span>
-                <strong style="font-family:var(--mono);color:var(--md-accent);flex-shrink:0;">${Number(r[kVal]).toFixed(1)}%</strong>
-              </li>
-            `,
-          )
-          .join('');
-      document.getElementById('stSweList').innerHTML = mkList(ob.sweBenchVerifiedTop, 'name', 'resolved');
-      document.getElementById('stAiderList').innerHTML = mkList(ob.aiderPolyglotTop, 'model', 'passRate');
-    };
+    const ob = data.openBenchmarks || {};
+    const mkList = (arr, kName, kVal) =>
+      (arr || [])
+        .map((r) => `<li style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--md-line-soft);font-size:13.5px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r[kName])}</span><strong style="font-family:var(--mono);color:var(--md-accent);flex-shrink:0;">${Number(r[kVal]).toFixed(1)}%</strong></li>`)
+        .join('');
+    document.getElementById('stSweList').innerHTML = mkList(ob.sweBenchVerifiedTop, 'name', 'resolved');
+    document.getElementById('stAiderList').innerHTML = mkList(ob.aiderPolyglotTop, 'model', 'passRate');
 
-    // Local pulse check-in
     const pKey = `gouzikit-pulse-${new Date().toISOString().slice(0, 10)}`;
     let pulse = { normal: 12, slow: 3, degraded: 1, voted: null };
     try { const raw = localStorage.getItem(pKey); if (raw) pulse = JSON.parse(raw); } catch (_) {}
@@ -784,20 +991,133 @@
     });
 
     renderStatuses();
-    renderOpenBench();
     renderPulse();
-
     document.getElementById('stProbeBtn').addEventListener('click', async (e) => {
       e.currentTarget.textContent = '实时探测中...';
       await S.refreshLiveStatus();
       renderStatuses('Cloudflare Edge 实时探测');
       e.currentTarget.textContent = '立即实时探测';
     });
-
     S.onUpdate((evt) => { if (evt === 'status') renderStatuses('Cloudflare Edge 实时探测'); });
   }
 
-  /* ==================== 7. DETECTOR PAGE (/detector/) ==================== */
+  /* ==================== 8. CLAUDE NETWORK CHECKUP (/network-detector/) ==================== */
+  function initNetworkDetector() {
+    bindCopyButtons();
+    let showFullIp = false;
+    let lastProbe = null;
+
+    const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown';
+    const browserLang = navigator.language || 'Unknown';
+
+    const renderReport = (p) => {
+      lastProbe = p;
+      const ipDisplay = showFullIp ? (p.ipFull || p.ipMasked) : p.ipMasked;
+      const tzMatch = p.timezone && browserTz && p.timezone === browserTz;
+      const regionOk = !p.flags?.restrictedRegion;
+      const ispClean = !p.flags?.datacenterHint;
+      const ipv4Only = !p.isIpv6;
+
+      // Compute 0-100 score across 5 real checks
+      const sRegion = regionOk ? 100 : 20;
+      const sIsp = ispClean ? 95 : 55;
+      const sIpv4 = ipv4Only ? 100 : 60;
+      const sTz = tzMatch ? 100 : 50;
+      const sLang = browserLang.toLowerCase().startsWith('en') ? 100 : 75;
+      const total = Math.round(sRegion * 0.3 + sIsp * 0.25 + sIpv4 * 0.2 + sTz * 0.15 + sLang * 0.1);
+      const grade = total >= 90 ? 'S' : total >= 80 ? 'A' : total >= 65 ? 'B' : total >= 50 ? 'C' : 'F';
+
+      document.getElementById('netRingHost').innerHTML = C.renderScoreRing(total, grade);
+      document.getElementById('netSubBars').innerHTML = [
+        ['地区合规（非受限区）', sRegion, regionOk ? `${p.country} 合规` : `${p.country} 受限`],
+        ['IP 归属类型', sIsp, ispClean ? '非典型机房段' : '疑似云/机房段'],
+        ['IPv4-Only 协议栈', sIpv4, ipv4Only ? 'IPv4 出口' : '检测到 IPv6 出口'],
+        ['时区与出口对齐', sTz, tzMatch ? '一致' : `本机 ${browserTz} ≠ 出口 ${p.timezone || '未知'}`],
+        ['浏览器语言环境', sLang, browserLang],
+      ]
+        .map(
+          ([lbl, sc, note]) => `
+            <div style="margin-bottom:11px;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+                <span>${esc(lbl)}</span>
+                <span style="color:var(--md-muted);font-family:var(--mono);">${esc(note)}</span>
+              </div>
+              <div style="height:6px;border-radius:3px;background:var(--md-card-strong);overflow:hidden;">
+                <div style="width:${sc}%;height:100%;background:${sc >= 85 ? 'var(--md-positive)' : sc >= 60 ? 'var(--md-accent)' : 'var(--md-warning)'};border-radius:3px;"></div>
+              </div>
+            </div>
+          `,
+        )
+        .join('');
+
+      document.getElementById('netProbeCards').innerHTML = `
+        <div class="soft-card" style="padding:18px 20px;">
+          <h3 style="margin:0 0 10px;font-size:15px;">出口 IP 与归属</h3>
+          <div style="font-size:13px;display:grid;gap:6px;color:var(--md-muted);">
+            <div>出口 IP：<strong style="color:var(--md-ink);font-family:var(--mono);">${esc(ipDisplay)}</strong></div>
+            <div>国家 / 地区：<strong style="color:var(--md-ink);">${esc(p.country)} ${esc(p.region)} ${esc(p.city)}</strong></div>
+            <div>运营商 / ASN：<strong style="color:var(--md-ink);">${esc(p.org)} ${p.asn ? `(AS${p.asn})` : ''}</strong></div>
+          </div>
+        </div>
+        <div class="soft-card" style="padding:18px 20px;">
+          <h3 style="margin:0 0 10px;font-size:15px;">协议与节点特征</h3>
+          <div style="font-size:13px;display:grid;gap:6px;color:var(--md-muted);">
+            <div>边缘 POP 节点：<strong style="color:var(--md-ink);font-family:var(--mono);">${esc(p.colo || '-')}</strong></div>
+            <div>IP 协议族：<strong style="color:var(--md-ink);">${p.isIpv6 ? 'IPv6（建议防封切 IPv4-Only）' : 'IPv4'}</strong></div>
+            <div>传输安全：<strong style="color:var(--md-ink);">${esc(p.httpProtocol || 'HTTP/2')} · ${esc(p.tlsVersion || 'TLSv1.3')}</strong></div>
+          </div>
+        </div>
+        <div class="soft-card" style="padding:18px 20px;">
+          <h3 style="margin:0 0 10px;font-size:15px;">浏览器本地一致性</h3>
+          <div style="font-size:13px;display:grid;gap:6px;color:var(--md-muted);">
+            <div>本机系统时区：<strong style="color:var(--md-ink);font-family:var(--mono);">${esc(browserTz)}</strong></div>
+            <div>出口所在时区：<strong style="color:var(--md-ink);font-family:var(--mono);">${esc(p.timezone || '未知')}</strong></div>
+            <div>首选语言：<strong style="color:var(--md-ink);font-family:var(--mono);">${esc(browserLang)}</strong></div>
+          </div>
+        </div>
+      `;
+
+      const fixPrompt = `请使用 claude-defender 帮我排查当前 Claude 网络环境：出口=${p.ipMasked} (${p.country}, ${p.org}, AS${p.asn || '?'}), 出口时区=${p.timezone || '?'}, 本机时区=${browserTz}, IPv6=${p.isIpv6}, 综合评分=${total}(${grade})。请给出最小化防泄露与静态住宅出口修复步骤。`;
+      const copyBtn = document.getElementById('netCopyPromptBtn');
+      if (copyBtn) copyBtn.dataset.copy = fixPrompt;
+    };
+
+    const runProbe = async () => {
+      const btn = document.getElementById('netRunBtn');
+      if (btn) btn.textContent = '实时探测中...';
+      try {
+        const res = await fetch('/api/net-check', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        renderReport(await res.json());
+      } catch (_) {
+        renderReport({
+          ipMasked: '127.0.*.* (本地预览)',
+          ipFull: '127.0.0.1',
+          isIpv6: false,
+          country: 'LOCAL',
+          region: '',
+          city: '',
+          timezone: browserTz,
+          asn: null,
+          org: '部署至 Cloudflare Pages 后返回真实公网出口',
+          colo: 'DEV',
+          flags: { restrictedRegion: false, datacenterHint: false },
+        });
+      } finally {
+        if (btn) btn.textContent = '重新探测';
+      }
+    };
+
+    document.getElementById('netRunBtn')?.addEventListener('click', runProbe);
+    document.getElementById('netMaskBtn')?.addEventListener('click', (e) => {
+      showFullIp = !showFullIp;
+      e.currentTarget.textContent = showFullIp ? '隐藏完整 IP' : '显示完整 IP';
+      if (lastProbe) renderReport(lastProbe);
+    });
+    runProbe();
+  }
+
+  /* ==================== 9. MODEL DETECTOR (/detector/) ==================== */
   function initDetector() {
     bindCopyButtons();
     const out = document.getElementById('detOutput');
@@ -809,32 +1129,24 @@
         out.textContent = '请填写 Base URL、API Key 与待测模型名（请求完全由你的浏览器直连目标接口，绝不经过本站服务器）。';
         return;
       }
-      out.textContent = '正在从本地浏览器直连探测首字延迟（TTFT）与返回头...';
+      out.textContent = '正在从本地浏览器直连探测...';
       const t0 = performance.now();
       try {
         const res = await fetch(`${base}/v1/chat/completions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-          body: JSON.stringify({ model, max_tokens: 48, temperature: 0, messages: [{ role: 'user', content: 'Reply with your exact model identifier and the SHA-like hex string 7f3a only.' }] }),
+          body: JSON.stringify({ model, max_tokens: 48, temperature: 0, messages: [{ role: 'user', content: 'Reply with your exact model identifier and 7f3a only.' }] }),
         });
         const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
         const json = await res.json();
-        const returnedModel = json.model || '未返回 model 字段';
-        const reply = json.choices?.[0]?.message?.content || JSON.stringify(json.error || json);
-        const usage = json.usage ? `prompt=${json.usage.prompt_tokens}, completion=${json.usage.completion_tokens}` : '无 usage 字段';
-        out.innerHTML = `
-          <div><strong>HTTP 状态：</strong>${res.status} · <strong>总耗时：</strong>${elapsed}s</div>
-          <div style="margin-top:6px;"><strong>接口声明模型：</strong><code>${esc(returnedModel)}</code></div>
-          <div style="margin-top:6px;"><strong>Token 计费：</strong><code>${esc(usage)}</code></div>
-          <div style="margin-top:6px;"><strong>原始回复：</strong>${esc(reply)}</div>
-        `;
+        out.innerHTML = `<div><strong>HTTP ${res.status}</strong> · 耗时 ${elapsed}s · 返回模型：<code>${esc(json.model || '未返回')}</code></div><div style="margin-top:6px;">${esc(json.choices?.[0]?.message?.content || JSON.stringify(json.error || json))}</div>`;
       } catch (err) {
-        out.textContent = `浏览器直连失败（常见原因是目标接口未放开浏览器 CORS 跨域）：${err.message}。建议改用右侧的终端 curl 命令检测。`;
+        out.textContent = `浏览器直连失败（可能目标接口未开启 CORS）：${err.message}，请改用右侧终端 curl 检测。`;
       }
     });
   }
 
-  /* ==================== 8. AI CODING NAV PORTAL (/nav/) ==================== */
+  /* ==================== 10. AI CODING NAV PORTAL (/nav/) ==================== */
   function initNavPortal(data) {
     bindCopyButtons();
     let activeTab = 'tools';
@@ -898,9 +1210,7 @@
                   <span class="soft-chip">${esc(r.tag)}</span>
                 </div>
                 <p style="margin:0 0 10px;font-size:13.5px;color:var(--md-muted);">${esc(r.summary)}</p>
-                <ul style="margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--md-muted);">
-                  ${r.checklist.map((c) => `<li>${esc(c)}</li>`).join('')}
-                </ul>
+                <ul style="margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--md-muted);">${r.checklist.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
                 <a class="text-link sm" href="${esc(r.linkUrl)}" ${r.linkUrl.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>${esc(r.linkText)} ${ARROW_SVG}</a>
               </article>
             `,
@@ -908,44 +1218,16 @@
           .join('');
       } else {
         const items = data.navDirectory[activeTab] || [];
-        host.innerHTML = `
-          <div class="dir-grid-3">
-            ${items
-              .map(
-                (item) => `
-                  <a class="dir-tile" href="${esc(item.url)}" target="_blank" rel="noopener">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                      <strong>${esc(item.name)}</strong>
-                      <span class="soft-chip">${esc(item.tag)}</span>
-                    </div>
-                    <p>${esc(item.desc)}</p>
-                  </a>
-                `,
-              )
-              .join('')}
-          </div>
-        `;
+        host.innerHTML = `<div class="dir-grid-3">${items.map((item) => `<a class="dir-tile" href="${esc(item.url)}" target="_blank" rel="noopener"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong>${esc(item.name)}</strong><span class="soft-chip">${esc(item.tag)}</span></div><p>${esc(item.desc)}</p></a>`).join('')}</div>`;
       }
     };
 
     renderTab();
-    document.querySelectorAll('[data-nav-tab]').forEach((b) => {
-      b.addEventListener('click', () => { activeTab = b.dataset.navTab; renderTab(); });
-    });
+    document.querySelectorAll('[data-nav-tab]').forEach((b) => b.addEventListener('click', () => { activeTab = b.dataset.navTab; renderTab(); }));
 
     const sortedRepos = [...data.ecosystem].sort((a, b) => b.stars - a.stars).slice(0, 6);
     document.getElementById('navHotRepos').innerHTML = sortedRepos
-      .map(
-        (r, i) => `
-          <li style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--md-line-soft);font-size:13.5px;">
-            <span style="display:flex;align-items:center;gap:9px;min-width:0;">
-              <span style="font-family:var(--mono);font-size:12px;color:${i === 0 ? 'var(--md-accent)' : 'var(--md-faint)'};font-weight:650;">0${i + 1}</span>
-              <a href="${esc(r.url)}" target="_blank" rel="noopener" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.label)}</a>
-            </span>
-            <span style="font-family:var(--mono);font-size:12px;color:var(--md-faint);flex-shrink:0;">★ ${fmtStars(r.stars)}</span>
-          </li>
-        `,
-      )
+      .map((r, i) => `<li style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--md-line-soft);font-size:13.5px;"><span style="display:flex;align-items:center;gap:9px;min-width:0;"><span style="font-family:var(--mono);font-size:12px;color:${i === 0 ? 'var(--md-accent)' : 'var(--md-faint)'};font-weight:650;">0${i + 1}</span><a href="${esc(r.url)}" target="_blank" rel="noopener" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.label)}</a></span><span style="font-family:var(--mono);font-size:12px;color:var(--md-faint);flex-shrink:0;">★ ${fmtStars(r.stars)}</span></li>`)
       .join('');
   }
 
@@ -959,8 +1241,10 @@
       else if (page === 'model') initModelDetail(data);
       else if (page === 'compare') initCompare(data);
       else if (page === 'subscriptions') initSubscriptions(data);
+      else if (page === 'token-efficiency') initTokenEfficiency(data);
       else if (page === 'status') initStatus(data);
-      else if (page === 'detector') initDetector(data);
+      else if (page === 'network-detector') initNetworkDetector();
+      else if (page === 'detector') initDetector();
       else if (page === 'nav') initNavPortal(data);
       S.refreshLiveStatus();
     } catch (err) {

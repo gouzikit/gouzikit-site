@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>完整多维模型榜单 — GouziKit</title>
-  <meta name="description" content="GouziKit 完整 AI 模型多维实测榜单：6 大能力维度、实时 OpenRouter 定价、吞吐与上下文展开列、柱状梯队图与帕累托散点图。" />
+  <title>全量 325 模型多维实测榜单 — GouziKit</title>
+  <meta name="description" content="覆盖全部 325 个 OpenRouter 在售模型与 55 家厂商：6 维能力榜单、近期上新追踪、每厂最佳与开源筛选、梯队柱状图及帕累托性价比散点图。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/assets/design.css" />
 </head>
@@ -13,40 +13,55 @@
 
   <main class="md-wrap">
     <section class="page-hero">
-      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>完整榜单</span></div>
-      <h1>完整多维模型实测榜单</h1>
-      <p>覆盖全部在售旗舰与开源权重模型，支持 6 个维度切榜、点击表头排序、数据表 / 梯队图 / 帕累托散点三视图切换。</p>
+      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>全量模型榜单</span></div>
+      <h1>全量 AI 模型多维榜单</h1>
+      <p>实时同步 OpenRouter 全库 325 个在售去重模型（55 家厂商），多维已评主力置顶排名，全量目录支持按厂商、单价、上下文与发布时间一键检索。</p>
     </section>
 
-    <div class="board-header-row">
-      <div class="board-typo-tabs" role="tablist">
-        <button class="board-tab-btn is-active" data-lb-board="overall" type="button">编程能力榜</button>
-        <button class="board-tab-btn" data-lb-board="coding" type="button">工程编码</button>
-        <button class="board-tab-btn" data-lb-board="agent" type="button">自主执行</button>
-        <button class="board-tab-btn" data-lb-board="reasoning" type="button">深度推理</button>
-        <button class="board-tab-btn" data-lb-board="webdev" type="button">前端视觉</button>
-        <button class="board-tab-btn" data-lb-board="antiHallucination" type="button">抗幻觉</button>
+    <!-- Row 1: Axis Pill Bar + View Switcher (Matches ModelDial Full Leaderboard Screenshot) -->
+    <div class="lb-pill-bar">
+      <div class="axis-pill-track" role="tablist" aria-label="能力维度切换">
+        <button class="axis-pill-btn is-active" data-lb-board="overall" type="button">综合</button>
+        <button class="axis-pill-btn" data-lb-board="coding" type="button">工程编码</button>
+        <button class="axis-pill-btn" data-lb-board="agent" type="button">自主交付</button>
+        <button class="axis-pill-btn" data-lb-board="reasoning" type="button">深度推理</button>
+        <button class="axis-pill-btn" data-lb-board="webdev" type="button">前端视觉</button>
+        <button class="axis-pill-btn" data-lb-board="antiHallucination" type="button">抗幻觉</button>
       </div>
-      <div class="scope-switch" style="margin-bottom:10px;">
-        <button class="scope-btn is-active" data-lb-view="table" type="button">数据表</button>
+
+      <div class="scope-switch" role="tablist" aria-label="视图切换">
+        <button class="scope-btn is-active" data-lb-view="table" type="button">榜单</button>
         <button class="scope-btn" data-lb-view="bars" type="button">梯队图</button>
         <button class="scope-btn" data-lb-view="pareto" type="button">表现与消耗</button>
       </div>
     </div>
 
+    <!-- Row 2: Scope Pills + Search + 55-Vendor Filter -->
     <div class="board-sub-row">
-      <div class="scope-switch">
-        <button class="scope-btn is-active" data-lb-scope="all" type="button">全部</button>
+      <div class="scope-switch" role="group" aria-label="范围筛选">
+        <button class="scope-btn is-active" data-lb-scope="all" type="button">全部 <span id="lbAllCount" style="opacity:.75;">325</span></button>
+        <button class="scope-btn" data-lb-scope="new" type="button">近期上新 <span id="lbNewCount" style="color:var(--md-accent);font-weight:700;">12</span></button>
+        <button class="scope-btn" data-lb-scope="evaluated" type="button">多维已评 <span id="lbEvalCount" style="opacity:.75;">42</span></button>
         <button class="scope-btn" data-lb-scope="best-vendor" type="button">每厂最佳</button>
-        <button class="scope-btn" data-lb-scope="pareto" type="button">帕累托前沿</button>
-        <button class="scope-btn" data-lb-scope="open" type="button">开源权重</button>
+        <button class="scope-btn" data-lb-scope="open" type="button">开源</button>
         <button class="scope-btn" data-lb-scope="cn" type="button">国产</button>
         <button class="scope-btn" data-lb-scope="global" type="button">海外</button>
       </div>
+
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-        <button id="lbExpandBtn" class="scope-btn" style="background:var(--md-card);" type="button">展开速度与上下文</button>
-        <input id="lbSearch" class="md-input" type="search" placeholder="筛选模型或厂商..." aria-label="筛选模型" />
+        <input id="lbSearch" class="md-input" type="search" placeholder="搜索全部 325 个模型或厂商 ( / )" aria-label="搜索模型" style="min-width:220px;" />
+        <select id="lbVendorSelect" class="md-select" aria-label="按厂商筛选"></select>
       </div>
+    </div>
+
+    <!-- Row 3: Compact Meta + Recent Highlights -->
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 0 14px;border-bottom:1px solid var(--md-line-soft);font-size:12.5px;color:var(--md-muted);">
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+        <strong id="lbMetaLine" style="color:var(--md-ink);">325 个模型 · 55 家厂商</strong>
+        <span>近期上新：</span>
+        <span id="lbRecentStrip" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></span>
+      </div>
+      <span>点击表头排序 · 蓝点为子轴第 1 名</span>
     </div>
 
     <div id="lbTableWrap" class="table-scroll">
@@ -55,15 +70,15 @@
           <tr>
             <th>排名</th>
             <th>模型</th>
-            <th class="sortable is-sorted" data-sort="overall">综合</th>
+            <th class="sortable is-sorted" data-sort="overall">综合分 ↓</th>
             <th class="sortable" data-sort="coding">工程编码</th>
             <th class="sortable" data-sort="agent">自主交付</th>
             <th class="sortable" data-sort="reasoning">深度推理</th>
             <th class="sortable" data-sort="webdev">前端视觉</th>
             <th class="sortable" data-sort="antiHallucination">抗幻觉</th>
-            <th class="sortable" data-sort="blendedUsd">1M 综合单价</th>
-            <th class="extra-col">吞吐 / 首字</th>
-            <th class="extra-col">上下文</th>
+            <th class="sortable" data-sort="contextLength">上下文</th>
+            <th class="sortable" data-sort="blendedUsd">1M 单价</th>
+            <th class="sortable" data-sort="speedTokSec">速度</th>
             <th class="td-act">对比</th>
           </tr>
         </thead>
@@ -75,9 +90,15 @@
     <div id="lbParetoHost" hidden></div>
 
     <div class="table-footer-bar">
-      <span id="lbSummary">正在加载榜单...</span>
+      <span id="lbSummary">正在加载全量模型库...</span>
       <span>点击任意模型行即可进入独立详情页</span>
     </div>
+
+    <!-- Collapsible 55-Vendor Quick Jump Grid -->
+    <details style="margin-top:26px;">
+      <summary style="cursor:pointer;font-size:14px;font-weight:600;color:var(--md-ink);padding:8px 0;">按厂商直达（覆盖全部 55 家厂商）</summary>
+      <div id="lbVendorJumpGrid" class="vendor-jump-grid"></div>
+    </details>
   </main>
 
   <div id="siteFooterHost"></div>

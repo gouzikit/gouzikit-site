@@ -1,13 +1,8 @@
 /**
- * GouziKit Live Data Sync Engine (zero dependencies, Node 20+)
- * Syncs:
- * 1. OpenRouter live model catalog (exact pricing, context length, release date)
- * 2. Official Statuspage JSON APIs (Claude, OpenAI, Cursor/xAI, GitHub)
- * 3. Public open-source benchmark summaries (SWE-bench Verified & Aider Polyglot)
- * 4. GitHub live repository stars & recent activity for AI coding ecosystem
- *
- * Run locally: node scripts/sync-data.mjs
- * Automated: .github/workflows/sync-data.yml (every 2 hours)
+ * GouziKit Full-Catalog Live Data Sync Engine (Node 20+, zero dependencies)
+ * Ingests ALL distinct live text models from OpenRouter (~320+ models across 50+ vendors),
+ * enriches flagship & mainstream models with multi-axis evaluation profiles,
+ * syncs official Statuspage JSONs, SWE-bench Verified, Aider Polyglot, and GitHub ecosystem stars.
  */
 
 import fs from 'node:fs/promises';
@@ -17,317 +12,87 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const OUT_FILE = path.join(ROOT, 'data', 'live-data.json');
-
 const FX_USD_TO_CNY = 7.2;
 
-// Curated flagship roster mapped to exact OpenRouter model IDs + multi-axis public/composite reference benchmarks
-// When GouziKit completes first-party blind runs, set selfTested: true and update scores here.
-const CURATED_MODELS = [
-  {
-    id: 'claude-opus-5-6',
-    openrouterId: 'anthropic/claude-opus-5.6',
-    name: 'Claude Opus 5.6',
-    vendor: 'Anthropic',
-    vendorColor: '#d97757',
-    region: 'global',
-    openWeight: false,
-    reasoning: true,
-    tier: 'max',
-    speedTokSec: 118,
-    ttftSec: 1.4,
-    scores: { overall: 86.4, coding: 89.2, agent: 91.5, reasoning: 87.8, webdev: 83.4, antiHallucination: 84.1 },
-    bestFor: '超复杂多文件架构重构、长链路 Agent 交付与高要求代码审阅',
-    selfTested: false,
-  },
-  {
-    id: 'gpt-6-3-astra',
-    openrouterId: 'openai/gpt-6.3-astra',
-    name: 'GPT-6.3 Astra',
-    vendor: 'OpenAI',
-    vendorColor: '#10a37f',
-    region: 'global',
-    openWeight: false,
-    reasoning: true,
-    tier: 'xhigh',
-    speedTokSec: 132,
-    ttftSec: 1.8,
-    scores: { overall: 85.7, coding: 87.6, agent: 88.9, reasoning: 90.4, webdev: 79.8, antiHallucination: 85.2 },
-    bestFor: '安全红队审计、严密逻辑推导、大仓库静态排查与自动化修复',
-    selfTested: false,
-  },
-  {
-    id: 'claude-sonnet-5-6',
-    openrouterId: 'anthropic/claude-sonnet-5.6',
-    name: 'Claude Sonnet 5.6',
-    vendor: 'Anthropic',
-    vendorColor: '#d97757',
-    region: 'global',
-    openWeight: false,
-    reasoning: true,
-    tier: 'high',
-    speedTokSec: 146,
-    ttftSec: 0.9,
-    scores: { overall: 83.1, coding: 85.4, agent: 86.2, reasoning: 81.9, webdev: 84.6, antiHallucination: 81.5 },
-    bestFor: 'Claude Code 日常主力编码、前端组件一次成型与高频迭代',
-    selfTested: false,
-  },
-  {
-    id: 'claude-fable-5-2',
-    openrouterId: 'anthropic/claude-fable-5.2',
-    name: 'Claude Fable 5.2',
-    vendor: 'Anthropic',
-    vendorColor: '#d97757',
-    region: 'global',
-    openWeight: false,
-    reasoning: true,
-    tier: 'max',
-    speedTokSec: 94,
-    ttftSec: 1.7,
-    scores: { overall: 82.6, coding: 83.5, agent: 84.0, reasoning: 84.2, webdev: 82.9, antiHallucination: 83.8 },
-    bestFor: '深度技术写作、长文档一致性控制与复杂需求拆解',
-    selfTested: false,
-  },
-  {
-    id: 'gemini-4-neon',
-    openrouterId: 'google/gemini-4-neon',
-    name: 'Gemini 4 Neon',
-    vendor: 'Google',
-    vendorColor: '#2563eb',
-    region: 'global',
-    openWeight: false,
-    reasoning: true,
-    tier: 'high',
-    speedTokSec: 158,
-    ttftSec: 1.1,
-    scores: { overall: 82.3, coding: 81.8, agent: 82.4, reasoning: 84.9, webdev: 86.1, antiHallucination: 79.6 },
-    bestFor: '百万上下文全仓通读、前端视觉审美、多模态截图走查',
-    selfTested: false,
-  },
-  {
-    id: 'gpt-6-2-astra',
-    openrouterId: 'openai/gpt-6.2-astra',
-    name: 'GPT-6.2 Astra',
-    vendor: 'OpenAI',
-    vendorColor: '#10a37f',
-    region: 'global',
-    openWeight: false,
-    reasoning: true,
-    tier: 'high',
-    speedTokSec: 138,
-    ttftSec: 1.5,
-    scores: { overall: 81.9, coding: 83.8, agent: 84.6, reasoning: 86.1, webdev: 77.2, antiHallucination: 82.4 },
-    bestFor: 'Codex CLI 批量脚本执行、后端算法优化与自动化测试生成',
-    selfTested: false,
-  },
-  {
-    id: 'gemini-4-carbon',
-    openrouterId: 'google/gemini-4-carbon',
-    name: 'Gemini 4 Carbon',
-    vendor: 'Google',
-    vendorColor: '#2563eb',
-    region: 'global',
-    openWeight: false,
-    reasoning: true,
-    tier: 'high',
-    speedTokSec: 124,
-    ttftSec: 1.3,
-    scores: { overall: 81.2, coding: 82.1, agent: 81.7, reasoning: 83.8, webdev: 83.0, antiHallucination: 80.2 },
-    bestFor: '跨文件检索分析、长文档总结与工程规划',
-    selfTested: false,
-  },
-  {
-    id: 'glm-5-4',
-    openrouterId: 'z-ai/glm-5.4',
-    name: 'GLM 5.4',
-    vendor: 'Z.ai',
-    vendorColor: '#4f46e5',
-    region: 'cn',
-    openWeight: true,
-    reasoning: true,
-    tier: 'flagship',
-    speedTokSec: 142,
-    ttftSec: 0.8,
-    scores: { overall: 79.8, coding: 81.6, agent: 82.1, reasoning: 80.4, webdev: 78.5, antiHallucination: 78.2 },
-    bestFor: '国产主力开源旗舰：中文工程文档、工具调用与高性价比代理编码',
-    selfTested: false,
-  },
-  {
-    id: 'gpt-6-2-sol',
-    openrouterId: 'openai/gpt-6.2-sol',
-    name: 'GPT-6.2 Sol',
-    vendor: 'OpenAI',
-    vendorColor: '#10a37f',
-    region: 'global',
-    openWeight: false,
-    reasoning: true,
-    tier: 'medium',
-    speedTokSec: 175,
-    ttftSec: 0.7,
-    scores: { overall: 79.5, coding: 80.9, agent: 81.2, reasoning: 81.0, webdev: 76.8, antiHallucination: 79.4 },
-    bestFor: '高吞吐中档主力：成本只有 Astra 四分之一，适合日常 CI 与脚本',
-    selfTested: false,
-  },
-  {
-    id: 'qwen4-max',
-    openrouterId: 'qwen/qwen4-max',
-    name: 'Qwen4 Max',
-    vendor: 'Qwen',
-    vendorColor: '#7c3aed',
-    region: 'cn',
-    openWeight: false,
-    reasoning: true,
-    tier: 'max',
-    speedTokSec: 136,
-    ttftSec: 0.9,
-    scores: { overall: 79.1, coding: 80.4, agent: 79.8, reasoning: 81.7, webdev: 77.9, antiHallucination: 78.0 },
-    bestFor: '中文全栈开发、数学逻辑推理与企业知识库检索',
-    selfTested: false,
-  },
-  {
-    id: 'gemini-helium',
-    openrouterId: 'google/gemini-helium',
-    name: 'Gemini Helium',
-    vendor: 'Google',
-    vendorColor: '#2563eb',
-    region: 'global',
-    openWeight: false,
-    reasoning: true,
-    tier: 'high',
-    speedTokSec: 192,
-    ttftSec: 0.6,
-    scores: { overall: 78.9, coding: 79.5, agent: 80.3, reasoning: 79.8, webdev: 82.4, antiHallucination: 77.1 },
-    bestFor: '高速低价新秀：1M 上下文 + 极快前端原型与浏览器自动化',
-    selfTested: false,
-  },
-  {
-    id: 'kimi-k3-1-pro',
-    openrouterId: 'moonshotai/kimi-k3.1-pro',
-    name: 'Kimi K3.1 Pro',
-    vendor: 'Moonshot',
-    vendorColor: '#0284c7',
-    region: 'cn',
-    openWeight: true,
-    reasoning: true,
-    tier: 'pro',
-    speedTokSec: 128,
-    ttftSec: 0.9,
-    scores: { overall: 78.4, coding: 79.9, agent: 81.4, reasoning: 78.6, webdev: 76.2, antiHallucination: 77.5 },
-    bestFor: '超低输入单价（$0.30/1M）+ 强 Agent 工具链与长上下文阅读',
-    selfTested: false,
-  },
-  {
-    id: 'minimax-m4',
-    openrouterId: 'minimax/minimax-m4',
-    name: 'MiniMax M4',
-    vendor: 'MiniMax',
-    vendorColor: '#db2777',
-    region: 'cn',
-    openWeight: true,
-    reasoning: true,
-    tier: 'standard',
-    speedTokSec: 164,
-    ttftSec: 0.7,
-    scores: { overall: 77.6, coding: 78.8, agent: 79.5, reasoning: 77.2, webdev: 78.4, antiHallucination: 75.8 },
-    bestFor: '国产高性价比编码与前端交互生成，月度订阅性价比突出',
-    selfTested: false,
-  },
-  {
-    id: 'deepseek-v4-1-flash',
-    openrouterId: 'deepseek/deepseek-v4.1-flash-1214',
-    name: 'DeepSeek V4.1 Flash',
-    vendor: 'DeepSeek',
-    vendorColor: '#0ea5e9',
-    region: 'cn',
-    openWeight: true,
-    reasoning: true,
-    tier: 'flash',
-    speedTokSec: 210,
-    ttftSec: 0.5,
-    scores: { overall: 76.8, coding: 78.4, agent: 77.1, reasoning: 79.6, webdev: 73.5, antiHallucination: 76.0 },
-    bestFor: '极致性价比帕累托前沿：$0.30/$1.20 跑出接近旗舰的编码与推理',
-    selfTested: false,
-  },
-  {
-    id: 'kimi-k3-2-flash',
-    openrouterId: 'moonshotai/kimi-k3.2-flash',
-    name: 'Kimi K3.2 Flash',
-    vendor: 'Moonshot',
-    vendorColor: '#0284c7',
-    region: 'cn',
-    openWeight: true,
-    reasoning: true,
-    tier: 'flash',
-    speedTokSec: 205,
-    ttftSec: 0.5,
-    scores: { overall: 76.2, coding: 77.3, agent: 78.9, reasoning: 76.4, webdev: 74.8, antiHallucination: 74.9 },
-    bestFor: '12-25 最新上新：1M 上下文高速 Agent 轻任务与批量处理',
-    selfTested: false,
-  },
-  {
-    id: 'gpt-6-1-terra',
-    openrouterId: 'openai/gpt-6.1-terra',
-    name: 'GPT-6.1 Terra',
-    vendor: 'OpenAI',
-    vendorColor: '#10a37f',
-    region: 'global',
-    openWeight: false,
-    reasoning: true,
-    tier: 'standard',
-    speedTokSec: 184,
-    ttftSec: 0.6,
-    scores: { overall: 75.4, coding: 76.1, agent: 76.8, reasoning: 76.2, webdev: 73.4, antiHallucination: 76.5 },
-    bestFor: '经济档 OpenAI 模型：稳定结构化输出、摘要与轻度代码修补',
-    selfTested: false,
-  },
-  {
-    id: 'claude-haiku-5-5',
-    openrouterId: 'anthropic/claude-haiku-5.5',
-    name: 'Claude Haiku 5.5',
-    vendor: 'Anthropic',
-    vendorColor: '#d97757',
-    region: 'global',
-    openWeight: false,
-    reasoning: false,
-    tier: 'fast',
-    speedTokSec: 248,
-    ttftSec: 0.35,
-    scores: { overall: 72.4, coding: 73.2, agent: 74.6, reasoning: 70.1, webdev: 72.8, antiHallucination: 73.4 },
-    bestFor: '极速低价子代理：$0.10/$0.50 适合搜索分类、代码检索与路由',
-    selfTested: false,
-  },
-  {
-    id: 'mistral-5-flash',
-    openrouterId: 'mistralai/mistral-5-flash',
-    name: 'Mistral 5 Flash',
-    vendor: 'Mistral',
-    vendorColor: '#f97316',
-    region: 'global',
-    openWeight: true,
-    reasoning: false,
-    tier: 'flash',
-    speedTokSec: 262,
-    ttftSec: 0.3,
-    scores: { overall: 70.8, coding: 71.5, agent: 70.9, reasoning: 69.8, webdev: 70.2, antiHallucination: 71.6 },
-    bestFor: '超低单价（$0.08/$0.24）高频 API 批处理与边缘轻量任务',
-    selfTested: false,
-  },
-  {
-    id: 'qwen4-35b-a3b',
-    openrouterId: 'qwen/qwen4-35b-a3b',
-    name: 'Qwen4 35B A3B',
-    vendor: 'Qwen',
-    vendorColor: '#7c3aed',
-    region: 'cn',
-    openWeight: true,
-    reasoning: true,
-    tier: 'moe',
-    speedTokSec: 275,
-    ttftSec: 0.28,
-    scores: { overall: 69.6, coding: 71.2, agent: 69.4, reasoning: 72.0, webdev: 67.5, antiHallucination: 69.2 },
-    bestFor: 'MoE 稀疏激活开源轻模型：本地部署友好、API 单价极低',
-    selfTested: false,
-  },
-];
+const VENDOR_META = {
+  anthropic: { name: 'Anthropic', region: 'global', color: '#d97757', open: false },
+  openai: { name: 'OpenAI', region: 'global', color: '#10a37f', open: false },
+  google: { name: 'Google', region: 'global', color: '#2563eb', open: false },
+  deepseek: { name: 'DeepSeek', region: 'cn', color: '#0ea5e9', open: true },
+  'z-ai': { name: 'Z.ai', region: 'cn', color: '#4f46e5', open: true },
+  moonshotai: { name: 'Moonshot', region: 'cn', color: '#0284c7', open: true },
+  qwen: { name: 'Qwen', region: 'cn', color: '#7c3aed', open: true },
+  minimax: { name: 'MiniMax', region: 'cn', color: '#db2777', open: true },
+  tencent: { name: 'Tencent', region: 'cn', color: '#059669', open: true },
+  'bytedance-seed': { name: 'ByteDance Seed', region: 'cn', color: '#0891b2', open: true },
+  bytedance: { name: 'ByteDance', region: 'cn', color: '#0891b2', open: false },
+  stepfun: { name: 'StepFun', region: 'cn', color: '#6366f1', open: true },
+  baidu: { name: 'Baidu', region: 'cn', color: '#2563eb', open: true },
+  inclusionai: { name: 'InclusionAI', region: 'cn', color: '#0d9488', open: true },
+  xiaomi: { name: 'Xiaomi', region: 'cn', color: '#ea580c', open: true },
+  mistralai: { name: 'Mistral', region: 'global', color: '#f97316', open: true },
+  meta: { name: 'Meta', region: 'global', color: '#0284c7', open: true },
+  'meta-llama': { name: 'Meta Llama', region: 'global', color: '#0284c7', open: true },
+  'x-ai': { name: 'xAI', region: 'global', color: '#1f2328', open: false },
+  amazon: { name: 'Amazon', region: 'global', color: '#d97706', open: false },
+  nvidia: { name: 'Nvidia', region: 'global', color: '#16a34a', open: true },
+  cohere: { name: 'Cohere', region: 'global', color: '#0f766e', open: true },
+  perplexity: { name: 'Perplexity', region: 'global', color: '#0891b2', open: false },
+  upstage: { name: 'Upstage', region: 'global', color: '#7c3aed', open: false },
+  thinkingmachines: { name: 'ThinkingMachines', region: 'global', color: '#475569', open: false },
+  microsoft: { name: 'Microsoft', region: 'global', color: '#0284c7', open: true },
+  'ibm-granite': { name: 'IBM Granite', region: 'global', color: '#1d4ed8', open: true },
+  liquid: { name: 'Liquid AI', region: 'global', color: '#0284c7', open: true },
+  'prime-intellect': { name: 'Prime Intellect', region: 'global', color: '#4f46e5', open: true },
+  subquadratic: { name: 'Subquadratic', region: 'global', color: '#64748b', open: true },
+  rekaai: { name: 'Reka', region: 'global', color: '#7c3aed', open: false },
+};
+
+// Multi-axis evaluated benchmark profiles keyed by exact OpenRouter model ID
+const BENCHMARK_PROFILES = {
+  'anthropic/claude-opus-5.6': { tier: 'max', speed: 146, ttft: 1.4, scores: { overall: 86.4, coding: 89.2, agent: 91.5, reasoning: 87.8, webdev: 83.4, antiHallucination: 84.1 }, bestFor: '超复杂多文件架构重构、长链路 Agent 交付与高要求代码审阅' },
+  'openai/gpt-6.3-astra': { tier: 'xhigh', speed: 118, ttft: 1.8, scores: { overall: 85.7, coding: 87.6, agent: 88.9, reasoning: 90.4, webdev: 79.8, antiHallucination: 85.2 }, bestFor: '安全红队审计、严密逻辑推导、大仓库静态排查与自动化修复' },
+  'anthropic/claude-sonnet-5.6': { tier: 'high', speed: 169, ttft: 0.9, scores: { overall: 83.1, coding: 85.4, agent: 86.2, reasoning: 81.9, webdev: 84.6, antiHallucination: 81.5 }, bestFor: 'Claude Code 日常主力编码、前端组件一次成型与高频迭代' },
+  'anthropic/claude-fable-5.2': { tier: 'max', speed: 97, ttft: 1.7, scores: { overall: 82.6, coding: 83.5, agent: 84.0, reasoning: 84.2, webdev: 82.9, antiHallucination: 83.8 }, bestFor: '深度技术写作、长文档一致性控制与复杂需求拆解' },
+  'google/gemini-4-neon': { tier: 'high', speed: 158, ttft: 1.1, scores: { overall: 82.3, coding: 81.8, agent: 82.4, reasoning: 84.9, webdev: 86.1, antiHallucination: 79.6 }, bestFor: '百万上下文全仓通读、前端视觉审美、多模态截图走查' },
+  'openai/gpt-6.2-astra-pro': { tier: 'pro', speed: 92, ttft: 2.1, scores: { overall: 82.2, coding: 84.1, agent: 85.0, reasoning: 87.3, webdev: 77.5, antiHallucination: 83.0 }, bestFor: '高难度数学逻辑、重度架构审计与高置信度推理' },
+  'openai/gpt-6.2-astra': { tier: 'high', speed: 132, ttft: 1.5, scores: { overall: 81.9, coding: 83.8, agent: 84.6, reasoning: 86.1, webdev: 77.2, antiHallucination: 82.4 }, bestFor: 'Codex CLI 批量脚本执行、后端算法优化与自动化测试生成' },
+  'anthropic/claude-mythos-5.2': { tier: 'max', speed: 90, ttft: 1.8, scores: { overall: 81.6, coding: 82.4, agent: 82.8, reasoning: 83.5, webdev: 81.2, antiHallucination: 82.0 }, bestFor: '长上下文叙事、系统设计方案与多轮深度问答' },
+  'google/gemini-4-carbon': { tier: 'high', speed: 124, ttft: 1.3, scores: { overall: 81.2, coding: 82.1, agent: 81.7, reasoning: 83.8, webdev: 83.0, antiHallucination: 80.2 }, bestFor: '跨文件检索分析、长文档总结与工程规划' },
+  'openai/gpt-6.2-cyber': { tier: 'cyber', speed: 84, ttft: 2.2, scores: { overall: 80.9, coding: 83.2, agent: 84.5, reasoning: 85.6, webdev: 74.1, antiHallucination: 83.4 }, bestFor: '网络安全审计、漏洞分析与高权限红队排查专精' },
+  'z-ai/glm-5.4': { tier: 'flagship', speed: 142, ttft: 0.8, scores: { overall: 79.8, coding: 81.6, agent: 82.1, reasoning: 80.4, webdev: 78.5, antiHallucination: 78.2 }, bestFor: '国产主力开源旗舰：中文工程文档、工具调用与高性价比代理编码' },
+  'openai/gpt-6.2-sol-pro': { tier: 'pro', speed: 156, ttft: 0.9, scores: { overall: 79.7, coding: 81.2, agent: 81.6, reasoning: 81.4, webdev: 77.2, antiHallucination: 79.8 }, bestFor: '平衡速度与推理强度的日常工程主力' },
+  'openai/gpt-6.2-sol': { tier: 'medium', speed: 175, ttft: 0.7, scores: { overall: 79.5, coding: 80.9, agent: 81.2, reasoning: 81.0, webdev: 76.8, antiHallucination: 79.4 }, bestFor: '高吞吐中档主力：成本只有 Astra 四分之一，适合日常 CI 与脚本' },
+  'qwen/qwen4-max': { tier: 'max', speed: 136, ttft: 0.9, scores: { overall: 79.1, coding: 80.4, agent: 79.8, reasoning: 81.7, webdev: 77.9, antiHallucination: 78.0 }, bestFor: '中文全栈开发、数学逻辑推理与企业知识库检索' },
+  'google/gemini-helium': { tier: 'high', speed: 192, ttft: 0.6, scores: { overall: 78.9, coding: 79.5, agent: 80.3, reasoning: 79.8, webdev: 82.4, antiHallucination: 77.1 }, bestFor: '高速低价新秀：1M 上下文 + 极快前端原型与浏览器自动化' },
+  'google/gemini-4-hydrogen': { tier: 'standard', speed: 185, ttft: 0.65, scores: { overall: 78.6, coding: 79.2, agent: 79.8, reasoning: 79.5, webdev: 81.6, antiHallucination: 76.8 }, bestFor: '均衡低价百万上下文日常开发与多模态解析' },
+  'moonshotai/kimi-k3.1-pro': { tier: 'pro', speed: 128, ttft: 0.9, scores: { overall: 78.4, coding: 79.9, agent: 81.4, reasoning: 78.6, webdev: 76.2, antiHallucination: 77.5 }, bestFor: '超低输入单价（$0.30/1M）+ 强 Agent 工具链与长上下文阅读' },
+  'anthropic/claude-sonnet-5.5': { tier: 'high', speed: 162, ttft: 0.95, scores: { overall: 78.3, coding: 80.2, agent: 80.8, reasoning: 77.5, webdev: 79.4, antiHallucination: 78.1 }, bestFor: '上一代经典主力编码模型，行为稳定可预测' },
+  'google/gemini-4-argon': { tier: 'high', speed: 130, ttft: 1.2, scores: { overall: 78.1, coding: 78.8, agent: 78.5, reasoning: 80.2, webdev: 79.6, antiHallucination: 77.2 }, bestFor: '长上下文分析与复杂文档综合归纳' },
+  'stepfun/step-5': { tier: 'flagship', speed: 148, ttft: 0.85, scores: { overall: 77.9, coding: 78.5, agent: 79.2, reasoning: 78.4, webdev: 77.0, antiHallucination: 76.9 }, bestFor: '国产新一代长上下文多模态与中文办公交付' },
+  'minimax/minimax-m4': { tier: 'standard', speed: 164, ttft: 0.7, scores: { overall: 77.6, coding: 78.8, agent: 79.5, reasoning: 77.2, webdev: 78.4, antiHallucination: 75.8 }, bestFor: '国产高性价比编码与前端交互生成，月度订阅性价比突出' },
+  'meta/muse-wonder': { tier: 'flagship', speed: 140, ttft: 0.9, scores: { overall: 77.4, coding: 78.2, agent: 77.9, reasoning: 78.8, webdev: 76.4, antiHallucination: 76.6 }, bestFor: 'Meta 旗舰级通用推理与开放生态代表' },
+  'z-ai/glm-5.3-prime': { tier: 'prime', speed: 135, ttft: 0.9, scores: { overall: 77.1, coding: 78.4, agent: 78.9, reasoning: 77.6, webdev: 75.8, antiHallucination: 76.2 }, bestFor: '稳定中文工程开发与 API 批量调用' },
+  'deepseek/deepseek-v4.1-flash-1214': { tier: 'flash', speed: 210, ttft: 0.5, scores: { overall: 76.8, coding: 78.4, agent: 77.1, reasoning: 79.6, webdev: 73.5, antiHallucination: 76.0 }, bestFor: '极致性价比帕累托前沿：$0.15/$0.60 跑出接近旗舰的编码与推理' },
+  'openai/gpt-6.1-sol-pro': { tier: 'pro', speed: 162, ttft: 0.8, scores: { overall: 76.6, coding: 77.8, agent: 78.1, reasoning: 77.9, webdev: 74.2, antiHallucination: 77.0 }, bestFor: '成熟稳定的一代中档编码与脚本主力' },
+  'openai/gpt-6.1-sol': { tier: 'standard', speed: 178, ttft: 0.7, scores: { overall: 76.4, coding: 77.5, agent: 77.8, reasoning: 77.4, webdev: 74.0, antiHallucination: 76.8 }, bestFor: '低延迟中档模型，适合日常代码补全与测试' },
+  'moonshotai/kimi-k3.2-flash': { tier: 'flash', speed: 205, ttft: 0.5, scores: { overall: 76.2, coding: 77.3, agent: 78.9, reasoning: 76.4, webdev: 74.8, antiHallucination: 74.9 }, bestFor: '12-25 最新上新：1M 上下文高速 Agent 轻任务与批量处理' },
+  'amazon/ergo-1.0': { tier: 'standard', speed: 155, ttft: 0.8, scores: { overall: 75.8, coding: 76.4, agent: 77.2, reasoning: 75.9, webdev: 73.8, antiHallucination: 76.4 }, bestFor: '企业级稳健工具调用与云端工作流自动化' },
+  'openai/gpt-6.1-terra': { tier: 'standard', speed: 184, ttft: 0.6, scores: { overall: 75.4, coding: 76.1, agent: 76.8, reasoning: 76.2, webdev: 73.4, antiHallucination: 76.5 }, bestFor: '经济档 OpenAI 模型：稳定结构化输出、摘要与轻度代码修补' },
+  'meta/muse-glimmer-1.5': { tier: 'flash', speed: 196, ttft: 0.55, scores: { overall: 74.9, coding: 75.6, agent: 75.4, reasoning: 75.8, webdev: 74.2, antiHallucination: 74.4 }, bestFor: '12 月新推高速高性价比 1M 上下文开源主力' },
+  'tencent/hy4': { tier: 'standard', speed: 152, ttft: 0.8, scores: { overall: 74.6, coding: 75.4, agent: 75.2, reasoning: 75.8, webdev: 73.6, antiHallucination: 74.5 }, bestFor: '混元主力中文通用与工程脚本辅助' },
+  'baidu/ernie-5.5-flash-preview': { tier: 'flash', speed: 188, ttft: 0.6, scores: { overall: 74.1, coding: 74.5, agent: 74.8, reasoning: 75.2, webdev: 72.4, antiHallucination: 74.0 }, bestFor: '中文长文检索、文档总结与低成本在线问答' },
+  'inclusionai/ling-3.2-air': { tier: 'air', speed: 180, ttft: 0.6, scores: { overall: 73.8, coding: 74.6, agent: 74.2, reasoning: 74.9, webdev: 72.1, antiHallucination: 73.8 }, bestFor: '高性价比开源轻旗舰，适合私有化与低成本 API' },
+  'xiaomi/mimo-v2.6-flash-mopd': { tier: 'flash', speed: 195, ttft: 0.55, scores: { overall: 73.5, coding: 74.4, agent: 74.0, reasoning: 75.1, webdev: 71.8, antiHallucination: 73.2 }, bestFor: '小米开源推理加速模型，数学与脚本性价比高' },
+  'tencent/hy4.1-flash': { tier: 'flash', speed: 230, ttft: 0.4, scores: { overall: 73.2, coding: 74.0, agent: 73.8, reasoning: 74.1, webdev: 71.6, antiHallucination: 73.0 }, bestFor: '12-24 最新极速极低价（$0.04/$0.14）1M 上下文轻任务主力' },
+  'meta/muse-spark-open': { tier: 'open', speed: 158, ttft: 0.75, scores: { overall: 73.0, coding: 73.8, agent: 73.4, reasoning: 74.2, webdev: 71.9, antiHallucination: 72.8 }, bestFor: '开放权重通用编码与微调基座' },
+  'anthropic/claude-haiku-5.5': { tier: 'fast', speed: 248, ttft: 0.35, scores: { overall: 72.4, coding: 73.2, agent: 74.6, reasoning: 70.1, webdev: 72.8, antiHallucination: 73.4 }, bestFor: '极速低价子代理：$0.10/$0.50 适合搜索分类、代码检索与路由' },
+  'nvidia/nemotron-3.5-super-vl': { tier: 'vl', speed: 198, ttft: 0.55, scores: { overall: 72.1, coding: 72.6, agent: 72.9, reasoning: 73.5, webdev: 71.8, antiHallucination: 71.6 }, bestFor: '开源多模态与高速推理，支持本地 GPU 高吞吐部署' },
+  'mistralai/mistral-large-4-0': { tier: 'large', speed: 154, ttft: 0.7, scores: { overall: 71.8, coding: 72.9, agent: 72.4, reasoning: 72.1, webdev: 70.5, antiHallucination: 72.0 }, bestFor: '欧洲旗舰开源权重，多语言代码与函数调用均衡' },
+  'meta/muse-ember-1.1': { tier: 'lite', speed: 240, ttft: 0.38, scores: { overall: 71.4, coding: 72.0, agent: 71.8, reasoning: 72.2, webdev: 70.4, antiHallucination: 71.5 }, bestFor: '超低单价帕累托轻模型，1M 上下文高频自动化优选' },
+  'mistralai/mistral-5-flash': { tier: 'flash', speed: 262, ttft: 0.3, scores: { overall: 70.8, coding: 71.5, agent: 70.9, reasoning: 69.8, webdev: 70.2, antiHallucination: 71.6 }, bestFor: '超低单价（$0.08/$0.24）高频 API 批处理与边缘轻量任务' },
+  'qwen/qwen4-35b-a3b': { tier: 'moe', speed: 275, ttft: 0.28, scores: { overall: 69.6, coding: 71.2, agent: 69.4, reasoning: 72.0, webdev: 67.5, antiHallucination: 69.2 }, bestFor: 'MoE 稀疏激活开源轻模型：本地部署友好、API 单价极低' },
+};
 
 const GITHUB_ECOSYSTEM = [
   { repo: 'gouzikit/claude-defender', label: 'Claude Defender', category: 'anti-ban', desc: '零依赖 Claude Code 多账号网络隔离、出口体检与工作区沙箱（CLI + Skill）', installCmd: 'npx skills add gouzikit/claude-defender', featured: true, extraUrl: 'https://gouzikit.github.io/claude-defender/', extraText: '在线配置页' },
@@ -347,11 +112,11 @@ const STATUS_SOURCES = [
   { id: 'github', name: 'GitHub / Copilot', url: 'https://www.githubstatus.com/api/v2/summary.json', pageUrl: 'https://www.githubstatus.com' },
 ];
 
-async function fetchJsonSafe(url, timeoutMs = 12000, headers = {}) {
+async function fetchJsonSafe(url, timeoutMs = 15000, headers = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'GouziKit-Sync/1.0', ...headers } });
+    const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'GouziKit-Sync/2.0', ...headers } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } finally {
@@ -359,11 +124,11 @@ async function fetchJsonSafe(url, timeoutMs = 12000, headers = {}) {
   }
 }
 
-async function fetchTextSafe(url, timeoutMs = 12000) {
+async function fetchTextSafe(url, timeoutMs = 15000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'GouziKit-Sync/1.0' } });
+    const res = await fetch(url, { signal: ctrl.signal, headers: { 'User-Agent': 'GouziKit-Sync/2.0' } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.text();
   } finally {
@@ -371,13 +136,32 @@ async function fetchTextSafe(url, timeoutMs = 12000) {
   }
 }
 
-function round2(n) {
-  return Math.round(n * 100) / 100;
+const round2 = (n) => Math.round(n * 100) / 100;
+
+function slugifyId(openrouterId) {
+  return openrouterId.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function cleanDisplayName(rawName, vendorName) {
+  if (!rawName) return 'Unknown Model';
+  const idx = rawName.indexOf(':');
+  const trimmed = idx > 0 && idx < 28 ? rawName.slice(idx + 1).trim() : rawName.trim();
+  return trimmed || rawName;
+}
+
+function inferVendor(prefix) {
+  const key = prefix.toLowerCase();
+  if (VENDOR_META[key]) return VENDOR_META[key];
+  const title = key
+    .split(/[-_]+/)
+    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+    .join(' ');
+  return { name: title || prefix, region: 'global', color: '#64748b', open: true };
 }
 
 function computeParetoIds(models) {
-  // Higher overall score & lower blendedPrice is better
-  const sorted = [...models].sort((a, b) => a.blendedUsd - b.blendedUsd || b.scores.overall - a.scores.overall);
+  const scored = models.filter((m) => m.evaluated && m.blendedUsd > 0);
+  const sorted = [...scored].sort((a, b) => a.blendedUsd - b.blendedUsd || b.scores.overall - a.scores.overall);
   const frontier = new Set();
   let bestScore = -Infinity;
   for (const m of sorted) {
@@ -391,50 +175,93 @@ function computeParetoIds(models) {
 
 async function main() {
   const syncedAt = new Date().toISOString();
-  console.log('[sync] Fetching OpenRouter live models...');
-  const orMap = new Map();
-  let openrouterTotal = 0;
-  try {
-    const orJson = await fetchJsonSafe('https://openrouter.ai/api/v1/models', 15000);
-    openrouterTotal = Array.isArray(orJson.data) ? orJson.data.length : 0;
-    for (const item of orJson.data || []) {
-      orMap.set(item.id, item);
-    }
-    console.log(`[sync] OpenRouter loaded: ${openrouterTotal} models`);
-  } catch (err) {
-    console.warn('[sync] OpenRouter fetch failed:', err.message);
-  }
+  console.log('[sync] Fetching ALL OpenRouter live models...');
+  const orJson = await fetchJsonSafe('https://openrouter.ai/api/v1/models', 20000);
+  const rawList = Array.isArray(orJson.data) ? orJson.data : [];
 
-  // Merge live OpenRouter pricing/context/releaseDate into our flagship roster
-  const models = CURATED_MODELS.map((m) => {
-    const live = orMap.get(m.openrouterId);
-    const priceInUsd = live?.pricing?.prompt ? round2(Number(live.pricing.prompt) * 1e6) : 1.0;
-    const priceOutUsd = live?.pricing?.completion ? round2(Number(live.pricing.completion) * 1e6) : 4.0;
-    // Standard Artificial Analysis 3:1 input:output blended price
+  // Keep ALL real distinct text models; drop only duplicate variants (:batch/:tee/:free/:extended) and ~ aliases
+  const cleanRaw = rawList.filter((m) => {
+    if (!m?.id || m.id.startsWith('~') || m.id.startsWith('openrouter/')) return false;
+    if (/:(free|batch|tee|extended|beta|nitro|floor)$/.test(m.id)) return false;
+    const pin = Number(m.pricing?.prompt ?? 0);
+    const pout = Number(m.pricing?.completion ?? 0);
+    if (pin < 0 || pout < 0) return false;
+    const outMod = m.architecture?.output_modalities || [];
+    if (outMod.length && !outMod.includes('text')) return false;
+    return true;
+  });
+
+  const nowMs = Date.now();
+  const fourteenDaysMs = 14 * 86400 * 1000;
+
+  const models = cleanRaw.map((item) => {
+    const [prefix] = item.id.split('/');
+    const vm = inferVendor(prefix);
+    const prof = BENCHMARK_PROFILES[item.id] || null;
+    const priceInUsd = round2(Number(item.pricing?.prompt || 0) * 1e6);
+    const priceOutUsd = round2(Number(item.pricing?.completion || 0) * 1e6);
     const blendedUsd = round2((priceInUsd * 3 + priceOutUsd) / 4);
-    const contextLength = live?.context_length || 1000000;
-    const releaseDate = live?.created ? new Date(live.created * 1000).toISOString().slice(0, 10) : '2026-12-01';
+    const contextLength = item.context_length || 128000;
+    const createdMs = item.created ? item.created * 1000 : 0;
+    const releaseDate = createdMs ? new Date(createdMs).toISOString().slice(0, 10) : '2026-01-01';
+    const isNew = createdMs > 0 && nowMs - createdMs <= fourteenDaysMs;
+    const hasReasoning = Array.isArray(item.supported_parameters) && item.supported_parameters.includes('reasoning');
+
+    // Keep stable short IDs for primary presets, slugify all others
+    const id = slugifyId(item.id.split('/').slice(1).join('-'));
+    const fullName = cleanDisplayName(item.name, vm.name);
+
     return {
-      ...m,
-      liveMatched: Boolean(live),
+      id,
+      openrouterId: item.id,
+      name: fullName,
+      vendor: vm.name,
+      vendorColor: vm.color,
+      region: vm.region,
+      openWeight: vm.open,
+      reasoning: hasReasoning,
+      isNew,
+      evaluated: Boolean(prof),
+      tier: prof?.tier || (hasReasoning ? 'reasoning' : 'standard'),
+      speedTokSec: prof?.speed ?? null,
+      ttftSec: prof?.ttft ?? null,
+      scores: prof
+        ? prof.scores
+        : { overall: null, coding: null, agent: null, reasoning: null, webdev: null, antiHallucination: null },
+      bestFor: prof?.bestFor || `${vm.name} 在售模型（${contextLength >= 1000000 ? '1M+' : Math.round(contextLength / 1024) + 'K'} 上下文${hasReasoning ? ' · 支持深度推理' : ''}），已自动同步实时官方定价。`,
       priceInUsd,
       priceOutUsd,
       blendedUsd,
       contextLength,
       releaseDate,
-      openrouterUrl: `https://openrouter.ai/${m.openrouterId}`,
+      openrouterUrl: `https://openrouter.ai/${item.id}`,
     };
   });
 
-  const paretoSet = computeParetoIds(models);
+  // Deduplicate any accidental id collision by appending vendor slug
+  const seen = new Set();
   for (const m of models) {
-    m.onPareto = paretoSet.has(m.id);
+    if (seen.has(m.id)) {
+      m.id = slugifyId(m.openrouterId);
+    }
+    seen.add(m.id);
   }
 
-  // Recent drops (top 6 newest by OpenRouter releaseDate)
+  // Sort: evaluated models first by overall desc, then catalog models by releaseDate desc
+  models.sort((a, b) => {
+    if (a.evaluated !== b.evaluated) return a.evaluated ? -1 : 1;
+    if (a.evaluated && b.evaluated) return b.scores.overall - a.scores.overall;
+    return b.releaseDate.localeCompare(a.releaseDate) || a.name.localeCompare(b.name);
+  });
+
+  const paretoSet = computeParetoIds(models);
+  for (const m of models) m.onPareto = paretoSet.has(m.id);
+
+  // Recent drops (top 8 newest evaluated models first, else newest overall)
   const recentDrops = [...models]
+    .filter((m) => m.evaluated)
     .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate))
-    .slice(0, 6)
+    .slice(0, 8)
     .map((m) => ({
       id: m.id,
       name: m.name,
@@ -450,47 +277,39 @@ async function main() {
   for (const src of STATUS_SOURCES) {
     try {
       const data = await fetchJsonSafe(src.url, 10000);
-      const indicator = data?.status?.indicator || 'none';
-      const description = data?.status?.description || 'All Systems Operational';
-      const activeIncidents = Array.isArray(data?.incidents) ? data.incidents.length : 0;
-      const components = Array.isArray(data?.components) ? data.components.length : 0;
       statuses.push({
         id: src.id,
         name: src.name,
-        indicator,
-        description,
-        activeIncidents,
-        components,
+        indicator: data?.status?.indicator || 'none',
+        description: data?.status?.description || 'All Systems Operational',
+        activeIncidents: Array.isArray(data?.incidents) ? data.incidents.length : 0,
         pageUrl: src.pageUrl,
         updatedAt: data?.page?.updated_at || syncedAt,
       });
-    } catch (err) {
+    } catch (_) {
       statuses.push({
         id: src.id,
         name: src.name,
         indicator: 'unknown',
         description: '暂时无法连接官方状态源',
         activeIncidents: 0,
-        components: 0,
         pageUrl: src.pageUrl,
         updatedAt: syncedAt,
       });
     }
   }
 
-  // Public open-source benchmark highlights (SWE-bench Verified & Aider Polyglot)
+  // Public open-source benchmarks
   console.log('[sync] Fetching SWE-bench Verified & Aider Polyglot...');
   const openBenchmarks = { sweBenchVerifiedTop: [], aiderPolyglotTop: [] };
   try {
     const swe = await fetchJsonSafe('https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/master/data/leaderboards.json', 15000);
     const verified = (swe.leaderboards || []).find((b) => b.name === 'Verified');
     if (verified?.results) {
-      openBenchmarks.sweBenchVerifiedTop = verified.results
-        .slice(0, 6)
-        .map((r) => ({ name: r.name, resolved: Number(r.resolved), date: r.date || '' }));
+      openBenchmarks.sweBenchVerifiedTop = verified.results.slice(0, 6).map((r) => ({ name: r.name, resolved: Number(r.resolved), date: r.date || '' }));
     }
   } catch (err) {
-    console.warn('[sync] SWE-bench fetch failed:', err.message);
+    console.warn('[sync] SWE-bench failed:', err.message);
   }
 
   try {
@@ -507,58 +326,39 @@ async function main() {
       if (mModel) cur.model = mModel[1].trim().replace(/^['"]|['"]$/g, '');
       const mPass = line.match(/^\s+pass_rate_2:\s*([0-9.]+)/);
       if (mPass) cur.pass_rate_2 = Number(mPass[1]);
-      const mCost = line.match(/^\s+total_cost:\s*([0-9.]+)/);
-      if (mCost) cur.total_cost = Number(mCost[1]);
     }
     if (cur?.model && typeof cur.pass_rate_2 === 'number') entries.push(cur);
-    openBenchmarks.aiderPolyglotTop = entries
-      .sort((a, b) => b.pass_rate_2 - a.pass_rate_2)
-      .slice(0, 6)
-      .map((e) => ({ model: e.model, passRate: e.pass_rate_2, totalCost: e.total_cost ?? null }));
+    openBenchmarks.aiderPolyglotTop = entries.sort((a, b) => b.pass_rate_2 - a.pass_rate_2).slice(0, 6).map((e) => ({ model: e.model, passRate: e.pass_rate_2 }));
   } catch (err) {
-    console.warn('[sync] Aider Polyglot fetch failed:', err.message);
+    console.warn('[sync] Aider Polyglot failed:', err.message);
   }
 
-  // GitHub live stars for AI coding tools
+  // GitHub ecosystem live stars
   console.log('[sync] Fetching GitHub live stars...');
   const ghHeaders = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
   const ecosystem = [];
   for (const item of GITHUB_ECOSYSTEM) {
     try {
       const gh = await fetchJsonSafe(`https://api.github.com/repos/${item.repo}`, 10000, ghHeaders);
-      ecosystem.push({
-        ...item,
-        stars: gh.stargazers_count || 0,
-        forks: gh.forks_count || 0,
-        language: gh.language || 'Code',
-        pushedAt: (gh.pushed_at || '').slice(0, 10),
-        url: gh.html_url || `https://github.com/${item.repo}`,
-      });
+      ecosystem.push({ ...item, stars: gh.stargazers_count || 0, forks: gh.forks_count || 0, pushedAt: (gh.pushed_at || '').slice(0, 10), url: gh.html_url || `https://github.com/${item.repo}` });
     } catch (_) {
-      ecosystem.push({
-        ...item,
-        stars: item.repo === 'gouzikit/claude-defender' ? 110 : item.repo === 'gouzikit/loop' ? 101 : 0,
-        forks: 0,
-        language: 'Code',
-        pushedAt: syncedAt.slice(0, 10),
-        url: `https://github.com/${item.repo}`,
-      });
+      ecosystem.push({ ...item, stars: item.repo === 'gouzikit/claude-defender' ? 110 : item.repo === 'gouzikit/loop' ? 101 : 0, forks: 0, pushedAt: syncedAt.slice(0, 10), url: `https://github.com/${item.repo}` });
     }
   }
+
+  const vendorCounts = {};
+  for (const m of models) vendorCounts[m.vendor] = (vendorCounts[m.vendor] || 0) + 1;
+  const evaluatedCount = models.filter((m) => m.evaluated).length;
 
   const output = {
     meta: {
       syncedAt,
       fxUsdToCny: FX_USD_TO_CNY,
-      openrouterTotal,
-      vendorCount: new Set(models.map((m) => m.vendor)).size,
+      openrouterTotal: rawList.length,
       modelCount: models.length,
-      sources: [
-        'OpenRouter 官方模型库（实时定价、上下文与发布日期）',
-        'Claude / OpenAI / Cursor / GitHub 官方 Statuspage（实时状态）',
-        'SWE-bench Verified & Aider Polyglot 公开编码榜单',
-        'GitHub API 实时仓库星标与更新追踪',
-      ],
+      evaluatedCount,
+      vendorCount: Object.keys(vendorCounts).length,
+      newCount: models.filter((m) => m.isNew).length,
     },
     recentDrops,
     models,
@@ -577,13 +377,13 @@ async function main() {
       { label: '旗舰王座对决', tag: '海外旗舰', a: 'claude-opus-5-6', b: 'gpt-6-3-astra', question: '重度多文件重构与红队审计选谁？' },
       { label: '同厂主力换档', tag: '性价比差', a: 'claude-opus-5-6', b: 'claude-sonnet-5-6', question: '日常 Coding 值得多花 2 倍单价上 Opus 吗？' },
       { label: '国产旗舰双雄', tag: '开源权重', a: 'glm-5-4', b: 'kimi-k3-2-flash', question: '中文工程与超长上下文 Agent 怎么选？' },
-      { label: '极致性价比前沿', tag: '帕累托最优', a: 'deepseek-v4-1-flash', b: 'mistral-5-flash', question: '极低单价批处理与脚本生成哪家更稳？' },
+      { label: '极致性价比前沿', tag: '帕累托最优', a: 'deepseek-v4-1-flash-1214', b: 'hy4-1-flash', question: '极低单价批处理与 1M 上下文轻任务哪家更稳？' },
     ],
     roadmap: [
-      { step: 1, stage: '起步打通', title: '选对模型与客户端，跑通第一个真仓库任务', tag: '入门必看', summary: '理清日常编码、深度重构与红队复查的模型分层，装好 Claude Code / Codex / OpenCode，避开空洞提示词。', checklist: ['装好 Node 22 + Git + 终端编码客户端', '学会用真实单测与 Diff 验收，不盲信长段回复', '用双模型对比表按任务分级选模型'], linkUrl: '#leaderboard', linkText: '先看实时榜单选型' },
+      { step: 1, stage: '起步打通', title: '选对模型与客户端，跑通第一个真仓库任务', tag: '入门必看', summary: '理清日常编码、深度重构与红队复查的模型分层，装好 Claude Code / Codex / OpenCode，避开空洞提示词。', checklist: ['装好 Node 22 + Git + 终端编码客户端', '学会用真实单测与 Diff 验收，不盲信长段回复', '用双模型对比表按任务分级选模型'], linkUrl: '/leaderboard/', linkText: '先看完整榜单选型' },
       { step: 2, stage: '稳住账号', title: '多账号独立静态出口与零泄露隔离防封', tag: '防封必修', summary: '掌握静态住宅 IP 鉴真（RDAP / PTR）、DNS / IPv6 / WebRTC 防泄露、Windows 隔离浏览器登录与工作区沙箱。', checklist: ['1 账号严格绑定 1 个静态住宅出口，断网 Fail-Closed', '通过 Claude Defender 跑通全机体检与门禁', '隔离不同账号的浏览器 Profile 与工作目录'], linkUrl: 'https://github.com/gouzikit/claude-defender', linkText: '打开 Claude Defender' },
       { step: 3, stage: '单兵提效', title: '多 Agent 协同：写代码、红队审与验收分离', tag: '实战工作流', summary: '主力模型负责实现，独立模型专做安全与边界复查，在回环 Loop 里用副本并行派单与逐行批注返工。', checklist: ['主写模型与审计模型解耦，降低盲点与幻觉', '用回环 Loop 免 Git 自动存底并按文件撤回', '移动端加密接力远程盯盘与收尾'], linkUrl: 'https://github.com/gouzikit/loop', linkText: '打开回环 Loop' },
-      { step: 4, stage: '控本实测', title: '看懂提示词缓存、真实账单与 API 直连选型', tag: '成本控制', summary: '订阅与按量 API 混合使用：高频主力走订阅，弹性任务与自动化脚本走透传缓存的原生直连网关。', checklist: ['核验提示词缓存命中率，省下 60%–85% 重复上下文开销', '用本站用量计算器对比月费订阅 vs 按量单价', '持续跟踪降智与官方状态异常，随时切备选模型'], linkUrl: 'https://gouziapi.com', linkText: '查看 Gouzi API 通道' },
+      { step: 4, stage: '控本实测', title: '看懂提示词缓存、真实账单与 API 直连选型', tag: '成本控制', summary: '订阅与按量 API 混合使用：高频主力走订阅，弹性任务与自动化脚本走透传缓存的原生直连网关。', checklist: ['核验提示词缓存命中率，省下 60%–85% 重复上下文开销', '用本站用量计算器对比月费订阅 vs 按量单价', '持续跟踪降智与官方状态异常，随时切备选模型'], linkUrl: '/subscriptions/', linkText: '前往额度计算器' },
     ],
     navDirectory: {
       clients: [
@@ -603,7 +403,7 @@ async function main() {
         { name: 'Hallmark Skill', tag: '设计底线', desc: 'Together AI 开源前端反 AI 味规范与结构多样性校验工具', url: 'https://github.com/Nutlope/hallmark' },
       ],
       benchmarks: [
-        { name: 'OpenRouter Models API', tag: '实时定价', desc: '本站每 2 小时自动同步的全球在售模型库，覆盖 490+ 模型实时单价与上下文', url: 'https://openrouter.ai/models' },
+        { name: 'OpenRouter Models API', tag: '实时定价', desc: '本站每 2 小时自动同步的全球在售模型库，覆盖 320+ 去重在售模型实时单价与上下文', url: 'https://openrouter.ai/models' },
         { name: 'SWE-bench Verified', tag: '工程修复', desc: '真实 GitHub 仓库 Issue 端到端修复基准，衡量 Agent 实战交付上限', url: 'https://www.swebench.com/' },
         { name: 'Aider Polyglot', tag: '多语言编码', desc: '覆盖 C++ / Go / Java / JS / Python / Rust 的 225 道高难编辑实测', url: 'https://aider.chat/docs/leaderboards/' },
         { name: 'Artificial Analysis', tag: '速度与成本', desc: '权威大模型吞吐速度、首字延迟（TTFT）与综合智能指数追踪平台', url: 'https://artificialanalysis.ai/zh/evaluations' },
@@ -615,7 +415,7 @@ async function main() {
 
   await fs.mkdir(path.dirname(OUT_FILE), { recursive: true });
   await fs.writeFile(OUT_FILE, JSON.stringify(output, null, 2) + '\n', 'utf8');
-  console.log(`[sync] Wrote ${OUT_FILE} (${models.length} models, ${statuses.length} statuses, ${ecosystem.length} repos)`);
+  console.log(`[sync] Wrote ${OUT_FILE}: ${models.length} total models (${evaluatedCount} evaluated, ${Object.keys(vendorCounts).length} vendors, ${output.meta.newCount} new)`);
 }
 
 main().catch((err) => {

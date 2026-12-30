@@ -31,22 +31,22 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </a>
           <a class="text-link" href="/subscriptions/">额度实测 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-          <a class="text-link" href="/detector/">模型检测 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
-          <a class="text-link" href="/nav/">编程导航 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          <a class="text-link" href="/token-efficiency/">Token 效率 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+          <a class="text-link" href="/network-detector/">Claude 检测 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
         </div>
 
         <div class="hero-coverage">
           <div class="cov-stat">
-            <b id="kpiVendors">9</b>
+            <b id="kpiVendors">55</b>
             <span>家厂商</span>
           </div>
           <div class="cov-stat">
-            <b id="kpiModels">19</b>
-            <span>个追踪旗舰</span>
+            <b id="kpiModels">325</b>
+            <span>个在售模型</span>
           </div>
           <div class="cov-stat">
-            <b id="kpiPool">491</b>
-            <span>在售模型池</span>
+            <b id="kpiPool">42</b>
+            <span>个多维已评</span>
           </div>
         </div>
       </div>
@@ -117,8 +117,11 @@
       </div>
 
       <div class="table-footer-bar">
-        <span><span style="color:var(--md-accent);font-weight:700;">•</span> 蓝色标注各维度第一名；点击任意模型行查看独立评分卡</span>
-        <a class="text-link sm" href="/leaderboard/" style="color:var(--md-ink);font-weight:600;">查看全部 19 个模型与完整明细 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <span><span style="color:var(--md-accent);font-weight:700;">•</span> 蓝色标注各维度第一名</span>
+          <button id="homeExpand20Btn" class="md-btn sm" type="button">展开前 20 名</button>
+        </div>
+        <a id="homeAllModelsLink" class="text-link sm" href="/leaderboard/" style="color:var(--md-ink);font-weight:600;">查看全部 325 个模型与完整明细 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
       </div>
     </section>
 
@@ -165,10 +168,17 @@
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </a>
-          <a class="bento-link-card" href="/detector/">
+          <a class="bento-link-card" href="/network-detector/">
             <div>
-              <h3>模型延迟与真实性检测</h3>
-              <p>纯浏览器本地直连测首字延迟、返回模型标识，附免 Key 手动盲测指纹与环境自检</p>
+              <h3>Claude 网络环境与出口体检</h3>
+              <p>实时探测出口 IP 归属、ASN、IPv6 与时区语言一致性，一键生成 Claude Defender 修复简报</p>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a class="bento-link-card" href="/token-efficiency/">
+            <div>
+              <h3>Token 效率与等效输出价</h3>
+              <p>双对数散点图对比官方输出标价与含思考消耗倍率，测算真实月度输出账单</p>
             </div>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </a>

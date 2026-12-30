@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Token 效率与等效输出价 — GouziKit</title>
+  <meta name="description" content="测算推理模型隐藏思考 Token 带来的真实输出消耗倍率，对比官方输出标价与含思考等效输出价，估算月度真实账单。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/assets/design.css" />
+</head>
+<body data-page="token-efficiency">
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>Token 效率</span></div>
+      <h1>Token 效率与等效输出价</h1>
+      <p>推理模型往往在输出最终答案前消耗大量思考 Token：等效输出价 = 官方输出标价 × 含思考消耗倍率，帮你看清标价背后的真实账单。</p>
+    </section>
+
+    <div id="effInsights" class="scorecard-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));"></div>
+
+    <div class="lb-pill-bar">
+      <div class="scope-switch">
+        <button class="scope-btn is-active" data-eff-sort="effOutUsd" type="button">按等效输出价</button>
+        <button class="scope-btn" data-eff-sort="mult" type="button">按消耗倍率</button>
+        <button class="scope-btn" data-eff-sort="priceOutUsd" type="button">按官方标价</button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <div class="scope-switch">
+          <button class="scope-btn is-active" data-eff-scope="all" type="button">全部</button>
+          <button class="scope-btn" data-eff-scope="open" type="button">开源</button>
+          <button class="scope-btn" data-eff-scope="cn" type="button">国产</button>
+          <button class="scope-btn" data-eff-scope="global" type="button">海外</button>
+        </div>
+        <div class="scope-switch">
+          <button class="scope-btn is-active" data-eff-view="table" type="button">排行表</button>
+          <button class="scope-btn" data-eff-view="scatter" type="button">标价 → 等效价</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="effTableWrap" class="table-scroll">
+      <table class="md-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>模型</th>
+            <th>消耗倍率（含思考）</th>
+            <th>官方输出价 / 1M</th>
+            <th>等效输出价 / 1M</th>
+            <th>综合分</th>
+            <th class="td-act">估算</th>
+          </tr>
+        </thead>
+        <tbody id="effTableBody"></tbody>
+      </table>
+    </div>
+
+    <div id="effScatterWrap" hidden></div>
+
+    <section class="md-section" style="padding-top:40px;">
+      <div class="soft-card">
+        <h2 style="margin:0 0 14px;font-size:18px;font-weight:650;">月度输出成本估算器</h2>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;">
+          <select id="effSelA" class="md-select" aria-label="模型 A"></select>
+          <span style="color:var(--md-faint);font-weight:600;">VS</span>
+          <select id="effSelB" class="md-select" aria-label="模型 B"></select>
+          <div class="scope-switch" style="margin-left:auto;">
+            <button class="scope-btn" data-eff-vol="10" type="button">10M / 月</button>
+            <button class="scope-btn is-active" data-eff-vol="50" type="button">50M / 月</button>
+            <button class="scope-btn" data-eff-vol="200" type="button">200M / 月</button>
+          </div>
+        </div>
+        <div id="effEstResult" style="padding:16px 18px;border-radius:14px;background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);font-size:14.5px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="/assets/shell.js"></script>
+  <script src="/assets/charts.js"></script>
+  <script src="/assets/pages.js"></script>
+</body>
+</html>
