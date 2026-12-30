@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>评测方法与综合评分算法 — GouziKit</title>
+  <meta name="description" content="公开透明的 GouziKit Composite v1 综合评分算法：五维加权均值、偏科方差惩罚、公开基准锚定校准、对数性价比指数与非语义分布指纹机制。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=13" />
+  <link rel="stylesheet" href="/assets/design.css?v=13" />
+</head>
+<body data-page="methodology">
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>评测方法</span></div>
+      <h1>评测方法与综合评分算法</h1>
+      <p>所有榜单计算逻辑、公开基准同步脚本与指纹检测公式均完全开源在 GitHub，拒绝黑箱打分、拒绝付费买榜，让你清楚每一分从何而来。</p>
+    </section>
+
+    <section class="bento-2" style="margin-bottom:24px;">
+      <article class="soft-card" style="padding:24px 26px;">
+        <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);margin-bottom:10px;">GouziKit Composite v1</span>
+        <h2 style="margin:0 0 10px;font-size:19px;font-weight:700;">1. 五维加权 + 偏科方差惩罚</h2>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--md-muted);line-height:1.7;">
+          日常写代码不是做单一算法竞赛，而是同时考验工程编码、自主工具交付、深度推理、前端审美与抗幻觉可靠性。默认综合分按以下权重加权：
+        </p>
+        <ul style="margin:0 0 14px;padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li><strong>工程编码 (28%)</strong>：跨文件重构、测试修复、类型与边界稳健性</li>
+          <li><strong>自主交付 (24%)</strong>：多步工具链执行、报错自修复与端到端闭环</li>
+          <li><strong>深度推理 (20%)</strong>：复杂逻辑排程、安全红队审计与长程规划</li>
+          <li><strong>前端视觉 (14%)</strong>：页面排版审美、响应式一次成型与交互完整度</li>
+          <li><strong>抗幻觉 (14%)</strong>：硬格式遵循（IFEval）、拒绝顺从编造 API</li>
+        </ul>
+        <div style="padding:12px 14px;border-radius:12px;background:var(--md-surface-raised);font-family:var(--mono);font-size:12px;border:1px solid var(--md-line-soft);">
+          Overall = WeightedMean - 0.08 * max(0, σ - 3.0) + PublicAnchor(±1.2)
+        </div>
+        <p style="margin:10px 0 0;font-size:12.5px;color:var(--md-faint);">可在 <a class="text-link sm" href="/leaderboard/">完整榜单 → 自定义权重算法</a> 中实时拖动五维滑块重算全榜排名。</p>
+      </article>
+
+      <article class="soft-card white" style="padding:24px 26px;">
+        <span class="soft-chip" style="margin-bottom:10px;">性价比与等效成本</span>
+        <h2 style="margin:0 0 10px;font-size:19px;font-weight:700;">2. 对数性价比指数 &amp; 含思考等效价</h2>
+        <p style="margin:0 0 12px;font-size:13.5px;color:var(--md-muted);line-height:1.7;">
+          直接用「分数 ÷ 价格」会让廉价弱模型霸榜。GouziKit 采用对数价格缩放计算性价比指数，并在帕累托前沿图中用对数横轴呈现真正「同价位无人能敌」的模型：
+        </p>
+        <div style="padding:12px 14px;border-radius:12px;background:var(--md-card);font-family:var(--mono);font-size:12px;margin-bottom:12px;">
+          ValueIndex = Overall - 6.8 * log10(max(0.08, BlendedPriceUsd)) + 4.5<br />
+          EffectiveOutputPrice = OfficialOutputPrice * ReasoningMultiplier
+        </div>
+        <p style="margin:0;font-size:13px;color:var(--md-muted);line-height:1.65;">
+          所有 325 款在售模型的输入/输出单价、上下文窗口与发布日期，均由 GitHub Actions 每 2 小时自动拉取 OpenRouter 实时目录同步，确保价格与上新零延迟。
+        </p>
+      </article>
+    </section>
+
+    <section class="bento-2" style="margin-bottom:24px;">
+      <article class="soft-card white" style="padding:24px 26px;">
+        <h2 style="margin:0 0 8px;font-size:18px;font-weight:700;">3. 非语义分布指纹与防偷换原理</h2>
+        <p style="margin:0 0 10px;font-size:13.5px;color:var(--md-muted);line-height:1.7;">
+          单纯问模型“你是谁”极易被系统提示词伪装。<a class="text-link sm" href="/detector/">模型检测页</a> 采用开源 <code>lm-detector</code> 思路，使用 8 语种随机整数分布探针，在浏览器本地提取香农熵、去重率、滞后自相关与 10 区间直方图，并通过 <strong>短上下文 vs 长上下文（+2,100 字）双批 Jensen–Shannon 散度</strong> 抓出暗中换模与随机掺假。
+        </p>
+      </article>
+
+      <article class="soft-card white" style="padding:24px 26px;">
+        <h2 style="margin:0 0 8px;font-size:18px;font-weight:700;">4. 实战挑战赛 90% 能力 + 10% 效率</h2>
+        <p style="margin:0 0 10px;font-size:13.5px;color:var(--md-muted);line-height:1.7;">
+          <a class="text-link sm" href="/arena/">实战挑战赛</a> 统一采用「90% 任务完成度 + 10% 对数 Token 效率分」计分（≤5k tokens 拿满效率分，≥200k 归零），杜绝靠死循环狂烧 Token 硬磨通关的高耗低效模型。
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="/assets/shell.js?v=13"></script>
+  <script src="/assets/charts.js?v=13"></script>
+  <script src="/assets/pages.js?v=13"></script>
+</body>
+</html>

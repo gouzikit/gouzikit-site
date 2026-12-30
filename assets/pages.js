@@ -258,12 +258,23 @@
     let dialMode = 'dial';
     let dialId = evalModels[0].id;
     let homeBoard = 'overall';
+    let homeSortKey = 'overall';
+    let homeSortDir = 'desc';
     let homeScope = 'all';
     let homeLimit = 10;
     let paretoRegion = 'all';
     let paretoSelId = dialId;
 
     const top5 = evalModels.slice(0, 5);
+
+    const syncHomeSortHeaders = () => {
+      document.querySelectorAll('#homeTable th.sortable').forEach((th) => {
+        const active = th.dataset.homeSort === homeSortKey;
+        th.classList.toggle('is-sorted', active);
+        const ind = th.querySelector('.sort-ind');
+        if (ind) ind.textContent = active ? (homeSortDir === 'asc' ? '↑' : '↓') : '↕';
+      });
+    };
 
     const renderTicker = () => {
       const host = document.getElementById('homeTicker');
@@ -311,7 +322,8 @@
     const renderTable = () => {
       const list = filterModels(data.models, { scope: homeScope, board: homeBoard, onlyEvaluated: true });
       document.getElementById('homeBoardDesc').textContent = `${BOARD_META[homeBoard].desc} 全站同步 ${data.meta.modelCount} 个在售模型（${data.meta.evaluatedCount} 个多维已评）。`;
-      document.getElementById('homeTableBody').innerHTML = renderLeaderboardRows(list, { board: homeBoard, limit: homeLimit });
+      syncHomeSortHeaders();
+      document.getElementById('homeTableBody').innerHTML = renderLeaderboardRows(list, { board: homeBoard, limit: homeLimit, sortKey: homeSortKey, sortDir: homeSortDir });
       const allLink = document.getElementById('homeAllModelsLink');
       if (allLink) allLink.innerHTML = `查看全部 ${data.meta.modelCount} 个模型与完整明细 ${ARROW_SVG}`;
     };
@@ -401,8 +413,22 @@
         document.querySelectorAll('[data-home-board]').forEach((b) => b.classList.remove('is-active'));
         btn.classList.add('is-active');
         homeBoard = btn.dataset.homeBoard;
+        homeSortKey = homeBoard;
+        homeSortDir = 'desc';
         renderTable();
         renderHomePareto();
+      });
+    });
+    document.querySelectorAll('#homeTable th.sortable').forEach((th) => {
+      th.addEventListener('click', () => {
+        const k = th.dataset.homeSort;
+        if (homeSortKey === k) {
+          homeSortDir = homeSortDir === 'desc' ? 'asc' : 'desc';
+        } else {
+          homeSortKey = k;
+          homeSortDir = k === 'blendedUsd' ? 'asc' : 'desc';
+        }
+        renderTable();
       });
     });
     document.querySelectorAll('[data-home-scope]').forEach((btn) => {
@@ -554,7 +580,16 @@
       paretoHost.hidden = view !== 'pareto';
 
       if (view === 'table') {
-        tableEl.querySelectorAll('th.sortable').forEach((th) => th.classList.toggle('is-sorted', th.dataset.sort === sortKey));
+        tableEl.querySelectorAll('th.sortable').forEach((th) => {
+          const active = th.dataset.sort === sortKey;
+          th.classList.toggle('is-sorted', active);
+          let ind = th.querySelector('.sort-ind');
+          if (!ind) {
+            th.innerHTML = `${th.textContent.replace(/[↑↓↕]/g, '').trim()}<span class="sort-ind">↕</span>`;
+            ind = th.querySelector('.sort-ind');
+          }
+          if (ind) ind.textContent = active ? (sortDir === 'asc' ? '↑' : '↓') : '↕';
+        });
         tbody.innerHTML = renderLeaderboardRows(list, { board, offset, limit: pageSize, sortKey, sortDir, fullCols: true });
 
         pagerHost.innerHTML = `
@@ -1373,6 +1408,7 @@
 
     let scope = 'all';
     let sortBy = 'effOutUsd';
+    let sortDir = 'asc';
     let view = 'table';
     let effExpanded = false;
     let selA = rows[0].id;
@@ -1392,7 +1428,14 @@
         if (scope === 'global') return r.region === 'global';
         return true;
       });
-      list.sort((a, b) => a[sortBy] - b[sortBy]);
+      const effVal = (r, k) => (k === 'overall' ? r.scores.overall : r[k]);
+      list.sort((a, b) => (effVal(a, sortBy) - effVal(b, sortBy)) * (sortDir === 'asc' ? 1 : -1));
+      document.querySelectorAll('#effTable th.sortable').forEach((th) => {
+        const active = th.dataset.effCol === sortBy;
+        th.classList.toggle('is-sorted', active);
+        const ind = th.querySelector('.sort-ind');
+        if (ind) ind.textContent = active ? (sortDir === 'asc' ? '↑' : '↓') : '↕';
+      });
       const visible = effExpanded ? list : list.slice(0, 15);
 
       document.getElementById('effTableWrap').hidden = view !== 'table';
@@ -1464,9 +1507,19 @@
     render();
     document.querySelectorAll('[data-eff-sort]').forEach((b) => {
       b.addEventListener('click', () => {
-        document.querySelectorAll('[data-eff-sort]').forEach((x) => x.classList.remove('is-active'));
-        b.classList.add('is-active');
-        sortBy = b.dataset.effSort;
+        const k = b.dataset.effSort;
+        if (sortBy === k) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+        else { sortBy = k; sortDir = 'asc'; }
+        document.querySelectorAll('[data-eff-sort]').forEach((x) => x.classList.toggle('is-active', x.dataset.effSort === sortBy));
+        render();
+      });
+    });
+    document.querySelectorAll('#effTable th.sortable').forEach((th) => {
+      th.addEventListener('click', () => {
+        const k = th.dataset.effCol;
+        if (sortBy === k) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+        else { sortBy = k; sortDir = k === 'overall' ? 'desc' : 'asc'; }
+        document.querySelectorAll('[data-eff-sort]').forEach((x) => x.classList.toggle('is-active', x.dataset.effSort === sortBy));
         render();
       });
     });
@@ -1897,7 +1950,7 @@
       else if (page === 'status') initStatus(data);
       else if (page === 'network-detector') initNetworkDetector();
       else if (page === 'detector') initDetector();
-      else if (page === 'arena') bindCopyButtons();
+      else if (page === 'arena' || page === 'methodology' || page === 'api-skill' || page === 'about') bindCopyButtons();
       else if (page === 'nav') initNavPortal(data);
       S.refreshLiveStatus();
     } catch (err) {

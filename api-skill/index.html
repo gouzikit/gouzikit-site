@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>开放 API 与 Agent Skill 集成 — GouziKit</title>
+  <meta name="description" content="免鉴权直接调用 GouziKit 实时 325 模型 JSON 数据源、官方状态探测 Edge API 与网络出口体检接口，一键为 Claude Code / Codex 装上开工前体检 Skill。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=13" />
+  <link rel="stylesheet" href="/assets/design.css?v=13" />
+</head>
+<body data-page="api-skill">
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>API 与 Skill</span></div>
+      <h1>开放数据 API 与 Agent Skill</h1>
+      <p>免注册、免 API Key、只读开放：把 GouziKit 的 325 模型实时定价、官方可用性探测和网络出口体检直接接入你的脚本、CI 或 Claude Code / Codex 工作流。</p>
+    </section>
+
+    <!-- Agent Skill One-Click Copy Card -->
+    <section class="soft-card" style="padding:24px 26px;margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div>
+          <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);margin-bottom:6px;">推荐给 Claude Code / Codex 用户</span>
+          <h2 style="margin:0;font-size:19px;font-weight:700;">一句话给你的 AI 助手装上「开工前稳不稳」只读检查</h2>
+        </div>
+        <button class="md-btn primary sm" data-copy="开工前请先请求 https://gouzikit.com/api/live-status 检查 Claude 与 OpenAI 官方服务状态，再请求 https://gouzikit.com/api/net-check 核对当前出口 IP 所在国家与 ASN 是否干净；如发现官方故障或高风险机房出口请先提醒我，一切正常则保持安静直接干活。" type="button">一键复制 Skill 提示词</button>
+      </div>
+      <div style="padding:14px 16px;border-radius:14px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);font-family:var(--mono);font-size:12.5px;color:var(--md-ink);line-height:1.6;">
+        开工前请先请求 https://gouzikit.com/api/live-status 检查 Claude 与 OpenAI 官方服务状态，再请求 https://gouzikit.com/api/net-check 核对当前出口 IP 所在国家与 ASN 是否干净；如发现官方故障或高风险机房出口请先提醒我，一切正常则保持安静直接干活。
+      </div>
+    </section>
+
+    <!-- 3 Live Public Endpoints -->
+    <section class="dir-grid-3" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:24px;">
+      <article class="soft-card white" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>全量 325 模型与榜单快照</strong>
+            <span class="soft-chip pareto">GET JSON</span>
+          </div>
+          <code style="display:block;padding:8px 10px;border-radius:10px;background:var(--md-card);font-size:12px;margin-bottom:10px;word-break:break-all;">https://gouzikit.com/data/live-data.json</code>
+          <p style="margin:0;font-size:13px;color:var(--md-muted);">每 2 小时自动同步 OpenRouter 全量定价、上下文、多维评分、14 档订阅套餐及 SWE-bench / Aider 快照。</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="md-btn sm" data-copy="curl -s https://gouzikit.com/data/live-data.json | jq '.meta'" type="button">复制 curl</button>
+          <a class="md-btn sm" href="/data/live-data.json" target="_blank" rel="noopener">直接查看 JSON ↗</a>
+        </div>
+      </article>
+
+      <article class="soft-card white" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>官方状态实时 Edge 探测</strong>
+            <span class="soft-chip pareto">Edge Live</span>
+          </div>
+          <code style="display:block;padding:8px 10px;border-radius:10px;background:var(--md-card);font-size:12px;margin-bottom:10px;word-break:break-all;">https://gouzikit.com/api/live-status</code>
+          <p style="margin:0;font-size:13px;color:var(--md-muted);">由 Cloudflare 边缘节点实时并发探测 Anthropic、OpenAI、Cursor/xAI、GitHub 官方状态页与延迟毫秒数。</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="md-btn sm" data-copy="curl -s https://gouzikit.com/api/live-status" type="button">复制 curl</button>
+          <a class="md-btn sm" href="/api/live-status" target="_blank" rel="noopener">在线试调 ↗</a>
+        </div>
+      </article>
+
+      <article class="soft-card white" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>出口 IP 与网络环境实时检测</strong>
+            <span class="soft-chip pareto">Edge Live</span>
+          </div>
+          <code style="display:block;padding:8px 10px;border-radius:10px;background:var(--md-card);font-size:12px;margin-bottom:10px;word-break:break-all;">https://gouzikit.com/api/net-check</code>
+          <p style="margin:0;font-size:13px;color:var(--md-muted);">返回请求端真实出口 IP（脱敏与完整）、国家/城市、时区、ASN、运营商与机房风控提示，适合 Claude 防封前置核验。</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="md-btn sm" data-copy="curl -s https://gouzikit.com/api/net-check" type="button">复制 curl</button>
+          <a class="md-btn sm" href="/api/net-check" target="_blank" rel="noopener">在线试调 ↗</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="siteFooterHost"></div>
+
+  <script src="/assets/shell.js?v=13"></script>
+  <script src="/assets/charts.js?v=13"></script>
+  <script src="/assets/pages.js?v=13"></script>
+</body>
+</html>
