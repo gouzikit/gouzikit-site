@@ -10,13 +10,45 @@
   const { esc, fmtPrice, fmtCtx, fmtStars, fmtTime, vendorShort } = S;
 
   const BOARD_META = {
-    overall: { title: '综合能力榜', desc: '综合多文件工程、自主交付、推理深度与真实单价，衡量日常主力编程表现。' },
+    overall: { title: '综合能力榜', desc: '五维加权均值（编码28%+自主24%+推理20%+前端14%+抗幻觉14%）结合偏科方差惩罚与公开基准校准。' },
+    value: { title: '性价比指数榜', desc: '结合综合得分与对数刻度 1M 综合单价计算，发掘高能力低消耗的真甜点模型。' },
     coding: { title: '工程编码榜', desc: '聚焦跨文件重构、测试编写、报错修复与代码可维护性。' },
     agent: { title: '自主交付榜', desc: '衡量工具链调用、多步长链路交付与异常自修复稳定性。' },
     reasoning: { title: '深度推理榜', desc: '聚焦复杂逻辑推导、安全红队审计与边界条件排查。' },
     webdev: { title: '前端视觉榜', desc: '衡量页面审美、响应式一次成型率与复杂交互实现完整度。' },
     antiHallucination: { title: '抗幻觉榜', desc: '约束遵循度、拒绝编造 API 与严格代码复查可靠度。' },
   };
+
+  const WEIGHT_PRESETS = {
+    default: { coding: 28, agent: 24, reasoning: 20, webdev: 14, antiHallucination: 14 },
+    backend: { coding: 40, agent: 30, reasoning: 15, webdev: 5, antiHallucination: 10 },
+    frontend: { coding: 20, agent: 15, reasoning: 10, webdev: 45, antiHallucination: 10 },
+    agent: { coding: 25, agent: 45, reasoning: 15, webdev: 5, antiHallucination: 10 },
+    security: { coding: 20, agent: 15, reasoning: 35, webdev: 0, antiHallucination: 30 },
+  };
+
+  function recomputeModelsWithWeights(models, w) {
+    const keys = Object.keys(WEIGHT_PRESETS.default);
+    const sum = keys.reduce((acc, k) => acc + (Number(w[k]) || 0), 0) || 1;
+    for (const m of models) {
+      if (!m.evaluated) continue;
+      let base = 0;
+      for (const k of keys) base += m.scores[k] * ((Number(w[k]) || 0) / sum);
+      let variance = 0;
+      for (const k of keys) {
+        const d = m.scores[k] - base;
+        variance += ((Number(w[k]) || 0) / sum) * d * d;
+      }
+      const std = Math.sqrt(variance);
+      const pen = std > 3.0 ? (std - 3.0) * 0.08 : 0;
+      const boost = m.algo?.publicBoost || 0;
+      const ov = Math.round(Math.max(0, Math.min(100, base - pen + boost)) * 10) / 10;
+      const effCost = Math.max(0.08, m.blendedUsd || 0.2);
+      const val = Math.round(Math.max(0, Math.min(100, ov - 6.8 * Math.log10(effCost) + 4.5)) * 10) / 10;
+      m.scores.overall = ov;
+      m.scores.value = val;
+    }
+  }
 
   const ARROW_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
 
@@ -444,6 +476,52 @@
     const paretoHost = document.getElementById('lbParetoHost');
     const pagerHost = document.getElementById('lbPager');
 
+    // Interactive custom weight sliders
+    let weights = { ...WEIGHT_PRESETS.default };
+    const slidersHost = document.getElementById('lbWeightSliders');
+    const renderSliders = () => {
+      if (!slidersHost) return;
+      const total = Object.values(weights).reduce((a, b) => a + b, 0) || 1;
+      slidersHost.innerHTML = C.AXES.map((ax) => {
+        const pct = Math.round((weights[ax.key] / total) * 100);
+        return `
+          <label style="display:grid;gap:5px;font-size:12.5px;color:var(--md-muted);">
+            <span style="display:flex;justify-content:space-between;"><span>${esc(ax.label)}</span><strong style="color:var(--md-ink);font-family:var(--mono);">${pct}%</strong></span>
+            <input type="range" min="0" max="60" step="2" value="${weights[ax.key]}" data-w-key="${ax.key}" style="accent-color:var(--md-ink);" />
+          </label>
+        `;
+      }).join('');
+    };
+    renderSliders();
+
+    document.getElementById('lbAlgoToggleBtn')?.addEventListener('click', (e) => {
+      const panel = document.getElementById('lbAlgoPanel');
+      const open = panel.hidden;
+      panel.hidden = !open;
+      e.currentTarget.setAttribute('aria-expanded', String(open));
+    });
+
+    slidersHost?.addEventListener('input', (e) => {
+      const inp = e.target.closest('input[data-w-key]');
+      if (!inp) return;
+      weights[inp.dataset.wKey] = Number(inp.value);
+      document.querySelectorAll('[data-w-preset]').forEach((b) => b.classList.remove('is-active'));
+      recomputeModelsWithWeights(data.models, weights);
+      renderSliders();
+      render();
+    });
+
+    document.querySelectorAll('[data-w-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-w-preset]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        weights = { ...WEIGHT_PRESETS[btn.dataset.wPreset] };
+        recomputeModelsWithWeights(data.models, weights);
+        renderSliders();
+        render();
+      });
+    });
+
     const render = () => {
       // Searching or picking a specific vendor automatically searches across all 325 models
       const effectiveScope = (query.trim() || vendor !== 'all') && scope === 'evaluated' ? 'all' : scope;
@@ -615,6 +693,24 @@
           <small>${model.onPareto ? '位于性价比帕累托前沿' : (model.isNew ? '近 14 天新上新模型' : '全量目录实时追踪')}</small>
         </div>
       `;
+
+      // Algorithm transparency breakdown on Model Detail Page
+      const algoBar = document.getElementById('modelAlgoBar');
+      if (algoBar) {
+        if (model.evaluated && model.algo) {
+          const a = model.algo;
+          algoBar.hidden = false;
+          algoBar.innerHTML = `
+            <strong style="color:var(--md-ink);margin-right:10px;">综合评分算法构成</strong>
+            五维加权基础分 <b style="color:var(--md-ink);font-family:var(--mono);">${a.weightedBase}</b>
+            · 偏科方差 σ=<span style="font-family:var(--mono);">${a.stdDev}</span>（均衡惩罚 <span style="font-family:var(--mono);">-${a.consistencyPenalty}</span>）
+            ${a.publicSource ? `· 公开基准校准 <span style="font-family:var(--mono);">${a.publicBoost >= 0 ? '+' : ''}${a.publicBoost}</span>（${esc(a.publicSource)}）` : ''}
+            · 性价比指数 <b style="color:var(--md-accent);font-family:var(--mono);">${model.scores.value.toFixed(1)}</b>
+          `;
+        } else {
+          algoBar.hidden = true;
+        }
+      }
 
       // Cross-board rank strip
       const cbHost = document.getElementById('modelCrossBoards');

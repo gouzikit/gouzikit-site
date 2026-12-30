@@ -1,19 +1,27 @@
 {
   "meta": {
-    "syncedAt": "2026-12-30T04:48:51.011Z",
+    "syncedAt": "2026-12-30T05:15:01.300Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 491,
     "modelCount": 325,
     "evaluatedCount": 42,
     "vendorCount": 55,
-    "newCount": 12
+    "newCount": 12,
+    "compositeWeights": {
+      "coding": 0.28,
+      "agent": 0.24,
+      "reasoning": 0.2,
+      "webdev": 0.14,
+      "antiHallucination": 0.14
+    },
+    "algorithm": "GouziKit Composite v1 = 五维加权 (编码28% + 自主24% + 推理20% + 前端14% + 抗幻觉14%) − 偏科方差惩罚 + 公开基准贝叶斯校准；性价比指数 = 综合分 − 6.8×log10(综合单价) + 4.5"
   },
   "recentDrops": [
     {
       "id": "kimi-k3-2-flash",
       "name": "Kimi K3.2 Flash",
       "vendor": "Moonshot",
-      "score": 76.2,
+      "score": 76.8,
       "releaseDate": "2026-12-25",
       "contextLabel": "1M 上下文"
     },
@@ -21,7 +29,7 @@
       "id": "hy4-1-flash",
       "name": "Hy4.1 flash",
       "vendor": "Tencent",
-      "score": 73.2,
+      "score": 73.5,
       "releaseDate": "2026-12-24",
       "contextLabel": "1M 上下文"
     },
@@ -29,7 +37,7 @@
       "id": "claude-opus-5-6",
       "name": "Claude Opus 5.6",
       "vendor": "Anthropic",
-      "score": 86.4,
+      "score": 87.9,
       "releaseDate": "2026-12-21",
       "contextLabel": "1M 上下文"
     },
@@ -37,7 +45,7 @@
       "id": "claude-sonnet-5-6",
       "name": "Claude Sonnet 5.6",
       "vendor": "Anthropic",
-      "score": 83.1,
+      "score": 84.2,
       "releaseDate": "2026-12-21",
       "contextLabel": "1M 上下文"
     },
@@ -45,7 +53,7 @@
       "id": "gpt-6-2-cyber",
       "name": "GPT-6.2 Cyber",
       "vendor": "OpenAI",
-      "score": 80.9,
+      "score": 82.7,
       "releaseDate": "2026-12-21",
       "contextLabel": "1M 上下文"
     },
@@ -53,7 +61,7 @@
       "id": "gemini-helium",
       "name": "Gemini Helium",
       "vendor": "Google",
-      "score": 78.9,
+      "score": 79.8,
       "releaseDate": "2026-12-18",
       "contextLabel": "1M 上下文"
     },
@@ -61,7 +69,7 @@
       "id": "muse-glimmer-1-5",
       "name": "Muse Glimmer 1.5",
       "vendor": "Meta",
-      "score": 74.9,
+      "score": 75.2,
       "releaseDate": "2026-12-18",
       "contextLabel": "1M 上下文"
     },
@@ -90,12 +98,20 @@
       "speedTokSec": 146,
       "ttftSec": 1.4,
       "scores": {
-        "overall": 86.4,
+        "overall": 87.9,
         "coding": 89.2,
         "agent": 91.5,
         "reasoning": 87.8,
         "webdev": 83.4,
-        "antiHallucination": 84.1
+        "antiHallucination": 84.1,
+        "value": 86.3
+      },
+      "algo": {
+        "weightedBase": 87.95,
+        "stdDev": 2.91,
+        "consistencyPenalty": 0,
+        "publicBoost": -0.06,
+        "publicSource": "SWE-bench Verified (79.2%)"
       },
       "bestFor": "超复杂多文件架构重构、长链路 Agent 交付与高要求代码审阅",
       "priceInUsd": 4,
@@ -121,12 +137,20 @@
       "speedTokSec": 118,
       "ttftSec": 1.8,
       "scores": {
-        "overall": 85.7,
+        "overall": 87.1,
         "coding": 87.6,
         "agent": 88.9,
         "reasoning": 90.4,
         "webdev": 79.8,
-        "antiHallucination": 85.2
+        "antiHallucination": 85.2,
+        "value": 83.4
+      },
+      "algo": {
+        "weightedBase": 87.04,
+        "stdDev": 3.31,
+        "consistencyPenalty": 0.03,
+        "publicBoost": 0.08,
+        "publicSource": "Aider Polyglot (88%)"
       },
       "bestFor": "安全红队审计、严密逻辑推导、大仓库静态排查与自动化修复",
       "priceInUsd": 8,
@@ -152,12 +176,20 @@
       "speedTokSec": 169,
       "ttftSec": 0.9,
       "scores": {
-        "overall": 83.1,
+        "overall": 84.2,
         "coding": 85.4,
         "agent": 86.2,
         "reasoning": 81.9,
         "webdev": 84.6,
-        "antiHallucination": 81.5
+        "antiHallucination": 81.5,
+        "value": 84.6
+      },
+      "algo": {
+        "weightedBase": 84.23,
+        "stdDev": 1.86,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "Claude Code 日常主力编码、前端组件一次成型与高频迭代",
       "priceInUsd": 2,
@@ -167,68 +199,6 @@
       "releaseDate": "2026-12-21",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-sonnet-5.6",
       "onPareto": true
-    },
-    {
-      "id": "claude-fable-5-2",
-      "openrouterId": "anthropic/claude-fable-5.2",
-      "name": "Claude Fable 5.2",
-      "vendor": "Anthropic",
-      "vendorColor": "#d97757",
-      "region": "global",
-      "openWeight": false,
-      "reasoning": true,
-      "isNew": false,
-      "evaluated": true,
-      "tier": "max",
-      "speedTokSec": 97,
-      "ttftSec": 1.7,
-      "scores": {
-        "overall": 82.6,
-        "coding": 83.5,
-        "agent": 84,
-        "reasoning": 84.2,
-        "webdev": 82.9,
-        "antiHallucination": 83.8
-      },
-      "bestFor": "深度技术写作、长文档一致性控制与复杂需求拆解",
-      "priceInUsd": 8,
-      "priceOutUsd": 40,
-      "blendedUsd": 16,
-      "contextLength": 1000000,
-      "releaseDate": "2026-11-09",
-      "openrouterUrl": "https://openrouter.ai/anthropic/claude-fable-5.2",
-      "onPareto": false
-    },
-    {
-      "id": "gemini-4-neon",
-      "openrouterId": "google/gemini-4-neon",
-      "name": "Gemini 4 Neon",
-      "vendor": "Google",
-      "vendorColor": "#2563eb",
-      "region": "global",
-      "openWeight": false,
-      "reasoning": true,
-      "isNew": false,
-      "evaluated": true,
-      "tier": "high",
-      "speedTokSec": 158,
-      "ttftSec": 1.1,
-      "scores": {
-        "overall": 82.3,
-        "coding": 81.8,
-        "agent": 82.4,
-        "reasoning": 84.9,
-        "webdev": 86.1,
-        "antiHallucination": 79.6
-      },
-      "bestFor": "百万上下文全仓通读、前端视觉审美、多模态截图走查",
-      "priceInUsd": 3,
-      "priceOutUsd": 15,
-      "blendedUsd": 6,
-      "contextLength": 1048576,
-      "releaseDate": "2026-11-18",
-      "openrouterUrl": "https://openrouter.ai/google/gemini-4-neon",
-      "onPareto": false
     },
     {
       "id": "gpt-6-2-astra-pro",
@@ -245,12 +215,20 @@
       "speedTokSec": 92,
       "ttftSec": 2.1,
       "scores": {
-        "overall": 82.2,
+        "overall": 83.9,
         "coding": 84.1,
         "agent": 85,
         "reasoning": 87.3,
         "webdev": 77.5,
-        "antiHallucination": 83
+        "antiHallucination": 83,
+        "value": 80.2
+      },
+      "algo": {
+        "weightedBase": 83.88,
+        "stdDev": 2.91,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "高难度数学逻辑、重度架构审计与高置信度推理",
       "priceInUsd": 8,
@@ -259,6 +237,45 @@
       "contextLength": 1050000,
       "releaseDate": "2026-11-17",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.2-astra-pro",
+      "onPareto": false
+    },
+    {
+      "id": "claude-fable-5-2",
+      "openrouterId": "anthropic/claude-fable-5.2",
+      "name": "Claude Fable 5.2",
+      "vendor": "Anthropic",
+      "vendorColor": "#d97757",
+      "region": "global",
+      "openWeight": false,
+      "reasoning": true,
+      "isNew": false,
+      "evaluated": true,
+      "tier": "max",
+      "speedTokSec": 97,
+      "ttftSec": 1.7,
+      "scores": {
+        "overall": 83.7,
+        "coding": 83.5,
+        "agent": 84,
+        "reasoning": 84.2,
+        "webdev": 82.9,
+        "antiHallucination": 83.8,
+        "value": 80
+      },
+      "algo": {
+        "weightedBase": 83.72,
+        "stdDev": 0.42,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
+      },
+      "bestFor": "深度技术写作、长文档一致性控制与复杂需求拆解",
+      "priceInUsd": 8,
+      "priceOutUsd": 40,
+      "blendedUsd": 16,
+      "contextLength": 1000000,
+      "releaseDate": "2026-11-09",
+      "openrouterUrl": "https://openrouter.ai/anthropic/claude-fable-5.2",
       "onPareto": false
     },
     {
@@ -276,12 +293,20 @@
       "speedTokSec": 132,
       "ttftSec": 1.5,
       "scores": {
-        "overall": 81.9,
+        "overall": 83.3,
         "coding": 83.8,
         "agent": 84.6,
         "reasoning": 86.1,
         "webdev": 77.2,
-        "antiHallucination": 82.4
+        "antiHallucination": 82.4,
+        "value": 79.6
+      },
+      "algo": {
+        "weightedBase": 83.33,
+        "stdDev": 2.71,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "Codex CLI 批量脚本执行、后端算法优化与自动化测试生成",
       "priceInUsd": 8,
@@ -290,6 +315,84 @@
       "contextLength": 1050000,
       "releaseDate": "2026-11-17",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.2-astra",
+      "onPareto": false
+    },
+    {
+      "id": "gemini-4-neon",
+      "openrouterId": "google/gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "vendor": "Google",
+      "vendorColor": "#2563eb",
+      "region": "global",
+      "openWeight": false,
+      "reasoning": true,
+      "isNew": false,
+      "evaluated": true,
+      "tier": "high",
+      "speedTokSec": 158,
+      "ttftSec": 1.1,
+      "scores": {
+        "overall": 82.9,
+        "coding": 81.8,
+        "agent": 82.4,
+        "reasoning": 84.9,
+        "webdev": 86.1,
+        "antiHallucination": 79.6,
+        "value": 82.1
+      },
+      "algo": {
+        "weightedBase": 82.86,
+        "stdDev": 2.04,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
+      },
+      "bestFor": "百万上下文全仓通读、前端视觉审美、多模态截图走查",
+      "priceInUsd": 3,
+      "priceOutUsd": 15,
+      "blendedUsd": 6,
+      "contextLength": 1048576,
+      "releaseDate": "2026-11-18",
+      "openrouterUrl": "https://openrouter.ai/google/gemini-4-neon",
+      "onPareto": false
+    },
+    {
+      "id": "gpt-6-2-cyber",
+      "openrouterId": "openai/gpt-6.2-cyber",
+      "name": "GPT-6.2 Cyber",
+      "vendor": "OpenAI",
+      "vendorColor": "#10a37f",
+      "region": "global",
+      "openWeight": false,
+      "reasoning": true,
+      "isNew": true,
+      "evaluated": true,
+      "tier": "cyber",
+      "speedTokSec": 84,
+      "ttftSec": 2.2,
+      "scores": {
+        "overall": 82.7,
+        "coding": 83.2,
+        "agent": 84.5,
+        "reasoning": 85.6,
+        "webdev": 74.1,
+        "antiHallucination": 83.4,
+        "value": 74.3
+      },
+      "algo": {
+        "weightedBase": 82.75,
+        "stdDev": 3.6,
+        "consistencyPenalty": 0.05,
+        "publicBoost": 0,
+        "publicSource": null
+      },
+      "bestFor": "网络安全审计、漏洞分析与高权限红队排查专精",
+      "priceInUsd": 40,
+      "priceOutUsd": 200,
+      "blendedUsd": 80,
+      "contextLength": 1050000,
+      "releaseDate": "2026-12-21",
+      "openrouterUrl": "https://openrouter.ai/openai/gpt-6.2-cyber",
       "onPareto": false
     },
     {
@@ -307,12 +410,20 @@
       "speedTokSec": 90,
       "ttftSec": 1.8,
       "scores": {
-        "overall": 81.6,
+        "overall": 82.5,
         "coding": 82.4,
         "agent": 82.8,
         "reasoning": 83.5,
         "webdev": 81.2,
-        "antiHallucination": 82
+        "antiHallucination": 82,
+        "value": 78.8
+      },
+      "algo": {
+        "weightedBase": 82.49,
+        "stdDev": 0.7,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "长上下文叙事、系统设计方案与多轮深度问答",
       "priceInUsd": 8,
@@ -338,12 +449,20 @@
       "speedTokSec": 124,
       "ttftSec": 1.3,
       "scores": {
-        "overall": 81.2,
+        "overall": 82.2,
         "coding": 82.1,
         "agent": 81.7,
         "reasoning": 83.8,
         "webdev": 83,
-        "antiHallucination": 80.2
+        "antiHallucination": 80.2,
+        "value": 80.6
+      },
+      "algo": {
+        "weightedBase": 82.2,
+        "stdDev": 1.11,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "跨文件检索分析、长文档总结与工程规划",
       "priceInUsd": 4,
@@ -352,37 +471,6 @@
       "contextLength": 1048576,
       "releaseDate": "2026-11-10",
       "openrouterUrl": "https://openrouter.ai/google/gemini-4-carbon",
-      "onPareto": false
-    },
-    {
-      "id": "gpt-6-2-cyber",
-      "openrouterId": "openai/gpt-6.2-cyber",
-      "name": "GPT-6.2 Cyber",
-      "vendor": "OpenAI",
-      "vendorColor": "#10a37f",
-      "region": "global",
-      "openWeight": false,
-      "reasoning": true,
-      "isNew": true,
-      "evaluated": true,
-      "tier": "cyber",
-      "speedTokSec": 84,
-      "ttftSec": 2.2,
-      "scores": {
-        "overall": 80.9,
-        "coding": 83.2,
-        "agent": 84.5,
-        "reasoning": 85.6,
-        "webdev": 74.1,
-        "antiHallucination": 83.4
-      },
-      "bestFor": "网络安全审计、漏洞分析与高权限红队排查专精",
-      "priceInUsd": 40,
-      "priceOutUsd": 200,
-      "blendedUsd": 80,
-      "contextLength": 1050000,
-      "releaseDate": "2026-12-21",
-      "openrouterUrl": "https://openrouter.ai/openai/gpt-6.2-cyber",
       "onPareto": false
     },
     {
@@ -400,12 +488,20 @@
       "speedTokSec": 142,
       "ttftSec": 0.8,
       "scores": {
-        "overall": 79.8,
+        "overall": 80.6,
         "coding": 81.6,
         "agent": 82.1,
         "reasoning": 80.4,
         "webdev": 78.5,
-        "antiHallucination": 78.2
+        "antiHallucination": 78.2,
+        "value": 82.8
+      },
+      "algo": {
+        "weightedBase": 80.57,
+        "stdDev": 1.5,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "国产主力开源旗舰：中文工程文档、工具调用与高性价比代理编码",
       "priceInUsd": 1.4,
@@ -431,12 +527,20 @@
       "speedTokSec": 156,
       "ttftSec": 0.9,
       "scores": {
-        "overall": 79.7,
+        "overall": 80.6,
         "coding": 81.2,
         "agent": 81.6,
         "reasoning": 81.4,
         "webdev": 77.2,
-        "antiHallucination": 79.8
+        "antiHallucination": 79.8,
+        "value": 81
+      },
+      "algo": {
+        "weightedBase": 80.58,
+        "stdDev": 1.48,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "平衡速度与推理强度的日常工程主力",
       "priceInUsd": 2,
@@ -462,12 +566,20 @@
       "speedTokSec": 175,
       "ttftSec": 0.7,
       "scores": {
-        "overall": 79.5,
+        "overall": 80.2,
         "coding": 80.9,
         "agent": 81.2,
         "reasoning": 81,
         "webdev": 76.8,
-        "antiHallucination": 79.4
+        "antiHallucination": 79.4,
+        "value": 80.6
+      },
+      "algo": {
+        "weightedBase": 80.21,
+        "stdDev": 1.49,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "高吞吐中档主力：成本只有 Astra 四分之一，适合日常 CI 与脚本",
       "priceInUsd": 2,
@@ -476,6 +588,45 @@
       "contextLength": 1050000,
       "releaseDate": "2026-11-17",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.2-sol",
+      "onPareto": false
+    },
+    {
+      "id": "gemini-helium",
+      "openrouterId": "google/gemini-helium",
+      "name": "Gemini Helium",
+      "vendor": "Google",
+      "vendorColor": "#2563eb",
+      "region": "global",
+      "openWeight": false,
+      "reasoning": true,
+      "isNew": true,
+      "evaluated": true,
+      "tier": "high",
+      "speedTokSec": 192,
+      "ttftSec": 0.6,
+      "scores": {
+        "overall": 79.8,
+        "coding": 79.5,
+        "agent": 80.3,
+        "reasoning": 79.8,
+        "webdev": 82.4,
+        "antiHallucination": 77.1,
+        "value": 81.1
+      },
+      "algo": {
+        "weightedBase": 79.82,
+        "stdDev": 1.43,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
+      },
+      "bestFor": "高速低价新秀：1M 上下文 + 极快前端原型与浏览器自动化",
+      "priceInUsd": 1.5,
+      "priceOutUsd": 7.5,
+      "blendedUsd": 3,
+      "contextLength": 1048576,
+      "releaseDate": "2026-12-18",
+      "openrouterUrl": "https://openrouter.ai/google/gemini-helium",
       "onPareto": false
     },
     {
@@ -493,12 +644,20 @@
       "speedTokSec": 136,
       "ttftSec": 0.9,
       "scores": {
-        "overall": 79.1,
+        "overall": 79.8,
         "coding": 80.4,
         "agent": 79.8,
         "reasoning": 81.7,
         "webdev": 77.9,
-        "antiHallucination": 78
+        "antiHallucination": 78,
+        "value": 82.1
+      },
+      "algo": {
+        "weightedBase": 79.83,
+        "stdDev": 1.33,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "中文全栈开发、数学逻辑推理与企业知识库检索",
       "priceInUsd": 1.42,
@@ -508,37 +667,6 @@
       "releaseDate": "2026-11-16",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen4-max",
       "onPareto": true
-    },
-    {
-      "id": "gemini-helium",
-      "openrouterId": "google/gemini-helium",
-      "name": "Gemini Helium",
-      "vendor": "Google",
-      "vendorColor": "#2563eb",
-      "region": "global",
-      "openWeight": false,
-      "reasoning": true,
-      "isNew": true,
-      "evaluated": true,
-      "tier": "high",
-      "speedTokSec": 192,
-      "ttftSec": 0.6,
-      "scores": {
-        "overall": 78.9,
-        "coding": 79.5,
-        "agent": 80.3,
-        "reasoning": 79.8,
-        "webdev": 82.4,
-        "antiHallucination": 77.1
-      },
-      "bestFor": "高速低价新秀：1M 上下文 + 极快前端原型与浏览器自动化",
-      "priceInUsd": 1.5,
-      "priceOutUsd": 7.5,
-      "blendedUsd": 3,
-      "contextLength": 1048576,
-      "releaseDate": "2026-12-18",
-      "openrouterUrl": "https://openrouter.ai/google/gemini-helium",
-      "onPareto": false
     },
     {
       "id": "gemini-4-hydrogen",
@@ -555,12 +683,20 @@
       "speedTokSec": 185,
       "ttftSec": 0.65,
       "scores": {
-        "overall": 78.6,
+        "overall": 79.4,
         "coding": 79.2,
         "agent": 79.8,
         "reasoning": 79.5,
         "webdev": 81.6,
-        "antiHallucination": 76.8
+        "antiHallucination": 76.8,
+        "value": 80.7
+      },
+      "algo": {
+        "weightedBase": 79.4,
+        "stdDev": 1.29,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "均衡低价百万上下文日常开发与多模态解析",
       "priceInUsd": 1.5,
@@ -569,37 +705,6 @@
       "contextLength": 1048576,
       "releaseDate": "2026-11-12",
       "openrouterUrl": "https://openrouter.ai/google/gemini-4-hydrogen",
-      "onPareto": false
-    },
-    {
-      "id": "kimi-k3-1-pro",
-      "openrouterId": "moonshotai/kimi-k3.1-pro",
-      "name": "Kimi K3.1 Pro",
-      "vendor": "Moonshot",
-      "vendorColor": "#0284c7",
-      "region": "cn",
-      "openWeight": true,
-      "reasoning": true,
-      "isNew": false,
-      "evaluated": true,
-      "tier": "pro",
-      "speedTokSec": 128,
-      "ttftSec": 0.9,
-      "scores": {
-        "overall": 78.4,
-        "coding": 79.9,
-        "agent": 81.4,
-        "reasoning": 78.6,
-        "webdev": 76.2,
-        "antiHallucination": 77.5
-      },
-      "bestFor": "超低输入单价（$0.30/1M）+ 强 Agent 工具链与长上下文阅读",
-      "priceInUsd": 0.3,
-      "priceOutUsd": 8,
-      "blendedUsd": 2.23,
-      "contextLength": 1048576,
-      "releaseDate": "2026-10-23",
-      "openrouterUrl": "https://openrouter.ai/moonshotai/kimi-k3.1-pro",
       "onPareto": false
     },
     {
@@ -617,12 +722,20 @@
       "speedTokSec": 162,
       "ttftSec": 0.95,
       "scores": {
-        "overall": 78.3,
+        "overall": 79.4,
         "coding": 80.2,
         "agent": 80.8,
         "reasoning": 77.5,
         "webdev": 79.4,
-        "antiHallucination": 78.1
+        "antiHallucination": 78.1,
+        "value": 79.8
+      },
+      "algo": {
+        "weightedBase": 79.4,
+        "stdDev": 1.27,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "上一代经典主力编码模型，行为稳定可预测",
       "priceInUsd": 2,
@@ -631,6 +744,45 @@
       "contextLength": 1000000,
       "releaseDate": "2026-09-28",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-sonnet-5.5",
+      "onPareto": false
+    },
+    {
+      "id": "kimi-k3-1-pro",
+      "openrouterId": "moonshotai/kimi-k3.1-pro",
+      "name": "Kimi K3.1 Pro",
+      "vendor": "Moonshot",
+      "vendorColor": "#0284c7",
+      "region": "cn",
+      "openWeight": true,
+      "reasoning": true,
+      "isNew": false,
+      "evaluated": true,
+      "tier": "pro",
+      "speedTokSec": 128,
+      "ttftSec": 0.9,
+      "scores": {
+        "overall": 79.1,
+        "coding": 79.9,
+        "agent": 81.4,
+        "reasoning": 78.6,
+        "webdev": 76.2,
+        "antiHallucination": 77.5,
+        "value": 81.2
+      },
+      "algo": {
+        "weightedBase": 79.15,
+        "stdDev": 1.74,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
+      },
+      "bestFor": "超低输入单价（$0.30/1M）+ 强 Agent 工具链与长上下文阅读",
+      "priceInUsd": 0.3,
+      "priceOutUsd": 8,
+      "blendedUsd": 2.23,
+      "contextLength": 1048576,
+      "releaseDate": "2026-10-23",
+      "openrouterUrl": "https://openrouter.ai/moonshotai/kimi-k3.1-pro",
       "onPareto": false
     },
     {
@@ -648,12 +800,20 @@
       "speedTokSec": 130,
       "ttftSec": 1.2,
       "scores": {
-        "overall": 78.1,
+        "overall": 78.9,
         "coding": 78.8,
         "agent": 78.5,
         "reasoning": 80.2,
         "webdev": 79.6,
-        "antiHallucination": 77.2
+        "antiHallucination": 77.2,
+        "value": 77.3
+      },
+      "algo": {
+        "weightedBase": 78.9,
+        "stdDev": 0.92,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "长上下文分析与复杂文档综合归纳",
       "priceInUsd": 4,
@@ -663,37 +823,6 @@
       "releaseDate": "2026-10-13",
       "openrouterUrl": "https://openrouter.ai/google/gemini-4-argon",
       "onPareto": false
-    },
-    {
-      "id": "step-5",
-      "openrouterId": "stepfun/step-5",
-      "name": "Step 5",
-      "vendor": "StepFun",
-      "vendorColor": "#6366f1",
-      "region": "cn",
-      "openWeight": true,
-      "reasoning": true,
-      "isNew": false,
-      "evaluated": true,
-      "tier": "flagship",
-      "speedTokSec": 148,
-      "ttftSec": 0.85,
-      "scores": {
-        "overall": 77.9,
-        "coding": 78.5,
-        "agent": 79.2,
-        "reasoning": 78.4,
-        "webdev": 77,
-        "antiHallucination": 76.9
-      },
-      "bestFor": "国产新一代长上下文多模态与中文办公交付",
-      "priceInUsd": 1,
-      "priceOutUsd": 2.7,
-      "blendedUsd": 1.43,
-      "contextLength": 1048576,
-      "releaseDate": "2026-11-30",
-      "openrouterUrl": "https://openrouter.ai/stepfun/step-5",
-      "onPareto": true
     },
     {
       "id": "minimax-m4",
@@ -710,12 +839,20 @@
       "speedTokSec": 164,
       "ttftSec": 0.7,
       "scores": {
-        "overall": 77.6,
+        "overall": 78.2,
         "coding": 78.8,
         "agent": 79.5,
         "reasoning": 77.2,
         "webdev": 78.4,
-        "antiHallucination": 75.8
+        "antiHallucination": 75.8,
+        "value": 81.7
+      },
+      "algo": {
+        "weightedBase": 78.17,
+        "stdDev": 1.23,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "国产高性价比编码与前端交互生成，月度订阅性价比突出",
       "priceInUsd": 0.8,
@@ -725,6 +862,45 @@
       "releaseDate": "2026-12-03",
       "openrouterUrl": "https://openrouter.ai/minimax/minimax-m4",
       "onPareto": true
+    },
+    {
+      "id": "step-5",
+      "openrouterId": "stepfun/step-5",
+      "name": "Step 5",
+      "vendor": "StepFun",
+      "vendorColor": "#6366f1",
+      "region": "cn",
+      "openWeight": true,
+      "reasoning": true,
+      "isNew": false,
+      "evaluated": true,
+      "tier": "flagship",
+      "speedTokSec": 148,
+      "ttftSec": 0.85,
+      "scores": {
+        "overall": 78.2,
+        "coding": 78.5,
+        "agent": 79.2,
+        "reasoning": 78.4,
+        "webdev": 77,
+        "antiHallucination": 76.9,
+        "value": 81.6
+      },
+      "algo": {
+        "weightedBase": 78.21,
+        "stdDev": 0.84,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
+      },
+      "bestFor": "国产新一代长上下文多模态与中文办公交付",
+      "priceInUsd": 1,
+      "priceOutUsd": 2.7,
+      "blendedUsd": 1.43,
+      "contextLength": 1048576,
+      "releaseDate": "2026-11-30",
+      "openrouterUrl": "https://openrouter.ai/stepfun/step-5",
+      "onPareto": false
     },
     {
       "id": "muse-wonder",
@@ -741,12 +917,20 @@
       "speedTokSec": 140,
       "ttftSec": 0.9,
       "scores": {
-        "overall": 77.4,
+        "overall": 77.8,
         "coding": 78.2,
         "agent": 77.9,
         "reasoning": 78.8,
         "webdev": 76.4,
-        "antiHallucination": 76.6
+        "antiHallucination": 76.6,
+        "value": 76.2
+      },
+      "algo": {
+        "weightedBase": 77.77,
+        "stdDev": 0.85,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "Meta 旗舰级通用推理与开放生态代表",
       "priceInUsd": 4,
@@ -772,12 +956,20 @@
       "speedTokSec": 135,
       "ttftSec": 0.9,
       "scores": {
-        "overall": 77.1,
+        "overall": 77.7,
         "coding": 78.4,
         "agent": 78.9,
         "reasoning": 77.6,
         "webdev": 75.8,
-        "antiHallucination": 76.2
+        "antiHallucination": 76.2,
+        "value": 79.4
+      },
+      "algo": {
+        "weightedBase": 77.69,
+        "stdDev": 1.14,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "稳定中文工程开发与 API 批量调用",
       "priceInUsd": 1.68,
@@ -803,12 +995,20 @@
       "speedTokSec": 210,
       "ttftSec": 0.5,
       "scores": {
-        "overall": 76.8,
+        "overall": 77.3,
         "coding": 78.4,
         "agent": 77.1,
         "reasoning": 79.6,
         "webdev": 73.5,
-        "antiHallucination": 76
+        "antiHallucination": 76,
+        "value": 85.8
+      },
+      "algo": {
+        "weightedBase": 77.31,
+        "stdDev": 1.91,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "极致性价比帕累托前沿：$0.15/$0.60 跑出接近旗舰的编码与推理",
       "priceInUsd": 0.15,
@@ -834,12 +1034,20 @@
       "speedTokSec": 162,
       "ttftSec": 0.8,
       "scores": {
-        "overall": 76.6,
+        "overall": 77.3,
         "coding": 77.8,
         "agent": 78.1,
         "reasoning": 77.9,
         "webdev": 74.2,
-        "antiHallucination": 77
+        "antiHallucination": 77,
+        "value": 77.7
+      },
+      "algo": {
+        "weightedBase": 77.28,
+        "stdDev": 1.29,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "成熟稳定的一代中档编码与脚本主力",
       "priceInUsd": 2,
@@ -865,12 +1073,20 @@
       "speedTokSec": 178,
       "ttftSec": 0.7,
       "scores": {
-        "overall": 76.4,
+        "overall": 77,
         "coding": 77.5,
         "agent": 77.8,
         "reasoning": 77.4,
         "webdev": 74,
-        "antiHallucination": 76.8
+        "antiHallucination": 76.8,
+        "value": 77.4
+      },
+      "algo": {
+        "weightedBase": 76.96,
+        "stdDev": 1.23,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "低延迟中档模型，适合日常代码补全与测试",
       "priceInUsd": 2,
@@ -896,12 +1112,20 @@
       "speedTokSec": 205,
       "ttftSec": 0.5,
       "scores": {
-        "overall": 76.2,
+        "overall": 76.8,
         "coding": 77.3,
         "agent": 78.9,
         "reasoning": 76.4,
         "webdev": 74.8,
-        "antiHallucination": 74.9
+        "antiHallucination": 74.9,
+        "value": 83.2
+      },
+      "algo": {
+        "weightedBase": 76.82,
+        "stdDev": 1.49,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "12-25 最新上新：1M 上下文高速 Agent 轻任务与批量处理",
       "priceInUsd": 0.3,
@@ -927,12 +1151,20 @@
       "speedTokSec": 155,
       "ttftSec": 0.8,
       "scores": {
-        "overall": 75.8,
+        "overall": 76.1,
         "coding": 76.4,
         "agent": 77.2,
         "reasoning": 75.9,
         "webdev": 73.8,
-        "antiHallucination": 76.4
+        "antiHallucination": 76.4,
+        "value": 79.4
+      },
+      "algo": {
+        "weightedBase": 76.13,
+        "stdDev": 1.04,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "企业级稳健工具调用与云端工作流自动化",
       "priceInUsd": 1,
@@ -958,12 +1190,20 @@
       "speedTokSec": 184,
       "ttftSec": 0.6,
       "scores": {
-        "overall": 75.4,
+        "overall": 76,
         "coding": 76.1,
         "agent": 76.8,
         "reasoning": 76.2,
         "webdev": 73.4,
-        "antiHallucination": 76.5
+        "antiHallucination": 76.5,
+        "value": 78.5
+      },
+      "algo": {
+        "weightedBase": 75.97,
+        "stdDev": 1.07,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "经济档 OpenAI 模型：稳定结构化输出、摘要与轻度代码修补",
       "priceInUsd": 1,
@@ -989,12 +1229,20 @@
       "speedTokSec": 196,
       "ttftSec": 0.55,
       "scores": {
-        "overall": 74.9,
+        "overall": 75.2,
         "coding": 75.6,
         "agent": 75.4,
         "reasoning": 75.8,
         "webdev": 74.2,
-        "antiHallucination": 74.4
+        "antiHallucination": 74.4,
+        "value": 81.6
+      },
+      "algo": {
+        "weightedBase": 75.23,
+        "stdDev": 0.6,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "12 月新推高速高性价比 1M 上下文开源主力",
       "priceInUsd": 0.3,
@@ -1020,12 +1268,20 @@
       "speedTokSec": 152,
       "ttftSec": 0.8,
       "scores": {
-        "overall": 74.6,
+        "overall": 75.1,
         "coding": 75.4,
         "agent": 75.2,
         "reasoning": 75.8,
         "webdev": 73.6,
-        "antiHallucination": 74.5
+        "antiHallucination": 74.5,
+        "value": 81
+      },
+      "algo": {
+        "weightedBase": 75.05,
+        "stdDev": 0.7,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "混元主力中文通用与工程脚本辅助",
       "priceInUsd": 0.42,
@@ -1051,12 +1307,20 @@
       "speedTokSec": 188,
       "ttftSec": 0.6,
       "scores": {
-        "overall": 74.1,
+        "overall": 74.3,
         "coding": 74.5,
         "agent": 74.8,
         "reasoning": 75.2,
         "webdev": 72.4,
-        "antiHallucination": 74
+        "antiHallucination": 74,
+        "value": 80.9
+      },
+      "algo": {
+        "weightedBase": 74.35,
+        "stdDev": 0.87,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "中文长文检索、文档总结与低成本在线问答",
       "priceInUsd": 0.28,
@@ -1082,12 +1346,20 @@
       "speedTokSec": 180,
       "ttftSec": 0.6,
       "scores": {
-        "overall": 73.8,
+        "overall": 74.1,
         "coding": 74.6,
         "agent": 74.2,
         "reasoning": 74.9,
         "webdev": 72.1,
-        "antiHallucination": 73.8
+        "antiHallucination": 73.8,
+        "value": 80
+      },
+      "algo": {
+        "weightedBase": 74.1,
+        "stdDev": 0.88,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "高性价比开源轻旗舰，适合私有化与低成本 API",
       "priceInUsd": 0.5,
@@ -1113,12 +1385,20 @@
       "speedTokSec": 195,
       "ttftSec": 0.55,
       "scores": {
-        "overall": 73.5,
+        "overall": 73.9,
         "coding": 74.4,
         "agent": 74,
         "reasoning": 75.1,
         "webdev": 71.8,
-        "antiHallucination": 73.2
+        "antiHallucination": 73.2,
+        "value": 79.8
+      },
+      "algo": {
+        "weightedBase": 73.91,
+        "stdDev": 1.02,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "小米开源推理加速模型，数学与脚本性价比高",
       "priceInUsd": 0.5,
@@ -1144,12 +1424,20 @@
       "speedTokSec": 230,
       "ttftSec": 0.4,
       "scores": {
-        "overall": 73.2,
+        "overall": 73.5,
         "coding": 74,
         "agent": 73.8,
         "reasoning": 74.1,
         "webdev": 71.6,
-        "antiHallucination": 73
+        "antiHallucination": 73,
+        "value": 85.5
+      },
+      "algo": {
+        "weightedBase": 73.5,
+        "stdDev": 0.84,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "12-24 最新极速极低价（$0.04/$0.14）1M 上下文轻任务主力",
       "priceInUsd": 0.04,
@@ -1175,12 +1463,20 @@
       "speedTokSec": 158,
       "ttftSec": 0.75,
       "scores": {
-        "overall": 73,
+        "overall": 73.4,
         "coding": 73.8,
         "agent": 73.4,
         "reasoning": 74.2,
         "webdev": 71.9,
-        "antiHallucination": 72.8
+        "antiHallucination": 72.8,
+        "value": 75.9
+      },
+      "algo": {
+        "weightedBase": 73.38,
+        "stdDev": 0.73,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "开放权重通用编码与微调基座",
       "priceInUsd": 1.25,
@@ -1206,12 +1502,20 @@
       "speedTokSec": 248,
       "ttftSec": 0.35,
       "scores": {
-        "overall": 72.4,
+        "overall": 72.9,
         "coding": 73.2,
         "agent": 74.6,
         "reasoning": 70.1,
         "webdev": 72.8,
-        "antiHallucination": 73.4
+        "antiHallucination": 73.4,
+        "value": 82.2
+      },
+      "algo": {
+        "weightedBase": 72.89,
+        "stdDev": 1.52,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "极速低价子代理：$0.10/$0.50 适合搜索分类、代码检索与路由",
       "priceInUsd": 0.1,
@@ -1237,12 +1541,20 @@
       "speedTokSec": 198,
       "ttftSec": 0.55,
       "scores": {
-        "overall": 72.1,
+        "overall": 72.6,
         "coding": 72.6,
         "agent": 72.9,
         "reasoning": 73.5,
         "webdev": 71.8,
-        "antiHallucination": 71.6
+        "antiHallucination": 71.6,
+        "value": 81.4
+      },
+      "algo": {
+        "weightedBase": 72.6,
+        "stdDev": 0.64,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "开源多模态与高速推理，支持本地 GPU 高吞吐部署",
       "priceInUsd": 0.15,
@@ -1268,12 +1580,20 @@
       "speedTokSec": 154,
       "ttftSec": 0.7,
       "scores": {
-        "overall": 71.8,
+        "overall": 72.2,
         "coding": 72.9,
         "agent": 72.4,
         "reasoning": 72.1,
         "webdev": 70.5,
-        "antiHallucination": 72
+        "antiHallucination": 72,
+        "value": 76.6
+      },
+      "algo": {
+        "weightedBase": 72.16,
+        "stdDev": 0.75,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "欧洲旗舰开源权重，多语言代码与函数调用均衡",
       "priceInUsd": 0.7,
@@ -1299,12 +1619,20 @@
       "speedTokSec": 240,
       "ttftSec": 0.38,
       "scores": {
-        "overall": 71.4,
+        "overall": 71.7,
         "coding": 72,
         "agent": 71.8,
         "reasoning": 72.2,
         "webdev": 70.4,
-        "antiHallucination": 71.5
+        "antiHallucination": 71.5,
+        "value": 82
+      },
+      "algo": {
+        "weightedBase": 71.7,
+        "stdDev": 0.57,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "超低单价帕累托轻模型，1M 上下文高频自动化优选",
       "priceInUsd": 0.07,
@@ -1335,7 +1663,15 @@
         "agent": 70.9,
         "reasoning": 69.8,
         "webdev": 70.2,
-        "antiHallucination": 71.6
+        "antiHallucination": 71.6,
+        "value": 81.6
+      },
+      "algo": {
+        "weightedBase": 70.85,
+        "stdDev": 0.69,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "超低单价（$0.08/$0.24）高频 API 批处理与边缘轻量任务",
       "priceInUsd": 0.08,
@@ -1361,12 +1697,20 @@
       "speedTokSec": 275,
       "ttftSec": 0.28,
       "scores": {
-        "overall": 69.6,
+        "overall": 70.1,
         "coding": 71.2,
         "agent": 69.4,
         "reasoning": 72,
         "webdev": 67.5,
-        "antiHallucination": 69.2
+        "antiHallucination": 69.2,
+        "value": 80.4
+      },
+      "algo": {
+        "weightedBase": 70.13,
+        "stdDev": 1.5,
+        "consistencyPenalty": 0,
+        "publicBoost": 0,
+        "publicSource": null
       },
       "bestFor": "MoE 稀疏激活开源轻模型：本地部署友好、API 单价极低",
       "priceInUsd": 0.06,
@@ -1397,8 +1741,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Subquadratic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.25,
@@ -1428,8 +1774,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Prime Intellect 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.4,
@@ -1459,8 +1807,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.12,
@@ -1490,8 +1840,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Nex Agi 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.6,
       "priceOutUsd": 2.4,
@@ -1521,8 +1873,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Juice 在售模型（31K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 4,
       "priceOutUsd": 22,
@@ -1552,8 +1906,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0,
       "priceOutUsd": 0,
@@ -1583,8 +1939,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Scaledown 在售模型（98K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0,
@@ -1614,8 +1972,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.5,
       "priceOutUsd": 7.5,
@@ -1645,8 +2005,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "InclusionAI 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.12,
       "priceOutUsd": 0.36,
@@ -1676,8 +2038,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Upstage 在售模型（512K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.03,
       "priceOutUsd": 0.12,
@@ -1707,8 +2071,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Upstage 在售模型（512K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.09,
       "priceOutUsd": 0.36,
@@ -1738,8 +2104,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Radixark 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 2.5,
@@ -1769,8 +2137,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "ThinkingMachines 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.02,
       "priceOutUsd": 0.1,
@@ -1800,8 +2170,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 6,
@@ -1831,8 +2203,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Tencent 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.2,
@@ -1862,8 +2236,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "InclusionAI 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 0.9,
@@ -1893,8 +2269,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Baidu 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.13,
       "priceOutUsd": 3.94,
@@ -1924,8 +2302,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "ThinkingMachines 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.19,
       "priceOutUsd": 1.5,
@@ -1955,8 +2335,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Meta 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.5,
@@ -1986,8 +2368,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Liquid AI 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.2,
@@ -2017,8 +2401,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.5,
       "priceOutUsd": 9,
@@ -2048,8 +2434,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Kt 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 0.8,
@@ -2079,8 +2467,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.5,
       "priceOutUsd": 9,
@@ -2110,8 +2500,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Ricursiveai 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 0.6,
@@ -2141,8 +2533,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.37,
       "priceOutUsd": 1.25,
@@ -2172,8 +2566,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Motif Technologies 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.2,
@@ -2203,8 +2599,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 10,
       "priceOutUsd": 50,
@@ -2234,8 +2632,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 10,
       "priceOutUsd": 50,
@@ -2265,8 +2665,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 12.5,
       "priceOutUsd": 75,
@@ -2296,8 +2698,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Particle Ai 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 0.5,
@@ -2327,8 +2731,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1,
       "priceOutUsd": 5,
@@ -2358,8 +2764,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "MiniMax 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
@@ -2389,8 +2797,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.3,
@@ -2420,8 +2830,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Elorian 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.6,
       "priceOutUsd": 3,
@@ -2451,8 +2863,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Reflection 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.13,
       "priceOutUsd": 0.4,
@@ -2482,8 +2896,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Prism Ml 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.13,
@@ -2513,8 +2929,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Scaledown 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0,
@@ -2544,8 +2962,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Liquid AI 在售模型（125K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.7,
@@ -2575,8 +2995,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Scaledown 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0,
@@ -2606,8 +3028,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（64K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.5,
       "priceOutUsd": 7.5,
@@ -2637,8 +3061,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "InclusionAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.4,
       "priceOutUsd": 1.2,
@@ -2668,8 +3094,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Perceptron 在售模型（36K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 1.5,
@@ -2699,8 +3127,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Fireworks 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 3,
       "priceOutUsd": 15,
@@ -2730,8 +3160,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Aion Labs 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 3,
       "priceOutUsd": 6,
@@ -2761,8 +3193,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Aion Labs 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.7,
       "priceOutUsd": 1.4,
@@ -2792,8 +3226,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 4,
       "priceOutUsd": 12,
@@ -2823,8 +3259,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 4,
       "priceOutUsd": 20,
@@ -2854,8 +3292,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Cohere 在售模型（188K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.5,
@@ -2885,8 +3325,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.5,
@@ -2916,8 +3358,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.5,
@@ -2947,8 +3391,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 10,
@@ -2978,8 +3424,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 10,
@@ -3009,8 +3457,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "xAI 在售模型（488K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 6,
@@ -3040,8 +3490,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Xiaomi 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.14,
       "priceOutUsd": 0.28,
@@ -3071,8 +3523,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Xiaomi 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.44,
       "priceOutUsd": 0.87,
@@ -3102,8 +3556,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Xiaomi 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 4.35,
       "priceOutUsd": 8.7,
@@ -3133,8 +3589,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.47,
@@ -3164,8 +3622,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.37,
       "priceOutUsd": 1.25,
@@ -3195,8 +3655,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Prism Ml 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.5,
@@ -3226,8 +3688,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Inference Net 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.23,
@@ -3257,8 +3721,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Inference Net 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.03,
       "priceOutUsd": 0.15,
@@ -3288,8 +3754,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Sakana 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 6,
@@ -3319,8 +3787,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Sakana 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 5,
       "priceOutUsd": 30,
@@ -3350,8 +3820,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.24,
@@ -3381,8 +3853,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 10,
       "priceOutUsd": 50,
@@ -3412,8 +3886,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 10,
       "priceOutUsd": 50,
@@ -3443,8 +3919,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 6,
@@ -3474,8 +3952,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.83,
       "priceOutUsd": 4.13,
@@ -3505,8 +3985,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Meta 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 4.25,
@@ -3536,8 +4018,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 10,
       "priceOutUsd": 50,
@@ -3567,8 +4051,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "IBM Granite 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.06,
       "priceOutUsd": 0.15,
@@ -3598,8 +4084,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.25,
@@ -3629,8 +4117,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.47,
@@ -3660,8 +4150,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.22,
       "priceOutUsd": 0.65,
@@ -3691,8 +4183,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Tencent 在售模型（8K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.18,
@@ -3722,8 +4216,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Tencent 在售模型（8K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 0.3,
@@ -3753,8 +4249,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Tencent 在售模型（8K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 0.3,
@@ -3784,8 +4282,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 1.55,
@@ -3815,8 +4315,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.06,
       "priceOutUsd": 1.96,
@@ -3846,8 +4348,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.75,
       "priceOutUsd": 3.75,
@@ -3877,8 +4381,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.32,
       "priceOutUsd": 3.96,
@@ -3908,8 +4414,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "xAI 在售模型（488K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 6,
@@ -3939,8 +4447,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 6,
@@ -3970,8 +4480,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "ByteDance Seed 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.5,
       "priceOutUsd": 2.5,
@@ -4001,8 +4513,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Nvidia 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.16,
@@ -4032,8 +4546,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Sakana 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.9,
       "priceOutUsd": 6,
@@ -4063,8 +4579,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Upstage 在售模型（512K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
@@ -4094,8 +4612,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Meta 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.2,
@@ -4125,8 +4645,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Meta 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 4.25,
@@ -4156,8 +4678,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.06,
       "priceOutUsd": 0.18,
@@ -4187,8 +4711,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.03,
       "priceOutUsd": 0.13,
@@ -4218,8 +4744,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 5,
       "priceOutUsd": 25,
@@ -4249,8 +4777,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 2.5,
@@ -4280,8 +4810,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.75,
       "priceOutUsd": 3.75,
@@ -4311,8 +4843,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "ThinkingMachines 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.2,
       "priceOutUsd": 5,
@@ -4342,8 +4876,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Moonshot 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.19,
       "priceOutUsd": 15.9,
@@ -4373,8 +4909,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Meta 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 4.25,
@@ -4404,8 +4942,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 1.2,
@@ -4435,8 +4975,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 1.2,
@@ -4466,8 +5008,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 5.5,
       "priceOutUsd": 33,
@@ -4497,8 +5041,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 5,
       "priceOutUsd": 30,
@@ -4528,8 +5074,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 12,
@@ -4559,8 +5107,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 12,
@@ -4590,8 +5140,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "xAI 在售模型（488K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 6,
@@ -4621,8 +5173,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Aion Labs 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 3,
       "priceOutUsd": 6,
@@ -4652,8 +5206,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Aion Labs 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.7,
       "priceOutUsd": 1.4,
@@ -4683,8 +5239,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 10,
@@ -4714,8 +5272,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（64K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 1.5,
@@ -4745,8 +5305,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Sakana 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 5,
       "priceOutUsd": 30,
@@ -4776,8 +5338,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.5,
       "priceOutUsd": 3,
@@ -4807,8 +5371,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 12,
@@ -4838,8 +5404,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 5.2,
@@ -4869,8 +5437,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Moonshot 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.63,
       "priceOutUsd": 3.5,
@@ -4900,8 +5470,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 10,
       "priceOutUsd": 50,
@@ -4931,8 +5503,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Nvidia 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.2,
@@ -4962,8 +5536,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.32,
       "priceOutUsd": 1.28,
@@ -4993,8 +5569,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "MiniMax 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.2,
@@ -5024,8 +5602,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "StepFun 在售模型（250K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 1.15,
@@ -5055,8 +5635,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 5,
       "priceOutUsd": 25,
@@ -5086,8 +5668,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.48,
       "priceOutUsd": 4.43,
@@ -5117,8 +5701,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.5,
       "priceOutUsd": 9,
@@ -5148,8 +5734,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Perceptron 在售模型（32K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 1.5,
@@ -5179,8 +5767,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 1.5,
@@ -5210,8 +5800,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 5,
       "priceOutUsd": 30,
@@ -5241,8 +5833,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "xAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 2.5,
@@ -5272,8 +5866,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.5,
       "priceOutUsd": 7.5,
@@ -5303,8 +5899,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.8,
@@ -5334,8 +5932,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.45,
       "priceOutUsd": 3.2,
@@ -5365,8 +5965,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.12,
       "priceOutUsd": 0.9,
@@ -5396,8 +5998,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.19,
       "priceOutUsd": 1.13,
@@ -5427,8 +6031,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.09,
       "priceOutUsd": 0.18,
@@ -5458,8 +6064,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.89,
       "priceOutUsd": 1.51,
@@ -5489,8 +6097,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 5,
       "priceOutUsd": 30,
@@ -5520,8 +6130,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 30,
       "priceOutUsd": 180,
@@ -5551,8 +6163,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（266K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 8,
       "priceOutUsd": 15,
@@ -5582,8 +6196,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Moonshot 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.65,
       "priceOutUsd": 3.41,
@@ -5613,8 +6229,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 5,
       "priceOutUsd": 25,
@@ -5644,8 +6262,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（200K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.95,
       "priceOutUsd": 6.2,
@@ -5675,8 +6295,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.06,
       "priceOutUsd": 0.19,
@@ -5706,8 +6328,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.13,
@@ -5737,8 +6361,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.33,
       "priceOutUsd": 1.95,
@@ -5768,8 +6394,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（198K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.2,
       "priceOutUsd": 4,
@@ -5799,8 +6427,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "xAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 2.5,
@@ -5830,8 +6460,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "xAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 2.5,
@@ -5861,8 +6493,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0,
       "priceOutUsd": 0,
@@ -5892,8 +6526,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0,
       "priceOutUsd": 0,
@@ -5923,8 +6559,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Reka 在售模型（16K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.1,
@@ -5954,8 +6592,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "MiniMax 在售模型（192K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.6,
       "priceOutUsd": 1.8,
@@ -5985,8 +6625,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.75,
       "priceOutUsd": 4.5,
@@ -6016,8 +6658,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 1.25,
@@ -6047,8 +6691,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
@@ -6078,8 +6724,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Nvidia 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.4,
@@ -6109,8 +6757,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.09,
       "priceOutUsd": 0.13,
@@ -6140,8 +6790,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "ByteDance Seed 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 2,
@@ -6171,8 +6823,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 15,
@@ -6202,8 +6856,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 30,
       "priceOutUsd": 180,
@@ -6233,8 +6889,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "ByteDance Seed 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.4,
@@ -6264,8 +6922,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 12,
@@ -6295,8 +6955,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.26,
       "priceOutUsd": 2.08,
@@ -6326,8 +6988,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.26,
       "priceOutUsd": 2.6,
@@ -6357,8 +7021,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.14,
       "priceOutUsd": 1,
@@ -6388,8 +7054,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 0.26,
@@ -6419,8 +7087,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.75,
       "priceOutUsd": 14,
@@ -6450,8 +7120,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Aion Labs 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.8,
       "priceOutUsd": 1.6,
@@ -6481,8 +7153,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 12,
@@ -6512,8 +7186,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 3,
       "priceOutUsd": 15,
@@ -6543,8 +7219,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.5,
       "priceOutUsd": 3.6,
@@ -6574,8 +7252,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.26,
       "priceOutUsd": 1.56,
@@ -6605,8 +7285,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "MiniMax 在售模型（64K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.2,
@@ -6636,8 +7318,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（200K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.6,
       "priceOutUsd": 1.92,
@@ -6667,8 +7351,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 5,
       "priceOutUsd": 25,
@@ -6698,8 +7384,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.12,
       "priceOutUsd": 0.8,
@@ -6729,8 +7417,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Moonshot 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.6,
       "priceOutUsd": 3,
@@ -6760,8 +7450,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Writer 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.6,
       "priceOutUsd": 6,
@@ -6791,8 +7483,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.06,
       "priceOutUsd": 0.4,
@@ -6822,8 +7516,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 10,
@@ -6853,8 +7549,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.6,
       "priceOutUsd": 2.4,
@@ -6884,8 +7582,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.75,
       "priceOutUsd": 14,
@@ -6915,8 +7615,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（198K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.4,
       "priceOutUsd": 1.75,
@@ -6946,8 +7648,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.5,
       "priceOutUsd": 3,
@@ -6977,8 +7681,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.75,
       "priceOutUsd": 14,
@@ -7008,8 +7714,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 1.75,
       "priceOutUsd": 14,
@@ -7039,8 +7747,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 21,
       "priceOutUsd": 168,
@@ -7070,8 +7780,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 0.9,
@@ -7101,8 +7813,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Relace 在售模型（250K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 1,
       "priceOutUsd": 3,
@@ -7132,8 +7846,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 10,
@@ -7163,8 +7879,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 0.2,
@@ -7194,8 +7912,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.1,
@@ -7225,8 +7945,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.15,
@@ -7256,8 +7978,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Amazon 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.33,
       "priceOutUsd": 2.75,
@@ -7287,8 +8011,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（160K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.26,
       "priceOutUsd": 0.38,
@@ -7318,8 +8044,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.5,
       "priceOutUsd": 1.5,
@@ -7349,8 +8077,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（195K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 5,
       "priceOutUsd": 25,
@@ -7380,8 +8110,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 10,
@@ -7411,8 +8143,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 10,
@@ -7442,8 +8176,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 2,
@@ -7473,8 +8209,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Perplexity 在售模型（195K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 3,
       "priceOutUsd": 15,
@@ -7504,8 +8242,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（32K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.3,
@@ -7535,8 +8275,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.17,
       "priceOutUsd": 0.36,
@@ -7566,8 +8308,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（195K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1,
       "priceOutUsd": 5,
@@ -7597,8 +8341,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 0.75,
@@ -7628,8 +8374,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（32K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 2.5,
@@ -7659,8 +8407,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
@@ -7690,8 +8440,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（198K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.5,
       "priceOutUsd": 2,
@@ -7721,8 +8473,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 3,
       "priceOutUsd": 15,
@@ -7752,8 +8506,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（160K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.27,
       "priceOutUsd": 0.41,
@@ -7783,8 +8539,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Thedrummer 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 0.5,
@@ -7814,8 +8572,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Relace 在售模型（250K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.85,
       "priceOutUsd": 1.25,
@@ -7845,8 +8605,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.21,
       "priceOutUsd": 1.9,
@@ -7876,8 +8638,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（160K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.27,
       "priceOutUsd": 1,
@@ -7907,8 +8671,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 0.98,
@@ -7938,8 +8704,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.09,
       "priceOutUsd": 1.1,
@@ -7969,8 +8737,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（160K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 0.95,
@@ -8000,8 +8770,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 10,
@@ -8031,8 +8803,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 2,
@@ -8062,8 +8836,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.4,
@@ -8093,8 +8869,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Anthropic 在售模型（195K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 15,
       "priceOutUsd": 75,
@@ -8124,8 +8902,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.09,
       "priceOutUsd": 0.36,
@@ -8155,8 +8935,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.03,
       "priceOutUsd": 0.13,
@@ -8186,8 +8968,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（250K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 0.9,
@@ -8217,8 +9001,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 0.28,
@@ -8248,8 +9034,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.09,
       "priceOutUsd": 0.3,
@@ -8279,8 +9067,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Z.ai 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 1.1,
@@ -8310,8 +9100,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1,
@@ -8341,8 +9133,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.4,
@@ -8372,8 +9166,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "ByteDance 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.2,
@@ -8403,8 +9199,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.09,
       "priceOutUsd": 0.55,
@@ -8434,8 +9232,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Cognitivecomputations 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.45,
@@ -8465,8 +9265,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Tngtech 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1,
       "priceOutUsd": 2.63,
@@ -8496,8 +9298,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Morph 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.8,
       "priceOutUsd": 1.2,
@@ -8527,8 +9331,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Morph 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.9,
       "priceOutUsd": 1.9,
@@ -8558,8 +9364,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.2,
@@ -8589,8 +9397,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（160K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.5,
       "priceOutUsd": 2.15,
@@ -8620,8 +9430,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Meta Llama 在售模型（160K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.18,
       "priceOutUsd": 0.18,
@@ -8651,8 +9463,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（40K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.12,
       "priceOutUsd": 0.24,
@@ -8682,8 +9496,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（40K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.12,
       "priceOutUsd": 0.5,
@@ -8713,8 +9529,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.28,
@@ -8744,8 +9562,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 8,
@@ -8775,8 +9595,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.4,
       "priceOutUsd": 1.6,
@@ -8806,8 +9628,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.4,
@@ -8837,8 +9661,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Meta Llama 在售模型（512K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.35,
       "priceOutUsd": 1,
@@ -8868,8 +9694,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Meta Llama 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.3,
@@ -8899,8 +9727,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（160K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 1,
@@ -8930,8 +9760,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.35,
       "priceOutUsd": 0.55,
@@ -8961,8 +9793,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Cohere 在售模型（250K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 10,
@@ -8992,8 +9826,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.15,
@@ -9023,8 +9859,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.1,
@@ -9054,8 +9892,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.45,
@@ -9085,8 +9925,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Reka 在售模型（64K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.2,
@@ -9116,8 +9958,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Thedrummer 在售模型（32K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.55,
       "priceOutUsd": 0.8,
@@ -9147,8 +9991,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Perplexity 在售模型（125K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 8,
@@ -9178,8 +10024,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Perplexity 在售模型（195K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 3,
       "priceOutUsd": 15,
@@ -9209,8 +10057,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Perplexity 在售模型（125K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2,
       "priceOutUsd": 8,
@@ -9240,8 +10090,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Aion Labs 在售模型（32K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.8,
       "priceOutUsd": 1.6,
@@ -9271,8 +10123,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.26,
       "priceOutUsd": 0.78,
@@ -9302,8 +10156,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.8,
       "priceOutUsd": 1,
@@ -9333,8 +10189,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（32K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.08,
@@ -9364,8 +10222,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Perplexity 在售模型（124K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 1,
       "priceOutUsd": 1,
@@ -9395,8 +10255,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Microsoft 在售模型（16K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 0.14,
@@ -9426,8 +10288,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "DeepSeek 在售模型（160K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.26,
       "priceOutUsd": 1.03,
@@ -9457,8 +10321,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Cohere 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.15,
@@ -9488,8 +10354,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Meta Llama 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.59,
       "priceOutUsd": 0.79,
@@ -9519,8 +10387,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Amazon 在售模型（293K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.06,
       "priceOutUsd": 0.24,
@@ -9550,8 +10420,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Amazon 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.14,
@@ -9581,8 +10453,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Amazon 在售模型（293K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.8,
       "priceOutUsd": 3.2,
@@ -9612,8 +10486,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 10,
@@ -9643,8 +10519,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（32K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.66,
       "priceOutUsd": 1,
@@ -9674,8 +10552,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Thedrummer 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.4,
       "priceOutUsd": 0.4,
@@ -9705,8 +10585,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Meta Llama 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.33,
@@ -9736,8 +10618,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Qwen 在售模型（32K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.36,
       "priceOutUsd": 0.4,
@@ -9767,8 +10651,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Cohere 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
@@ -9798,8 +10684,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Cohere 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 10,
@@ -9829,8 +10717,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Sao10k 在售模型（8K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.05,
@@ -9860,8 +10750,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 10,
@@ -9891,8 +10783,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Meta Llama 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.72,
       "priceOutUsd": 0.72,
@@ -9922,8 +10816,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Meta Llama 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.02,
       "priceOutUsd": 0.04,
@@ -9953,8 +10849,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Mistral 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.03,
       "priceOutUsd": 0.03,
@@ -9984,8 +10882,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
@@ -10015,8 +10915,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
@@ -10046,8 +10948,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Google 在售模型（8K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.65,
       "priceOutUsd": 0.65,
@@ -10077,8 +10981,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 10,
@@ -10108,8 +11014,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 5,
       "priceOutUsd": 15,
@@ -10139,8 +11047,10 @@
         "agent": null,
         "reasoning": null,
         "webdev": null,
-        "antiHallucination": null
+        "antiHallucination": null,
+        "value": null
       },
+      "algo": null,
       "bestFor": "Gryphe 在售模型（4K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.11,
@@ -10177,7 +11087,7 @@
       "description": "All Systems Operational",
       "activeIncidents": 0,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2026-12-30T04:48:53.809Z"
+      "updatedAt": "2026-12-30T05:15:11.383Z"
     },
     {
       "id": "github",
@@ -10285,8 +11195,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 237710,
-      "forks": 32965,
+      "stars": 237712,
+      "forks": 32964,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -10297,8 +11207,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 160940,
-      "forks": 24913,
+      "stars": 160946,
+      "forks": 24915,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -10321,7 +11231,7 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93297,
+      "stars": 93298,
       "forks": 12115,
       "pushedAt": "2026-12-26",
       "url": "https://github.com/modelcontextprotocol/servers"
@@ -10346,7 +11256,7 @@
       "installCmd": "pip install aider-install",
       "featured": false,
       "stars": 50651,
-      "forks": 5227,
+      "forks": 5228,
       "pushedAt": "2026-05-22",
       "url": "https://github.com/Aider-AI/aider"
     }

@@ -6,7 +6,7 @@
   <title>全量 325 模型多维实测榜单 — GouziKit</title>
   <meta name="description" content="覆盖全部 325 个 OpenRouter 在售模型与 55 家厂商：6 维能力榜单、近期上新追踪、每厂最佳与开源筛选、梯队柱状图及帕累托性价比散点图。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/assets/design.css?v=7" />
+  <link rel="stylesheet" href="/assets/design.css?v=8" />
 </head>
 <body data-page="leaderboard">
   <div id="siteHeaderHost"></div>
@@ -22,6 +22,7 @@
     <div class="lb-pill-bar">
       <div class="axis-pill-track" role="tablist" aria-label="能力维度切换">
         <button class="axis-pill-btn is-active" data-lb-board="overall" type="button">综合</button>
+        <button class="axis-pill-btn" data-lb-board="value" type="button">性价比</button>
         <button class="axis-pill-btn" data-lb-board="coding" type="button">工程编码</button>
         <button class="axis-pill-btn" data-lb-board="agent" type="button">自主交付</button>
         <button class="axis-pill-btn" data-lb-board="reasoning" type="button">深度推理</button>
@@ -29,11 +30,34 @@
         <button class="axis-pill-btn" data-lb-board="antiHallucination" type="button">抗幻觉</button>
       </div>
 
-      <div class="scope-switch" role="tablist" aria-label="视图切换">
-        <button class="scope-btn is-active" data-lb-view="table" type="button">榜单</button>
-        <button class="scope-btn" data-lb-view="bars" type="button">梯队图</button>
-        <button class="scope-btn" data-lb-view="pareto" type="button">表现与消耗</button>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button id="lbAlgoToggleBtn" class="md-btn sm" type="button" aria-expanded="false">算法与自定义权重 ⌄</button>
+        <div class="scope-switch" role="tablist" aria-label="视图切换">
+          <button class="scope-btn is-active" data-lb-view="table" type="button">榜单</button>
+          <button class="scope-btn" data-lb-view="bars" type="button">梯队图</button>
+          <button class="scope-btn" data-lb-view="pareto" type="button">表现与消耗</button>
+        </div>
       </div>
+    </div>
+
+    <!-- Collapsible Transparent Scoring Formula & Live Custom Weight Sliders -->
+    <div id="lbAlgoPanel" class="soft-card" style="padding:18px 22px;margin-bottom:16px;" hidden>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <strong style="font-size:15px;">GouziKit Composite v1 综合加权与实时重排</strong>
+          <div style="font-size:12.5px;color:var(--md-muted);margin-top:2px;">
+            综合分 = 五维加权均值 − 偏科方差惩罚（σ &gt; 3 时触发）+ 公开基准（SWE-bench / Aider）贝叶斯校准；性价比指数 = 综合分 − 6.8×log10(综合单价) + 4.5
+          </div>
+        </div>
+        <div class="scope-switch" role="group" aria-label="权重预设">
+          <button class="scope-btn is-active" data-w-preset="default" type="button">默认均衡</button>
+          <button class="scope-btn" data-w-preset="backend" type="button">后端重构</button>
+          <button class="scope-btn" data-w-preset="frontend" type="button">前端视觉</button>
+          <button class="scope-btn" data-w-preset="agent" type="button">重度 Agent</button>
+          <button class="scope-btn" data-w-preset="security" type="button">安全审计</button>
+        </div>
+      </div>
+      <div id="lbWeightSliders" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;"></div>
     </div>
 
     <!-- Row 2: Scope Pills + Search + 55-Vendor Filter -->
@@ -103,8 +127,8 @@
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=7"></script>
-  <script src="/assets/charts.js?v=7"></script>
-  <script src="/assets/pages.js?v=7"></script>
+  <script src="/assets/shell.js?v=8"></script>
+  <script src="/assets/charts.js?v=8"></script>
+  <script src="/assets/pages.js?v=8"></script>
 </body>
 </html>

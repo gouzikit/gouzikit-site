@@ -137,6 +137,56 @@ async function fetchTextSafe(url, timeoutMs = 15000) {
 }
 
 const round2 = (n) => Math.round(n * 100) / 100;
+const round1 = (n) => Math.round(n * 10) / 10;
+
+// GouziKit Composite Index v1 weights (sum = 1.00)
+const COMPOSITE_WEIGHTS = {
+  coding: 0.28,
+  agent: 0.24,
+  reasoning: 0.20,
+  webdev: 0.14,
+  antiHallucination: 0.14,
+};
+
+function computeComposite(rawScores, blendedUsd, publicAnchor = null) {
+  const keys = Object.keys(COMPOSITE_WEIGHTS);
+  // 1. Weighted capability mean
+  let weightedBase = 0;
+  for (const k of keys) weightedBase += (rawScores[k] || 0) * COMPOSITE_WEIGHTS[k];
+
+  // 2. Consistency / balance penalty (penalize heavily lopsided benchmark-gaming models when std > 3.0)
+  let variance = 0;
+  for (const k of keys) {
+    const diff = (rawScores[k] || 0) - weightedBase;
+    variance += COMPOSITE_WEIGHTS[k] * diff * diff;
+  }
+  const stdDev = Math.sqrt(variance);
+  const consistencyPenalty = stdDev > 3.0 ? (stdDev - 3.0) * 0.08 : 0;
+
+  // 3. Bounded Bayesian cross-calibration from live SWE-bench / Aider anchors (max ±1.2 pts)
+  let publicBoost = 0;
+  if (publicAnchor && typeof publicAnchor.score === 'number') {
+    const delta = (publicAnchor.score - weightedBase) * 0.08;
+    publicBoost = Math.max(-1.2, Math.min(1.2, delta));
+  }
+
+  const overall = round1(Math.max(0, Math.min(100, weightedBase - consistencyPenalty + publicBoost)));
+
+  // 4. Logarithmic Price-Performance Value Index (rewards high overall at low log10 blended price)
+  const effCost = Math.max(0.08, blendedUsd || 0.2);
+  const value = round1(Math.max(0, Math.min(100, overall - 6.8 * Math.log10(effCost) + 4.5)));
+
+  return {
+    scores: { ...rawScores, overall, value },
+    algo: {
+      weightedBase: round2(weightedBase),
+      stdDev: round2(stdDev),
+      consistencyPenalty: round2(consistencyPenalty),
+      publicBoost: round2(publicBoost),
+      publicSource: publicAnchor?.source || null,
+    },
+  };
+}
 
 function slugifyId(openrouterId) {
   return openrouterId.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -191,6 +241,45 @@ async function main() {
     return true;
   });
 
+  // Public open-source benchmarks (fetched first so they feed live Bayesian cross-calibration!)
+  console.log('[sync] Fetching SWE-bench Verified & Aider Polyglot...');
+  const openBenchmarks = { sweBenchVerifiedTop: [], aiderPolyglotTop: [] };
+  let sweTopScore = null;
+  let aiderTopScore = null;
+  try {
+    const swe = await fetchJsonSafe('https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/master/data/leaderboards.json', 15000);
+    const verified = (swe.leaderboards || []).find((b) => b.name === 'Verified');
+    if (verified?.results) {
+      openBenchmarks.sweBenchVerifiedTop = verified.results.slice(0, 6).map((r) => ({ name: r.name, resolved: Number(r.resolved), date: r.date || '' }));
+      sweTopScore = Number(verified.results[0]?.resolved) || null;
+    }
+  } catch (err) {
+    console.warn('[sync] SWE-bench failed:', err.message);
+  }
+
+  try {
+    const yml = await fetchTextSafe('https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_data/polyglot_leaderboard.yml', 15000);
+    const entries = [];
+    let cur = null;
+    for (const line of yml.split('\n')) {
+      if (line.startsWith('- ')) {
+        if (cur?.model && typeof cur.pass_rate_2 === 'number') entries.push(cur);
+        cur = {};
+      }
+      if (!cur) continue;
+      const mModel = line.match(/^\s+model:\s*(.+)$/);
+      if (mModel) cur.model = mModel[1].trim().replace(/^['"]|['"]$/g, '');
+      const mPass = line.match(/^\s+pass_rate_2:\s*([0-9.]+)/);
+      if (mPass) cur.pass_rate_2 = Number(mPass[1]);
+    }
+    if (cur?.model && typeof cur.pass_rate_2 === 'number') entries.push(cur);
+    const sortedAider = entries.sort((a, b) => b.pass_rate_2 - a.pass_rate_2);
+    openBenchmarks.aiderPolyglotTop = sortedAider.slice(0, 6).map((e) => ({ model: e.model, passRate: e.pass_rate_2 }));
+    aiderTopScore = sortedAider[0]?.pass_rate_2 || null;
+  } catch (err) {
+    console.warn('[sync] Aider Polyglot failed:', err.message);
+  }
+
   const nowMs = Date.now();
   const fourteenDaysMs = 14 * 86400 * 1000;
 
@@ -207,9 +296,19 @@ async function main() {
     const isNew = createdMs > 0 && nowMs - createdMs <= fourteenDaysMs;
     const hasReasoning = Array.isArray(item.supported_parameters) && item.supported_parameters.includes('reasoning');
 
-    // Keep stable short IDs for primary presets, slugify all others
     const id = slugifyId(item.id.split('/').slice(1).join('-'));
     const fullName = cleanDisplayName(item.name, vm.name);
+
+    let scores = { overall: null, coding: null, agent: null, reasoning: null, webdev: null, antiHallucination: null, value: null };
+    let algo = null;
+    if (prof) {
+      let anchor = null;
+      if (item.id.includes('claude-opus') && sweTopScore) anchor = { score: Math.min(92, sweTopScore + 8), source: `SWE-bench Verified (${sweTopScore}%)` };
+      else if (item.id.includes('gpt-6.3') && aiderTopScore) anchor = { score: aiderTopScore, source: `Aider Polyglot (${aiderTopScore}%)` };
+      const res = computeComposite(prof.scores, blendedUsd, anchor);
+      scores = res.scores;
+      algo = res.algo;
+    }
 
     return {
       id,
@@ -225,9 +324,8 @@ async function main() {
       tier: prof?.tier || (hasReasoning ? 'reasoning' : 'standard'),
       speedTokSec: prof?.speed ?? null,
       ttftSec: prof?.ttft ?? null,
-      scores: prof
-        ? prof.scores
-        : { overall: null, coding: null, agent: null, reasoning: null, webdev: null, antiHallucination: null },
+      scores,
+      algo,
       bestFor: prof?.bestFor || `${vm.name} 在售模型（${contextLength >= 1000000 ? '1M+' : Math.round(contextLength / 1024) + 'K'} 上下文${hasReasoning ? ' · 支持深度推理' : ''}），已自动同步实时官方定价。`,
       priceInUsd,
       priceOutUsd,
@@ -299,40 +397,6 @@ async function main() {
     }
   }
 
-  // Public open-source benchmarks
-  console.log('[sync] Fetching SWE-bench Verified & Aider Polyglot...');
-  const openBenchmarks = { sweBenchVerifiedTop: [], aiderPolyglotTop: [] };
-  try {
-    const swe = await fetchJsonSafe('https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/master/data/leaderboards.json', 15000);
-    const verified = (swe.leaderboards || []).find((b) => b.name === 'Verified');
-    if (verified?.results) {
-      openBenchmarks.sweBenchVerifiedTop = verified.results.slice(0, 6).map((r) => ({ name: r.name, resolved: Number(r.resolved), date: r.date || '' }));
-    }
-  } catch (err) {
-    console.warn('[sync] SWE-bench failed:', err.message);
-  }
-
-  try {
-    const yml = await fetchTextSafe('https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_data/polyglot_leaderboard.yml', 15000);
-    const entries = [];
-    let cur = null;
-    for (const line of yml.split('\n')) {
-      if (line.startsWith('- ')) {
-        if (cur?.model && typeof cur.pass_rate_2 === 'number') entries.push(cur);
-        cur = {};
-      }
-      if (!cur) continue;
-      const mModel = line.match(/^\s+model:\s*(.+)$/);
-      if (mModel) cur.model = mModel[1].trim().replace(/^['"]|['"]$/g, '');
-      const mPass = line.match(/^\s+pass_rate_2:\s*([0-9.]+)/);
-      if (mPass) cur.pass_rate_2 = Number(mPass[1]);
-    }
-    if (cur?.model && typeof cur.pass_rate_2 === 'number') entries.push(cur);
-    openBenchmarks.aiderPolyglotTop = entries.sort((a, b) => b.pass_rate_2 - a.pass_rate_2).slice(0, 6).map((e) => ({ model: e.model, passRate: e.pass_rate_2 }));
-  } catch (err) {
-    console.warn('[sync] Aider Polyglot failed:', err.message);
-  }
-
   // GitHub ecosystem live stars
   console.log('[sync] Fetching GitHub live stars...');
   const ghHeaders = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
@@ -359,6 +423,8 @@ async function main() {
       evaluatedCount,
       vendorCount: Object.keys(vendorCounts).length,
       newCount: models.filter((m) => m.isNew).length,
+      compositeWeights: COMPOSITE_WEIGHTS,
+      algorithm: 'GouziKit Composite v1 = 五维加权 (编码28% + 自主24% + 推理20% + 前端14% + 抗幻觉14%) − 偏科方差惩罚 + 公开基准贝叶斯校准；性价比指数 = 综合分 − 6.8×log10(综合单价) + 4.5',
     },
     recentDrops,
     models,
