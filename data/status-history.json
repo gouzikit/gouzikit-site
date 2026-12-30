@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T18:44:16.702Z",
+  "updatedAt": "2026-12-30T20:39:34.708Z",
   "points": [
     {
       "t": "2026-12-30T09:58:01.980Z",
@@ -173,6 +173,31 @@
           "ok": true,
           "ms": 165,
           "ind": "none"
+        }
+      }
+    },
+    {
+      "t": "2026-12-30T20:39:34.708Z",
+      "providers": {
+        "claude": {
+          "ok": true,
+          "ms": 95,
+          "ind": "none"
+        },
+        "openai": {
+          "ok": true,
+          "ms": 195,
+          "ind": "none"
+        },
+        "cursor": {
+          "ok": true,
+          "ms": 178,
+          "ind": "none"
+        },
+        "github": {
+          "ok": false,
+          "ms": 98,
+          "ind": "minor"
         }
       }
     }
