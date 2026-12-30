@@ -5,8 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实战挑战赛、高区分度测评题库与全球权威测评方法论 — GouziKit</title>
   <meta name="description" content="90% 能力 + 10% Token 效率实战挑战赛（推箱子人机对战与 AI 动画回放、国考风图形推理、屎山代码排雷）、16 道业内经典降智与盲测题库，以及 10 大权威 AI 测评网站与方法论图谱。" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=14" />
-  <link rel="stylesheet" href="/assets/design.css?v=14" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=15" />
+  <link rel="stylesheet" href="/assets/design.css?v=15" />
+
+  <!-- GOUZIKIT-SEO-START -->
+  <meta name="keywords" content="大模型测评题库,AI降智测试题,推箱子AI挑战赛,SimpleBench题库,IFEval测试,多模型并发实测,AI直播测评工具,权威大模型测评网站" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="author" content="GouziKit" />
+  <link rel="canonical" href="https://gouzikit.com/arena/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://gouzikit.com/arena/" />
+  <link rel="alternate" hreflang="x-default" href="https://gouzikit.com/arena/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GouziKit" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:url" content="https://gouzikit.com/arena/" />
+  <meta property="og:title" content="实战挑战赛、高区分度测评题库与全球权威测评方法论 — GouziKit" />
+  <meta property="og:description" content="90% 能力 + 10% Token 效率实战挑战赛（推箱子人机对战与 AI 动画回放、国考风图形推理、屎山代码排雷）、16 道业内经典降智与盲测题库，以及 10 大权威 AI 测评网站与方法论图谱。" />
+  <meta property="og:image" content="https://gouzikit.com/og-card.png?v=15" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@gouzikit" />
+  <meta name="twitter:title" content="实战挑战赛、高区分度测评题库与全球权威测评方法论 — GouziKit" />
+  <meta name="twitter:description" content="90% 能力 + 10% Token 效率实战挑战赛（推箱子人机对战与 AI 动画回放、国考风图形推理、屎山代码排雷）、16 道业内经典降智与盲测题库，以及 10 大权威 AI 测评网站与方法论图谱。" />
+  <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=15" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"直播并发实测打擂台与 16 题盲测库","item":"https://gouzikit.com/arena/"}]},{"@type":"WebApplication","name":"实战挑战赛、高区分度测评题库与全球权威测评方法论 — GouziKit","description":"90% 能力 + 10% Token 效率实战挑战赛（推箱子人机对战与 AI 动画回放、国考风图形推理、屎山代码排雷）、16 道业内经典降智与盲测题库，以及 10 大权威 AI 测评网站与方法论图谱。","url":"https://gouzikit.com/arena/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"},"applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- GOUZIKIT-SEO-END -->
 </head>
 <body data-page="arena">
   <div id="siteHeaderHost"></div>
@@ -41,15 +65,81 @@
     <section id="arenaTabGames">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
         <div class="scope-switch">
-          <button class="scope-btn is-active" data-game-switch="sokoban" type="button">推箱子智能体 (SOKOBAN)</button>
+          <button class="scope-btn is-active" data-game-switch="livepk" type="button">📺 直播并发实测打擂台 (BYOK)</button>
+          <button class="scope-btn" data-game-switch="sokoban" type="button">推箱子智能体 (SOKOBAN)</button>
           <button class="scope-btn" data-game-switch="pattern" type="button">图形规律推理 (PATTERN)</button>
           <button class="scope-btn" data-game-switch="repair" type="button">屎山代码排雷 (REPAIR)</button>
         </div>
         <span style="font-size:12.5px;color:var(--md-muted);">统一计分口径：<strong>90% 任务完成度 + 10% 对数 Token 效率分</strong>（参考 ModelDial Arena 标准）</span>
       </div>
 
+      <!-- Game 0: Live-Stream Multi-Model Concurrent Benchmark Studio -->
+      <div id="gameLivePk" class="soft-card" style="padding:24px 26px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+              <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">● 专为直播 / 录播新模型首测打造</span>
+              <span class="soft-chip">纯浏览器直连 SSE · 实测首字延迟与吐字速度</span>
+            </div>
+            <h2 style="margin:0 0 4px;font-size:20px;font-weight:700;">多模型同场并发实测打擂台（支持弹幕现场出题）</h2>
+            <p style="margin:0;font-size:13px;color:var(--md-muted);">一次配置 2–4 个待测模型，点击「直播防漏 Key 遮罩」即可放心在 B 站 / 抖音直播间全员并发跑题、自动判分并一键生成战报海报。</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="livePrivacyBtn" class="md-btn sm" type="button">🔒 直播防漏 Key 遮罩</button>
+            <button id="liveBroadcastBtn" class="md-btn sm" type="button">📺 直播大屏模式</button>
+            <button id="liveExportPosterBtn" class="md-btn sm" type="button">生成直播战报海报</button>
+          </div>
+        </div>
+
+        <!-- Collapsible BYOK Config Drawer (Hidden cleanly during stream via Privacy Shield!) -->
+        <div id="liveConfigPanel" class="soft-card white" style="padding:18px 20px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:12.5px;color:var(--md-muted);">
+            <span>统一聚合网关快捷填入（只需 1 个 Key 即可并发测全部模型）：</span>
+            <button class="soft-chip" data-live-base="https://openrouter.ai/api" type="button" style="border:0;cursor:pointer;">OpenRouter</button>
+            <button class="soft-chip" data-live-base="https://gouziapi.com" type="button" style="border:0;cursor:pointer;">Gouzi API</button>
+            <button class="soft-chip" data-live-base="https://api.openai.com" type="button" style="border:0;cursor:pointer;">OpenAI 官方</button>
+            <button class="soft-chip" data-live-base="https://api.deepseek.com" type="button" style="border:0;cursor:pointer;">DeepSeek 官方</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:12px;">
+            <input id="liveSharedBase" class="md-input" type="url" value="https://openrouter.ai/api" placeholder="统一 Base URL（如 https://openrouter.ai/api）" />
+            <input id="liveSharedKey" class="md-input" type="password" placeholder="临时 API Key（仅存内存，刷新即清，开播请点遮罩隐藏）" autocomplete="off" />
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;">同场 PK 参赛模型（2–4 款并发）</strong>
+            <button id="liveAddModelBtn" class="md-btn sm" type="button">+ 添加参赛模型</button>
+          </div>
+          <div id="liveRosterRows" style="display:grid;gap:8px;"></div>
+        </div>
+
+        <!-- Suite Picker & Launch Bar -->
+        <div class="soft-card white" style="padding:16px 18px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;min-width:260px;">
+              <select id="liveSuiteSel" class="md-select" style="min-width:270px;">
+                <option value="fast4">直播快测 · 防降智 4 题（约 10 秒出分）</option>
+                <option value="ifeval3">硬约束遵循 · IFEval 3 题（严格自动判分）</option>
+                <option value="logic4">深度逻辑与编程排错 4 题</option>
+                <option value="custom">💬 弹幕现场自由出题（实时流式对决）</option>
+              </select>
+              <span id="liveSuiteDesc" style="font-size:12.5px;color:var(--md-muted);">洗车陷阱 + 东岸过河 + 9.11/strawberry 数感 + 虚构 Python API 抗讨好</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="liveDemoRaceBtn" class="md-btn sm" type="button">演示直播 PK 效果</button>
+              <button id="liveStartRaceBtn" class="md-btn primary sm" type="button">全员并发开测 ▶</button>
+            </div>
+          </div>
+          <div id="liveCustomWrap" style="margin-top:12px;" hidden>
+            <textarea id="liveCustomPrompt" rows="2" placeholder="把直播间弹幕出的题目贴在这里，点击「全员并发开测」看 2–4 个模型同屏流式作答..." style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--md-line);background:var(--md-card);font-size:13.5px;resize:vertical;"></textarea>
+          </div>
+          <div id="liveStatusNotice" style="margin-top:10px;font-size:12.5px;color:var(--md-muted);">准备就绪：填入聚合网关 Key 后点击「全员并发开测」，或点击「演示直播 PK 效果」免 Key 预览。</div>
+        </div>
+
+        <!-- Real-Time Broadcast Stage Grid -->
+        <div id="liveStageGrid" style="display:grid;gap:14px;"></div>
+      </div>
+
       <!-- Game 1: Sokoban Interactive + AI Replay -->
-      <div id="gameSokoban" class="soft-card" style="padding:24px 26px;">
+      <div id="gameSokoban" class="soft-card" style="padding:24px 26px;" hidden>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
           <div>
             <h2 style="margin:0 0 4px;font-size:19px;font-weight:700;">推箱子智能体挑战（免 Key 人机对战 + AI 步序动画回放）</h2>
@@ -246,9 +336,11 @@
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=14"></script>
-  <script src="/assets/charts.js?v=14"></script>
-  <script src="/assets/pages.js?v=14"></script>
-  <script src="/assets/arena.js?v=14"></script>
+  <script src="/assets/shell.js?v=15"></script>
+  <script src="/assets/poster.js?v=15"></script>
+  <script src="/assets/charts.js?v=15"></script>
+  <script src="/assets/pages.js?v=15"></script>
+  <script src="/assets/arena.js?v=15"></script>
+  <script src="/assets/live-bench.js?v=15"></script>
 </body>
 </html>

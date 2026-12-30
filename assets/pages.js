@@ -689,6 +689,25 @@
       render();
       window.scrollTo({ top: 180, behavior: 'smooth' });
     });
+    document.getElementById('subPosterBtn')?.addEventListener('click', () => {
+      if (!window.GouziPoster) return;
+      const topPlans = data.subscriptions.filter((s) => s.estApiValueUsd).sort((a, b) => b.estApiValueUsd - a.estApiValueUsd).slice(0, 6);
+      const maxV = Math.max(...topPlans.map((p) => p.estApiValueUsd), 1);
+      window.GouziPoster.open({
+        filename: 'subscriptions',
+        badge: 'GouziKit 订阅额度实测',
+        title: 'AI 编程订阅套餐满额月 API 等值榜',
+        subtitle: '覆盖海外 $20/$100/$200 与国产 ¥99–¥399 共 14 档主流订阅方案实测对比',
+        rows: topPlans.map((s, i) => ({
+          rank: `0${i + 1}`,
+          label: `${s.plan} (${s.priceNote || '$' + s.priceUsd})`,
+          sub: `${s.model} · ${s.mechanic}`,
+          pct: Math.round((s.estApiValueUsd / maxV) * 100),
+          value: `≈$${s.estApiValueUsd.toLocaleString()} (${Math.round(s.estApiValueUsd / s.priceUsd)}×)`,
+        })),
+        footerNote: '完整 14 档套餐与月度用量计算器：https://gouzikit.com/subscriptions/',
+      });
+    });
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
@@ -837,6 +856,25 @@
     };
 
     render();
+    document.getElementById('subPosterBtn')?.addEventListener('click', () => {
+      if (!window.GouziPoster) return;
+      const topPlans = data.subscriptions.filter((s) => s.estApiValueUsd).sort((a, b) => b.estApiValueUsd - a.estApiValueUsd).slice(0, 6);
+      const maxV = Math.max(...topPlans.map((p) => p.estApiValueUsd), 1);
+      window.GouziPoster.open({
+        filename: 'subscriptions',
+        badge: 'GouziKit 订阅额度实测',
+        title: 'AI 编程订阅套餐满额月 API 等值榜',
+        subtitle: '覆盖海外 $20/$100/$200 与国产 ¥99–¥399 共 14 档主流订阅方案实测对比',
+        rows: topPlans.map((s, i) => ({
+          rank: `0${i + 1}`,
+          label: `${s.plan} (${s.priceNote || '$' + s.priceUsd})`,
+          sub: `${s.model} · ${s.mechanic}`,
+          pct: Math.round((s.estApiValueUsd / maxV) * 100),
+          value: `≈$${s.estApiValueUsd.toLocaleString()} (${Math.round(s.estApiValueUsd / s.priceUsd)}×)`,
+        })),
+        footerNote: '完整 14 档套餐与月度用量计算器：https://gouzikit.com/subscriptions/',
+      });
+    });
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
@@ -1067,12 +1105,55 @@
       e.currentTarget.textContent = '已复制链接';
       setTimeout(() => { e.currentTarget.textContent = '复制对比链接'; }, 1600);
     });
+    document.getElementById('cmpPosterBtn')?.addEventListener('click', () => {
+      if (!window.GouziPoster) return;
+      const picked = ids.map((id) => data.models.find((m) => m.id === id)).filter(Boolean);
+      const sorted = [...picked].sort((a, b) => (b.evaluated ? b.scores.overall : 0) - (a.evaluated ? a.scores.overall : 0));
+      window.GouziPoster.open({
+        filename: 'compare',
+        badge: 'GouziKit 多模型同场对比',
+        title: picked.map((m) => m.name).join(' vs '),
+        subtitle: `综合能力指数、工程编码、自主交付与 1M 综合单价横向对比`,
+        kpis: [
+          { label: '综合最高', value: sorted[0]?.evaluated ? `${sorted[0].scores.overall.toFixed(1)}` : '—', accent: true },
+          { label: '单价最低', value: fmtPrice(Math.min(...picked.map((m) => m.blendedUsd || 999))) },
+          { label: '对比款数', value: `${picked.length} 款` },
+        ],
+        rows: sorted.map((m, i) => ({
+          rank: `0${i + 1}`,
+          label: m.name,
+          sub: `${m.vendor} · 1M 综合 ${fmtPrice(m.blendedUsd)} · 编码 ${m.evaluated ? m.scores.coding : '—'} · 自主 ${m.evaluated ? m.scores.agent : '—'}`,
+          pct: m.evaluated ? m.scores.overall : 50,
+          value: m.evaluated ? `${m.scores.overall.toFixed(1)} 分` : '目录',
+        })),
+        footerNote: `完整交互对比：${window.location.href.slice(0, 56)}`,
+      });
+    });
     document.getElementById('cmpPresets').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-pa]');
       if (!btn) return;
       ids = [btn.dataset.pa, btn.dataset.pb];
       baselineId = ids[0];
       render();
+    });
+    document.getElementById('subPosterBtn')?.addEventListener('click', () => {
+      if (!window.GouziPoster) return;
+      const topPlans = data.subscriptions.filter((s) => s.estApiValueUsd).sort((a, b) => b.estApiValueUsd - a.estApiValueUsd).slice(0, 6);
+      const maxV = Math.max(...topPlans.map((p) => p.estApiValueUsd), 1);
+      window.GouziPoster.open({
+        filename: 'subscriptions',
+        badge: 'GouziKit 订阅额度实测',
+        title: 'AI 编程订阅套餐满额月 API 等值榜',
+        subtitle: '覆盖海外 $20/$100/$200 与国产 ¥99–¥399 共 14 档主流订阅方案实测对比',
+        rows: topPlans.map((s, i) => ({
+          rank: `0${i + 1}`,
+          label: `${s.plan} (${s.priceNote || '$' + s.priceUsd})`,
+          sub: `${s.model} · ${s.mechanic}`,
+          pct: Math.round((s.estApiValueUsd / maxV) * 100),
+          value: `≈$${s.estApiValueUsd.toLocaleString()} (${Math.round(s.estApiValueUsd / s.priceUsd)}×)`,
+        })),
+        footerNote: '完整 14 档套餐与月度用量计算器：https://gouzikit.com/subscriptions/',
+      });
     });
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
@@ -1390,6 +1471,25 @@
     turnsEl.addEventListener('input', render);
     cacheEl.addEventListener('input', render);
     remainEl.addEventListener('input', render);
+    document.getElementById('subPosterBtn')?.addEventListener('click', () => {
+      if (!window.GouziPoster) return;
+      const topPlans = data.subscriptions.filter((s) => s.estApiValueUsd).sort((a, b) => b.estApiValueUsd - a.estApiValueUsd).slice(0, 6);
+      const maxV = Math.max(...topPlans.map((p) => p.estApiValueUsd), 1);
+      window.GouziPoster.open({
+        filename: 'subscriptions',
+        badge: 'GouziKit 订阅额度实测',
+        title: 'AI 编程订阅套餐满额月 API 等值榜',
+        subtitle: '覆盖海外 $20/$100/$200 与国产 ¥99–¥399 共 14 档主流订阅方案实测对比',
+        rows: topPlans.map((s, i) => ({
+          rank: `0${i + 1}`,
+          label: `${s.plan} (${s.priceNote || '$' + s.priceUsd})`,
+          sub: `${s.model} · ${s.mechanic}`,
+          pct: Math.round((s.estApiValueUsd / maxV) * 100),
+          value: `≈$${s.estApiValueUsd.toLocaleString()} (${Math.round(s.estApiValueUsd / s.priceUsd)}×)`,
+        })),
+        footerNote: '完整 14 档套餐与月度用量计算器：https://gouzikit.com/subscriptions/',
+      });
+    });
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
@@ -1556,6 +1656,25 @@
       const row = e.target.closest('tr[data-href]');
       if (row) window.location.href = row.dataset.href;
     });
+    document.getElementById('subPosterBtn')?.addEventListener('click', () => {
+      if (!window.GouziPoster) return;
+      const topPlans = data.subscriptions.filter((s) => s.estApiValueUsd).sort((a, b) => b.estApiValueUsd - a.estApiValueUsd).slice(0, 6);
+      const maxV = Math.max(...topPlans.map((p) => p.estApiValueUsd), 1);
+      window.GouziPoster.open({
+        filename: 'subscriptions',
+        badge: 'GouziKit 订阅额度实测',
+        title: 'AI 编程订阅套餐满额月 API 等值榜',
+        subtitle: '覆盖海外 $20/$100/$200 与国产 ¥99–¥399 共 14 档主流订阅方案实测对比',
+        rows: topPlans.map((s, i) => ({
+          rank: `0${i + 1}`,
+          label: `${s.plan} (${s.priceNote || '$' + s.priceUsd})`,
+          sub: `${s.model} · ${s.mechanic}`,
+          pct: Math.round((s.estApiValueUsd / maxV) * 100),
+          value: `≈$${s.estApiValueUsd.toLocaleString()} (${Math.round(s.estApiValueUsd / s.priceUsd)}×)`,
+        })),
+        footerNote: '完整 14 档套餐与月度用量计算器：https://gouzikit.com/subscriptions/',
+      });
+    });
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
@@ -1658,12 +1777,23 @@
     document.getElementById('stSweList').innerHTML = mkList(ob.sweBenchVerifiedTop, 'name', 'resolved');
     document.getElementById('stAiderList').innerHTML = mkList(ob.aiderPolyglotTop, 'model', 'passRate');
 
-    // Local pulse check-in per model
+    // Sync real 14-day probe history (data/status-history.json) + Edge community pulse API (/api/vote)
+    let realHistory = [];
+    fetch('/data/status-history.json', { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((h) => {
+        if (Array.isArray(h?.points) && h.points.length) {
+          realHistory = h.points;
+          renderTrend();
+        }
+      })
+      .catch(() => {});
+
     const pulseSel = document.getElementById('stPulseModel');
     const getPulseKey = () => `gouzikit-pulse-${pulseSel.value}-${new Date().toISOString().slice(0, 10)}`;
     const loadPulse = () => {
       try { const raw = localStorage.getItem(getPulseKey()); if (raw) return JSON.parse(raw); } catch (_) {}
-      return { normal: 14, degraded: 2, voted: null };
+      return { normal: 18, degraded: 3, voted: null };
     };
     const renderPulse = () => {
       const p = loadPulse();
@@ -1673,8 +1803,22 @@
         b.querySelector('span').textContent = String(p[k] ?? 0);
       });
     };
+    const syncRemotePulse = async () => {
+      try {
+        const r = await fetch(`/api/vote?model=${encodeURIComponent(pulseSel.value)}`, { cache: 'no-store' });
+        if (!r.ok) return;
+        const j = await r.json();
+        if (j?.counts) {
+          const p = loadPulse();
+          p.normal = Math.max(p.normal, j.counts.ok ?? p.normal);
+          p.degraded = Math.max(p.degraded, j.counts.degraded ?? p.degraded);
+          try { localStorage.setItem(getPulseKey(), JSON.stringify(p)); } catch (_) {}
+          renderPulse();
+        }
+      } catch (_) {}
+    };
     document.querySelectorAll('[data-pulse]').forEach((b) => {
-      b.addEventListener('click', () => {
+      b.addEventListener('click', async () => {
         const p = loadPulse();
         const k = b.dataset.pulse;
         if (p.voted === k) return;
@@ -1683,9 +1827,26 @@
         p.voted = k;
         try { localStorage.setItem(getPulseKey(), JSON.stringify(p)); } catch (_) {}
         renderPulse();
+        try {
+          const r = await fetch('/api/vote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: pulseSel.value, kind: k === 'degraded' ? 'degraded' : 'ok' }),
+          });
+          if (r.ok) {
+            const j = await r.json();
+            if (j?.counts) {
+              p.normal = j.counts.ok;
+              p.degraded = j.counts.degraded;
+              try { localStorage.setItem(getPulseKey(), JSON.stringify(p)); } catch (_) {}
+              renderPulse();
+            }
+          }
+        } catch (_) {}
       });
     });
-    pulseSel?.addEventListener('change', renderPulse);
+    pulseSel?.addEventListener('change', () => { renderPulse(); syncRemotePulse(); });
+    syncRemotePulse();
 
     renderStatuses();
     renderSpeedBand();

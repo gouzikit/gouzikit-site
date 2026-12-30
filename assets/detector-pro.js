@@ -807,7 +807,42 @@
     document.getElementById('detBaseUrl')?.addEventListener('input', renderCurlBox);
     document.getElementById('detModel')?.addEventListener('input', renderCurlBox);
 
-    // Export / Clear local history
+    // Export / Clear local history + Poster Export
+    document.getElementById('detPosterBtn')?.addEventListener('click', () => {
+      if (!window.GouziPoster) return;
+      const latest = loadHistory()[0];
+      window.GouziPoster.open({
+        filename: 'detector-report',
+        badge: 'GouziKit 模型指纹体检战报',
+        title: latest ? `${latest.model} · ${latest.verdict}` : 'AI 模型非语义分布指纹体检报告',
+        subtitle: '基于 8 语种随机整数分布香农熵与跨批 JSD 散度，纯浏览器本地核验防掺假/防偷换',
+        kpis: latest
+          ? [
+              { label: '待测模型', value: String(latest.model).slice(0, 14) },
+              { label: '香农熵 (目标 ≥6.8)', value: `${latest.entropy} bits`, accent: true },
+              { label: '批间 JSD 漂移', value: latest.jsd || '单批' },
+            ]
+          : [
+              { label: '指纹覆盖系列', value: '15 系列' },
+              { label: '同步型号总数', value: '325 款', accent: true },
+              { label: '排查模式', value: '4 种防偷换' },
+            ],
+        rows: (loadHistory().slice(0, 4).length
+          ? loadHistory().slice(0, 4).map((r, i) => ({
+              rank: `0${i + 1}`,
+              label: r.model || '未命名模型',
+              sub: `${r.mode} · ${r.time} · ${r.verdict}`,
+              pct: Math.min(100, Math.round((Number(r.entropy) / 8) * 100)),
+              value: `熵 ${r.entropy}`,
+            }))
+          : [
+              { rank: '01', label: '非语义整数分布指纹', sub: '8 语种随机生成 300 整数，无法靠系统提示词伪装', pct: 96, value: '核心引擎' },
+              { rank: '02', label: '短 vs 长双批 JSD 散度', sub: '附加 2,100 字工程日志，专抓聊长后暗换低配模型', pct: 92, value: '防换模' },
+              { rank: '03', label: '确定性能力快检 (CSP + 鹈鹕 SVG)', sub: '浏览器本地规则 0 歧义判分并实时出图', pct: 90, value: '防降智' },
+            ]),
+        footerNote: '免 API Key 在线测真伪与防降智：https://gouzikit.com/detector/',
+      });
+    });
     document.getElementById('detExportHistBtn')?.addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(loadHistory(), null, 2)], { type: 'application/json' });
       const a = document.createElement('a');

@@ -1,0 +1,256 @@
+/**
+ * GouziKit SEO + GEO Structured Metadata & JSON-LD Injector
+ * Ensures all 14 HTML pages have:
+ * - Canonical URL, robots max-image-preview:large, targeted Chinese+English keywords
+ * - Full OpenGraph + Twitter summary_large_image pointing to https://gouzikit.com/og-card.png
+ * - Tailored JSON-LD @graph (WebSite, Organization, Dataset, FAQPage, BreadcrumbList, WebApplication)
+ * - Unified ?v=15 cache-busting query string
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = 'C:\\Users\\Bert Ben\\.gemini\\antigravity\\scratch\\gouzikit-site';
+const BASE = 'https://gouzikit.com';
+const OG_IMG = `${BASE}/og-card.png?v=15`;
+const VER = '15';
+
+const PAGE_SEO = {
+  'index.html': {
+    route: '/',
+    name: '首页',
+    keywords: 'AI模型评测,大模型榜单,大模型排名,Claude评测,GPT评测,Gemini评测,DeepSeek评测,AI编程模型排行,模型降智检测,订阅额度对比,LLM Benchmark,GouziKit',
+    ldType: 'home',
+  },
+  'leaderboard/index.html': {
+    route: '/leaderboard/',
+    name: '全量 325 模型多维榜单',
+    keywords: 'AI模型排行榜,325模型榜单,大模型价格对比,编程大模型排行,开源大模型榜单,OpenRouter定价,帕累托前沿,LLM Leaderboard',
+    ldType: 'dataset',
+  },
+  'compare/index.html': {
+    route: '/compare/',
+    name: '多模型深度对比工作台',
+    keywords: 'AI模型对比,Claude vs GPT,DeepSeek vs Claude,Gemini对比,大模型价格速度对比,LLM Compare',
+    ldType: 'webapp',
+  },
+  'subscriptions/index.html': {
+    route: '/subscriptions/',
+    name: 'AI 编程订阅套餐额度实测',
+    keywords: 'Claude Pro额度,Claude Max 5x,Claude Max 20x,ChatGPT Plus额度,OpenAI Pro 200,Google AI Ultra,国产大模型包月,AI订阅性价比,订阅用量计算器',
+    ldType: 'dataset',
+  },
+  'token-efficiency/index.html': {
+    route: '/token-efficiency/',
+    name: 'Token 效率与含思考等效输出价',
+    keywords: 'Token效率,推理模型消耗倍率,等效输出价,隐藏思考Token成本,AI API省钱,LLM Token Efficiency',
+    ldType: 'dataset',
+  },
+  'status/index.html': {
+    route: '/status/',
+    name: '官方状态与降智实时监测',
+    keywords: 'Claude降智监测,ChatGPT降智,OpenAI官方状态,Anthropic状态探测,大模型吐字速度,TTFT首字延迟,AI模型波动监控',
+    ldType: 'webapp',
+  },
+  'detector/index.html': {
+    route: '/detector/',
+    name: '模型指纹与防掺假降智检测',
+    keywords: 'AI模型检测,中转站掺假检测,API偷换模型检测,ChatGPT降智检测,Claude满血检测,lm-detector,分布指纹检测,鹈鹕骑车测试',
+    ldType: 'webapp',
+  },
+  'arena/index.html': {
+    route: '/arena/',
+    name: '直播并发实测打擂台与 16 题盲测库',
+    keywords: '大模型测评题库,AI降智测试题,推箱子AI挑战赛,SimpleBench题库,IFEval测试,多模型并发实测,AI直播测评工具,权威大模型测评网站',
+    ldType: 'webapp',
+  },
+  'network-detector/index.html': {
+    route: '/network-detector/',
+    name: 'Claude 网络环境与出口 IP 体检',
+    keywords: 'Claude防封检测,静态住宅IP检测,Claude网络体检,ASN机房检测,IPv6泄露检测,Claude Defender',
+    ldType: 'webapp',
+  },
+  'nav/index.html': {
+    route: '/nav/',
+    name: 'AI 编程实战导航与开源生态',
+    keywords: 'AI编程导航,Claude Code工具,Codex CLI,OpenCode,MCP插件大全,AI编程学习路线,Claude Defender,回环Loop',
+    ldType: 'collection',
+  },
+  'model/index.html': {
+    route: '/model/',
+    name: '模型单卡详情与定价规格',
+    keywords: 'AI模型详情,大模型上下文长度,API输入输出价格,模型五维评分卡,LLM Specs',
+    ldType: 'dataset',
+  },
+  'methodology/index.html': {
+    route: '/methodology/',
+    name: '评测方法与综合评分算法',
+    keywords: 'AI评测方法,大模型评分算法,防数据污染评测,帕累托性价比公式,非语义指纹原理,GouziKit Composite',
+    ldType: 'article',
+  },
+  'api-skill/index.html': {
+    route: '/api-skill/',
+    name: '开放数据 API 与 Agent Skill',
+    keywords: '免费AI榜单API,大模型定价JSON接口,Claude Code Skill,Codex开工检查Skill,OpenRouter同步数据',
+    ldType: 'article',
+  },
+  'about/index.html': {
+    route: '/about/',
+    name: '关于 GouziKit 与合作联系',
+    keywords: '关于GouziKit,独立AI评测站,开源模型榜单,AI自媒体测评工具',
+    ldType: 'about',
+  },
+};
+
+function buildJsonLd(meta, title, desc) {
+  const url = `${BASE}${meta.route}`;
+  const org = {
+    '@type': 'Organization',
+    '@id': `${BASE}/#organization`,
+    name: 'GouziKit',
+    url: BASE,
+    logo: { '@type': 'ImageObject', url: `${BASE}/favicon.svg` },
+    sameAs: ['https://github.com/gouzikit', 'https://x.com/gouzikit', 'https://t.me/dogclass01'],
+  };
+  const graph = [org];
+
+  if (meta.ldType === 'home') {
+    graph.push({
+      '@type': 'WebSite',
+      '@id': `${BASE}/#website`,
+      name: 'GouziKit — AI 模型真任务实测榜单与防降智工具',
+      url: BASE,
+      publisher: { '@id': `${BASE}/#organization` },
+      inLanguage: ['zh-CN', 'en'],
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${BASE}/leaderboard/?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    });
+    graph.push({
+      '@type': 'Dataset',
+      name: 'GouziKit 325 AI Models Live Benchmark & Pricing Dataset',
+      description: desc,
+      url: `${BASE}/data/live-data.json`,
+      creator: { '@id': `${BASE}/#organization` },
+      license: 'https://opensource.org/licenses/MIT',
+      distribution: { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${BASE}/data/live-data.json` },
+    });
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: '如何检测第三方 API 中转站有没有偷偷换模型或降智？',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: '可在 GouziKit 模型检测页（gouzikit.com/detector/）使用 8 语种非语义随机整数分布指纹与「短 vs 长双批 JSD 散度」排查模式，在浏览器本地直接比对香农熵与长上下文漂移，并配合 7 队列逻辑排程与鹈鹕骑车 SVG 骨架校验，无需上传 API Key。',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Claude Max、OpenAI Pro 和国产包月订阅哪个更划算？',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'GouziKit 订阅实测页（gouzikit.com/subscriptions/）按满额月度 API 等值与倍率横向对比了海外 $20/$100/$200 与国产 ¥99–¥399 共 14 档订阅方案，并内置交互式用量计算器，可根据你每日轮数与提示词缓存命中率算出真实月账单。',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: '什么是含思考 Token 的「等效输出价」？',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: '推理模型在输出最终回答前会消耗大量隐藏思考 Token。等效输出价 = 官方输出标价 × 含思考消耗倍率，能真实反映同样任务下的实际账单，可在 gouzikit.com/token-efficiency/ 查看双对数散点对比。',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'GouziKit 的模型定价和榜单数据多久更新一次？',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: '通过 GitHub Actions 每 2 小时自动同步 OpenRouter 全库 325+ 在售模型定价、上下文窗口与官方 Statuspage 状态，全部数据开放免 Key 访问（gouzikit.com/data/live-data.json）。',
+          },
+        },
+      ],
+    });
+  } else {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: `${BASE}/` },
+        { '@type': 'ListItem', position: 2, name: meta.name, item: url },
+      ],
+    });
+    const typeMap = {
+      webapp: 'WebApplication',
+      dataset: 'Dataset',
+      article: 'TechArticle',
+      about: 'AboutPage',
+      collection: 'CollectionPage',
+    };
+    const item = {
+      '@type': typeMap[meta.ldType] || 'WebPage',
+      name: title,
+      description: desc,
+      url,
+      inLanguage: 'zh-CN',
+      publisher: { '@id': `${BASE}/#organization` },
+    };
+    if (meta.ldType === 'webapp') {
+      item.applicationCategory = 'DeveloperApplication';
+      item.operatingSystem = 'Web';
+      item.offers = { '@type': 'Offer', price: '0', priceCurrency: 'USD' };
+    }
+    graph.push(item);
+  }
+
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+}
+
+for (const [rel, meta] of Object.entries(PAGE_SEO)) {
+  const fullPath = path.join(ROOT, rel);
+  if (!fs.existsSync(fullPath)) continue;
+  let html = fs.readFileSync(fullPath, 'utf8');
+
+  // Bump ?v=XX to VER
+  html = html.replace(/\?v=\d+/g, `?v=${VER}`);
+
+  // Strip any previously injected SEO block so script is 100% idempotent
+  html = html.replace(/\s*<!-- GOUZIKIT-SEO-START -->[\s\S]*?<!-- GOUZIKIT-SEO-END -->/g, '');
+
+  const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
+  const descMatch = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i);
+  const title = (titleMatch?.[1] || 'GouziKit').trim();
+  const desc = (descMatch?.[1] || 'GouziKit 独立 AI 模型多维实测榜单与防降智工具').trim();
+  const canonical = `${BASE}${meta.route}`;
+  const jsonLd = buildJsonLd(meta, title, desc);
+
+  const seoBlock = `
+  <!-- GOUZIKIT-SEO-START -->
+  <meta name="keywords" content="${meta.keywords}" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="author" content="GouziKit" />
+  <link rel="canonical" href="${canonical}" />
+  <link rel="alternate" hreflang="zh-CN" href="${canonical}" />
+  <link rel="alternate" hreflang="x-default" href="${canonical}" />
+  <meta property="og:type" content="${meta.ldType === 'article' ? 'article' : 'website'}" />
+  <meta property="og:site_name" content="GouziKit" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:url" content="${canonical}" />
+  <meta property="og:title" content="${title.replace(/"/g, '&quot;')}" />
+  <meta property="og:description" content="${desc.replace(/"/g, '&quot;')}" />
+  <meta property="og:image" content="${OG_IMG}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@gouzikit" />
+  <meta name="twitter:title" content="${title.replace(/"/g, '&quot;')}" />
+  <meta name="twitter:description" content="${desc.replace(/"/g, '&quot;')}" />
+  <meta name="twitter:image" content="${OG_IMG}" />
+  <script type="application/ld+json">${jsonLd}</script>
+  <!-- GOUZIKIT-SEO-END -->`;
+
+  html = html.replace('</head>', `${seoBlock}\n</head>`);
+  fs.writeFileSync(fullPath, html, 'utf8');
+  console.log('[seo] Enhanced:', rel);
+}

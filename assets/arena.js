@@ -584,7 +584,7 @@
 
   /* ==================== CONTROLLER ==================== */
   let activeTopTab = 'games';
-  let activeGame = 'sokoban';
+  let activeGame = 'livepk';
   let sokoIdx = 0;
   let sokoState = null;
   let sokoTimer = null;
@@ -941,7 +941,7 @@
     const hash = window.location.hash.replace('#', '');
     if (hash === 'bank') activeTopTab = 'bank';
     else if (hash === 'sites') activeTopTab = 'sites';
-    else if (hash === 'pattern' || hash === 'repair') activeGame = hash;
+    else if (['livepk', 'sokoban', 'pattern', 'repair'].includes(hash)) activeGame = hash;
 
     const syncTabs = () => {
       document.querySelectorAll('[data-arena-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.arenaTab === activeTopTab));
@@ -952,6 +952,8 @@
 
     const syncGames = () => {
       document.querySelectorAll('[data-game-switch]').forEach((b) => b.classList.toggle('is-active', b.dataset.gameSwitch === activeGame));
+      const liveEl = document.getElementById('gameLivePk');
+      if (liveEl) liveEl.hidden = activeGame !== 'livepk';
       document.getElementById('gameSokoban').hidden = activeGame !== 'sokoban';
       document.getElementById('gamePattern').hidden = activeGame !== 'pattern';
       document.getElementById('gameRepair').hidden = activeGame !== 'repair';

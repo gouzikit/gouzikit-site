@@ -59,8 +59,16 @@
     '国产': 'China',
     '海外': 'Global',
     '全部': 'All',
-    '测清模型真实能力': 'Benchmark real AI model power',
-    '盯住额度与日常降智': 'Track quotas & daily degradation',
+    '排名': 'Rank',
+    '模型': 'Model',
+    '综合': 'Overall',
+    '工程编码': 'Coding',
+    '自主交付': 'Agent',
+    '深度推理': 'Reasoning',
+    '前端视觉': 'WebDev',
+    '抗幻觉': 'Reliability',
+    '1M 单价': '1M Price',
+    '实付月费': 'Monthly',
     '热门旗舰与档位对比': 'Popular Flagship Comparisons',
     '实测工具与 AI 编程导航': 'Benchmarks, Tools & Coding Directory',
     '表现与消耗': 'Performance vs Cost',
@@ -70,6 +78,45 @@
     '梯队图': 'Tier Bars',
     '展开前 20 名': 'Show Top 20',
     '收起为前 10 名': 'Collapse to 10',
+    '生成分享海报': 'Share Poster',
+    '生成对比海报': 'Share Poster',
+    '生成体检海报': 'Share Poster',
+    '生成直播战报海报': 'Battle Poster',
+    '能力主榜': 'Main Benchmarks',
+    '专题实测': 'Special Arenas',
+    '评测体系': 'Evaluation System',
+    '更多资源': 'More Resources',
+    '评测方法': 'Methodology',
+    '模型目录': 'Model Catalog',
+    'API 与 Skill': 'API & Agent Skill',
+    '关于与合作联系': 'About & Contact',
+    '模型评测': 'Benchmarks',
+    '监测与排障': 'Monitoring & Tools',
+    '数据源与支持': 'Data & Support',
+    '全量 325 模型榜单': 'All 325 Models',
+    '多模型同场对比': 'Model Compare',
+    '订阅额度与用量计算': 'Subscription Quotas',
+    'Token 效率与等效价': 'Token Efficiency',
+    '官方状态与降智监测': 'Status & Degradation',
+    '模型指纹与防降智检测': 'Fingerprint Detector',
+    '实战挑战赛与测评题库': 'Arena & Eval Bank',
+    'Claude 网络环境体检': 'Claude Network Check',
+    'AI 编程实战导航': 'AI Coding Directory',
+    '本站开源仓库': 'Open-Source Repo',
+    'OpenRouter 实时定价源': 'OpenRouter Pricing',
+    '订阅套餐怎么选？': 'AI Subscription Quotas',
+    '官方状态与降智实时监测': 'Live Status & Degradation',
+    '模型实战挑战赛与测评题库': 'Live Eval Arena & Question Bank',
+    '多模型深度对比工作台': 'Multi-Model Compare Workbench',
+    'Token 效率与等效输出价': 'Token Efficiency & Effective Cost',
+    '全量 AI 模型多维榜单': 'Full 325-Model Leaderboard',
+    '评测方法与综合评分算法': 'Evaluation Methodology & Formula',
+    '开放数据 API 与 Agent Skill': 'Public JSON API & Agent Skill',
+    '关于 GouziKit': 'About GouziKit',
+    '拆开看雷达': 'Radar View',
+    '回到拨盘': 'Dial View',
+    '立即实时探测': 'Probe Live',
+    '开始检测': 'Start Detection',
   };
 
   function applyLangToDom() {
@@ -83,8 +130,7 @@
       el.textContent = isEn ? (el.dataset.i18nEn || el.dataset.i18nZh) : el.dataset.i18nZh;
     });
     // Translate common leaf text labels cleanly without breaking HTML structure
-    document.querySelectorAll('a, button, h1, h2, .drops-lead').forEach((el) => {
-      if (el.children.length > 0 && el.tagName !== 'H1') return;
+    document.querySelectorAll('a, button, h1, h2, h3, th, .drops-lead, .res-group-label').forEach((el) => {
       if (el.tagName === 'H1' && el.innerHTML.includes('<br')) {
         if (!el.dataset.origHtml) el.dataset.origHtml = el.innerHTML;
         if (isEn && el.dataset.origHtml.includes('测清模型真实能力')) {
@@ -94,6 +140,17 @@
         }
         return;
       }
+      if (el.tagName === 'TH' && el.querySelector('.sort-ind')) {
+        const textNode = [...el.childNodes].find((n) => n.nodeType === 3);
+        if (!textNode) return;
+        const raw = (el.dataset.origText || textNode.nodeValue || '').trim();
+        if (!el.dataset.origText && EN_UI_MAP[raw]) el.dataset.origText = raw;
+        if (el.dataset.origText && EN_UI_MAP[el.dataset.origText]) {
+          textNode.nodeValue = isEn ? EN_UI_MAP[el.dataset.origText] : el.dataset.origText;
+        }
+        return;
+      }
+      if (el.children.length > 0) return;
       const raw = (el.dataset.origText || el.textContent || '').trim();
       if (!el.dataset.origText && EN_UI_MAP[raw]) el.dataset.origText = raw;
       const key = el.dataset.origText;
@@ -406,6 +463,9 @@
             </nav>
 
             <div class="header-utils">
+              <button id="mdCmdBtn" class="icon-pill-btn" type="button" title="全局搜索 325 款模型与工具 (Ctrl+K)" aria-label="全局搜索">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </button>
               <div class="hdr-pop-wrap">
                 <button id="mdCommunityBtn" class="util-pill-btn" type="button" aria-expanded="false" title="关注与交流群">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -592,6 +652,87 @@
       try { await navigator.clipboard.writeText('tinygou'); } catch (_) {}
       e.currentTarget.textContent = '已复制 ✓';
       setTimeout(() => { e.currentTarget.textContent = '复制微信号'; }, 1600);
+    });
+
+    // Global Cmd+K / Ctrl+K Quick Search Palette (325 Models + 14 Tools)
+    const QUICK_PAGES = [
+      { title: '全量 325 模型榜单', sub: '多维排序、自定义五维权重与帕累托前沿', href: '/leaderboard/', tag: '榜单' },
+      { title: '直播并发实测打擂台 & 16 题盲测库', sub: '2–4 模型同场流式 PK、推箱子回放与权威测评站', href: '/arena/', tag: '直播/挑战' },
+      { title: '模型指纹与防掺假检测', sub: '8 语种非语义整数指纹 + 短长双批 JSD 漂移 + 鹈鹕 SVG', href: '/detector/', tag: '检测' },
+      { title: '14 档中外订阅套餐额度实测', sub: '海外 $20/$100/$200 与国产 ¥99–¥399 API 等值与计算器', href: '/subscriptions/', tag: '额度' },
+      { title: 'Token 效率与等效输出价', sub: '含思考 Token 消耗倍率与双对数成本散点图', href: '/token-efficiency/', tag: '效率' },
+      { title: '官方状态与降智实时监测', sub: 'Claude / OpenAI / Cursor / GitHub Edge 探测与 14 天走势', href: '/status/', tag: '监测' },
+      { title: '多模型深度对比工作台', sub: '2–5 模型同场切换基准看分差、价格倍率与海报导出', href: '/compare/', tag: '对比' },
+      { title: 'Claude 网络环境与出口体检', sub: '实时测出口 IP、ASN、IPv6 与时区一致性', href: '/network-detector/', tag: '防封' },
+      { title: '开放数据 API 与 Agent Skill', sub: '免 Key 公开 JSON 数据源与开工前自动体检 Skill', href: '/api-skill/', tag: 'API' },
+      { title: '评测方法与综合评分算法', sub: 'GouziKit Composite v1 公开公式与防污染说明', href: '/methodology/', tag: '方法' },
+    ];
+
+    let cmdModal = null;
+    const ensureCmdModal = () => {
+      if (cmdModal) return cmdModal;
+      const el = document.createElement('div');
+      el.id = 'gzCmdModal';
+      el.className = 'gz-modal-backdrop';
+      el.hidden = true;
+      el.innerHTML = `
+        <div class="gz-cmd-card" role="dialog" aria-modal="true" aria-label="全局快捷搜索">
+          <div class="gz-cmd-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="gzCmdInput" type="search" placeholder="搜索 325 款 AI 模型、厂商或站内工具... (Esc 关闭)" autocomplete="off" />
+            <kbd>ESC</kbd>
+          </div>
+          <div id="gzCmdResults" class="gz-cmd-results"></div>
+        </div>
+      `;
+      document.body.appendChild(el);
+      cmdModal = el;
+      el.addEventListener('click', (e) => { if (e.target === el) el.hidden = true; });
+      const inp = el.querySelector('#gzCmdInput');
+      const resHost = el.querySelector('#gzCmdResults');
+
+      const renderCmdList = (qRaw = '') => {
+        const q = qRaw.trim().toLowerCase();
+        const models = (store.data?.models || []).filter((m) => !q || `${m.name} ${m.vendor} ${m.openrouterId}`.toLowerCase().includes(q)).slice(0, q ? 10 : 5);
+        const pages = QUICK_PAGES.filter((p) => !q || `${p.title} ${p.sub} ${p.tag}`.toLowerCase().includes(q)).slice(0, q ? 5 : 6);
+        resHost.innerHTML = `
+          ${models.length ? `<div class="gz-cmd-sec">模型直达（共 ${store.data?.models?.length || 325} 款）</div>` + models.map((m) => `
+            <a class="gz-cmd-row" href="/model/?id=${esc(m.id)}">
+              <span style="display:flex;align-items:center;gap:10px;min-width:0;">
+                ${vendorMiniSvg(m.vendor, 18)}
+                <span style="min-width:0;"><strong style="display:block;font-size:13.5px;">${esc(m.name)}</strong><small style="color:var(--md-faint);font-size:11.5px;">${esc(m.vendor)} · ${fmtCtx(m.contextLength)} · ${fmtPrice(m.blendedUsd)}/1M</small></span>
+              </span>
+              <span class="soft-chip" style="font-family:var(--mono);">${m.evaluated ? m.scores.overall.toFixed(1) : '目录'}</span>
+            </a>
+          `).join('') : ''}
+          ${pages.length ? `<div class="gz-cmd-sec">站内工具与页面</div>` + pages.map((p) => `
+            <a class="gz-cmd-row" href="${p.href}">
+              <span><strong style="display:block;font-size:13.5px;">${esc(p.title)}</strong><small style="color:var(--md-faint);font-size:11.5px;">${esc(p.sub)}</small></span>
+              <span class="soft-chip">${esc(p.tag)}</span>
+            </a>
+          `).join('') : ''}
+          ${!models.length && !pages.length ? '<div style="padding:24px;text-align:center;color:var(--md-faint);font-size:13px;">未找到匹配模型或工具</div>' : ''}
+        `;
+      };
+
+      inp.addEventListener('input', () => renderCmdList(inp.value));
+      el._open = () => {
+        el.hidden = false;
+        inp.value = '';
+        renderCmdList('');
+        setTimeout(() => inp.focus(), 20);
+      };
+      return el;
+    };
+
+    document.getElementById('mdCmdBtn')?.addEventListener('click', () => ensureCmdModal()._open());
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        ensureCmdModal()._open();
+      } else if (e.key === 'Escape' && cmdModal && !cmdModal.hidden) {
+        cmdModal.hidden = true;
+      }
     });
     setTimeout(applyLangToDom, 60);
 

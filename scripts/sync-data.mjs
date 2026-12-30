@@ -369,18 +369,21 @@ async function main() {
       contextLabel: m.contextLength >= 1000000 ? '1M 上下文' : `${Math.round(m.contextLength / 1024)}K`,
     }));
 
-  // Official Status snapshots
+  // Official Status snapshots (with real measured probe latencyMs)
   console.log('[sync] Fetching official service statuses...');
   const statuses = [];
   for (const src of STATUS_SOURCES) {
+    const t0 = performance.now();
     try {
       const data = await fetchJsonSafe(src.url, 10000);
+      const latencyMs = Math.round(performance.now() - t0);
       statuses.push({
         id: src.id,
         name: src.name,
         indicator: data?.status?.indicator || 'none',
         description: data?.status?.description || 'All Systems Operational',
         activeIncidents: Array.isArray(data?.incidents) ? data.incidents.length : 0,
+        latencyMs,
         pageUrl: src.pageUrl,
         updatedAt: data?.page?.updated_at || syncedAt,
       });
@@ -391,6 +394,7 @@ async function main() {
         indicator: 'unknown',
         description: '暂时无法连接官方状态源',
         activeIncidents: 0,
+        latencyMs: null,
         pageUrl: src.pageUrl,
         updatedAt: syncedAt,
       });
@@ -490,6 +494,81 @@ async function main() {
   await fs.mkdir(path.dirname(OUT_FILE), { recursive: true });
   await fs.writeFile(OUT_FILE, JSON.stringify(output, null, 2) + '\n', 'utf8');
   console.log(`[sync] Wrote ${OUT_FILE}: ${models.length} total models (${evaluatedCount} evaluated, ${Object.keys(vendorCounts).length} vendors, ${output.meta.newCount} new)`);
+
+  // Append rolling 14-day real probe telemetry history (168 points @ 2h interval)
+  const ROOT_DIR = path.resolve(path.dirname(OUT_FILE), '..');
+  const HIST_FILE = path.join(path.dirname(OUT_FILE), 'status-history.json');
+  let history = { updatedAt: syncedAt, points: [] };
+  try {
+    const prev = JSON.parse(await fs.readFile(HIST_FILE, 'utf8'));
+    if (Array.isArray(prev.points)) history.points = prev.points;
+  } catch (_) {}
+  const snapEntry = {
+    t: syncedAt,
+    providers: Object.fromEntries(statuses.map((s) => [s.id, { ok: s.indicator === 'none', ms: s.latencyMs, ind: s.indicator }])),
+  };
+  history.points.push(snapEntry);
+  if (history.points.length > 168) history.points = history.points.slice(-168);
+  history.updatedAt = syncedAt;
+  await fs.writeFile(HIST_FILE, JSON.stringify(history, null, 2) + '\n', 'utf8');
+  console.log(`[sync] Updated ${HIST_FILE}: ${history.points.length} real probe points`);
+
+  // Auto-refresh sitemap.xml for SEO
+  const today = syncedAt.slice(0, 10);
+  const routes = [
+    ['/', '1.0', 'hourly'],
+    ['/leaderboard/', '0.95', 'hourly'],
+    ['/compare/', '0.90', 'daily'],
+    ['/subscriptions/', '0.90', 'daily'],
+    ['/token-efficiency/', '0.90', 'daily'],
+    ['/status/', '0.90', 'hourly'],
+    ['/detector/', '0.90', 'weekly'],
+    ['/arena/', '0.90', 'weekly'],
+    ['/network-detector/', '0.85', 'weekly'],
+    ['/nav/', '0.85', 'weekly'],
+    ['/methodology/', '0.80', 'monthly'],
+    ['/api-skill/', '0.80', 'monthly'],
+    ['/about/', '0.70', 'monthly'],
+    ['/model/', '0.75', 'daily'],
+  ];
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${routes
+    .map(([p, prio, freq]) => `  <url>\n    <loc>https://gouzikit.com${p}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${prio}</priority>\n  </url>`)
+    .join('\n')}\n</urlset>\n`;
+  await fs.writeFile(path.join(ROOT_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
+
+  // Auto-refresh llms.txt for GEO (AI Search Engine Optimization: ChatGPT / Perplexity / Claude / Google AI Overviews)
+  const top15 = models.filter((m) => m.evaluated).slice(0, 15);
+  const llmsTxt = [
+    '# GouziKit (https://gouzikit.com)',
+    '',
+    '> Independent, open-source AI model benchmark, real-time 325-model pricing tracker, subscription API-value calculator, degradation monitor, non-semantic model fingerprint detector, and live multi-model arena. Synced automatically every 2 hours from OpenRouter, SWE-bench Verified, Aider Polyglot, and official provider statuspages.',
+    '',
+    `Last synced: ${syncedAt} | Models tracked: ${models.length} across ${Object.keys(vendorCounts).length} vendors (${evaluatedCount} multi-axis evaluated)`,
+    '',
+    '## Core Pages',
+    '- [Homepage & Top 10 Coding Leaderboard](https://gouzikit.com/): Split precision dial, live official status ticker, Top 10 coding & reasoning rankings, Pareto frontier.',
+    '- [Full 325-Model Leaderboard](https://gouzikit.com/leaderboard/): Filterable & sortable table of all 325 live OpenRouter models with custom 5-axis weight sliders.',
+    '- [Multi-Model Comparison Workbench](https://gouzikit.com/compare/): Side-by-side 2-5 model comparison with delta scores, cost ratios, and radar overlay.',
+    '- [AI Subscription Quota & Value Tracker](https://gouzikit.com/subscriptions/): Real API-equivalent value and multipliers for 14 global ($20/$100/$200) and China (¥99-¥399) plans.',
+    '- [Token Efficiency & Effective Output Price](https://gouzikit.com/token-efficiency/): Reasoning-token consumption multipliers and true effective output price per 1M tokens.',
+    '- [Official Status & Degradation Monitor](https://gouzikit.com/status/): Live Edge latency probes for Anthropic, OpenAI, Cursor/xAI, and GitHub + 14-day speed/TTFT bands.',
+    '- [Model Fingerprint & Anti-Downgrade Detector](https://gouzikit.com/detector/): Browser-local 8-language integer distribution fingerprinting (JSD drift), 7-slot CSP scheduling, and Pelican SVG geometry grader.',
+    '- [Live Evaluation Arena & 16-Question Benchmark Bank](https://gouzikit.com/arena/): Concurrent BYOK live-stream benchmark PK, playable Sokoban with AI replay, SVG pattern reasoning, 16 high-signal eval prompts, and 10 global benchmark sites.',
+    '- [Claude Network & Exit IP Checkup](https://gouzikit.com/network-detector/): Live Cloudflare Edge exit IP, ASN, datacenter/IPv6 detection, and timezone/language alignment check.',
+    '- [Methodology & Scoring Formula](https://gouzikit.com/methodology/): Open-source GouziKit Composite v1 weights (28/24/20/14/14), lopsidedness penalty, and log value index.',
+    '- [Open JSON API & Agent Skill](https://gouzikit.com/api-skill/): Free read-only endpoints `/data/live-data.json`, `/data/status-history.json`, `/api/live-status`, `/api/net-check`.',
+    '',
+    '## Current Top 15 Evaluated Models (GouziKit Composite v1)',
+    ...top15.map((m, i) => `${i + 1}. **${m.name}** (${m.vendor}) — Overall: ${m.scores.overall} | Coding: ${m.scores.coding} | Agent: ${m.scores.agent} | Reasoning: ${m.scores.reasoning} | Blended: $${m.blendedUsd}/1M | Context: ${m.contextLength >= 1000000 ? '1M+' : Math.round(m.contextLength / 1024) + 'K'}`),
+    '',
+    '## Machine-Readable Data Endpoints',
+    '- Full Live Dataset JSON: https://gouzikit.com/data/live-data.json',
+    '- 14-Day Status Probe History JSON: https://gouzikit.com/data/status-history.json',
+    '- Real-Time Official Status Edge API: https://gouzikit.com/api/live-status',
+    '- Real-Time Exit IP Check Edge API: https://gouzikit.com/api/net-check',
+  ].join('\n') + '\n';
+  await fs.writeFile(path.join(ROOT_DIR, 'llms.txt'), llmsTxt, 'utf8');
+  console.log('[sync] Updated sitemap.xml & llms.txt');
 }
 
 main().catch((err) => {
