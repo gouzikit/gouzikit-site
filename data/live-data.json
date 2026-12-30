@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2026-12-30T20:39:34.708Z",
+    "syncedAt": "2026-12-30T22:36:31.928Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 491,
     "modelCount": 325,
@@ -11687,9 +11687,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 95,
+      "latencyMs": 58,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2026-12-30T19:19:30.629Z"
+      "updatedAt": "2026-12-30T21:10:03.220Z"
     },
     {
       "id": "openai",
@@ -11697,7 +11697,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 195,
+      "latencyMs": 182,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -11707,9 +11707,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 178,
+      "latencyMs": 199,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2026-12-30T20:39:29.084Z"
+      "updatedAt": "2026-12-30T22:36:30.716Z"
     },
     {
       "id": "github",
@@ -11717,9 +11717,9 @@
       "indicator": "minor",
       "description": "Partially Degraded Service",
       "activeIncidents": 1,
-      "latencyMs": 98,
+      "latencyMs": 108,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2026-12-30T20:21:10.505Z"
+      "updatedAt": "2026-12-30T22:21:11.168Z"
     }
   ],
   "openBenchmarks": {
@@ -11818,8 +11818,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 237970,
-      "forks": 33019,
+      "stars": 237990,
+      "forks": 33028,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -11830,7 +11830,7 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161002,
+      "stars": 161017,
       "forks": 24923,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/anthropics/claude-code"
@@ -11842,8 +11842,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 140730,
-      "forks": 22299,
+      "stars": 140736,
+      "forks": 22300,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -11854,7 +11854,7 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93315,
+      "stars": 93318,
       "forks": 12116,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/modelcontextprotocol/servers"
@@ -11866,9 +11866,9 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72453,
-      "forks": 8301,
-      "pushedAt": "2026-12-23",
+      "stars": 72457,
+      "forks": 8300,
+      "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },
     {
@@ -11878,7 +11878,7 @@
       "desc": "老牌 Git 原生终端结对编程工具，并维护 Polyglot 公开编码榜单",
       "installCmd": "pip install aider-install",
       "featured": false,
-      "stars": 50653,
+      "stars": 50654,
       "forks": 5228,
       "pushedAt": "2026-05-22",
       "url": "https://github.com/Aider-AI/aider"
