@@ -7,15 +7,13 @@
   'use strict';
 
   const NAV_ITEMS = [
-    { key: 'leaderboard', label: '榜单', href: '/leaderboard/' },
     { key: 'compare', label: '对比', href: '/compare/' },
     { key: 'subscriptions', label: '额度实测', href: '/subscriptions/' },
-    { key: 'token-efficiency', label: 'Token 效率', href: '/token-efficiency/' },
     { key: 'status', label: '降智监测', href: '/status/' },
     { key: 'detector', label: '模型检测', href: '/detector/' },
-    { key: 'arena', label: '挑战赛', href: '/arena/' },
   ];
 
+  const BOARD_NAV_KEYS = new Set(['leaderboard', 'token-efficiency', 'arena']);
   const RESOURCE_KEYS = new Set(['methodology', 'api-skill', 'about', 'network-detector', 'nav']);
 
   const store = {
@@ -249,13 +247,41 @@
     return '';
   }
 
+  // Free-standing 3D Sculpted Folded-Ribbon G Brand Mark (no flat box, real Z-depth & studio light)
   const BRAND_MARK_SVG = `
-    <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect width="64" height="64" rx="16" fill="var(--md-ink-fill)"/>
-      <path d="M 45.2 18.8 A 18.6 18.6 0 1 0 50.6 32.8 H 37.5" stroke="var(--md-on-ink)" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M 32 32 L 49.5 15.2" stroke="var(--md-accent)" stroke-width="6.4" stroke-linecap="round"/>
-      <circle cx="32" cy="32" r="4.8" fill="var(--md-accent)"/>
-      <circle cx="32" cy="32" r="2.1" fill="var(--md-ink-fill)"/>
+    <svg width="30" height="30" viewBox="8 8 50 50" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="gzRibBack" x1="12" y1="8" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#455064"/>
+          <stop offset="48%" stop-color="#1E232B"/>
+          <stop offset="100%" stop-color="#0C0F14"/>
+        </linearGradient>
+        <linearGradient id="gzRibFront" x1="18" y1="48" x2="54" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#141820"/>
+          <stop offset="55%" stop-color="#2E3747"/>
+          <stop offset="100%" stop-color="#4E5B70"/>
+        </linearGradient>
+        <linearGradient id="gzBlueTop" x1="26" y1="30" x2="56" y2="18" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#7BA3FF"/>
+          <stop offset="55%" stop-color="#3B68F0"/>
+          <stop offset="100%" stop-color="#2246C8"/>
+        </linearGradient>
+        <linearGradient id="gzBlueSide" x1="30" y1="34" x2="54" y2="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#1B399E"/>
+          <stop offset="100%" stop-color="#0E1E5E"/>
+        </linearGradient>
+        <filter id="gzLogoDrop" x="-16%" y="-16%" width="136%" height="136%">
+          <feDropShadow dx="0" dy="1.8" stdDeviation="1.6" flood-color="#0F172A" flood-opacity="0.22"/>
+        </filter>
+      </defs>
+      <g filter="url(#gzLogoDrop)">
+        <path class="gz-rib-back" d="M 47.5 18.2 C 42.6 12.6 34.8 10.2 26.8 12.0 C 16.4 14.3 10.2 23.8 11.4 34.6 C 12.4 43.4 18.4 50.4 27.0 52.6 C 21.8 48.2 19.8 41.2 20.6 33.8 C 21.6 25.0 28.0 19.4 36.2 19.8 C 40.4 20.0 43.8 21.6 46.2 23.8 C 48.2 22.2 49.0 19.9 47.5 18.2 Z" fill="url(#gzRibBack)"/>
+        <path class="gz-rib-front" d="M 15.2 42.4 C 19.4 50.6 28.8 55.2 38.8 53.0 C 47.6 51.0 53.4 43.8 54.0 34.2 C 54.2 31.6 52.4 30.0 49.8 30.0 L 43.4 30.0 C 44.2 36.6 41.4 42.8 34.8 44.6 C 27.8 46.6 20.2 43.2 16.4 36.6 C 15.0 38.6 14.4 40.8 15.2 42.4 Z" fill="url(#gzRibFront)"/>
+        <path d="M 19.8 46.6 C 25.6 51.8 34.2 53.2 41.6 49.8 C 47.4 47.2 51.2 41.6 52.2 34.8" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M 29.8 34.4 L 46.8 34.4 C 50.8 34.4 53.4 32.8 54.2 29.4 L 54.2 34.2 C 53.6 38.0 50.6 40.2 46.2 40.2 L 32.4 40.2 C 29.6 40.2 28.2 37.6 29.8 34.4 Z" fill="url(#gzBlueSide)"/>
+        <path d="M 30.6 29.6 L 50.4 22.8 C 52.8 22.0 55.2 23.8 54.8 26.4 L 54.0 31.2 C 53.5 34.0 51.2 35.6 48.0 35.6 L 31.6 35.6 C 28.6 35.6 27.6 30.6 30.6 29.6 Z" fill="url(#gzBlueTop)"/>
+        <path d="M 31.8 30.5 L 50.4 24.2" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.45" stroke-linecap="round"/>
+      </g>
     </svg>
   `;
 
@@ -286,6 +312,53 @@
             </a>
 
             <nav class="desktop-nav" aria-label="主导航">
+              <div class="hdr-pop-wrap">
+                <button id="mdBoardBtn" class="nav-drop-btn ${BOARD_NAV_KEYS.has(page) ? 'is-current' : ''}" type="button" aria-expanded="false">
+                  <span>榜单</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div id="mdBoardPop" class="hdr-popover res-popover" hidden>
+                  <div class="res-group-label">能力主榜</div>
+                  <div class="res-list">
+                    <a class="res-item" href="/leaderboard/?board=overall">
+                      <strong>编程能力榜</strong>
+                      <small>五轴工程、自主交付、推理、前端与抗幻觉综合实测</small>
+                    </a>
+                    <a class="res-item" href="/leaderboard/?board=coding">
+                      <strong>工程编码榜</strong>
+                      <small>跨文件重构、测试修复与工程代码可维护性</small>
+                    </a>
+                    <a class="res-item" href="/leaderboard/?board=agent">
+                      <strong>自主执行榜</strong>
+                      <small>多步工具链执行、排险与端到端闭环交付</small>
+                    </a>
+                    <a class="res-item" href="/leaderboard/?board=reasoning">
+                      <strong>深度推理榜</strong>
+                      <small>复杂逻辑推演、排程约束与红队代码审计</small>
+                    </a>
+                    <a class="res-item" href="/leaderboard/?board=webdev">
+                      <strong>前端视觉榜</strong>
+                      <small>页面排版审美、响应式布局与复杂交互成型率</small>
+                    </a>
+                    <a class="res-item" href="/leaderboard/?board=antiHallucination">
+                      <strong>抗幻觉榜</strong>
+                      <small>硬格式约束遵循、拒绝编造 API 与事实核验</small>
+                    </a>
+                  </div>
+                  <div class="res-divider"></div>
+                  <div class="res-group-label">专题实测</div>
+                  <div class="res-list">
+                    <a class="res-item" href="/token-efficiency/">
+                      <strong>Token 效率</strong>
+                      <small>含思考 Token 实测：谁更省量、实际更省钱</small>
+                    </a>
+                    <a class="res-item" href="/arena/">
+                      <strong>挑战赛</strong>
+                      <small>多模型同场推箱子、图形推理与代码排雷回放</small>
+                    </a>
+                  </div>
+                </div>
+              </div>
               ${navHtml}
               <div class="hdr-pop-wrap">
                 <button id="mdResBtn" class="nav-drop-btn ${RESOURCE_KEYS.has(page) ? 'is-current' : ''}" type="button" aria-expanded="false">
@@ -381,6 +454,9 @@
           </div>
           <nav id="mdMobileDrawer" class="mobile-nav-drawer" aria-label="移动端导航" hidden>
             <a href="/" class="${page === 'home' ? 'is-current' : ''}">首页总览</a>
+            <a href="/leaderboard/" class="${page === 'leaderboard' ? 'is-current' : ''}">全量榜单</a>
+            <a href="/token-efficiency/" class="${page === 'token-efficiency' ? 'is-current' : ''}">Token 效率</a>
+            <a href="/arena/" class="${page === 'arena' ? 'is-current' : ''}">实战挑战赛</a>
             ${navHtml}
             <a href="/network-detector/" class="${page === 'network-detector' ? 'is-current' : ''}">Claude 网络体检</a>
             <a href="/methodology/" class="${page === 'methodology' ? 'is-current' : ''}">评测方法</a>
@@ -477,38 +553,40 @@
       store.listeners.forEach((fn) => fn('lang'));
     });
 
-    // Resources & Community popovers toggle + click-outside dismiss
+    // Boards, Resources & Community popovers toggle + click-outside dismiss
     const comBtn = document.getElementById('mdCommunityBtn');
     const comPop = document.getElementById('mdCommunityPop');
     const resBtn = document.getElementById('mdResBtn');
     const resPop = document.getElementById('mdResPop');
+    const brdBtn = document.getElementById('mdBoardBtn');
+    const brdPop = document.getElementById('mdBoardPop');
+    const popPairs = [
+      [brdBtn, brdPop],
+      [resBtn, resPop],
+      [comBtn, comPop],
+    ];
     const closeAllPops = () => {
-      if (comPop) { comPop.hidden = true; comBtn?.setAttribute('aria-expanded', 'false'); }
-      if (resPop) { resPop.hidden = true; resBtn?.setAttribute('aria-expanded', 'false'); }
+      popPairs.forEach(([b, p]) => {
+        if (p) p.hidden = true;
+        b?.setAttribute('aria-expanded', 'false');
+      });
     };
-    comBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = comPop.hidden;
-      closeAllPops();
-      comPop.hidden = !willOpen;
-      comBtn.setAttribute('aria-expanded', String(willOpen));
-    });
-    resBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = resPop.hidden;
-      closeAllPops();
-      resPop.hidden = !willOpen;
-      resBtn.setAttribute('aria-expanded', String(willOpen));
+    popPairs.forEach(([b, p]) => {
+      b?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = p.hidden;
+        closeAllPops();
+        p.hidden = !willOpen;
+        b.setAttribute('aria-expanded', String(willOpen));
+      });
     });
     document.addEventListener('click', (e) => {
-      if (comPop && !comPop.hidden && !comPop.contains(e.target) && e.target !== comBtn) {
-        comPop.hidden = true;
-        comBtn?.setAttribute('aria-expanded', 'false');
-      }
-      if (resPop && !resPop.hidden && !resPop.contains(e.target) && e.target !== resBtn) {
-        resPop.hidden = true;
-        resBtn?.setAttribute('aria-expanded', 'false');
-      }
+      popPairs.forEach(([b, p]) => {
+        if (p && !p.hidden && !p.contains(e.target) && e.target !== b) {
+          p.hidden = true;
+          b?.setAttribute('aria-expanded', 'false');
+        }
+      });
     });
     document.getElementById('mdCopyContactBtn')?.addEventListener('click', async (e) => {
       try { await navigator.clipboard.writeText('tinygou'); } catch (_) {}

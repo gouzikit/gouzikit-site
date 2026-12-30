@@ -1,20 +1,62 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
   <defs>
-    <linearGradient id="gzBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1E242E"/>
-      <stop offset="100%" stop-color="#11141A"/>
+    <!-- Soft elevated porcelain squircle base for favicon & app icon -->
+    <linearGradient id="g3dTile" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EEF2F7"/>
     </linearGradient>
-    <linearGradient id="gzBlue" x1="28" y1="36" x2="54" y2="14" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#345DE3"/>
-      <stop offset="100%" stop-color="#608BFF"/>
+    <!-- Plane 1: Back sculptural obsidian ribbon with studio top light -->
+    <linearGradient id="g3dBack" x1="12" y1="8" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3E4756"/>
+      <stop offset="48%" stop-color="#1E232B"/>
+      <stop offset="100%" stop-color="#0D1015"/>
     </linearGradient>
+    <!-- Plane 2: Front overlapping lower-right ribbon catching grazing rim light -->
+    <linearGradient id="g3dFront" x1="18" y1="48" x2="54" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141820"/>
+      <stop offset="55%" stop-color="#2D3544"/>
+      <stop offset="100%" stop-color="#4A5568"/>
+    </linearGradient>
+    <!-- Plane 3A: Kinetic 3D electric-blue upper spear facet -->
+    <linearGradient id="g3dBlueTop" x1="26" y1="30" x2="56" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#769EFF"/>
+      <stop offset="55%" stop-color="#3B68F0"/>
+      <stop offset="100%" stop-color="#244AD1"/>
+    </linearGradient>
+    <!-- Plane 3B: Deep royal under-fold facet for real volumetric thickness -->
+    <linearGradient id="g3dBlueSide" x1="30" y1="34" x2="54" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B399E"/>
+      <stop offset="100%" stop-color="#102266"/>
+    </linearGradient>
+    <!-- Cast shadow between overlapping planes -->
+    <filter id="g3dDrop" x="-18%" y="-18%" width="136%" height="136%">
+      <feDropShadow dx="0" dy="2.6" stdDeviation="2.4" flood-color="#0F172A" flood-opacity="0.22"/>
+    </filter>
+    <filter id="g3dBlueShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="-1.2" dy="2.5" stdDeviation="2.2" flood-color="#10205A" flood-opacity="0.34"/>
+    </filter>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#gzBg)"/>
-  <rect x="1" y="1" width="62" height="62" rx="15" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1.5"/>
-  <!-- Sculptural Heavy G Precision Ring (295 deg sweep) -->
-  <path d="M 45.2 18.8 A 18.6 18.6 0 1 0 50.6 32.8 H 37.5" stroke="#FFFFFF" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Signature Kinetic Blue Precision Needle slicing through the G opening -->
-  <path d="M 32 32 L 49.5 15.2" stroke="url(#gzBlue)" stroke-width="6.4" stroke-linecap="round"/>
-  <circle cx="32" cy="32" r="4.8" fill="#608BFF"/>
-  <circle cx="32" cy="32" r="2.1" fill="#11141A"/>
+
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#g3dTile)" stroke="#DCE3EE" stroke-width="1.5"/>
+
+  <g filter="url(#g3dDrop)">
+    <!-- Layer 1: Upper-left sweeping 3D ribbon arch (Back Z-plane) -->
+    <path d="M 47.5 18.2 C 42.6 12.6 34.8 10.2 26.8 12.0 C 16.4 14.3 10.2 23.8 11.4 34.6 C 12.4 43.4 18.4 50.4 27.0 52.6 C 21.8 48.2 19.8 41.2 20.6 33.8 C 21.6 25.0 28.0 19.4 36.2 19.8 C 40.4 20.0 43.8 21.6 46.2 23.8 C 48.2 22.2 49.0 19.9 47.5 18.2 Z" fill="url(#g3dBack)"/>
+
+    <!-- Layer 2: Front-overlapping sculpted lower-right ribbon curving cleanly upward -->
+    <path d="M 15.2 42.4 C 19.4 50.6 28.8 55.2 38.8 53.0 C 47.6 51.0 53.4 43.8 54.0 34.2 C 54.2 31.6 52.4 30.0 49.8 30.0 L 43.4 30.0 C 44.2 36.6 41.4 42.8 34.8 44.6 C 27.8 46.6 20.2 43.2 16.4 36.6 C 15.0 38.6 14.4 40.8 15.2 42.4 Z" fill="url(#g3dFront)"/>
+
+    <!-- Subtle inner crease highlight along the lower front ribbon -->
+    <path d="M 19.8 46.6 C 25.6 51.8 34.2 53.2 41.6 49.8 C 47.4 47.2 51.2 41.6 52.2 34.8" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.3" stroke-linecap="round"/>
+
+    <!-- Layer 3: 3D Folded Electric-Blue Kinetic G-Bar / Dial Spear popping forward in Z-space -->
+    <g filter="url(#g3dBlueShadow)">
+      <!-- Under-fold dark facet (gives genuine 3D bevel thickness) -->
+      <path d="M 29.8 34.4 L 46.8 34.4 C 50.8 34.4 53.4 32.8 54.2 29.4 L 54.2 34.2 C 53.6 38.0 50.6 40.2 46.2 40.2 L 32.4 40.2 C 29.6 40.2 28.2 37.6 29.8 34.4 Z" fill="url(#g3dBlueSide)"/>
+      <!-- Top illuminated kinetic ribbon facet -->
+      <path d="M 30.6 29.6 L 50.4 22.8 C 52.8 22.0 55.2 23.8 54.8 26.4 L 54.0 31.2 C 53.5 34.0 51.2 35.6 48.0 35.6 L 31.6 35.6 C 28.6 35.6 27.6 30.6 30.6 29.6 Z" fill="url(#g3dBlueTop)"/>
+      <!-- Specular 3D ridge highlight catching studio light -->
+      <path d="M 31.8 30.5 L 50.4 24.2" stroke="#FFFFFF" stroke-opacity="0.52" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+  </g>
 </svg>

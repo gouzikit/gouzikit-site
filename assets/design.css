@@ -187,10 +187,22 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
+  transition: transform 240ms var(--spring);
+}
+
+.brand-mark:hover .brand-glyph {
+  transform: translateY(-1px) scale(1.06) rotate(-3deg);
+}
+
+[data-theme="dark"] .brand-glyph .gz-rib-back {
+  fill: #cbd5e1;
+}
+
+[data-theme="dark"] .brand-glyph .gz-rib-front {
+  fill: #f8fafc;
 }
 
 .brand-glyph svg {
