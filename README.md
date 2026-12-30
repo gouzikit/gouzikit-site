@@ -1,21 +1,19 @@
-# gouzikit.com
+# GouziKit (`gouzikit.com`)
 
-`gouzikit.com` 静态源码：AI 模型真任务实测榜单、额度与降智观察、开源工具箱与工程实战路线。
+独立第一方 AI 模型实测榜单、官方服务状态实时监测、订阅额度计算器与 AI 编程实战导航站。
 
-## 数据更新方式
+## 核心能力与动态同步架构
+- **自动动态同步（`.github/workflows/sync-data.yml` + `scripts/sync-data.mjs`）**：
+  - 每 2 小时自动同步 OpenRouter 在售模型定价（1M 输入/输出/3:1 综合价）、上下文窗口与发布日期；
+  - 自动拉取 `SWE-bench Verified`、`Aider Polyglot` 公开编码榜单快照；
+  - 自动同步 GitHub 热门 AI 编程开源仓库实时 Stars（含 `gouzikit/claude-defender` 与 `gouzikit/loop`）。
+- **边缘实时状态探测（`functions/api/live-status.js`）**：
+  - Cloudflare Pages Function 实时探测 Claude / OpenAI / Cursor / GitHub 官方 Statuspage JSON（60s 边缘缓存）。
+- **零构建纯静态前端（`index.html` + `styles.css` + `charts.js` + `app.js`）**：
+  - 交互式五维能力拨盘 & 雷达、6 场景多维榜单（可排序 / 可展开明细列 / 柱状梯队图）、对数刻度帕累托性价比散点图、双模型 PK、用量计算器、CodeFather 式 AI 编程分类导航与右侧滑出评分卡。
 
-所有榜单、观察项、开源项目与实战路线均存放在 `data/site-data.json`。每次完成新模型实测后，直接修改该文件并推送到 GitHub `main` 分支，Cloudflare Pages 会自动完成更新。
-
-## 本地预览
-
+## 本地同步与预览
 ```bash
-npx serve .
-# 或
-python -m http.server 8787
+node scripts/sync-data.mjs
 ```
-
-## 部署到 Cloudflare Pages
-
-- Build command：留空（纯静态零构建）
-- Build output directory：`.`
-- 绑定自定义域名：`gouzikit.com` 与 `www.gouzikit.com`
+更新自测分数或新增模型请直接编辑 `scripts/sync-data.mjs` 中的 `CURATED_MODELS` 后运行同步并推送 `main`，Cloudflare Pages 将在约 20 秒内自动上线。
