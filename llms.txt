@@ -2,7 +2,7 @@
 
 > Independent, open-source AI model benchmark, real-time 325-model pricing tracker, subscription API-value calculator, degradation monitor, non-semantic model fingerprint detector, and live multi-model arena. Synced automatically every 2 hours from OpenRouter, SWE-bench Verified, Aider Polyglot, and official provider statuspages.
 
-Last synced: 2026-12-30T22:36:31.928Z | Models tracked: 325 across 55 vendors (42 multi-axis evaluated)
+Last synced: 2026-12-31T00:47:18.938Z | Models tracked: 325 across 55 vendors (42 multi-axis evaluated)
 
 ## Core Pages
 - [Homepage & Top 10 Coding Leaderboard](https://gouzikit.com/): Split precision dial, live official status ticker, Top 10 coding & reasoning rankings, Pareto frontier.
