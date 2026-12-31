@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2026-12-31T16:43:50.459Z",
+    "syncedAt": "2026-12-31T18:40:51.620Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 489,
     "modelCount": 323,
@@ -4183,12 +4183,12 @@
       },
       "officeScores": null,
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.13,
-      "priceOutUsd": 0.59,
+      "priceInUsd": 0.05,
+      "priceOutUsd": 0.24,
       "contextLength": 1048576,
       "releaseDate": "2026-09-10",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash",
-      "blendedUsd": 0.245,
+      "blendedUsd": 0.0975,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -11793,12 +11793,12 @@
     {
       "id": "claude",
       "name": "Claude / Anthropic",
-      "indicator": "none",
-      "description": "All Systems Operational",
-      "activeIncidents": 0,
-      "latencyMs": 145,
+      "indicator": "minor",
+      "description": "Partially Degraded Service",
+      "activeIncidents": 1,
+      "latencyMs": 55,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2026-12-31T15:14:36.428Z"
+      "updatedAt": "2026-12-31T18:21:26.357Z"
     },
     {
       "id": "openai",
@@ -11806,7 +11806,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 304,
+      "latencyMs": 178,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -11816,9 +11816,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 292,
+      "latencyMs": 140,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2026-12-31T16:43:44.310Z"
+      "updatedAt": "2026-12-31T18:40:45.534Z"
     },
     {
       "id": "github",
@@ -11826,7 +11826,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 165,
+      "latencyMs": 123,
       "pageUrl": "https://www.githubstatus.com",
       "updatedAt": "2026-12-31T15:14:16.090Z"
     }
@@ -11992,7 +11992,7 @@
       "featured": true,
       "extraUrl": "https://github.com/gouzikit/loop/releases",
       "extraText": "下载安装包",
-      "stars": 112,
+      "stars": 113,
       "forks": 8,
       "pushedAt": "2026-12-29",
       "url": "https://github.com/gouzikit/loop"
@@ -12004,8 +12004,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238252,
-      "forks": 33081,
+      "stars": 238291,
+      "forks": 33087,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -12016,8 +12016,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161097,
-      "forks": 24936,
+      "stars": 161109,
+      "forks": 24940,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -12028,8 +12028,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 140836,
-      "forks": 22316,
+      "stars": 140846,
+      "forks": 22321,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -12040,8 +12040,8 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93335,
-      "forks": 12119,
+      "stars": 93337,
+      "forks": 12120,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/modelcontextprotocol/servers"
     },
@@ -12052,8 +12052,8 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72470,
-      "forks": 8302,
+      "stars": 72473,
+      "forks": 8301,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },
@@ -12064,7 +12064,7 @@
       "desc": "老牌 Git 原生终端结对编程工具，并维护 Polyglot 公开编码榜单",
       "installCmd": "pip install aider-install",
       "featured": false,
-      "stars": 50659,
+      "stars": 50660,
       "forks": 5227,
       "pushedAt": "2026-05-22",
       "url": "https://github.com/Aider-AI/aider"

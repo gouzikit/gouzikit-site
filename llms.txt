@@ -2,7 +2,7 @@
 
 > Open-source AI model catalog with historical profiles, pricing tracker, subscription API-value calculator, degradation monitor, non-semantic model fingerprint detector, and live multi-model arena. Catalog sync every 2 hours is not a benchmark run. SWE-bench and Aider are references only.
 
-Last synced: 2026-12-31T16:43:50.459Z | Models tracked: 323 across 54 vendors (42 legacy profiles, 0 officially eligible)
+Last synced: 2026-12-31T18:40:51.620Z | Models tracked: 323 across 54 vendors (42 legacy profiles, 0 officially eligible)
 
 ## Core Pages
 - [Homepage & Top 10 Coding Leaderboard](https://gouzikit.com/): Split precision dial, live official status ticker, Top 10 coding & reasoning rankings, Pareto frontier.
