@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2026-12-31T02:47:41.162Z",
+    "syncedAt": "2026-12-31T04:51:57.091Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 491,
     "modelCount": 325,
@@ -1185,7 +1185,7 @@
         "reasoning": 79.6,
         "webdev": 73.5,
         "antiHallucination": 76,
-        "value": 83.7
+        "value": 85.8
       },
       "officeScores": {
         "overall": 78.2,
@@ -1203,9 +1203,9 @@
         "publicSource": null
       },
       "bestFor": "极致性价比帕累托前沿：$0.15/$0.60 跑出接近旗舰的编码与推理",
-      "priceInUsd": 0.3,
-      "priceOutUsd": 1.2,
-      "blendedUsd": 0.52,
+      "priceInUsd": 0.15,
+      "priceOutUsd": 0.6,
+      "blendedUsd": 0.26,
       "contextLength": 1048576,
       "releaseDate": "2026-12-14",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
@@ -1585,7 +1585,7 @@
       "contextLength": 1024000,
       "releaseDate": "2026-11-10",
       "openrouterUrl": "https://openrouter.ai/baidu/ernie-5.5-flash-preview",
-      "onPareto": true
+      "onPareto": false
     },
     {
       "id": "ling-3-2-air",
@@ -6775,9 +6775,9 @@
       "officeScores": null,
       "algo": null,
       "bestFor": "Google 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.05,
-      "priceOutUsd": 0.22,
-      "blendedUsd": 0.09,
+      "priceInUsd": 0.03,
+      "priceOutUsd": 0.12,
+      "blendedUsd": 0.05,
       "contextLength": 262144,
       "releaseDate": "2026-04-03",
       "openrouterUrl": "https://openrouter.ai/google/gemma-4-26b-a4b-it",
@@ -11687,9 +11687,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 83,
+      "latencyMs": 167,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2026-12-31T02:44:38.448Z"
+      "updatedAt": "2026-12-31T03:54:45.299Z"
     },
     {
       "id": "openai",
@@ -11697,7 +11697,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 280,
+      "latencyMs": 192,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -11707,9 +11707,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 211,
+      "latencyMs": 197,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2026-12-31T02:47:35.582Z"
+      "updatedAt": "2026-12-31T04:51:48.402Z"
     },
     {
       "id": "github",
@@ -11717,9 +11717,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 106,
+      "latencyMs": 142,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2026-12-31T02:44:17.401Z"
+      "updatedAt": "2026-12-31T03:54:24.086Z"
     }
   ],
   "openBenchmarks": {
@@ -11818,8 +11818,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238051,
-      "forks": 33036,
+      "stars": 238079,
+      "forks": 33041,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -11830,8 +11830,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161034,
-      "forks": 24926,
+      "stars": 161038,
+      "forks": 24927,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -11842,8 +11842,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 140750,
-      "forks": 22302,
+      "stars": 140764,
+      "forks": 22303,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -11854,7 +11854,7 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93324,
+      "stars": 93330,
       "forks": 12116,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/modelcontextprotocol/servers"
@@ -11866,7 +11866,7 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72458,
+      "stars": 72460,
       "forks": 8301,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
