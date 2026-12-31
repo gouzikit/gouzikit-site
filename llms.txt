@@ -1,13 +1,13 @@
 # GouziKit (https://gouzikit.com)
 
-> Independent, open-source AI model benchmark, real-time 325-model pricing tracker, subscription API-value calculator, degradation monitor, non-semantic model fingerprint detector, and live multi-model arena. Synced automatically every 2 hours from OpenRouter, SWE-bench Verified, Aider Polyglot, and official provider statuspages.
+> Open-source AI model catalog with historical profiles, pricing tracker, subscription API-value calculator, degradation monitor, non-semantic model fingerprint detector, and live multi-model arena. Catalog sync every 2 hours is not a benchmark run. SWE-bench and Aider are references only.
 
-Last synced: 2026-12-31T12:47:39.870Z | Models tracked: 325 across 55 vendors (42 multi-axis evaluated)
+Last synced: 2026-12-31T12:47:39.870Z | Models tracked: 325 across 55 vendors (42 legacy profiles, 0 officially eligible)
 
 ## Core Pages
 - [Homepage & Top 10 Coding Leaderboard](https://gouzikit.com/): Split precision dial, live official status ticker, Top 10 coding & reasoning rankings, Pareto frontier.
-- [Full 325-Model Leaderboard](https://gouzikit.com/leaderboard/): Filterable & sortable table of all 325 live OpenRouter models with custom 5-axis weight sliders.
-- [AI Office Delivery Leaderboard (PPT / Excel / Word)](https://gouzikit.com/office/): 5-axis office productivity benchmark comparing PPT slides, Excel formulas/data cleaning, Word reports, visual polish, and format reliability.
+- [Historical profiles & model catalog](https://gouzikit.com/leaderboard/): Filterable & sortable table of all listed OpenRouter models with custom 5-axis weight sliders.
+- [AI Office Delivery Leaderboard (PPT / Excel / Word)](https://gouzikit.com/office/): 5-axis estimates derived from legacy profiles comparing PPT slides, Excel formulas/data cleaning, Word reports, visual polish, and format reliability.
 - [Multi-Model Comparison Workbench](https://gouzikit.com/compare/): Side-by-side 2-5 model comparison with delta scores, cost ratios, and radar overlay.
 - [AI Subscription Quota & Value Tracker](https://gouzikit.com/subscriptions/): Real API-equivalent value and multipliers for 14 global ($20/$100/$200) and China (¥99-¥399) plans.
 - [Token Efficiency & Effective Output Price](https://gouzikit.com/token-efficiency/): Reasoning-token consumption multipliers and true effective output price per 1M tokens.
@@ -15,12 +15,12 @@ Last synced: 2026-12-31T12:47:39.870Z | Models tracked: 325 across 55 vendors (4
 - [Model Fingerprint & Anti-Downgrade Detector](https://gouzikit.com/detector/): Browser-local 8-language integer distribution fingerprinting (JSD drift), 7-slot CSP scheduling, and Pelican SVG geometry grader.
 - [Live Evaluation Arena & 16-Question Benchmark Bank](https://gouzikit.com/arena/): Concurrent BYOK live-stream benchmark PK, playable Sokoban with AI replay, SVG pattern reasoning, 16 high-signal eval prompts, and 10 global benchmark sites.
 - [Claude Network & Exit IP Checkup](https://gouzikit.com/network-detector/): Live Cloudflare Edge exit IP, ASN, datacenter/IPv6 detection, and timezone/language alignment check.
-- [Methodology & Scoring Formula](https://gouzikit.com/methodology/): Open-source GouziKit Composite v1 weights (28/24/20/14/14), lopsidedness penalty, and log value index.
+- [Methodology & Scoring Formula](https://gouzikit.com/methodology/): Open-source GouziKit Composite v2 weights (28/24/20/14/14 or equal). Dispersion is descriptive. No external score bonus.
 - [Open JSON API & Agent Skill](https://gouzikit.com/api-skill/): Free read-only endpoints `/data/live-data.json`, `/data/status-history.json`, `/api/live-status`, `/api/net-check`.
 
-## Current Top 15 Evaluated Models (GouziKit Composite v1)
-1. **Claude Opus 5.6** (Anthropic) — Overall: 88 | Coding: 89.2 | Agent: 91.5 | Reasoning: 87.8 | Blended: $8/1M | Context: 1M+
-2. **GPT-6.3 Astra** (OpenAI) — Overall: 87.1 | Coding: 87.6 | Agent: 88.9 | Reasoning: 90.4 | Blended: $16/1M | Context: 1M+
+## Legacy profiles only, not verified results (Composite v2 aggregation)
+1. **Claude Opus 5.6** (Anthropic) — Overall: 87.9 | Coding: 89.2 | Agent: 91.5 | Reasoning: 87.8 | Blended: $8/1M | Context: 1M+
+2. **GPT-6.3 Astra** (OpenAI) — Overall: 87 | Coding: 87.6 | Agent: 88.9 | Reasoning: 90.4 | Blended: $16/1M | Context: 1M+
 3. **Claude Sonnet 5.6** (Anthropic) — Overall: 84.2 | Coding: 85.4 | Agent: 86.2 | Reasoning: 81.9 | Blended: $4/1M | Context: 1M+
 4. **GPT-6.2 Astra Pro** (OpenAI) — Overall: 83.9 | Coding: 84.1 | Agent: 85 | Reasoning: 87.3 | Blended: $16/1M | Context: 1M+
 5. **Claude Fable 5.2** (Anthropic) — Overall: 83.7 | Coding: 83.5 | Agent: 84 | Reasoning: 84.2 | Blended: $16/1M | Context: 1M+
@@ -29,13 +29,14 @@ Last synced: 2026-12-31T12:47:39.870Z | Models tracked: 325 across 55 vendors (4
 8. **GPT-6.2 Cyber** (OpenAI) — Overall: 82.7 | Coding: 83.2 | Agent: 84.5 | Reasoning: 85.6 | Blended: $80/1M | Context: 1M+
 9. **Claude Mythos 5.2** (Anthropic) — Overall: 82.5 | Coding: 82.4 | Agent: 82.8 | Reasoning: 83.5 | Blended: $16/1M | Context: 1M+
 10. **Gemini 4 Carbon** (Google) — Overall: 82.2 | Coding: 82.1 | Agent: 81.7 | Reasoning: 83.8 | Blended: $8/1M | Context: 1M+
-11. **GLM 5.4** (Z.ai) — Overall: 80.6 | Coding: 81.6 | Agent: 82.1 | Reasoning: 80.4 | Blended: $2.15/1M | Context: 1M+
-12. **GPT-6.2 Sol Pro** (OpenAI) — Overall: 80.6 | Coding: 81.2 | Agent: 81.6 | Reasoning: 81.4 | Blended: $4/1M | Context: 1M+
+11. **GPT-6.2 Sol Pro** (OpenAI) — Overall: 80.6 | Coding: 81.2 | Agent: 81.6 | Reasoning: 81.4 | Blended: $4/1M | Context: 1M+
+12. **GLM 5.4** (Z.ai) — Overall: 80.6 | Coding: 81.6 | Agent: 82.1 | Reasoning: 80.4 | Blended: $2.15/1M | Context: 1M+
 13. **GPT-6.2 Sol** (OpenAI) — Overall: 80.2 | Coding: 80.9 | Agent: 81.2 | Reasoning: 81 | Blended: $4/1M | Context: 1M+
-14. **Gemini Helium** (Google) — Overall: 79.8 | Coding: 79.5 | Agent: 80.3 | Reasoning: 79.8 | Blended: $3/1M | Context: 1M+
-15. **Qwen4 Max** (Qwen) — Overall: 79.8 | Coding: 80.4 | Agent: 79.8 | Reasoning: 81.7 | Blended: $2.13/1M | Context: 1M+
+14. **Qwen4 Max** (Qwen) — Overall: 79.8 | Coding: 80.4 | Agent: 79.8 | Reasoning: 81.7 | Blended: $2.1325/1M | Context: 1M+
+15. **Gemini Helium** (Google) — Overall: 79.8 | Coding: 79.5 | Agent: 80.3 | Reasoning: 79.8 | Blended: $3/1M | Context: 1M+
 
 ## Machine-Readable Data Endpoints
+- Protocol and evidence: https://gouzikit.com/data/evals/v2.json
 - Full Live Dataset JSON: https://gouzikit.com/data/live-data.json
 - 14-Day Status Probe History JSON: https://gouzikit.com/data/status-history.json
 - Real-Time Official Status Edge API: https://gouzikit.com/api/live-status

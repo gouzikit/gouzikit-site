@@ -1,19 +1,33 @@
-# GouziKit (`gouzikit.com`)
+# GouziKit
 
-独立第一方 AI 模型实测榜单、官方服务状态实时监测、订阅额度计算器与 AI 编程实战导航站。
+[模型目录与历史档案](https://gouzikit.com/leaderboard/) · [正式榜](https://gouzikit.com/leaderboard/?track=official) · [评测方法](https://gouzikit.com/methodology/)
 
-## 核心能力与动态同步架构
-- **自动动态同步（`.github/workflows/sync-data.yml` + `scripts/sync-data.mjs`）**：
-  - 每 2 小时自动同步 OpenRouter 在售模型定价（1M 输入/输出/3:1 综合价）、上下文窗口与发布日期；
-  - 自动拉取 `SWE-bench Verified`、`Aider Polyglot` 公开编码榜单快照；
-  - 自动同步 GitHub 热门 AI 编程开源仓库实时 Stars（含 `gouzikit/claude-defender` 与 `gouzikit/loop`）。
-- **边缘实时状态探测（`functions/api/live-status.js`）**：
-  - Cloudflare Pages Function 实时探测 Claude / OpenAI / Cursor / GitHub 官方 Statuspage JSON（60s 边缘缓存）。
-- **零构建纯静态前端（`index.html` + `styles.css` + `charts.js` + `app.js`）**：
-  - 交互式五维能力拨盘 & 雷达、6 场景多维榜单（可排序 / 可展开明细列 / 柱状梯队图）、对数刻度帕累托性价比散点图、双模型 PK、用量计算器、CodeFather 式 AI 编程分类导航与右侧滑出评分卡。
+站点提供模型对比、价格、订阅估算、官方服务状态、编程工具和挑战题。静态页面位于各目录的 `index.html`，共享代码位于 `assets/`。`functions/api/` 由 Cloudflare Pages Functions 运行。
 
-## 本地同步与预览
-```bash
-node scripts/sync-data.mjs
+## Composite v2
+
+- `scripts/sync-data.mjs` 通过 OpenRouter 模型 ID 关联 `BENCHMARK_PROFILES` 历史档案。该表没有公开逐题记录，禁止作为正式实测输入。SWE-bench Verified 和 Aider 只在状态页展示，来源元数据随快照存档。
+- `assets/score-core.js` 是构建端与浏览器共用的五维计算函数。工程、自主、推理、前端、抗幻觉依次为 28/24/20/14/14 或等权。五维完整才计算，标准差单列。零价或缺价不生成性价比指数。
+- `data/live-data.json` 保留旧接口。`models[].evaluated` 与 `meta.evaluatedCount` 仅指档案可用。读取 `scoreStatus` 区分 `legacy` 和 `unmeasured`。正式排名只看 `official.rows` 中 `eligible=true` 的记录。`meta.syncedAt` 是目录同步时间。
+- [v1 历史快照](https://github.com/gouzikit/gouzikit-site/blob/2b644e63dcf291ce19fc919991586ddf307f0b71/data/live-data.json) 保留原始分数。v2 删除了与被评模型不匹配的榜首修正和离散度扣分。档案不提供虚构的样本量或区间。
+
+## 本地验证与同步
+
+使用 Node 22 或更新版本，无须安装生产依赖。在仓库根目录执行以下命令。
+
+```sh
+node scripts/build-scores.mjs
+node --test tests/scoring.test.mjs
 ```
-更新自测分数或新增模型请直接编辑 `scripts/sync-data.mjs` 中的 `CURATED_MODELS` 后运行同步并推送 `main`，Cloudflare Pages 将在约 20 秒内自动上线。
+
+第一条只重算仓库内快照及 `llms.txt`，不刷新采集时间。测试包含合成数据与模拟上游请求。使用静态 HTTP 服务预览页面。需要更新目录时运行 `node scripts/sync-data.mjs`，它会联网并生成目录、状态历史、站点地图和 `llms.txt`。定时任务每两小时执行。修改 SEO 后可按页面执行 `node scripts/apply-seo.mjs leaderboard/index.html`。
+
+## 正式榜准入
+
+`data/evals/v2.json` 目前为草案。不要从销售名称、外榜名次或档案值补齐正式记录。封存每个协议版本的清单，记录所有目标模型 revision、独立参照集和子项配置。变更题集、预算、锚点或权重时分配新版本并保留旧快照。系统组合另设协议。
+
+1. 在隔离环境运行固定题目和重复次数，记录题目簇、首次尝试、错误类别、预算与费用。为每个可计分断言分配稳定的 `observationIds`，包括前端同一产物上的不同断言。禁止把同一观察再次用于其他子项或外部修正。
+2. 每项用 `specs` 锁定数据版本、清单、提示、工具、Agent、预算、裁判、执行器、计划题数、重复次数、方向与参照上下界。原始指标是 0 到 1 的比例，锚点已按方向变换。
+3. `submissions[].results` 提交原始比例、逐项配置、版本、覆盖数、运行日期、公开证据及审核人。事实性与拒答需分组记录。示例结构见 `tests/scoring.test.mjs` 的合成 fixture，禁止发布测试数据作为真实成绩。
+4. `scripts/evaluate.mjs` 仅校验记录结构、配置、覆盖、重复和算术。审核者另行验证原始日志与哈希、版权、隐私、任务近重复、参照隔离、盲评与统计区间。不得提交密钥、用户数据或未脱敏轨迹。人工审核后才可将独立协议标为 approved。未估计的区间保持 null。
+5. 复算并检查档案、正式榜、详情页、比较页和公开 JSON。GitHub main 变更会触发现有生产发布流程。

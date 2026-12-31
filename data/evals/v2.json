@@ -1,0 +1,42 @@
+{
+  "protocolId": "gouzikit-v2-pilot-01",
+  "status": "draft",
+  "track": "model",
+  "snapshotId": null,
+  "referenceSet": null,
+  "minimumRepeats": 3,
+  "components": {
+    "coding": {
+      "swe": 70,
+      "fix": 30
+    },
+    "agent": {
+      "terminal": 60,
+      "bfcl": 40
+    },
+    "reasoning": {
+      "livebench": 50,
+      "reason": 50
+    },
+    "webdev": {
+      "functional": 50,
+      "blind": 30,
+      "responsive_a11y": 20
+    },
+    "antiHallucination": {
+      "simpleqa": 50,
+      "grounded_suite": 50
+    }
+  },
+  "sources": {
+    "swe": "https://www.swebench.com/",
+    "terminal": "https://www.tbench.ai/",
+    "bfcl": "https://gorilla.cs.berkeley.edu/leaderboard.html",
+    "livebench": "https://livebench.ai/#/methodology",
+    "simpleqa": "https://openai.com/index/introducing-simpleqa/",
+    "aider_reference_only": "https://aider.chat/docs/leaderboards/"
+  },
+  "targets": [],
+  "specs": {},
+  "submissions": []
+}

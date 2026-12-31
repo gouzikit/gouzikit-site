@@ -152,7 +152,7 @@
           .join('')
       : '<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--md-faint);">没有匹配的模型</td></tr>';
 
-    if (summary) summary.textContent = `当前共展示 ${list.length} 款已评模型的 5 维办公交付实测（点击任意行查看模型详情与定价）`;
+    if (summary) summary.textContent = `当前共展示 ${list.length} 款历史档案的办公交付估算（点击任意行查看模型详情与定价）`;
   }
 
   async function init() {
@@ -204,7 +204,7 @@
           filename: 'office-leaderboard',
           badge: 'GouziKit AI 办公交付榜',
           title: '上班族 AI 办公交付榜（PPT · Excel · Word）',
-          subtitle: '横向实测 PPT 汇报、Excel 公式清洗、Word 公文改稿、视觉呈现与交付可靠度',
+          subtitle: '档案估算 · PPT 汇报、Excel 公式清洗、Word 公文改稿、视觉呈现与交付可靠度',
           kpis: [
             { label: '办公综合第 1', value: top[0]?.name.slice(0, 14) || '—', accent: true },
             { label: '综合最高分', value: top[0] ? `${top[0].officeScores.overall.toFixed(1)}` : '—' },

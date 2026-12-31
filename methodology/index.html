@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>评测方法与综合评分算法 — GouziKit</title>
-  <meta name="description" content="公开透明的 GouziKit Composite v1 综合评分算法：五维加权均值、偏科方差惩罚、公开基准锚定校准、对数性价比指数与非语义分布指纹机制。" />
+  <meta name="description" content="查看 Composite v2 公式、历史档案来源、正式测评准入、候选协议、覆盖率、缺失数据与不确定性规则。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
-  <link rel="stylesheet" href="/assets/design.css?v=17" />
-
+  <link rel="stylesheet" href="/assets/design.css?v=20" />
+  <link rel="stylesheet" href="/assets/score.css?v=20" />
   <!-- GOUZIKIT-SEO-START -->
   <meta name="keywords" content="AI评测方法,大模型评分算法,防数据污染评测,帕累托性价比公式,非语义指纹原理,GouziKit Composite" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -20,16 +20,16 @@
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:url" content="https://gouzikit.com/methodology/" />
   <meta property="og:title" content="评测方法与综合评分算法 — GouziKit" />
-  <meta property="og:description" content="公开透明的 GouziKit Composite v1 综合评分算法：五维加权均值、偏科方差惩罚、公开基准锚定校准、对数性价比指数与非语义分布指纹机制。" />
+  <meta property="og:description" content="查看 Composite v2 公式、历史档案来源、正式测评准入、候选协议、覆盖率、缺失数据与不确定性规则。" />
   <meta property="og:image" content="https://gouzikit.com/og-card.png?v=17" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@gouzikit" />
   <meta name="twitter:title" content="评测方法与综合评分算法 — GouziKit" />
-  <meta name="twitter:description" content="公开透明的 GouziKit Composite v1 综合评分算法：五维加权均值、偏科方差惩罚、公开基准锚定校准、对数性价比指数与非语义分布指纹机制。" />
+  <meta name="twitter:description" content="查看 Composite v2 公式、历史档案来源、正式测评准入、候选协议、覆盖率、缺失数据与不确定性规则。" />
   <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=17" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"评测方法与综合评分算法","item":"https://gouzikit.com/methodology/"}]},{"@type":"TechArticle","name":"评测方法与综合评分算法 — GouziKit","description":"公开透明的 GouziKit Composite v1 综合评分算法：五维加权均值、偏科方差惩罚、公开基准锚定校准、对数性价比指数与非语义分布指纹机制。","url":"https://gouzikit.com/methodology/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"评测方法与综合评分算法","item":"https://gouzikit.com/methodology/"}]},{"@type":"TechArticle","name":"评测方法与综合评分算法 — GouziKit","description":"查看 Composite v2 公式、历史档案来源、正式测评准入、候选协议、覆盖率、缺失数据与不确定性规则。","url":"https://gouzikit.com/methodology/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"}}]}</script>
   <!-- GOUZIKIT-SEO-END -->
 </head>
 <body data-page="methodology">
@@ -39,29 +39,31 @@
     <section class="page-hero">
       <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>评测方法</span></div>
       <h1>评测方法与综合评分算法</h1>
-      <p>所有榜单计算逻辑、公开基准同步脚本与指纹检测公式均完全开源在 GitHub，拒绝黑箱打分、拒绝付费买榜，让你清楚每一分从何而来。</p>
+      <p>Composite v2 将历史档案和正式实测分开展示。目录同步只刷新在售信息，不能当作测评日期。</p>
     </section>
-
+    <section class="gk-method soft-card">
+      <span class="soft-chip">Composite v2</span>
+      <h2>1. 五维加权与数据来源</h2>
+      <p><strong>历史档案</strong> · 五维取自 <a href="https://github.com/gouzikit/gouzikit-site/blob/2b644e63dcf291ce19fc919991586ddf307f0b71/scripts/sync-data.mjs#L51-L95">原始档案表</a>。缺少可公开复核的逐题记录、样本量及测量日期，因此不提供置信区间。速度和首字延迟同样来自档案。价格、外部榜单及厂商不改变能力分。</p>
+      <p><strong>正式榜</strong> · 独立审核模型版本、题集、提示、Agent、工具、预算、判分器与日志。任一必需项缺失、错配、未核实或重复使用同一评分事件时，保留已有分项，综合分留空，不参与正式排名。真实失败可记零，平台故障须标为无效并按协议重跑。原生 Agent 的系统成绩须分开比较。</p>
+      <div class="gk-formula">综合分 = Σ（维度分 × 权重）÷ 权重总和<br>均衡 σ = 五维等权总体标准差</div>
+      <p>开发者预设依次为 28%、24%、20%、14%、14%，均衡预设各 20%。权重不能全为零。σ 只描述五维差异。排序用未显示舍入的均值，页面显示一位小数。分数接近时请查阅分项。</p>
+      <p><strong>版本变更</strong> · <a href="https://github.com/gouzikit/gouzikit-site/blob/2b644e63dcf291ce19fc919991586ddf307f0b71/data/live-data.json">v1 存档</a> 曾将榜首用于其他模型。81.2% 属于 <a href="https://github.com/SWE-bench-submissions/verified_20260327_Lingxi_v2_minimax-m2.5">Lingxi × MiniMax-M2.5</a>，88% 属于 <a href="https://aider.chat/docs/leaderboards/">GPT-5 high 的旧 Aider 记录</a>。Opus 5.6 与 GPT-6.3 Astra 对应实测待核。v2 移除了这两项校准与偏科扣分。</p>
+      <h3>候选测评协议 · 待验证</h3>
+      <p>以下是待验证的维度内配比，尚未用来生成历史五维分。正式成绩须经独立同协议复跑和审核。外榜只能提供来源线索，不能将榜首、旧表或不同配置直接移入。</p>
+      <dl>
+        <dt>工程编码 · 28%</dt><dd><a href="https://www.swebench.com/">SWE-bench Verified</a> 70% + 真实修复 30%。固定仓库版本，目标测试与回归测试同时通过。</dd>
+        <dt>自主交付 · 24%</dt><dd><a href="https://www.tbench.ai/">Terminal-Bench</a> 60% + <a href="https://gorilla.cs.berkeley.edu/leaderboard.html">BFCL</a> 40%。固定 Agent，区分原生工具调用和提示模拟，旧表留档。</dd>
+        <dt>深度推理 · 20%</dt><dd><a href="https://livebench.ai/#/methodology">LiveBench 2.0 Reasoning</a> 50% + 本站任务 50%。外部表每套每模型为单次运行，不能用来估计重复运行波动。</dd>
+        <dt>前端视觉 · 14%</dt><dd>功能 50% + 截图盲评 30% + 响应式及无障碍 20%。统一浏览器、字体与视口，独立记录盲评票。</dd>
+        <dt>抗幻觉 · 14%</dt><dd><a href="https://openai.com/index/introducing-simpleqa/">SimpleQA</a> 50% + 有据、无据、应拒三组宏平均 50%。正确、误答、未尝试互斥，显式拒答另列，报告可答题过拒率。</dd>
+      </dl>
+      <h3>相对分、覆盖率与不确定性</h3>
+      <p>拟冻结至少 20 个可比参照配置，统一方向后公布各子项第 10、90 百分位锚点 L、H。相对分 = 100 × clip((x − L) / (H − L), 0, 1)。这不等于绝对通过率。锚点未冻结或相同则不计分，换参照集需另发版本。</p>
+      <p>独立题数和有效运行数分别对照计划清单，要求全部覆盖，每题至少三次。按任务簇进行配对重采样，计划报告 95% 区间、权重扰动和留一题型敏感性。无可用区间时明确标注，不按小数差宣称显著领先。</p>
+      <p><a href="/leaderboard/">查阅历史档案</a> · <a href="/leaderboard/?track=official">正式榜</a> · <a href="/data/evals/v2.json">协议与证据</a> · <a href="/data/live-data.json">公开快照</a> · <a href="/assets/score-core.js">计算源码</a></p>
+    </section>
     <section class="bento-2" style="margin-bottom:24px;">
-      <article class="soft-card" style="padding:24px 26px;">
-        <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);margin-bottom:10px;">GouziKit Composite v1</span>
-        <h2 style="margin:0 0 10px;font-size:19px;font-weight:700;">1. 五维加权 + 偏科方差惩罚</h2>
-        <p style="margin:0 0 12px;font-size:13.5px;color:var(--md-muted);line-height:1.7;">
-          日常写代码不是做单一算法竞赛，而是同时考验工程编码、自主工具交付、深度推理、前端审美与抗幻觉可靠性。默认综合分按以下权重加权：
-        </p>
-        <ul style="margin:0 0 14px;padding-left:18px;font-size:13.5px;line-height:1.8;">
-          <li><strong>工程编码 (28%)</strong>：跨文件重构、测试修复、类型与边界稳健性</li>
-          <li><strong>自主交付 (24%)</strong>：多步工具链执行、报错自修复与端到端闭环</li>
-          <li><strong>深度推理 (20%)</strong>：复杂逻辑排程、安全红队审计与长程规划</li>
-          <li><strong>前端视觉 (14%)</strong>：页面排版审美、响应式一次成型与交互完整度</li>
-          <li><strong>抗幻觉 (14%)</strong>：硬格式遵循（IFEval）、拒绝顺从编造 API</li>
-        </ul>
-        <div style="padding:12px 14px;border-radius:12px;background:var(--md-surface-raised);font-family:var(--mono);font-size:12px;border:1px solid var(--md-line-soft);">
-          Overall = WeightedMean - 0.08 * max(0, σ - 3.0) + PublicAnchor(±1.2)
-        </div>
-        <p style="margin:10px 0 0;font-size:12.5px;color:var(--md-faint);">可在 <a class="text-link sm" href="/leaderboard/">完整榜单 → 自定义权重算法</a> 中实时拖动五维滑块重算全榜排名。</p>
-      </article>
-
       <article class="soft-card white" style="padding:24px 26px;">
         <span class="soft-chip" style="margin-bottom:10px;">性价比与等效成本</span>
         <h2 style="margin:0 0 10px;font-size:19px;font-weight:700;">2. 对数性价比指数 &amp; 含思考等效价</h2>
@@ -69,7 +71,7 @@
           直接用「分数 ÷ 价格」会让廉价弱模型霸榜。GouziKit 采用对数价格缩放计算性价比指数，并在帕累托前沿图中用对数横轴呈现真正「同价位无人能敌」的模型：
         </p>
         <div style="padding:12px 14px;border-radius:12px;background:var(--md-card);font-family:var(--mono);font-size:12px;margin-bottom:12px;">
-          ValueIndex = Overall - 6.8 * log10(max(0.08, BlendedPriceUsd)) + 4.5<br />
+          ValueIndex = clip(未舍入综合分 − 6.8 × log10(max(0.08, 综合美元单价)) + 4.5, 0, 100)<br>综合单价按输入与输出 3∶1 计算。免费或缺价时不计算该指数。<br />
           EffectiveOutputPrice = OfficialOutputPrice * ReasoningMultiplier
         </div>
         <p style="margin:0;font-size:13px;color:var(--md-muted);line-height:1.65;">
@@ -97,8 +99,8 @@
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=17"></script>
-  <script src="/assets/charts.js?v=17"></script>
-  <script src="/assets/pages.js?v=17"></script>
+  <script src="/assets/shell.js?v=20"></script>
+  <script src="/assets/charts.js?v=20"></script>
+  <script src="/assets/pages.js?v=20"></script>
 </body>
 </html>

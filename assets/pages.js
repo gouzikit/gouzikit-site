@@ -6,6 +6,8 @@
   'use strict';
 
   const S = window.GouziShell;
+  const core = window.GouziScore;
+  const boardView = window.GouziBoard;
   const C = window.GouziCharts;
   const { esc, fmtPrice, fmtCtx, fmtStars, fmtTime, vendorShort, vendorBadgeStyle, vendorIconHtml, vendorMiniSvg } = S;
 
@@ -19,7 +21,7 @@
   }
 
   const BOARD_META = {
-    overall: { title: '综合能力榜', desc: '五维加权均值（编码28%+自主24%+推理20%+前端14%+抗幻觉14%）结合偏科方差惩罚与公开基准校准。' },
+    overall: { title: '综合能力榜', desc: '历史档案按工程 28%、自主 24%、推理 20%、前端 14%、抗幻觉 14% 加权，公开榜单仅作参考。' },
     value: { title: '性价比指数榜', desc: '结合综合得分与对数刻度 1M 综合单价计算，发掘高能力低消耗的真甜点模型。' },
     coding: { title: '工程编码榜', desc: '聚焦跨文件重构、测试编写、报错修复与代码可维护性。' },
     agent: { title: '自主交付榜', desc: '衡量工具链调用、多步长链路交付与异常自修复稳定性。' },
@@ -29,35 +31,13 @@
   };
 
   const WEIGHT_PRESETS = {
-    default: { coding: 28, agent: 24, reasoning: 20, webdev: 14, antiHallucination: 14 },
+    default: core?.developer,
+    equal: core?.equal,
     backend: { coding: 40, agent: 30, reasoning: 15, webdev: 5, antiHallucination: 10 },
     frontend: { coding: 20, agent: 15, reasoning: 10, webdev: 45, antiHallucination: 10 },
     agent: { coding: 25, agent: 45, reasoning: 15, webdev: 5, antiHallucination: 10 },
     security: { coding: 20, agent: 15, reasoning: 35, webdev: 0, antiHallucination: 30 },
   };
-
-  function recomputeModelsWithWeights(models, w) {
-    const keys = Object.keys(WEIGHT_PRESETS.default);
-    const sum = keys.reduce((acc, k) => acc + (Number(w[k]) || 0), 0) || 1;
-    for (const m of models) {
-      if (!m.evaluated) continue;
-      let base = 0;
-      for (const k of keys) base += m.scores[k] * ((Number(w[k]) || 0) / sum);
-      let variance = 0;
-      for (const k of keys) {
-        const d = m.scores[k] - base;
-        variance += ((Number(w[k]) || 0) / sum) * d * d;
-      }
-      const std = Math.sqrt(variance);
-      const pen = std > 3.0 ? (std - 3.0) * 0.08 : 0;
-      const boost = m.algo?.publicBoost || 0;
-      const ov = Math.round(Math.max(0, Math.min(100, base - pen + boost)) * 10) / 10;
-      const effCost = Math.max(0.08, m.blendedUsd || 0.2);
-      const val = Math.round(Math.max(0, Math.min(100, ov - 6.8 * Math.log10(effCost) + 4.5)) * 10) / 10;
-      m.scores.overall = ov;
-      m.scores.value = val;
-    }
-  }
 
   const ARROW_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
 
@@ -105,8 +85,8 @@
       const map = new Map();
       for (const m of list) {
         const cur = map.get(m.vendor);
-        const sv = m.evaluated ? (m.scores[board] ?? -1) : -1;
-        const cv = cur?.evaluated ? (cur.scores[board] ?? -1) : -1;
+        const sv = core.metric(m, board) ?? -1;
+        const cv = cur ? core.metric(cur, board) ?? -1 : -1;
         if (!cur || sv > cv || (sv === cv && m.releaseDate > cur.releaseDate)) map.set(m.vendor, m);
       }
       list = Array.from(map.values());
@@ -116,11 +96,11 @@
 
   function sortModels(models, sortKey, sortDir = 'desc') {
     const dir = sortDir === 'asc' ? 1 : -1;
-    const isScoreKey = sortKey in BOARD_META;
+    const isScoreKey = Object.hasOwn(BOARD_META, sortKey);
     return [...models].sort((a, b) => {
       if (isScoreKey) {
-        const ae = a.evaluated ? a.scores[sortKey] : -1;
-        const be = b.evaluated ? b.scores[sortKey] : -1;
+        const ae = core.metric(a, sortKey) ?? -1;
+        const be = core.metric(b, sortKey) ?? -1;
         if (ae === -1 && be === -1) return b.releaseDate.localeCompare(a.releaseDate);
         if (ae === -1) return 1;
         if (be === -1) return -1;
@@ -156,12 +136,12 @@
         const rank = offset + i + 1;
         const cmpTarget = firstId === m.id ? secondId : firstId;
 
-        const scoreCell = m.evaluated
+        const scoreCell = m.evaluated && Number.isFinite(m.scores[board])
           ? (() => {
               const segs = C.AXES.map((ax) => `<span class="seg-bar-part"><span style="width:${m.scores[ax.key]}%"></span></span>`).join('');
               return `<div class="total-score-num">${m.scores[board].toFixed(1)}</div><div class="seg-bar-row" aria-hidden="true">${segs}</div>`;
             })()
-          : `<span class="soft-chip">目录同步</span>`;
+          : `<span class="soft-chip">${m.evaluated ? (m.blendedUsd === 0 ? '免费' : '缺价') : '未测'}</span>`;
 
         const axisCells = C.AXES.map((ax) => {
           if (!m.evaluated) return `<td class="td-axis" style="color:var(--md-faint);font-size:13px;">—</td>`;
@@ -178,8 +158,8 @@
         }).join('');
 
         return `
-          <tr class="${rank === 1 && m.evaluated ? 'is-rank-1' : ''}" data-href="/model/?id=${esc(m.id)}">
-            <td class="td-rank">${String(rank).padStart(2, '0')}</td>
+          <tr class="${rank === 1 && m.evaluated ? 'is-rank-1' : ''}" data-href="/model/?id=${esc(m.id)}${boardView.suffix()}">
+            <td class="td-rank">${m.evaluated && Number.isFinite(m.scores[board]) ? String(rank).padStart(2, '0') : '—'}</td>
             <td>
               <div class="model-cell-flex">
                 ${vendorIconHtml(m.vendor, 34)}
@@ -199,11 +179,12 @@
             </td>
             <td class="td-total">${scoreCell}</td>
             ${axisCells}
+            ${fullCols ? `<td class="td-price">${m.evaluated ? m.algo.stdDev.toFixed(2) : '—'}</td>` : ''}
             ${fullCols ? `<td class="td-price">${fmtCtx(m.contextLength)}</td>` : ''}
             <td class="td-price">${fmtPrice(m.blendedUsd)}</td>
             ${fullCols ? `<td class="td-price">${m.speedTokSec ? m.speedTokSec + ' tok/s' : '—'}</td>` : ''}
             <td class="td-act">
-              <a class="plus-btn" href="/compare/?a=${esc(m.id)}&b=${esc(cmpTarget)}" title="加入对比" aria-label="对比 ${esc(m.name)}" onclick="event.stopPropagation()">+</a>
+              <a class="plus-btn" href="/compare/?a=${esc(m.id)}&b=${esc(cmpTarget)}${boardView.suffix()}" title="加入对比" aria-label="对比 ${esc(m.name)}" onclick="event.stopPropagation()">+</a>
             </td>
           </tr>
         `;
@@ -289,7 +270,7 @@
           <span class="live-dot ${allOk ? '' : 'warn'}"></span>
           <span>官方状态 · <strong>${allOk ? 'Claude / OpenAI 正常' : '检测到官方波动'}</strong></span>
         </a>
-        <a class="ticker-seg" href="/model/?id=${esc(newest.id)}">
+        <a class="ticker-seg" href="/model/?id=${esc(newest.id)}${boardView.suffix()}">
           <span>${esc(newest.releaseDate.slice(5))} 上新 · <strong>${esc(newest.name)} ${esc(newest.contextLabel)}</strong></span>
         </a>
         <a class="ticker-seg" href="/leaderboard/">
@@ -321,7 +302,7 @@
 
     const renderTable = () => {
       const list = filterModels(data.models, { scope: homeScope, board: homeBoard, onlyEvaluated: true });
-      document.getElementById('homeBoardDesc').textContent = `${BOARD_META[homeBoard].desc} 全站同步 ${data.meta.modelCount} 个在售模型（${data.meta.evaluatedCount} 个多维已评）。`;
+      document.getElementById('homeBoardDesc').textContent = `${BOARD_META[homeBoard].desc} 全站同步 ${data.meta.modelCount} 个在售模型（${data.meta.evaluatedCount} 个历史档案）。`;
       syncHomeSortHeaders();
       document.getElementById('homeTableBody').innerHTML = renderLeaderboardRows(list, { board: homeBoard, limit: homeLimit, sortKey: homeSortKey, sortDir: homeSortDir });
       const allLink = document.getElementById('homeAllModelsLink');
@@ -353,8 +334,8 @@
           <p style="margin:0 0 18px;font-size:13.5px;color:var(--md-muted);">${esc(sel.bestFor)}</p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <a class="md-btn primary sm" href="/model/?id=${esc(sel.id)}">查看完整评分卡</a>
-          <a class="md-btn sm" href="/compare/?a=${esc(sel.id)}&b=gpt-6-3-astra">加入对比</a>
+          <a class="md-btn primary sm" href="/model/?id=${esc(sel.id)}${boardView.suffix()}">查看完整评分卡</a>
+          <a class="md-btn sm" href="/compare/?a=${esc(sel.id)}&b=gpt-6-3-astra${boardView.suffix()}">加入对比</a>
         </div>
       `;
     };
@@ -366,14 +347,14 @@
         <div style="margin-bottom:12px;"><span class="soft-chip">旗舰对决</span></div>
         ${renderMirrorComparison(mA, mB)}
         <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--md-line-soft);">
-          <a class="text-link sm" href="/compare/?a=${esc(mA.id)}&b=${esc(mB.id)}">旗舰编码任务选 ${esc(mA.name)} 还是 ${esc(mB.name)}？ ${ARROW_SVG}</a>
+          <a class="text-link sm" href="/compare/?a=${esc(mA.id)}&b=${esc(mB.id)}${boardView.suffix()}">旗舰编码任务选 ${esc(mA.name)} 还是 ${esc(mB.name)}？ ${ARROW_SVG}</a>
         </div>
       `;
       document.getElementById('homeComparePresets').innerHTML = data.comparePresets
         .slice(1, 4)
         .map(
           (p) => `
-            <a class="preset-card" href="/compare/?a=${esc(p.a)}&b=${esc(p.b)}">
+            <a class="preset-card" href="/compare/?a=${esc(p.a)}&b=${esc(p.b)}${boardView.suffix()}">
               <div class="preset-card-top"><span>${esc(p.tag)}</span><span>进入对比</span></div>
               <strong>${esc(p.label)}</strong>
               <p>${esc(p.question)}</p>
@@ -388,7 +369,7 @@
     document.getElementById('kpiPool').textContent = String(data.meta.evaluatedCount);
     document.getElementById('homeDrops').innerHTML = data.recentDrops
       .slice(0, 4)
-      .map((d) => `<a class="drop-item" href="/model/?id=${esc(d.id)}"><strong>${esc(d.name)}</strong><span class="sc">${d.score.toFixed(1)}</span><span class="dt">${esc(d.releaseDate.slice(5))}</span></a>`)
+      .map((d) => `<a class="drop-item" href="/model/?id=${esc(d.id)}${boardView.suffix()}"><strong>${esc(d.name)}</strong><span class="sc">${d.score.toFixed(1)}</span><span class="dt">${esc(d.releaseDate.slice(5))}</span></a>`)
       .join('');
 
     renderTicker();
@@ -471,7 +452,7 @@
   /* ==================== 2. FULL 325-MODEL LEADERBOARD (/leaderboard/) ==================== */
   function initLeaderboard(data) {
     const params = new URLSearchParams(window.location.search);
-    let board = BOARD_META[params.get('board')] ? params.get('board') : 'overall';
+    let board = Object.hasOwn(BOARD_META, params.get('board')) ? params.get('board') : 'overall';
     let view = ['table', 'bars', 'pareto'].includes(params.get('view')) ? params.get('view') : 'table';
     let scope = params.get('scope') || 'evaluated';
     let vendor = params.get('vendor') || 'all';
@@ -496,11 +477,6 @@
     document.getElementById('lbNewCount').textContent = String(data.meta.newCount);
     document.getElementById('lbEvalCount').textContent = String(data.meta.evaluatedCount);
 
-    document.getElementById('lbRecentStrip').innerHTML = data.recentDrops
-      .slice(0, 4)
-      .map((d) => `<a class="soft-chip" href="/model/?id=${esc(d.id)}">${esc(d.name)} ${d.score.toFixed(1)}</a>`)
-      .join('');
-
     document.getElementById('lbVendorJumpGrid').innerHTML = sortedVendors
       .map(([v, n]) => `<button class="vendor-jump-btn" data-jump-vendor="${esc(v)}" type="button"><span>${esc(v)}</span><span>${n} 款</span></button>`)
       .join('');
@@ -511,24 +487,6 @@
     const paretoHost = document.getElementById('lbParetoHost');
     const pagerHost = document.getElementById('lbPager');
 
-    // Interactive custom weight sliders
-    let weights = { ...WEIGHT_PRESETS.default };
-    const slidersHost = document.getElementById('lbWeightSliders');
-    const renderSliders = () => {
-      if (!slidersHost) return;
-      const total = Object.values(weights).reduce((a, b) => a + b, 0) || 1;
-      slidersHost.innerHTML = C.AXES.map((ax) => {
-        const pct = Math.round((weights[ax.key] / total) * 100);
-        return `
-          <label style="display:grid;gap:5px;font-size:12.5px;color:var(--md-muted);">
-            <span style="display:flex;justify-content:space-between;"><span>${esc(ax.label)}</span><strong style="color:var(--md-ink);font-family:var(--mono);">${pct}%</strong></span>
-            <input type="range" min="0" max="60" step="2" value="${weights[ax.key]}" data-w-key="${ax.key}" style="accent-color:var(--md-ink);" />
-          </label>
-        `;
-      }).join('');
-    };
-    renderSliders();
-
     document.getElementById('lbAlgoToggleBtn')?.addEventListener('click', (e) => {
       const panel = document.getElementById('lbAlgoPanel');
       const open = panel.hidden;
@@ -536,37 +494,21 @@
       e.currentTarget.setAttribute('aria-expanded', String(open));
     });
 
-    slidersHost?.addEventListener('input', (e) => {
-      const inp = e.target.closest('input[data-w-key]');
-      if (!inp) return;
-      weights[inp.dataset.wKey] = Number(inp.value);
-      document.querySelectorAll('[data-w-preset]').forEach((b) => b.classList.remove('is-active'));
-      recomputeModelsWithWeights(data.models, weights);
-      renderSliders();
-      render();
-    });
-
-    document.querySelectorAll('[data-w-preset]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-w-preset]').forEach((b) => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        weights = { ...WEIGHT_PRESETS[btn.dataset.wPreset] };
-        recomputeModelsWithWeights(data.models, weights);
-        renderSliders();
-        render();
-      });
-    });
-
     const render = () => {
-      // Searching or picking a specific vendor automatically searches across all 325 models
-      const effectiveScope = (query.trim() || vendor !== 'all') && scope === 'evaluated' ? 'all' : scope;
+      const current = tableEl.querySelector('th[data-current-score]');
+      if (current) {
+        current.dataset.sort = board;
+        current.textContent = ({ overall: '综合分', value: '性价比' })[board] || BOARD_META[board].title.replace(/榜$/, '') + '分';
+      }
+      // Preserve the selected cohort during search.
+      const effectiveScope = scope;
       const list = filterModels(data.models, { scope: effectiveScope, board, query, vendor });
       const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
       if (page > totalPages) page = totalPages;
       const offset = (page - 1) * pageSize;
       const showEnd = Math.min(list.length, offset + pageSize);
 
-      document.getElementById('lbMetaLine').textContent = `全库 ${data.meta.modelCount} 个模型 · ${data.meta.vendorCount} 家厂商 · ${data.meta.evaluatedCount} 个多维已评`;
+      document.getElementById('lbMetaLine').textContent = `全库 ${data.meta.modelCount} 个模型 · ${data.meta.vendorCount} 家厂商 · ${data.meta.evaluatedCount} 个历史档案`;
       document.getElementById('lbSummary').textContent = list.length
         ? `当前显示第 ${offset + 1}–${showEnd} 条 / 共 ${list.length} 个匹配模型（点击任意行进入详情页）`
         : '暂无匹配模型';
@@ -604,13 +546,13 @@
         `;
       } else if (view === 'bars') {
         pagerHost.innerHTML = '';
-        const evalList = sortModels(list.filter((m) => m.evaluated), board, 'desc');
+        const evalList = sortModels(list.filter((m) => m.evaluated && Number.isFinite(m.scores[board])), board, 'desc');
         const maxVal = Math.max(...evalList.map((m) => m.scores[board]), 1);
         barsHost.innerHTML = evalList.length
           ? evalList
               .map(
                 (m) => `
-                  <a href="/model/?id=${esc(m.id)}" style="display:grid;grid-template-columns:210px minmax(0,1fr) 86px;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--md-line-soft);">
+                  <a href="/model/?id=${esc(m.id)}${boardView.suffix()}" data-bar style="display:grid;grid-template-columns:210px minmax(0,1fr) 86px;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--md-line-soft);">
                     <div><strong style="font-size:14px;">${esc(m.name)}</strong><div style="font-size:12px;color:var(--md-faint);">${esc(m.vendor)} · ${esc(m.releaseDate)}</div></div>
                     <div style="height:22px;border-radius:8px;background:var(--md-card);overflow:hidden;">
                       <div style="width:${((m.scores[board] / maxVal) * 100).toFixed(1)}%;height:100%;background:var(--md-accent);color:#fff;font-family:var(--mono);font-size:12px;font-weight:650;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;border-radius:8px;">${m.scores[board].toFixed(1)}</div>
@@ -620,17 +562,18 @@
                 `,
               )
               .join('')
-          : '<p style="color:var(--md-faint);padding:24px 0;">当前筛选条件下暂无已评分模型，切回「榜单」查看全部目录模型。</p>';
+          : '<p style="color:var(--md-faint);padding:24px 0;">当前筛选条件下暂无有档案的模型，切回「榜单」查看全部目录模型。</p>';
       } else {
         pagerHost.innerHTML = '';
         const pList = list.filter((m) => m.evaluated && m.blendedUsd > 0);
         if (!pList.some((m) => m.id === paretoSelId)) paretoSelId = pList[0]?.id || data.models[0].id;
         paretoHost.innerHTML = pList.length
           ? `<div class="soft-card white">${C.renderPareto({ models: pList, boardKey: board, selectedId: paretoSelId, currency: S.store.currency, fxRate: S.store.fx })}</div>`
-          : '<p style="color:var(--md-faint);padding:24px 0;">当前筛选暂无可绘制散点图的已评分模型。</p>';
+          : '<p style="color:var(--md-faint);padding:24px 0;">当前筛选没有可绘制的档案数据。</p>';
       }
     };
 
+    boardView.setup(data, WEIGHT_PRESETS, () => { page = 1; render(); });
     render();
 
     document.querySelectorAll('[data-lb-board]').forEach((btn) => {
@@ -659,6 +602,7 @@
       }
     });
     document.addEventListener('keydown', (e) => {
+      if (document.getElementById('archiveBoard').hidden) return;
       if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
         e.preventDefault();
         document.getElementById('lbSearch').focus();
@@ -678,7 +622,7 @@
     });
     paretoHost.addEventListener('click', (e) => {
       const dot = e.target.closest('[data-pareto-id]');
-      if (dot) window.location.href = `/model/?id=${dot.dataset.paretoId}`;
+      if (dot) window.location.href = `/model/?id=${dot.dataset.paretoId}${boardView.suffix()}`;
     });
     document.getElementById('lbVendorJumpGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-jump-vendor]');
@@ -729,16 +673,16 @@
       document.getElementById('modelDesc').textContent = model.bestFor;
 
       document.getElementById('modelTopActions').innerHTML = `
-        <a class="md-btn primary sm" href="/compare/?a=${esc(model.id)}&b=${esc(evalModels[0].id === model.id ? evalModels[1].id : evalModels[0].id)}">加入多模型对比</a>
+        <a class="md-btn primary sm" href="/compare/?a=${esc(model.id)}&b=${esc(evalModels[0].id === model.id ? evalModels[1]?.id : evalModels[0].id)}${boardView.suffix()}">加入多模型对比</a>
         <a class="md-btn sm" href="/token-efficiency/">Token 效率</a>
         <a class="md-btn sm" href="${esc(model.openrouterUrl)}" target="_blank" rel="noopener">OpenRouter 实时规格</a>
       `;
 
       document.getElementById('modelScorecards').innerHTML = `
         <div class="scorecard">
-          <span>综合排名</span>
+          <span>档案排名</span>
           <strong>${rank ? `#${rank} / ${evalModels.length}` : '目录已同步'}</strong>
-          <small>${model.evaluated ? `综合指数 ${model.scores.overall.toFixed(1)}` : '全量 OpenRouter 在售模型，等待补测'}</small>
+          <small>${model.evaluated ? `综合指数 ${model.scores.overall.toFixed(1)}` : '目录已同步 · 能力未测'}</small>
         </div>
         <div class="scorecard">
           <span>1M 综合单价 (3:1)</span>
@@ -764,11 +708,11 @@
           const a = model.algo;
           algoBar.hidden = false;
           algoBar.innerHTML = `
-            <strong style="color:var(--md-ink);margin-right:10px;">综合评分算法构成</strong>
-            五维加权基础分 <b style="color:var(--md-ink);font-family:var(--mono);">${a.weightedBase}</b>
-            · 偏科方差 σ=<span style="font-family:var(--mono);">${a.stdDev}</span>（均衡惩罚 <span style="font-family:var(--mono);">-${a.consistencyPenalty}</span>）
-            ${a.publicSource ? `· 公开基准校准 <span style="font-family:var(--mono);">${a.publicBoost >= 0 ? '+' : ''}${a.publicBoost}</span>（${esc(a.publicSource)}）` : ''}
-            · 性价比指数 <b style="color:var(--md-accent);font-family:var(--mono);">${model.scores.value.toFixed(1)}</b>
+            <strong style="color:var(--md-ink);margin-right:10px;">Composite v2 · 历史档案</strong>
+            五维档案加权分 <b style="color:var(--md-ink);font-family:var(--mono);">${a.weightedBase}</b>
+            · 等权标准差 σ=${a.stdDev.toFixed(2)}（单列，不扣分）
+            · 性价比指数 ${model.scores.value?.toFixed(1) ?? (model.blendedUsd === 0 ? '免费' : '缺价')}
+            · <a href="/methodology/">数据来源与局限</a>
           `;
         } else {
           algoBar.hidden = true;
@@ -804,9 +748,9 @@
           `,
         ).join('');
       } else {
-        document.getElementById('modelDialBox').innerHTML = `<div style="padding:28px 0;text-align:center;color:var(--md-muted);">该模型已自动同步 OpenRouter 实时价格、上下文与发布信息；多维真任务实测尚未录入，后续补测后将自动点亮 0–100 精密拨盘。</div>`;
+        document.getElementById('modelDialBox').innerHTML = `<div style="padding:28px 0;text-align:center;color:var(--md-muted);">该模型已自动同步 OpenRouter 实时价格、上下文与发布信息；五维数据未完整提供，暂不参与排名。</div>`;
         document.getElementById('modelAxisBars').innerHTML = '';
-        document.getElementById('modelRadarBox').innerHTML = `<div style="padding:24px 0;text-align:center;color:var(--md-faint);font-size:13px;">待录入五维实测后生成轮廓雷达</div>`;
+        document.getElementById('modelRadarBox').innerHTML = `<div style="padding:24px 0;text-align:center;color:var(--md-faint);font-size:13px;">待补齐五维数据后生成轮廓雷达</div>`;
       }
 
       // Same-vendor or closest-price peer models
@@ -818,7 +762,7 @@
       document.getElementById('modelPeers').innerHTML = peers
         .map(
           (p) => `
-            <a class="preset-card" href="/compare/?a=${esc(model.id)}&b=${esc(p.id)}">
+            <a class="preset-card" href="/compare/?a=${esc(model.id)}&b=${esc(p.id)}${boardView.suffix()}">
               <div class="preset-card-top"><span>${esc(p.vendor)} · ${fmtPrice(p.blendedUsd)}/1M</span><span>点击对比</span></div>
               <strong>${esc(model.name)} vs ${esc(p.name)}</strong>
               <p>上下文 ${fmtCtx(model.contextLength)} 对 ${fmtCtx(p.contextLength)} · ${p.evaluated ? `综合 ${p.scores.overall.toFixed(1)}` : '目录模型'}</p>
@@ -836,14 +780,14 @@
         sibBody.innerHTML = siblings
           .map(
             (s) => `
-              <tr data-href="/model/?id=${esc(s.id)}" class="${s.id === model.id ? 'is-rank-1' : ''}">
+              <tr data-href="/model/?id=${esc(s.id)}${boardView.suffix()}" class="${s.id === model.id ? 'is-rank-1' : ''}">
                 <td><strong>${esc(s.name)}</strong> ${s.id === model.id ? '<span class="new-badge">当前</span>' : ''}</td>
                 <td style="font-family:var(--mono);font-weight:650;color:${s.evaluated ? 'var(--md-accent)' : 'var(--md-faint)'};">${s.evaluated ? s.scores.overall.toFixed(1) : '目录'}</td>
                 <td class="td-price">${fmtCtx(s.contextLength)}</td>
                 <td class="td-price">${fmtPrice(s.priceInUsd)} / ${fmtPrice(s.priceOutUsd)}</td>
                 <td class="td-price">${fmtPrice(s.blendedUsd)}</td>
                 <td class="td-price">${esc(s.releaseDate)}</td>
-                <td class="td-act"><a class="plus-btn" href="/compare/?a=${esc(model.id)}&b=${esc(s.id)}" onclick="event.stopPropagation()" title="与当前模型对比">+</a></td>
+                <td class="td-act"><a class="plus-btn" href="/compare/?a=${esc(model.id)}&b=${esc(s.id)}${boardView.suffix()}" onclick="event.stopPropagation()" title="与当前模型对比">+</a></td>
               </tr>
             `,
           )
@@ -926,7 +870,7 @@
             <div class="soft-card" style="padding:12px 15px;border-radius:16px;display:flex;align-items:center;gap:10px;${isBase ? 'box-shadow:0 0 0 1.5px var(--md-ink);background:var(--md-surface-raised);' : ''}">
               <span style="width:9px;height:9px;border-radius:50%;background:${color};flex-shrink:0;"></span>
               <div>
-                <a href="/model/?id=${esc(m.id)}" style="font-weight:650;font-size:13.5px;">${esc(m.name)}</a>
+                <a href="/model/?id=${esc(m.id)}${boardView.suffix()}" style="font-weight:650;font-size:13.5px;">${esc(m.name)}</a>
                 <div style="font-size:11.5px;color:var(--md-faint);font-family:var(--mono);">${m.evaluated ? m.scores.overall.toFixed(1) : '目录'} · ${fmtPrice(m.blendedUsd)}/1M</div>
               </div>
               <button class="soft-chip" data-set-base="${esc(m.id)}" type="button" style="border:0;cursor:pointer;${isBase ? 'background:var(--md-ink-fill);color:var(--md-on-ink);' : ''}">${isBase ? '当前基准' : '设为基准'}</button>
@@ -1111,9 +1055,9 @@
       const sorted = [...picked].sort((a, b) => (b.evaluated ? b.scores.overall : 0) - (a.evaluated ? a.scores.overall : 0));
       window.GouziPoster.open({
         filename: 'compare',
-        badge: 'GouziKit 多模型同场对比',
+        badge: 'GouziKit 历史档案对比',
         title: picked.map((m) => m.name).join(' vs '),
-        subtitle: `综合能力指数、工程编码、自主交付与 1M 综合单价横向对比`,
+        subtitle: `五维档案估值与 1M 综合单价对比`,
         kpis: [
           { label: '综合最高', value: sorted[0]?.evaluated ? `${sorted[0].scores.overall.toFixed(1)}` : '—', accent: true },
           { label: '单价最低', value: fmtPrice(Math.min(...picked.map((m) => m.blendedUsd || 999))) },
@@ -1771,8 +1715,8 @@
 
     const ob = data.openBenchmarks || {};
     const mkList = (arr, kName, kVal) =>
-      (arr || [])
-        .map((r) => `<li style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--md-line-soft);font-size:13.5px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r[kName])}</span><strong style="font-family:var(--mono);color:var(--md-accent);flex-shrink:0;">${Number(r[kVal]).toFixed(1)}%</strong></li>`)
+      !arr?.length ? '<li>本次未取得快照，请查阅原表。</li>' : arr
+        .map((r) => `<li style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--md-line-soft);font-size:13.5px;"><span>${esc(r[kName])}<small style="display:block;color:var(--md-muted)">${esc(r.date || '日期待核')} · ${esc(r.agent || r.format || '配置见原表')} ${esc(r.effort || '')}</small></span><strong style="font-family:var(--mono);color:var(--md-accent);flex-shrink:0;">${Number(r[kVal]).toFixed(1)}%</strong></li>`)
         .join('');
     document.getElementById('stSweList').innerHTML = mkList(ob.sweBenchVerifiedTop, 'name', 'resolved');
     document.getElementById('stAiderList').innerHTML = mkList(ob.aiderPolyglotTop, 'model', 'passRate');
@@ -2102,10 +2046,11 @@
     const page = document.body.dataset.page || 'home';
     try {
       const data = await S.loadData();
+      if (core && data.meta.scoreVersion !== '2.0') throw new Error('数据版本正在切换，请刷新页面。');
       if (page === 'home') initHome(data);
-      else if (page === 'leaderboard') initLeaderboard(data);
-      else if (page === 'model') initModelDetail(data);
-      else if (page === 'compare') initCompare(data);
+      else if (page === 'leaderboard') initLeaderboard({ ...data });
+      else if (page === 'model') initModelDetail(boardView.companion(data));
+      else if (page === 'compare') initCompare(boardView.companion(data));
       else if (page === 'subscriptions') initSubscriptions(data);
       else if (page === 'token-efficiency') initTokenEfficiency(data);
       else if (page === 'status') initStatus(data);

@@ -1,0 +1,89 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import core from '../assets/score-core.js';
+import { evaluate } from './evaluate.mjs';
+
+const ROOT_DIR = fileURLToPath(new URL('../', import.meta.url));
+const file = path.join(ROOT_DIR, 'data/live-data.json');
+export async function publishSnapshot(data) {
+  const protocol = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'data/evals/v2.json'), 'utf8'));
+  data.official = evaluate(protocol);
+  // Keep the same precision during offline migrations and scheduled syncs.
+  const catalog = data.models.map(m => {
+    const valid = [m.priceInUsd, m.priceOutUsd].every(p => Number.isFinite(p) && p >= 0);
+    const blendedUsd = valid ? Number(((m.priceInUsd * 3 + m.priceOutUsd) / 4).toFixed(8)) : null;
+    return { ...m, blendedUsd };
+  });
+  const models = core.recalculate(catalog);
+  for (const m of models) {
+    m.scoreStatus = m.evaluated ? 'legacy' : 'unmeasured';
+    if (!m.evaluated) m.officeScores = null;
+  }
+  models.sort((a,b) => Number(b.evaluated) - Number(a.evaluated) || (a.evaluated
+    ? b.algo.weightedBase - a.algo.weightedBase || a.id.localeCompare(b.id)
+    : b.releaseDate.localeCompare(a.releaseDate) || a.name.localeCompare(b.name)));
+  const legacy = models.filter(m => m.evaluated);
+  if (!legacy.length) throw new Error('No complete legacy profiles. Check input before replacing the catalog.');
+  data.models = models;
+  data.recentDrops = [...legacy].sort((a,b) => b.releaseDate.localeCompare(a.releaseDate)).slice(0,8)
+    .map(m => ({ id:m.id, name:m.name, vendor:m.vendor, score:m.scores.overall, releaseDate:m.releaseDate,
+      contextLabel:m.contextLength >= 1000000 ? '1M 上下文' : Math.round(m.contextLength / 1024) + 'K' }));
+  Object.assign(data.meta, {
+    scoreVersion: '2.0', evaluatedCount: legacy.length, legacyCount: legacy.length,
+    officialCount: data.official.eligibleCount,
+    compositeWeights: core.weights(core.developer),
+    algorithm: 'Composite v2 · 历史档案按五维加权，离散度单列。外部基准仅供参考。正式成绩见 official。',
+    legacySource: 'https://github.com/gouzikit/gouzikit-site/blob/2b644e63dcf291ce19fc919991586ddf307f0b71/scripts/sync-data.mjs#L51-L95',
+  });
+  data.openBenchmarks.referenceOnly = true;
+  data.openBenchmarks.sources = {
+    swe: 'https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/master/data/leaderboards.json',
+    aider: 'https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_data/polyglot_leaderboard.yml'
+  };
+  return data;
+}
+
+export async function writeGuide(data) {
+  const { models, meta: { syncedAt, vendorCount, evaluatedCount } } = data;
+  const top15 = models.filter((m) => m.evaluated).slice(0, 15);
+  const llmsTxt = [
+    '# GouziKit (https://gouzikit.com)',
+    '',
+    '> Open-source AI model catalog with historical profiles, pricing tracker, subscription API-value calculator, degradation monitor, non-semantic model fingerprint detector, and live multi-model arena. Catalog sync every 2 hours is not a benchmark run. SWE-bench and Aider are references only.',
+    '',
+    `Last synced: ${syncedAt} | Models tracked: ${models.length} across ${vendorCount} vendors (${evaluatedCount} legacy profiles, ${data.official.eligibleCount} officially eligible)`,
+    '',
+    '## Core Pages',
+    '- [Homepage & Top 10 Coding Leaderboard](https://gouzikit.com/): Split precision dial, live official status ticker, Top 10 coding & reasoning rankings, Pareto frontier.',
+    '- [Historical profiles & model catalog](https://gouzikit.com/leaderboard/): Filterable & sortable table of all listed OpenRouter models with custom 5-axis weight sliders.',
+    '- [AI Office Delivery Leaderboard (PPT / Excel / Word)](https://gouzikit.com/office/): 5-axis estimates derived from legacy profiles comparing PPT slides, Excel formulas/data cleaning, Word reports, visual polish, and format reliability.',
+    '- [Multi-Model Comparison Workbench](https://gouzikit.com/compare/): Side-by-side 2-5 model comparison with delta scores, cost ratios, and radar overlay.',
+    '- [AI Subscription Quota & Value Tracker](https://gouzikit.com/subscriptions/): Real API-equivalent value and multipliers for 14 global ($20/$100/$200) and China (¥99-¥399) plans.',
+    '- [Token Efficiency & Effective Output Price](https://gouzikit.com/token-efficiency/): Reasoning-token consumption multipliers and true effective output price per 1M tokens.',
+    '- [Official Status & Degradation Monitor](https://gouzikit.com/status/): Live Edge latency probes for Anthropic, OpenAI, Cursor/xAI, and GitHub + 14-day speed/TTFT bands.',
+    '- [Model Fingerprint & Anti-Downgrade Detector](https://gouzikit.com/detector/): Browser-local 8-language integer distribution fingerprinting (JSD drift), 7-slot CSP scheduling, and Pelican SVG geometry grader.',
+    '- [Live Evaluation Arena & 16-Question Benchmark Bank](https://gouzikit.com/arena/): Concurrent BYOK live-stream benchmark PK, playable Sokoban with AI replay, SVG pattern reasoning, 16 high-signal eval prompts, and 10 global benchmark sites.',
+    '- [Claude Network & Exit IP Checkup](https://gouzikit.com/network-detector/): Live Cloudflare Edge exit IP, ASN, datacenter/IPv6 detection, and timezone/language alignment check.',
+    '- [Methodology & Scoring Formula](https://gouzikit.com/methodology/): Open-source GouziKit Composite v2 weights (28/24/20/14/14 or equal). Dispersion is descriptive. No external score bonus.',
+    '- [Open JSON API & Agent Skill](https://gouzikit.com/api-skill/): Free read-only endpoints `/data/live-data.json`, `/data/status-history.json`, `/api/live-status`, `/api/net-check`.',
+    '',
+    '## Legacy profiles only, not verified results (Composite v2 aggregation)',
+    ...top15.map((m, i) => `${i + 1}. **${m.name}** (${m.vendor}) — Overall: ${m.scores.overall} | Coding: ${m.scores.coding} | Agent: ${m.scores.agent} | Reasoning: ${m.scores.reasoning} | Blended: ${m.blendedUsd == null ? 'unavailable' : '$' + m.blendedUsd + '/1M'} | Context: ${m.contextLength >= 1000000 ? '1M+' : Math.round(m.contextLength / 1024) + 'K'}`),
+    '',
+    '## Machine-Readable Data Endpoints',
+    '- Protocol and evidence: https://gouzikit.com/data/evals/v2.json',
+    '- Full Live Dataset JSON: https://gouzikit.com/data/live-data.json',
+    '- 14-Day Status Probe History JSON: https://gouzikit.com/data/status-history.json',
+    '- Real-Time Official Status Edge API: https://gouzikit.com/api/live-status',
+    '- Real-Time Exit IP Check Edge API: https://gouzikit.com/api/net-check',
+  ].join('\n') + '\n';
+  await fs.writeFile(path.join(ROOT_DIR, 'llms.txt'), llmsTxt, 'utf8');
+}
+
+// Offline migration: preserve catalog time, historic inputs, status and provider data.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const data = await publishSnapshot(JSON.parse(await fs.readFile(file,'utf8')));
+  await fs.writeFile(file, JSON.stringify(data, null, 2) + '\n');
+  await writeGuide(data);
+}

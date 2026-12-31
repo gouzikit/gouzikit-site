@@ -14,7 +14,11 @@
       "webdev": 0.14,
       "antiHallucination": 0.14
     },
-    "algorithm": "GouziKit Composite v1 = 五维加权 (编码28% + 自主24% + 推理20% + 前端14% + 抗幻觉14%) − 偏科方差惩罚 + 公开基准贝叶斯校准；性价比指数 = 综合分 − 6.8×log10(综合单价) + 4.5"
+    "algorithm": "Composite v2 · 历史档案按五维加权，离散度单列。外部基准仅供参考。正式成绩见 official。",
+    "scoreVersion": "2.0",
+    "legacyCount": 42,
+    "officialCount": 0,
+    "legacySource": "https://github.com/gouzikit/gouzikit-site/blob/2b644e63dcf291ce19fc919991586ddf307f0b71/scripts/sync-data.mjs#L51-L95"
   },
   "recentDrops": [
     {
@@ -37,7 +41,7 @@
       "id": "claude-opus-5-6",
       "name": "Claude Opus 5.6",
       "vendor": "Anthropic",
-      "score": 88,
+      "score": 87.9,
       "releaseDate": "2026-12-21",
       "contextLabel": "1M 上下文"
     },
@@ -98,13 +102,13 @@
       "speedTokSec": 146,
       "ttftSec": 1.4,
       "scores": {
-        "overall": 88,
+        "overall": 87.9,
         "coding": 89.2,
         "agent": 91.5,
         "reasoning": 87.8,
         "webdev": 83.4,
         "antiHallucination": 84.1,
-        "value": 86.4
+        "value": 86.3
       },
       "officeScores": {
         "overall": 91.1,
@@ -115,11 +119,9 @@
         "reliable": 91.8
       },
       "algo": {
-        "weightedBase": 87.95,
-        "stdDev": 2.91,
-        "consistencyPenalty": 0,
-        "publicBoost": 0.1,
-        "publicSource": "SWE-bench Verified (81.2%)"
+        "weightedBase": 87.946,
+        "stdDev": 3.06,
+        "valueRaw": 86.3049880885
       },
       "bestFor": "超复杂多文件架构重构、长链路 Agent 交付与高要求代码审阅",
       "priceInUsd": 4,
@@ -128,7 +130,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-12-21",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-opus-5.6",
-      "onPareto": true
+      "onPareto": true,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gpt-6-3-astra",
@@ -145,7 +148,7 @@
       "speedTokSec": 118,
       "ttftSec": 1.8,
       "scores": {
-        "overall": 87.1,
+        "overall": 87,
         "coding": 87.6,
         "agent": 88.9,
         "reasoning": 90.4,
@@ -162,11 +165,9 @@
         "reliable": 89
       },
       "algo": {
-        "weightedBase": 87.04,
-        "stdDev": 3.31,
-        "consistencyPenalty": 0.03,
-        "publicBoost": 0.08,
-        "publicSource": "Aider Polyglot (88%)"
+        "weightedBase": 87.044,
+        "stdDev": 3.71,
+        "valueRaw": 83.3559841179
       },
       "bestFor": "安全红队审计、严密逻辑推导、大仓库静态排查与自动化修复",
       "priceInUsd": 8,
@@ -175,7 +176,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-12-11",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.3-astra",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "claude-sonnet-5-6",
@@ -209,11 +211,9 @@
         "reliable": 88.1
       },
       "algo": {
-        "weightedBase": 84.23,
-        "stdDev": 1.86,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 84.234,
+        "stdDev": 1.89,
+        "valueRaw": 84.639992059
       },
       "bestFor": "Claude Code 日常主力编码、前端组件一次成型与高频迭代",
       "priceInUsd": 2,
@@ -222,7 +222,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-12-21",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-sonnet-5.6",
-      "onPareto": true
+      "onPareto": true,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gpt-6-2-astra-pro",
@@ -256,11 +257,9 @@
         "reliable": 86
       },
       "algo": {
-        "weightedBase": 83.88,
-        "stdDev": 2.91,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 83.878,
+        "stdDev": 3.26,
+        "valueRaw": 80.1899841179
       },
       "bestFor": "高难度数学逻辑、重度架构审计与高置信度推理",
       "priceInUsd": 8,
@@ -269,7 +268,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-11-17",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.2-astra-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "claude-fable-5-2",
@@ -303,11 +303,9 @@
         "reliable": 88.5
       },
       "algo": {
-        "weightedBase": 83.72,
-        "stdDev": 0.42,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 83.718,
+        "stdDev": 0.45,
+        "valueRaw": 80.0299841179
       },
       "bestFor": "深度技术写作、长文档一致性控制与复杂需求拆解",
       "priceInUsd": 8,
@@ -316,7 +314,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-11-09",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-fable-5.2",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gpt-6-2-astra",
@@ -350,11 +349,9 @@
         "reliable": 85.5
       },
       "algo": {
-        "weightedBase": 83.33,
-        "stdDev": 2.71,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 83.332,
+        "stdDev": 3.05,
+        "valueRaw": 79.6439841179
       },
       "bestFor": "Codex CLI 批量脚本执行、后端算法优化与自动化测试生成",
       "priceInUsd": 8,
@@ -363,7 +360,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-11-17",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.2-astra",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gemini-4-neon",
@@ -397,11 +395,9 @@
         "reliable": 81.8
       },
       "algo": {
-        "weightedBase": 82.86,
-        "stdDev": 2.04,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 82.858,
+        "stdDev": 2.31,
+        "valueRaw": 82.0665714974
       },
       "bestFor": "百万上下文全仓通读、前端视觉审美、多模态截图走查",
       "priceInUsd": 3,
@@ -410,7 +406,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-11-18",
       "openrouterUrl": "https://openrouter.ai/google/gemini-4-neon",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gpt-6-2-cyber",
@@ -444,11 +441,9 @@
         "reliable": 86.1
       },
       "algo": {
-        "weightedBase": 82.75,
-        "stdDev": 3.6,
-        "consistencyPenalty": 0.05,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 82.746,
+        "stdDev": 4.12,
+        "valueRaw": 74.3049880885
       },
       "bestFor": "网络安全审计、漏洞分析与高权限红队排查专精",
       "priceInUsd": 40,
@@ -457,7 +452,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-12-21",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.2-cyber",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "claude-mythos-5-2",
@@ -491,11 +487,9 @@
         "reliable": 86.9
       },
       "algo": {
-        "weightedBase": 82.49,
-        "stdDev": 0.7,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 82.492,
+        "stdDev": 0.77,
+        "valueRaw": 78.8039841179
       },
       "bestFor": "长上下文叙事、系统设计方案与多轮深度问答",
       "priceInUsd": 8,
@@ -504,7 +498,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-11-09",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-mythos-5.2",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gemini-4-carbon",
@@ -538,11 +533,9 @@
         "reliable": 81.8
       },
       "algo": {
-        "weightedBase": 82.2,
-        "stdDev": 1.11,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 82.204,
+        "stdDev": 1.22,
+        "valueRaw": 80.5629880885
       },
       "bestFor": "跨文件检索分析、长文档总结与工程规划",
       "priceInUsd": 4,
@@ -551,54 +544,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-11-10",
       "openrouterUrl": "https://openrouter.ai/google/gemini-4-carbon",
-      "onPareto": false
-    },
-    {
-      "id": "glm-5-4",
-      "openrouterId": "z-ai/glm-5.4",
-      "name": "GLM 5.4",
-      "vendor": "Z.ai",
-      "vendorColor": "#4f46e5",
-      "region": "cn",
-      "openWeight": true,
-      "reasoning": true,
-      "isNew": false,
-      "evaluated": true,
-      "tier": "flagship",
-      "speedTokSec": 142,
-      "ttftSec": 0.8,
-      "scores": {
-        "overall": 80.6,
-        "coding": 81.6,
-        "agent": 82.1,
-        "reasoning": 80.4,
-        "webdev": 78.5,
-        "antiHallucination": 78.2,
-        "value": 82.8
-      },
-      "officeScores": {
-        "overall": 81.6,
-        "ppt": 80.9,
-        "excel": 82.2,
-        "word": 83.3,
-        "visual": 80,
-        "reliable": 80.8
-      },
-      "algo": {
-        "weightedBase": 80.57,
-        "stdDev": 1.5,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
-      },
-      "bestFor": "国产主力开源旗舰：中文工程文档、工具调用与高性价比代理编码",
-      "priceInUsd": 1.4,
-      "priceOutUsd": 4.4,
-      "blendedUsd": 2.15,
-      "contextLength": 1048576,
-      "releaseDate": "2026-12-02",
-      "openrouterUrl": "https://openrouter.ai/z-ai/glm-5.4",
-      "onPareto": true
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gpt-6-2-sol-pro",
@@ -633,10 +580,8 @@
       },
       "algo": {
         "weightedBase": 80.58,
-        "stdDev": 1.48,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "stdDev": 1.65,
+        "valueRaw": 80.985992059
       },
       "bestFor": "平衡速度与推理强度的日常工程主力",
       "priceInUsd": 2,
@@ -645,7 +590,54 @@
       "contextLength": 1050000,
       "releaseDate": "2026-11-17",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.2-sol-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
+    },
+    {
+      "id": "glm-5-4",
+      "openrouterId": "z-ai/glm-5.4",
+      "name": "GLM 5.4",
+      "vendor": "Z.ai",
+      "vendorColor": "#4f46e5",
+      "region": "cn",
+      "openWeight": true,
+      "reasoning": true,
+      "isNew": false,
+      "evaluated": true,
+      "tier": "flagship",
+      "speedTokSec": 142,
+      "ttftSec": 0.8,
+      "scores": {
+        "overall": 80.6,
+        "coding": 81.6,
+        "agent": 82.1,
+        "reasoning": 80.4,
+        "webdev": 78.5,
+        "antiHallucination": 78.2,
+        "value": 82.8
+      },
+      "officeScores": {
+        "overall": 81.6,
+        "ppt": 80.9,
+        "excel": 82.2,
+        "word": 83.3,
+        "visual": 80,
+        "reliable": 80.8
+      },
+      "algo": {
+        "weightedBase": 80.57,
+        "stdDev": 1.58,
+        "valueRaw": 82.8094184726
+      },
+      "bestFor": "国产主力开源旗舰：中文工程文档、工具调用与高性价比代理编码",
+      "priceInUsd": 1.4,
+      "priceOutUsd": 4.4,
+      "blendedUsd": 2.15,
+      "contextLength": 1048576,
+      "releaseDate": "2026-12-02",
+      "openrouterUrl": "https://openrouter.ai/z-ai/glm-5.4",
+      "onPareto": true,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gpt-6-2-sol",
@@ -679,11 +671,9 @@
         "reliable": 82.4
       },
       "algo": {
-        "weightedBase": 80.21,
-        "stdDev": 1.49,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 80.208,
+        "stdDev": 1.66,
+        "valueRaw": 80.613992059
       },
       "bestFor": "高吞吐中档主力：成本只有 Astra 四分之一，适合日常 CI 与脚本",
       "priceInUsd": 2,
@@ -692,54 +682,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-11-17",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.2-sol",
-      "onPareto": false
-    },
-    {
-      "id": "gemini-helium",
-      "openrouterId": "google/gemini-helium",
-      "name": "Gemini Helium",
-      "vendor": "Google",
-      "vendorColor": "#2563eb",
-      "region": "global",
-      "openWeight": false,
-      "reasoning": true,
-      "isNew": true,
-      "evaluated": true,
-      "tier": "high",
-      "speedTokSec": 192,
-      "ttftSec": 0.6,
-      "scores": {
-        "overall": 79.8,
-        "coding": 79.5,
-        "agent": 80.3,
-        "reasoning": 79.8,
-        "webdev": 82.4,
-        "antiHallucination": 77.1,
-        "value": 81.1
-      },
-      "officeScores": {
-        "overall": 82,
-        "ppt": 84.8,
-        "excel": 80.8,
-        "word": 80.2,
-        "visual": 85.4,
-        "reliable": 79.4
-      },
-      "algo": {
-        "weightedBase": 79.82,
-        "stdDev": 1.43,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
-      },
-      "bestFor": "高速低价新秀：1M 上下文 + 极快前端原型与浏览器自动化",
-      "priceInUsd": 1.5,
-      "priceOutUsd": 7.5,
-      "blendedUsd": 3,
-      "contextLength": 1048576,
-      "releaseDate": "2026-12-18",
-      "openrouterUrl": "https://openrouter.ai/google/gemini-helium",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "qwen4-max",
@@ -774,19 +718,64 @@
       },
       "algo": {
         "weightedBase": 79.83,
-        "stdDev": 1.33,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "stdDev": 1.45,
+        "valueRaw": 82.0935545291
       },
       "bestFor": "中文全栈开发、数学逻辑推理与企业知识库检索",
       "priceInUsd": 1.42,
       "priceOutUsd": 4.27,
-      "blendedUsd": 2.13,
+      "blendedUsd": 2.1325,
       "contextLength": 1000000,
       "releaseDate": "2026-11-16",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen4-max",
-      "onPareto": true
+      "onPareto": true,
+      "scoreStatus": "legacy"
+    },
+    {
+      "id": "gemini-helium",
+      "openrouterId": "google/gemini-helium",
+      "name": "Gemini Helium",
+      "vendor": "Google",
+      "vendorColor": "#2563eb",
+      "region": "global",
+      "openWeight": false,
+      "reasoning": true,
+      "isNew": true,
+      "evaluated": true,
+      "tier": "high",
+      "speedTokSec": 192,
+      "ttftSec": 0.6,
+      "scores": {
+        "overall": 79.8,
+        "coding": 79.5,
+        "agent": 80.3,
+        "reasoning": 79.8,
+        "webdev": 82.4,
+        "antiHallucination": 77.1,
+        "value": 81.1
+      },
+      "officeScores": {
+        "overall": 82,
+        "ppt": 84.8,
+        "excel": 80.8,
+        "word": 80.2,
+        "visual": 85.4,
+        "reliable": 79.4
+      },
+      "algo": {
+        "weightedBase": 79.822,
+        "stdDev": 1.7,
+        "valueRaw": 81.0775754679
+      },
+      "bestFor": "高速低价新秀：1M 上下文 + 极快前端原型与浏览器自动化",
+      "priceInUsd": 1.5,
+      "priceOutUsd": 7.5,
+      "blendedUsd": 3,
+      "contextLength": 1048576,
+      "releaseDate": "2026-12-18",
+      "openrouterUrl": "https://openrouter.ai/google/gemini-helium",
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gemini-4-hydrogen",
@@ -820,11 +809,9 @@
         "reliable": 79.1
       },
       "algo": {
-        "weightedBase": 79.4,
-        "stdDev": 1.29,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 79.404,
+        "stdDev": 1.54,
+        "valueRaw": 80.6595754679
       },
       "bestFor": "均衡低价百万上下文日常开发与多模态解析",
       "priceInUsd": 1.5,
@@ -833,7 +820,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-11-12",
       "openrouterUrl": "https://openrouter.ai/google/gemini-4-hydrogen",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "claude-sonnet-5-5",
@@ -867,11 +855,9 @@
         "reliable": 83.8
       },
       "algo": {
-        "weightedBase": 79.4,
-        "stdDev": 1.27,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 79.398,
+        "stdDev": 1.24,
+        "valueRaw": 79.803992059
       },
       "bestFor": "上一代经典主力编码模型，行为稳定可预测",
       "priceInUsd": 2,
@@ -880,7 +866,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-09-28",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-sonnet-5.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "kimi-k3-1-pro",
@@ -903,7 +890,7 @@
         "reasoning": 78.6,
         "webdev": 76.2,
         "antiHallucination": 77.5,
-        "value": 81.2
+        "value": 81.3
       },
       "officeScores": {
         "overall": 80.1,
@@ -914,20 +901,19 @@
         "reliable": 80.1
       },
       "algo": {
-        "weightedBase": 79.15,
-        "stdDev": 1.74,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 79.146,
+        "stdDev": 1.81,
+        "valueRaw": 81.2841558958
       },
       "bestFor": "超低输入单价（$0.30/1M）+ 强 Agent 工具链与长上下文阅读",
       "priceInUsd": 0.3,
       "priceOutUsd": 8,
-      "blendedUsd": 2.23,
+      "blendedUsd": 2.225,
       "contextLength": 1048576,
       "releaseDate": "2026-10-23",
       "openrouterUrl": "https://openrouter.ai/moonshotai/kimi-k3.1-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gemini-4-argon",
@@ -961,11 +947,9 @@
         "reliable": 78.7
       },
       "algo": {
-        "weightedBase": 78.9,
-        "stdDev": 0.92,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 78.896,
+        "stdDev": 1.02,
+        "valueRaw": 77.2549880885
       },
       "bestFor": "长上下文分析与复杂文档综合归纳",
       "priceInUsd": 4,
@@ -974,7 +958,54 @@
       "contextLength": 1048576,
       "releaseDate": "2026-10-13",
       "openrouterUrl": "https://openrouter.ai/google/gemini-4-argon",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
+    },
+    {
+      "id": "step-5",
+      "openrouterId": "stepfun/step-5",
+      "name": "Step 5",
+      "vendor": "StepFun",
+      "vendorColor": "#6366f1",
+      "region": "cn",
+      "openWeight": true,
+      "reasoning": true,
+      "isNew": false,
+      "evaluated": true,
+      "tier": "flagship",
+      "speedTokSec": 148,
+      "ttftSec": 0.85,
+      "scores": {
+        "overall": 78.2,
+        "coding": 78.5,
+        "agent": 79.2,
+        "reasoning": 78.4,
+        "webdev": 77,
+        "antiHallucination": 76.9,
+        "value": 81.7
+      },
+      "officeScores": {
+        "overall": 79.5,
+        "ppt": 78.8,
+        "excel": 79.7,
+        "word": 81.5,
+        "visual": 78.1,
+        "reliable": 78.9
+      },
+      "algo": {
+        "weightedBase": 78.214,
+        "stdDev": 0.9,
+        "valueRaw": 81.6680589225
+      },
+      "bestFor": "国产新一代长上下文多模态与中文办公交付",
+      "priceInUsd": 1,
+      "priceOutUsd": 2.7,
+      "blendedUsd": 1.425,
+      "contextLength": 1048576,
+      "releaseDate": "2026-11-30",
+      "openrouterUrl": "https://openrouter.ai/stepfun/step-5",
+      "onPareto": true,
+      "scoreStatus": "legacy"
     },
     {
       "id": "minimax-m4",
@@ -1008,67 +1039,19 @@
         "reliable": 78.4
       },
       "algo": {
-        "weightedBase": 78.17,
-        "stdDev": 1.23,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 78.172,
+        "stdDev": 1.3,
+        "valueRaw": 81.7315416525
       },
       "bestFor": "国产高性价比编码与前端交互生成，月度订阅性价比突出",
       "priceInUsd": 0.8,
       "priceOutUsd": 3.1,
-      "blendedUsd": 1.38,
+      "blendedUsd": 1.375,
       "contextLength": 1048576,
       "releaseDate": "2026-12-03",
       "openrouterUrl": "https://openrouter.ai/minimax/minimax-m4",
-      "onPareto": true
-    },
-    {
-      "id": "step-5",
-      "openrouterId": "stepfun/step-5",
-      "name": "Step 5",
-      "vendor": "StepFun",
-      "vendorColor": "#6366f1",
-      "region": "cn",
-      "openWeight": true,
-      "reasoning": true,
-      "isNew": false,
-      "evaluated": true,
-      "tier": "flagship",
-      "speedTokSec": 148,
-      "ttftSec": 0.85,
-      "scores": {
-        "overall": 78.2,
-        "coding": 78.5,
-        "agent": 79.2,
-        "reasoning": 78.4,
-        "webdev": 77,
-        "antiHallucination": 76.9,
-        "value": 81.6
-      },
-      "officeScores": {
-        "overall": 79.5,
-        "ppt": 78.8,
-        "excel": 79.7,
-        "word": 81.5,
-        "visual": 78.1,
-        "reliable": 78.9
-      },
-      "algo": {
-        "weightedBase": 78.21,
-        "stdDev": 0.84,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
-      },
-      "bestFor": "国产新一代长上下文多模态与中文办公交付",
-      "priceInUsd": 1,
-      "priceOutUsd": 2.7,
-      "blendedUsd": 1.43,
-      "contextLength": 1048576,
-      "releaseDate": "2026-11-30",
-      "openrouterUrl": "https://openrouter.ai/stepfun/step-5",
-      "onPareto": false
+      "onPareto": true,
+      "scoreStatus": "legacy"
     },
     {
       "id": "muse-wonder",
@@ -1091,7 +1074,7 @@
         "reasoning": 78.8,
         "webdev": 76.4,
         "antiHallucination": 76.6,
-        "value": 76.2
+        "value": 76.1
       },
       "officeScores": {
         "overall": 78.6,
@@ -1102,11 +1085,9 @@
         "reliable": 78.1
       },
       "algo": {
-        "weightedBase": 77.77,
-        "stdDev": 0.85,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 77.772,
+        "stdDev": 0.93,
+        "valueRaw": 76.1309880885
       },
       "bestFor": "Meta 旗舰级通用推理与开放生态代表",
       "priceInUsd": 4,
@@ -1115,7 +1096,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-10-12",
       "openrouterUrl": "https://openrouter.ai/meta/muse-wonder",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "glm-5-3-prime",
@@ -1149,11 +1131,9 @@
         "reliable": 78.3
       },
       "algo": {
-        "weightedBase": 77.69,
-        "stdDev": 1.14,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 77.688,
+        "stdDev": 1.21,
+        "valueRaw": 79.3889859995
       },
       "bestFor": "稳定中文工程开发与 API 批量调用",
       "priceInUsd": 1.68,
@@ -1162,7 +1142,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-09-23",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-5.3-prime",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "deepseek-v4-1-flash-1214",
@@ -1196,20 +1177,19 @@
         "reliable": 77.5
       },
       "algo": {
-        "weightedBase": 77.31,
-        "stdDev": 1.91,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 77.306,
+        "stdDev": 2.1,
+        "valueRaw": 85.7559207074
       },
       "bestFor": "极致性价比帕累托前沿：$0.15/$0.60 跑出接近旗舰的编码与推理",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
-      "blendedUsd": 0.26,
+      "blendedUsd": 0.2625,
       "contextLength": 1048576,
       "releaseDate": "2026-12-14",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
-      "onPareto": true
+      "onPareto": true,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gpt-6-1-sol-pro",
@@ -1243,11 +1223,9 @@
         "reliable": 79.7
       },
       "algo": {
-        "weightedBase": 77.28,
-        "stdDev": 1.29,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 77.276,
+        "stdDev": 1.45,
+        "valueRaw": 77.681992059
       },
       "bestFor": "成熟稳定的一代中档编码与脚本主力",
       "priceInUsd": 2,
@@ -1256,7 +1234,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-09-29",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.1-sol-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gpt-6-1-sol",
@@ -1290,11 +1269,9 @@
         "reliable": 79.4
       },
       "algo": {
-        "weightedBase": 76.96,
-        "stdDev": 1.23,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 76.964,
+        "stdDev": 1.39,
+        "valueRaw": 77.369992059
       },
       "bestFor": "低延迟中档模型，适合日常代码补全与测试",
       "priceInUsd": 2,
@@ -1303,7 +1280,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-09-29",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.1-sol",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "kimi-k3-2-flash",
@@ -1337,20 +1315,19 @@
         "reliable": 77.6
       },
       "algo": {
-        "weightedBase": 76.82,
-        "stdDev": 1.49,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 76.818,
+        "stdDev": 1.54,
+        "valueRaw": 83.2209167368
       },
       "bestFor": "12-25 最新上新：1M 上下文高速 Agent 轻任务与批量处理",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.2,
-      "blendedUsd": 0.52,
+      "blendedUsd": 0.525,
       "contextLength": 1048576,
       "releaseDate": "2026-12-25",
       "openrouterUrl": "https://openrouter.ai/moonshotai/kimi-k3.2-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "ergo-1-0",
@@ -1384,11 +1361,9 @@
         "reliable": 77.7
       },
       "algo": {
-        "weightedBase": 76.13,
-        "stdDev": 1.04,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 76.128,
+        "stdDev": 1.15,
+        "valueRaw": 79.4305794384
       },
       "bestFor": "企业级稳健工具调用与云端工作流自动化",
       "priceInUsd": 1,
@@ -1397,7 +1372,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-12-01",
       "openrouterUrl": "https://openrouter.ai/amazon/ergo-1.0",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "gpt-6-1-terra",
@@ -1420,7 +1396,7 @@
         "reasoning": 76.2,
         "webdev": 73.4,
         "antiHallucination": 76.5,
-        "value": 78.5
+        "value": 78.4
       },
       "officeScores": {
         "overall": 77.8,
@@ -1431,11 +1407,9 @@
         "reliable": 78.8
       },
       "algo": {
-        "weightedBase": 75.97,
-        "stdDev": 1.07,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 75.966,
+        "stdDev": 1.22,
+        "valueRaw": 78.4189960295
       },
       "bestFor": "经济档 OpenAI 模型：稳定结构化输出、摘要与轻度代码修补",
       "priceInUsd": 1,
@@ -1444,7 +1418,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-10-26",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.1-terra",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "muse-glimmer-1-5",
@@ -1478,20 +1453,19 @@
         "reliable": 75.8
       },
       "algo": {
-        "weightedBase": 75.23,
-        "stdDev": 0.6,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 75.228,
+        "stdDev": 0.65,
+        "valueRaw": 81.6309167368
       },
       "bestFor": "12 月新推高速高性价比 1M 上下文开源主力",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.2,
-      "blendedUsd": 0.52,
+      "blendedUsd": 0.525,
       "contextLength": 1048576,
       "releaseDate": "2026-12-18",
       "openrouterUrl": "https://openrouter.ai/meta/muse-glimmer-1.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "hy4",
@@ -1514,7 +1488,7 @@
         "reasoning": 75.8,
         "webdev": 73.6,
         "antiHallucination": 74.5,
-        "value": 81
+        "value": 80.9
       },
       "officeScores": {
         "overall": 76.3,
@@ -1525,20 +1499,19 @@
         "reliable": 75.8
       },
       "algo": {
-        "weightedBase": 75.05,
-        "stdDev": 0.7,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 75.054,
+        "stdDev": 0.77,
+        "valueRaw": 80.930226635
       },
       "bestFor": "混元主力中文通用与工程脚本辅助",
       "priceInUsd": 0.42,
       "priceOutUsd": 1.25,
-      "blendedUsd": 0.63,
+      "blendedUsd": 0.6275,
       "contextLength": 1048576,
       "releaseDate": "2026-11-04",
       "openrouterUrl": "https://openrouter.ai/tencent/hy4",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "ernie-5-5-flash-preview",
@@ -1572,20 +1545,19 @@
         "reliable": 75.3
       },
       "algo": {
-        "weightedBase": 74.35,
-        "stdDev": 0.87,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 74.348,
+        "stdDev": 0.97,
+        "valueRaw": 80.9396376031
       },
       "bestFor": "中文长文检索、文档总结与低成本在线问答",
       "priceInUsd": 0.28,
       "priceOutUsd": 1.13,
-      "blendedUsd": 0.49,
+      "blendedUsd": 0.4925,
       "contextLength": 1024000,
       "releaseDate": "2026-11-10",
       "openrouterUrl": "https://openrouter.ai/baidu/ernie-5.5-flash-preview",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "ling-3-2-air",
@@ -1619,20 +1591,19 @@
         "reliable": 75
       },
       "algo": {
-        "weightedBase": 74.1,
-        "stdDev": 0.88,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 74.102,
+        "stdDev": 0.98,
+        "valueRaw": 79.9900158821
       },
       "bestFor": "高性价比开源轻旗舰，适合私有化与低成本 API",
       "priceInUsd": 0.5,
       "priceOutUsd": 1,
-      "blendedUsd": 0.63,
+      "blendedUsd": 0.625,
       "contextLength": 262144,
       "releaseDate": "2026-11-25",
       "openrouterUrl": "https://openrouter.ai/inclusionai/ling-3.2-air",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "mimo-v2-6-flash-mopd",
@@ -1666,20 +1637,19 @@
         "reliable": 74.5
       },
       "algo": {
-        "weightedBase": 73.91,
-        "stdDev": 1.02,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 73.912,
+        "stdDev": 1.13,
+        "valueRaw": 79.8000158821
       },
       "bestFor": "小米开源推理加速模型，数学与脚本性价比高",
       "priceInUsd": 0.5,
       "priceOutUsd": 1,
-      "blendedUsd": 0.63,
+      "blendedUsd": 0.625,
       "contextLength": 1048576,
       "releaseDate": "2026-11-23",
       "openrouterUrl": "https://openrouter.ai/xiaomi/mimo-v2.6-flash-mopd",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "hy4-1-flash",
@@ -1713,20 +1683,19 @@
         "reliable": 74.3
       },
       "algo": {
-        "weightedBase": 73.5,
-        "stdDev": 0.84,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 73.496,
+        "stdDev": 0.93,
+        "valueRaw": 85.4549880885
       },
       "bestFor": "12-24 最新极速极低价（$0.04/$0.14）1M 上下文轻任务主力",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.14,
-      "blendedUsd": 0.07,
+      "blendedUsd": 0.065,
       "contextLength": 1048576,
       "releaseDate": "2026-12-24",
       "openrouterUrl": "https://openrouter.ai/tencent/hy4.1-flash",
-      "onPareto": true
+      "onPareto": true,
+      "scoreStatus": "legacy"
     },
     {
       "id": "muse-spark-open",
@@ -1749,7 +1718,7 @@
         "reasoning": 74.2,
         "webdev": 71.9,
         "antiHallucination": 72.8,
-        "value": 75.9
+        "value": 75.8
       },
       "officeScores": {
         "overall": 74.3,
@@ -1760,11 +1729,9 @@
         "reliable": 74.1
       },
       "algo": {
-        "weightedBase": 73.38,
-        "stdDev": 0.73,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 73.378,
+        "stdDev": 0.81,
+        "valueRaw": 75.8309960295
       },
       "bestFor": "开放权重通用编码与微调基座",
       "priceInUsd": 1.25,
@@ -1773,7 +1740,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-10-15",
       "openrouterUrl": "https://openrouter.ai/meta/muse-spark-open",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "claude-haiku-5-5",
@@ -1796,7 +1764,7 @@
         "reasoning": 70.1,
         "webdev": 72.8,
         "antiHallucination": 73.4,
-        "value": 82.2
+        "value": 82.1
       },
       "officeScores": {
         "overall": 77,
@@ -1807,11 +1775,9 @@
         "reliable": 78.5
       },
       "algo": {
-        "weightedBase": 72.89,
-        "stdDev": 1.52,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 72.888,
+        "stdDev": 1.49,
+        "valueRaw": 82.1409960295
       },
       "bestFor": "极速低价子代理：$0.10/$0.50 适合搜索分类、代码检索与路由",
       "priceInUsd": 0.1,
@@ -1820,7 +1786,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-10-07",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-haiku-5.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "nemotron-3-5-super-vl",
@@ -1855,10 +1822,8 @@
       },
       "algo": {
         "weightedBase": 72.6,
-        "stdDev": 0.64,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "stdDev": 0.7,
+        "valueRaw": 81.4402507151
       },
       "bestFor": "开源多模态与高速推理，支持本地 GPU 高吞吐部署",
       "priceInUsd": 0.15,
@@ -1867,7 +1832,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-10-15",
       "openrouterUrl": "https://openrouter.ai/nvidia/nemotron-3.5-super-vl",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "mistral-large-4-0",
@@ -1890,7 +1856,7 @@
         "reasoning": 72.1,
         "webdev": 70.5,
         "antiHallucination": 72,
-        "value": 76.6
+        "value": 76.5
       },
       "officeScores": {
         "overall": 73,
@@ -1901,11 +1867,9 @@
         "reliable": 73.2
       },
       "algo": {
-        "weightedBase": 72.16,
-        "stdDev": 0.75,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 72.158,
+        "stdDev": 0.8,
+        "valueRaw": 76.5139127663
       },
       "bestFor": "欧洲旗舰开源权重，多语言代码与函数调用均衡",
       "priceInUsd": 0.7,
@@ -1914,7 +1878,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-10-06",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-large-4-0",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "muse-ember-1-1",
@@ -1948,11 +1913,9 @@
         "reliable": 72.6
       },
       "algo": {
-        "weightedBase": 71.7,
-        "stdDev": 0.57,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 71.698,
+        "stdDev": 0.63,
+        "valueRaw": 82.0043293574
       },
       "bestFor": "超低单价帕累托轻模型，1M 上下文高频自动化优选",
       "priceInUsd": 0.07,
@@ -1961,7 +1924,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-12-08",
       "openrouterUrl": "https://openrouter.ai/meta/muse-ember-1.1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "mistral-5-flash",
@@ -1995,11 +1959,9 @@
         "reliable": 72.3
       },
       "algo": {
-        "weightedBase": 70.85,
-        "stdDev": 0.69,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "weightedBase": 70.848,
+        "stdDev": 0.71,
+        "valueRaw": 81.6095675269
       },
       "bestFor": "超低单价（$0.08/$0.24）高频 API 批处理与边缘轻量任务",
       "priceInUsd": 0.08,
@@ -2008,7 +1970,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-12-17",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-5-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "legacy"
     },
     {
       "id": "qwen4-35b-a3b",
@@ -2043,19 +2006,18 @@
       },
       "algo": {
         "weightedBase": 70.13,
-        "stdDev": 1.5,
-        "consistencyPenalty": 0,
-        "publicBoost": 0,
-        "publicSource": null
+        "stdDev": 1.59,
+        "valueRaw": 82.0889880885
       },
       "bestFor": "MoE 稀疏激活开源轻模型：本地部署友好、API 单价极低",
       "priceInUsd": 0.02,
       "priceOutUsd": 0.15,
-      "blendedUsd": 0.05,
+      "blendedUsd": 0.0525,
       "contextLength": 1048576,
       "releaseDate": "2026-12-04",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen4-35b-a3b",
-      "onPareto": true
+      "onPareto": true,
+      "scoreStatus": "legacy"
     },
     {
       "id": "subq-savant-1-5",
@@ -2089,7 +2051,8 @@
       "contextLength": 4194304,
       "releaseDate": "2026-12-21",
       "openrouterUrl": "https://openrouter.ai/subquadratic/subq-savant-1.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "intellect-4",
@@ -2119,11 +2082,12 @@
       "bestFor": "Prime Intellect 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.4,
-      "blendedUsd": 0.18,
+      "blendedUsd": 0.175,
       "contextLength": 1048576,
       "releaseDate": "2026-12-19",
       "openrouterUrl": "https://openrouter.ai/prime-intellect/intellect-4",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "mistral-5-nano",
@@ -2157,7 +2121,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-12-17",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-5-nano",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "nex-ic",
@@ -2191,7 +2156,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-12-17",
       "openrouterUrl": "https://openrouter.ai/nex-agi/nex-ic",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "juice-1",
@@ -2225,7 +2191,8 @@
       "contextLength": 32000,
       "releaseDate": "2026-12-15",
       "openrouterUrl": "https://openrouter.ai/juice/juice-1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "lyria-4",
@@ -2259,7 +2226,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-12-15",
       "openrouterUrl": "https://openrouter.ai/google/lyria-4",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "toolcall-fast",
@@ -2293,7 +2261,8 @@
       "contextLength": 100000,
       "releaseDate": "2026-12-15",
       "openrouterUrl": "https://openrouter.ai/scaledown/toolcall-fast",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-nano-banana-3",
@@ -2327,7 +2296,8 @@
       "contextLength": 131072,
       "releaseDate": "2026-12-08",
       "openrouterUrl": "https://openrouter.ai/google/gemini-nano-banana-3",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "lingsante-3-1-air-vl",
@@ -2361,7 +2331,8 @@
       "contextLength": 131072,
       "releaseDate": "2026-11-26",
       "openrouterUrl": "https://openrouter.ai/inclusionai/lingsante-3.1-air-vl",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "solar-mini-4-5",
@@ -2391,11 +2362,12 @@
       "bestFor": "Upstage 在售模型（512K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.03,
       "priceOutUsd": 0.12,
-      "blendedUsd": 0.05,
+      "blendedUsd": 0.0525,
       "contextLength": 524288,
       "releaseDate": "2026-11-24",
       "openrouterUrl": "https://openrouter.ai/upstage/solar-mini-4-5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "solar-pro-4-contributor",
@@ -2425,11 +2397,12 @@
       "bestFor": "Upstage 在售模型（512K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.09,
       "priceOutUsd": 0.36,
-      "blendedUsd": 0.16,
+      "blendedUsd": 0.1575,
       "contextLength": 524288,
       "releaseDate": "2026-11-24",
       "openrouterUrl": "https://openrouter.ai/upstage/solar-pro-4-contributor",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "daisyrose-27b",
@@ -2459,11 +2432,12 @@
       "bestFor": "Radixark 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 2.5,
-      "blendedUsd": 0.78,
+      "blendedUsd": 0.775,
       "contextLength": 262144,
       "releaseDate": "2026-11-21",
       "openrouterUrl": "https://openrouter.ai/radixark/daisyrose-27b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "inkling-2-mini",
@@ -2497,7 +2471,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-11-21",
       "openrouterUrl": "https://openrouter.ai/thinkingmachines/inkling-2-mini",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "pixtral-large-2502",
@@ -2531,7 +2506,8 @@
       "contextLength": 128000,
       "releaseDate": "2026-11-20",
       "openrouterUrl": "https://openrouter.ai/mistralai/pixtral-large-2502",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "hy4-flash",
@@ -2561,11 +2537,12 @@
       "bestFor": "Tencent 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.2,
-      "blendedUsd": 0.09,
+      "blendedUsd": 0.0875,
       "contextLength": 1048576,
       "releaseDate": "2026-11-16",
       "openrouterUrl": "https://openrouter.ai/tencent/hy4-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "ling-3-2-flash",
@@ -2599,7 +2576,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-11-13",
       "openrouterUrl": "https://openrouter.ai/inclusionai/ling-3.2-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "ernie-light-dt-1-0-intl",
@@ -2629,11 +2607,12 @@
       "bestFor": "Baidu 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.13,
       "priceOutUsd": 3.94,
-      "blendedUsd": 1.83,
+      "blendedUsd": 1.8325,
       "contextLength": 1024000,
       "releaseDate": "2026-11-10",
       "openrouterUrl": "https://openrouter.ai/baidu/ernie-light-dt-1.0-intl",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "inkling-2-small",
@@ -2663,11 +2642,12 @@
       "bestFor": "ThinkingMachines 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.19,
       "priceOutUsd": 1.5,
-      "blendedUsd": 0.52,
+      "blendedUsd": 0.5175,
       "contextLength": 1048576,
       "releaseDate": "2026-11-09",
       "openrouterUrl": "https://openrouter.ai/thinkingmachines/inkling-2-small",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "muse-ember",
@@ -2701,7 +2681,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-11-09",
       "openrouterUrl": "https://openrouter.ai/meta/muse-ember",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "lfm-3-1-7b",
@@ -2735,7 +2716,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-11-06",
       "openrouterUrl": "https://openrouter.ai/liquid/lfm-3-1.7b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-omni-1-2-flash",
@@ -2765,11 +2747,12 @@
       "bestFor": "Google 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.5,
       "priceOutUsd": 9,
-      "blendedUsd": 3.38,
+      "blendedUsd": 3.375,
       "contextLength": 131072,
       "releaseDate": "2026-11-05",
       "openrouterUrl": "https://openrouter.ai/google/gemini-omni-1.2-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "midm-k-3-0-pro",
@@ -2803,7 +2786,8 @@
       "contextLength": 261795,
       "releaseDate": "2026-11-05",
       "openrouterUrl": "https://openrouter.ai/kt/midm-k-3.0-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-omni-1-1-flash",
@@ -2833,11 +2817,12 @@
       "bestFor": "Google 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.5,
       "priceOutUsd": 9,
-      "blendedUsd": 3.38,
+      "blendedUsd": 3.375,
       "contextLength": 131072,
       "releaseDate": "2026-11-04",
       "openrouterUrl": "https://openrouter.ai/google/gemini-omni-1.1-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "ripple-65b-preview",
@@ -2871,7 +2856,8 @@
       "contextLength": 131072,
       "releaseDate": "2026-11-04",
       "openrouterUrl": "https://openrouter.ai/ricursiveai/ripple-65b-preview",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-5-3-flashx-legal",
@@ -2905,7 +2891,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-11-02",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-5.3-flashx-legal",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "motif-3",
@@ -2935,11 +2922,12 @@
       "bestFor": "Motif Technologies 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.2,
-      "blendedUsd": 0.52,
+      "blendedUsd": 0.525,
       "contextLength": 262144,
       "releaseDate": "2026-11-02",
       "openrouterUrl": "https://openrouter.ai/motif-technologies/motif-3",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-mythos-5",
@@ -2973,7 +2961,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-10-29",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-mythos-5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-mythos-5-1",
@@ -3007,7 +2996,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-10-29",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-mythos-5.1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-6-cyber",
@@ -3037,11 +3027,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 12.5,
       "priceOutUsd": 75,
-      "blendedUsd": 28.13,
+      "blendedUsd": 28.125,
       "contextLength": 400000,
       "releaseDate": "2026-10-29",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.6-cyber",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "particle-1",
@@ -3071,11 +3062,12 @@
       "bestFor": "Particle Ai 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 0.5,
-      "blendedUsd": 0.18,
+      "blendedUsd": 0.1775,
       "contextLength": 1048576,
       "releaseDate": "2026-10-28",
       "openrouterUrl": "https://openrouter.ai/particle-ai/particle-1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-6-1-terra-pro",
@@ -3109,7 +3101,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-10-26",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.1-terra-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "minimax-m3-1-flash",
@@ -3139,11 +3132,12 @@
       "bestFor": "MiniMax 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
-      "blendedUsd": 0.26,
+      "blendedUsd": 0.2625,
       "contextLength": 1048576,
       "releaseDate": "2026-10-19",
       "openrouterUrl": "https://openrouter.ai/minimax/minimax-m3.1-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-v4-1-flash-1017",
@@ -3173,11 +3167,12 @@
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.3,
-      "blendedUsd": 0.11,
+      "blendedUsd": 0.105,
       "contextLength": 1048576,
       "releaseDate": "2026-10-17",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glimpse",
@@ -3211,7 +3206,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-10-17",
       "openrouterUrl": "https://openrouter.ai/elorian/glimpse",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "beam-1-0-501b-a23b",
@@ -3241,11 +3237,12 @@
       "bestFor": "Reflection 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.26,
       "priceOutUsd": 1,
-      "blendedUsd": 0.45,
+      "blendedUsd": 0.445,
       "contextLength": 1048576,
       "releaseDate": "2026-10-16",
       "openrouterUrl": "https://openrouter.ai/reflection/beam-1.0-501b-a23b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "ternary-bonsai-2-9b",
@@ -3275,11 +3272,12 @@
       "bestFor": "Prism Ml 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.13,
-      "blendedUsd": 0.09,
+      "blendedUsd": 0.0925,
       "contextLength": 262144,
       "releaseDate": "2026-10-16",
       "openrouterUrl": "https://openrouter.ai/prism-ml/ternary-bonsai-2-9b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "extract",
@@ -3313,7 +3311,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-10-13",
       "openrouterUrl": "https://openrouter.ai/scaledown/extract",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "lfm-2-5-24b-a2b",
@@ -3343,11 +3342,12 @@
       "bestFor": "Liquid AI 在售模型（125K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.7,
-      "blendedUsd": 0.21,
+      "blendedUsd": 0.2125,
       "contextLength": 128000,
       "releaseDate": "2026-10-13",
       "openrouterUrl": "https://openrouter.ai/liquid/lfm-2.5-24b-a2b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "summarize",
@@ -3381,7 +3381,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-10-13",
       "openrouterUrl": "https://openrouter.ai/scaledown/summarize",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-nano-banana-2-1",
@@ -3415,7 +3416,8 @@
       "contextLength": 65536,
       "releaseDate": "2026-10-06",
       "openrouterUrl": "https://openrouter.ai/google/gemini-nano-banana-2.1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "ling-3-1-flash",
@@ -3449,7 +3451,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-10-02",
       "openrouterUrl": "https://openrouter.ai/inclusionai/ling-3.1-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "perceptron-mk1-5",
@@ -3479,11 +3482,12 @@
       "bestFor": "Perceptron 在售模型（36K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 1.5,
-      "blendedUsd": 0.49,
+      "blendedUsd": 0.4875,
       "contextLength": 36864,
       "releaseDate": "2026-09-25",
       "openrouterUrl": "https://openrouter.ai/perceptron/perceptron-mk1.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "ember-1",
@@ -3517,7 +3521,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-09-24",
       "openrouterUrl": "https://openrouter.ai/fireworks/ember-1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "aion-3-5",
@@ -3551,7 +3556,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-09-23",
       "openrouterUrl": "https://openrouter.ai/aion-labs/aion-3.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "aion-3-5-mini",
@@ -3581,11 +3587,12 @@
       "bestFor": "Aion Labs 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.7,
       "priceOutUsd": 1.4,
-      "blendedUsd": 0.87,
+      "blendedUsd": 0.875,
       "contextLength": 262144,
       "releaseDate": "2026-09-23",
       "openrouterUrl": "https://openrouter.ai/aion-labs/aion-3.5-mini",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-8-max-prime",
@@ -3619,7 +3626,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-09-23",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.8-max-prime",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-opus-5-5",
@@ -3653,7 +3661,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-09-22",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-opus-5.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "command-a-plus",
@@ -3687,7 +3696,8 @@
       "contextLength": 192000,
       "releaseDate": "2026-09-22",
       "openrouterUrl": "https://openrouter.ai/cohere/command-a-plus",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-6-luna",
@@ -3721,7 +3731,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-09-22",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6-luna",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-6-luna-pro",
@@ -3755,7 +3766,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-09-22",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6-luna-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-6-sol",
@@ -3789,7 +3801,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-09-22",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6-sol",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-6-sol-pro",
@@ -3823,7 +3836,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-09-22",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6-sol-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "grok-4-7",
@@ -3857,7 +3871,8 @@
       "contextLength": 500000,
       "releaseDate": "2026-09-21",
       "openrouterUrl": "https://openrouter.ai/x-ai/grok-4.7",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "mimo-v2-6-flash",
@@ -3887,11 +3902,12 @@
       "bestFor": "Xiaomi 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.14,
       "priceOutUsd": 0.28,
-      "blendedUsd": 0.18,
+      "blendedUsd": 0.175,
       "contextLength": 1048576,
       "releaseDate": "2026-09-21",
       "openrouterUrl": "https://openrouter.ai/xiaomi/mimo-v2.6-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "mimo-v2-6-pro",
@@ -3921,11 +3937,12 @@
       "bestFor": "Xiaomi 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.44,
       "priceOutUsd": 0.87,
-      "blendedUsd": 0.55,
+      "blendedUsd": 0.5475,
       "contextLength": 1048576,
       "releaseDate": "2026-09-21",
       "openrouterUrl": "https://openrouter.ai/xiaomi/mimo-v2.6-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "mimo-v2-6-pro-ultraspeed",
@@ -3955,11 +3972,12 @@
       "bestFor": "Xiaomi 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 4.35,
       "priceOutUsd": 8.7,
-      "blendedUsd": 5.44,
+      "blendedUsd": 5.4375,
       "contextLength": 1048576,
       "releaseDate": "2026-09-21",
       "openrouterUrl": "https://openrouter.ai/xiaomi/mimo-v2.6-pro-ultraspeed",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-8-omni-flash",
@@ -3993,7 +4011,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-09-21",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.8-omni-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-5-3-flashx",
@@ -4027,7 +4046,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-09-18",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-5.3-flashx",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "ternary-bonsai-2-27b",
@@ -4057,11 +4077,12 @@
       "bestFor": "Prism Ml 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.5,
-      "blendedUsd": 0.19,
+      "blendedUsd": 0.185,
       "contextLength": 262144,
       "releaseDate": "2026-09-18",
       "openrouterUrl": "https://openrouter.ai/prism-ml/ternary-bonsai-2-27b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "schematron-v2-small",
@@ -4091,11 +4112,12 @@
       "bestFor": "Inference Net 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.23,
-      "blendedUsd": 0.1,
+      "blendedUsd": 0.095,
       "contextLength": 128000,
       "releaseDate": "2026-09-12",
       "openrouterUrl": "https://openrouter.ai/inference-net/schematron-v2-small",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "schematron-v2-turbo",
@@ -4129,7 +4151,8 @@
       "contextLength": 128000,
       "releaseDate": "2026-09-12",
       "openrouterUrl": "https://openrouter.ai/inference-net/schematron-v2-turbo",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "fugu-max",
@@ -4163,7 +4186,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-09-11",
       "openrouterUrl": "https://openrouter.ai/sakana/fugu-max",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "fugu-ultra-v2",
@@ -4197,7 +4221,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-09-11",
       "openrouterUrl": "https://openrouter.ai/sakana/fugu-ultra-v2",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-v4-1-flash",
@@ -4227,11 +4252,12 @@
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.24,
-      "blendedUsd": 0.1,
+      "blendedUsd": 0.0975,
       "contextLength": 1048576,
       "releaseDate": "2026-09-10",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-6-astra",
@@ -4265,7 +4291,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-09-04",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6-astra",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-6-astra-pro",
@@ -4299,7 +4326,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-09-04",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6-astra-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-8-max-0902",
@@ -4333,7 +4361,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-09-03",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.8-max-0902",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-3-8-flash",
@@ -4363,11 +4392,12 @@
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.83,
       "priceOutUsd": 4.13,
-      "blendedUsd": 1.65,
+      "blendedUsd": 1.655,
       "contextLength": 1048576,
       "releaseDate": "2026-09-02",
       "openrouterUrl": "https://openrouter.ai/google/gemini-3.8-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "muse-spark-1-3",
@@ -4401,7 +4431,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-09-02",
       "openrouterUrl": "https://openrouter.ai/meta/muse-spark-1.3",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-fable-5-1",
@@ -4435,7 +4466,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-09-01",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-fable-5.1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "granite-4-2-8b",
@@ -4465,11 +4497,12 @@
       "bestFor": "IBM Granite 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.06,
       "priceOutUsd": 0.15,
-      "blendedUsd": 0.08,
+      "blendedUsd": 0.0825,
       "contextLength": 131072,
       "releaseDate": "2026-08-31",
       "openrouterUrl": "https://openrouter.ai/ibm-granite/granite-4.2-8b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-5-3-flash",
@@ -4499,11 +4532,12 @@
       "bestFor": "Z.ai 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.25,
-      "blendedUsd": 0.12,
+      "blendedUsd": 0.1225,
       "contextLength": 1048576,
       "releaseDate": "2026-08-26",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-5.3-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-8-flash",
@@ -4537,7 +4571,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-08-26",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.8-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-v4-flash-vision-exp",
@@ -4567,11 +4602,12 @@
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.22,
       "priceOutUsd": 0.65,
-      "blendedUsd": 0.33,
+      "blendedUsd": 0.3275,
       "contextLength": 1048576,
       "releaseDate": "2026-08-21",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4-flash-vision-exp",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "hy-mt2-1-8b",
@@ -4601,11 +4637,12 @@
       "bestFor": "Tencent 在售模型（8K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.18,
-      "blendedUsd": 0.08,
+      "blendedUsd": 0.075,
       "contextLength": 8192,
       "releaseDate": "2026-08-20",
       "openrouterUrl": "https://openrouter.ai/tencent/hy-mt2-1.8b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "hy-mt2-30b-a3b",
@@ -4635,11 +4672,12 @@
       "bestFor": "Tencent 在售模型（8K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 0.3,
-      "blendedUsd": 0.13,
+      "blendedUsd": 0.1275,
       "contextLength": 8192,
       "releaseDate": "2026-08-20",
       "openrouterUrl": "https://openrouter.ai/tencent/hy-mt2-30b-a3b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "hy-mt2-7b",
@@ -4669,11 +4707,12 @@
       "bestFor": "Tencent 在售模型（8K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 0.3,
-      "blendedUsd": 0.13,
+      "blendedUsd": 0.1275,
       "contextLength": 8192,
       "releaseDate": "2026-08-19",
       "openrouterUrl": "https://openrouter.ai/tencent/hy-mt2-7b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-5-3",
@@ -4703,11 +4742,12 @@
       "bestFor": "Z.ai 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 1.55,
-      "blendedUsd": 0.45,
+      "blendedUsd": 0.4475,
       "contextLength": 1048576,
       "releaseDate": "2026-08-18",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-5.3",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-8-27b",
@@ -4737,11 +4777,12 @@
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.06,
       "priceOutUsd": 1.96,
-      "blendedUsd": 0.54,
+      "blendedUsd": 0.535,
       "contextLength": 1024000,
       "releaseDate": "2026-08-14",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.8-27b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-3-7-flash",
@@ -4775,7 +4816,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-08-13",
       "openrouterUrl": "https://openrouter.ai/google/gemini-3.7-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-v4-pro-0813",
@@ -4809,7 +4851,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-08-12",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4-pro-0813",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "grok-4-6",
@@ -4843,7 +4886,8 @@
       "contextLength": 500000,
       "releaseDate": "2026-08-12",
       "openrouterUrl": "https://openrouter.ai/x-ai/grok-4.6",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-8-2-4t-a95b",
@@ -4877,7 +4921,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-08-12",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.8-2.4t-a95b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "seed-2-1-turbo",
@@ -4911,7 +4956,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-08-12",
       "openrouterUrl": "https://openrouter.ai/bytedance-seed/seed-2-1-turbo",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "nemotron-3-5-lightning",
@@ -4941,11 +4987,12 @@
       "bestFor": "Nvidia 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.16,
-      "blendedUsd": 0.08,
+      "blendedUsd": 0.0775,
       "contextLength": 262144,
       "releaseDate": "2026-08-11",
       "openrouterUrl": "https://openrouter.ai/nvidia/nemotron-3.5-lightning",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "sakana-namazu",
@@ -4975,11 +5022,12 @@
       "bestFor": "Sakana 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.9,
       "priceOutUsd": 6,
-      "blendedUsd": 2.93,
+      "blendedUsd": 2.925,
       "contextLength": 262144,
       "releaseDate": "2026-08-11",
       "openrouterUrl": "https://openrouter.ai/sakana/sakana-namazu",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "solar-pro4",
@@ -5009,11 +5057,12 @@
       "bestFor": "Upstage 在售模型（512K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
-      "blendedUsd": 0.26,
+      "blendedUsd": 0.2625,
       "contextLength": 524288,
       "releaseDate": "2026-08-10",
       "openrouterUrl": "https://openrouter.ai/upstage/solar-pro4",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "muse-glimmer-30b",
@@ -5043,11 +5092,12 @@
       "bestFor": "Meta 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.2,
-      "blendedUsd": 0.52,
+      "blendedUsd": 0.525,
       "contextLength": 131072,
       "releaseDate": "2026-08-09",
       "openrouterUrl": "https://openrouter.ai/meta/muse-glimmer-30b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "muse-spark-1-2",
@@ -5081,7 +5131,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-08-05",
       "openrouterUrl": "https://openrouter.ai/meta/muse-spark-1.2",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-v4-flash-0731",
@@ -5115,7 +5166,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-07-31",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4-flash-0731",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-7-flash",
@@ -5145,11 +5197,12 @@
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.03,
       "priceOutUsd": 0.13,
-      "blendedUsd": 0.06,
+      "blendedUsd": 0.055,
       "contextLength": 1000000,
       "releaseDate": "2026-07-27",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.7-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-opus-5",
@@ -5183,7 +5236,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-07-24",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-opus-5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-3-5-flash-lite",
@@ -5217,7 +5271,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-07-21",
       "openrouterUrl": "https://openrouter.ai/google/gemini-3.5-flash-lite",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-3-6-flash",
@@ -5251,7 +5306,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-07-21",
       "openrouterUrl": "https://openrouter.ai/google/gemini-3.6-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "inkling",
@@ -5285,7 +5341,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-07-17",
       "openrouterUrl": "https://openrouter.ai/thinkingmachines/inkling",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "kimi-k3",
@@ -5315,11 +5372,12 @@
       "bestFor": "Moonshot 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.19,
       "priceOutUsd": 15.9,
-      "blendedUsd": 4.12,
+      "blendedUsd": 4.1175,
       "contextLength": 1048576,
       "releaseDate": "2026-07-16",
       "openrouterUrl": "https://openrouter.ai/moonshotai/kimi-k3",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "muse-spark-1-1",
@@ -5353,7 +5411,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-07-16",
       "openrouterUrl": "https://openrouter.ai/meta/muse-spark-1.1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-6-luna",
@@ -5387,7 +5446,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-07-09",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.6-luna",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-6-luna-pro",
@@ -5421,7 +5481,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-07-09",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.6-luna-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-6-sol",
@@ -5451,11 +5512,12 @@
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 5.5,
       "priceOutUsd": 33,
-      "blendedUsd": 12.38,
+      "blendedUsd": 12.375,
       "contextLength": 1050000,
       "releaseDate": "2026-07-09",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.6-sol",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-6-sol-pro",
@@ -5489,7 +5551,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-07-09",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.6-sol-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-6-terra",
@@ -5523,7 +5586,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-07-09",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.6-terra",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-6-terra-pro",
@@ -5557,7 +5621,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-07-09",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.6-terra-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "grok-4-5",
@@ -5591,7 +5656,8 @@
       "contextLength": 500000,
       "releaseDate": "2026-07-08",
       "openrouterUrl": "https://openrouter.ai/x-ai/grok-4.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "aion-3-0",
@@ -5625,7 +5691,8 @@
       "contextLength": 131072,
       "releaseDate": "2026-07-07",
       "openrouterUrl": "https://openrouter.ai/aion-labs/aion-3.0",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "aion-3-0-mini",
@@ -5655,11 +5722,12 @@
       "bestFor": "Aion Labs 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.7,
       "priceOutUsd": 1.4,
-      "blendedUsd": 0.87,
+      "blendedUsd": 0.875,
       "contextLength": 131072,
       "releaseDate": "2026-07-07",
       "openrouterUrl": "https://openrouter.ai/aion-labs/aion-3.0-mini",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-sonnet-5",
@@ -5693,7 +5761,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-06-30",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-sonnet-5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-3-1-flash-lite-image",
@@ -5723,11 +5792,12 @@
       "bestFor": "Google 在售模型（64K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 1.5,
-      "blendedUsd": 0.56,
+      "blendedUsd": 0.5625,
       "contextLength": 65536,
       "releaseDate": "2026-06-30",
       "openrouterUrl": "https://openrouter.ai/google/gemini-3.1-flash-lite-image",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "fugu-ultra",
@@ -5761,7 +5831,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-06-24",
       "openrouterUrl": "https://openrouter.ai/sakana/fugu-ultra",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-3-1-flash-image",
@@ -5791,11 +5862,12 @@
       "bestFor": "Google 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.5,
       "priceOutUsd": 3,
-      "blendedUsd": 1.13,
+      "blendedUsd": 1.125,
       "contextLength": 131072,
       "releaseDate": "2026-06-18",
       "openrouterUrl": "https://openrouter.ai/google/gemini-3.1-flash-image",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-3-pro-image",
@@ -5829,7 +5901,8 @@
       "contextLength": 131072,
       "releaseDate": "2026-06-18",
       "openrouterUrl": "https://openrouter.ai/google/gemini-3-pro-image",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-5-2",
@@ -5859,11 +5932,12 @@
       "bestFor": "Z.ai 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 5.2,
-      "blendedUsd": 1.35,
+      "blendedUsd": 1.3525,
       "contextLength": 1048576,
       "releaseDate": "2026-06-16",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-5.2",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "kimi-k2-7-code",
@@ -5893,11 +5967,12 @@
       "bestFor": "Moonshot 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.63,
       "priceOutUsd": 3.5,
-      "blendedUsd": 1.35,
+      "blendedUsd": 1.3475,
       "contextLength": 262144,
       "releaseDate": "2026-06-12",
       "openrouterUrl": "https://openrouter.ai/moonshotai/kimi-k2.7-code",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-fable-5",
@@ -5931,7 +6006,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-06-09",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-fable-5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "nemotron-3-ultra-550b-a55b",
@@ -5961,11 +6037,12 @@
       "bestFor": "Nvidia 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.2,
-      "blendedUsd": 0.52,
+      "blendedUsd": 0.525,
       "contextLength": 262144,
       "releaseDate": "2026-06-04",
       "openrouterUrl": "https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-7-plus",
@@ -5999,7 +6076,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-06-03",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.7-plus",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "minimax-m3",
@@ -6029,11 +6107,12 @@
       "bestFor": "MiniMax 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.2,
-      "blendedUsd": 0.52,
+      "blendedUsd": 0.525,
       "contextLength": 1048576,
       "releaseDate": "2026-05-31",
       "openrouterUrl": "https://openrouter.ai/minimax/minimax-m3",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "step-3-7-flash",
@@ -6063,11 +6142,12 @@
       "bestFor": "StepFun 在售模型（250K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 1.15,
-      "blendedUsd": 0.44,
+      "blendedUsd": 0.4375,
       "contextLength": 256000,
       "releaseDate": "2026-05-28",
       "openrouterUrl": "https://openrouter.ai/stepfun/step-3.7-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-opus-4-8",
@@ -6101,7 +6181,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-05-27",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-opus-4.8",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-7-max",
@@ -6131,11 +6212,12 @@
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.48,
       "priceOutUsd": 4.43,
-      "blendedUsd": 2.22,
+      "blendedUsd": 2.2175,
       "contextLength": 1000000,
       "releaseDate": "2026-05-21",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.7-max",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-3-5-flash",
@@ -6165,11 +6247,12 @@
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.5,
       "priceOutUsd": 9,
-      "blendedUsd": 3.38,
+      "blendedUsd": 3.375,
       "contextLength": 1048576,
       "releaseDate": "2026-05-19",
       "openrouterUrl": "https://openrouter.ai/google/gemini-3.5-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "perceptron-mk1",
@@ -6199,11 +6282,12 @@
       "bestFor": "Perceptron 在售模型（32K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 1.5,
-      "blendedUsd": 0.49,
+      "blendedUsd": 0.4875,
       "contextLength": 32768,
       "releaseDate": "2026-05-12",
       "openrouterUrl": "https://openrouter.ai/perceptron/perceptron-mk1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-3-1-flash-lite",
@@ -6233,11 +6317,12 @@
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 1.5,
-      "blendedUsd": 0.56,
+      "blendedUsd": 0.5625,
       "contextLength": 1048576,
       "releaseDate": "2026-05-07",
       "openrouterUrl": "https://openrouter.ai/google/gemini-3.1-flash-lite",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-chat-latest",
@@ -6271,7 +6356,8 @@
       "contextLength": 400000,
       "releaseDate": "2026-05-05",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-chat-latest",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "grok-4-3",
@@ -6301,11 +6387,12 @@
       "bestFor": "xAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 2.5,
-      "blendedUsd": 1.56,
+      "blendedUsd": 1.5625,
       "contextLength": 1000000,
       "releaseDate": "2026-04-30",
       "openrouterUrl": "https://openrouter.ai/x-ai/grok-4.3",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "mistral-medium-3-5",
@@ -6339,7 +6426,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-04-30",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-medium-3-5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-5-plus-20260420",
@@ -6369,11 +6457,12 @@
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.8,
-      "blendedUsd": 0.68,
+      "blendedUsd": 0.675,
       "contextLength": 1000000,
       "releaseDate": "2026-04-27",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.5-plus-20260420",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-6-27b",
@@ -6403,11 +6492,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.45,
       "priceOutUsd": 3.2,
-      "blendedUsd": 1.14,
+      "blendedUsd": 1.1375,
       "contextLength": 262144,
       "releaseDate": "2026-04-27",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.6-27b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-6-35b-a3b",
@@ -6437,11 +6527,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.12,
       "priceOutUsd": 0.9,
-      "blendedUsd": 0.32,
+      "blendedUsd": 0.315,
       "contextLength": 262144,
       "releaseDate": "2026-04-27",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.6-35b-a3b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-6-flash",
@@ -6471,11 +6562,12 @@
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.19,
       "priceOutUsd": 1.13,
-      "blendedUsd": 0.43,
+      "blendedUsd": 0.425,
       "contextLength": 1000000,
       "releaseDate": "2026-04-27",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.6-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-v4-flash",
@@ -6505,11 +6597,12 @@
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.09,
       "priceOutUsd": 0.18,
-      "blendedUsd": 0.11,
+      "blendedUsd": 0.1125,
       "contextLength": 1048576,
       "releaseDate": "2026-04-24",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-v4-pro",
@@ -6539,11 +6632,12 @@
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.3,
       "priceOutUsd": 2.6,
-      "blendedUsd": 1.63,
+      "blendedUsd": 1.625,
       "contextLength": 1048576,
       "releaseDate": "2026-04-24",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-5",
@@ -6577,7 +6671,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-04-24",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-5-pro",
@@ -6611,7 +6706,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-04-24",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.5-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-4-image-2",
@@ -6645,7 +6741,8 @@
       "contextLength": 272000,
       "releaseDate": "2026-04-21",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.4-image-2",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "kimi-k2-6",
@@ -6679,7 +6776,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-04-20",
       "openrouterUrl": "https://openrouter.ai/moonshotai/kimi-k2.6",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-opus-4-7",
@@ -6713,7 +6811,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-04-16",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-opus-4.7",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-5-1",
@@ -6743,11 +6842,12 @@
       "bestFor": "Z.ai 在售模型（200K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.95,
       "priceOutUsd": 6.2,
-      "blendedUsd": 3.01,
+      "blendedUsd": 3.0125,
       "contextLength": 204800,
       "releaseDate": "2026-04-07",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-5.1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemma-4-26b-a4b-it",
@@ -6777,11 +6877,12 @@
       "bestFor": "Google 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.22,
-      "blendedUsd": 0.09,
+      "blendedUsd": 0.0925,
       "contextLength": 262144,
       "releaseDate": "2026-04-03",
       "openrouterUrl": "https://openrouter.ai/google/gemma-4-26b-a4b-it",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemma-4-31b-it",
@@ -6815,7 +6916,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-04-02",
       "openrouterUrl": "https://openrouter.ai/google/gemma-4-31b-it",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-6-plus",
@@ -6845,11 +6947,12 @@
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.33,
       "priceOutUsd": 1.95,
-      "blendedUsd": 0.74,
+      "blendedUsd": 0.735,
       "contextLength": 1000000,
       "releaseDate": "2026-04-02",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.6-plus",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-5v-turbo",
@@ -6883,7 +6986,8 @@
       "contextLength": 202752,
       "releaseDate": "2026-04-01",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-5v-turbo",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "grok-4-20",
@@ -6913,11 +7017,12 @@
       "bestFor": "xAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 2.5,
-      "blendedUsd": 1.56,
+      "blendedUsd": 1.5625,
       "contextLength": 2000000,
       "releaseDate": "2026-03-31",
       "openrouterUrl": "https://openrouter.ai/x-ai/grok-4.20",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "grok-4-20-multi-agent",
@@ -6947,11 +7052,12 @@
       "bestFor": "xAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 2.5,
-      "blendedUsd": 1.56,
+      "blendedUsd": 1.5625,
       "contextLength": 2000000,
       "releaseDate": "2026-03-31",
       "openrouterUrl": "https://openrouter.ai/x-ai/grok-4.20-multi-agent",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "lyria-3-clip-preview",
@@ -6985,7 +7091,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-03-30",
       "openrouterUrl": "https://openrouter.ai/google/lyria-3-clip-preview",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "lyria-3-pro-preview",
@@ -7019,7 +7126,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-03-30",
       "openrouterUrl": "https://openrouter.ai/google/lyria-3-pro-preview",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "reka-edge",
@@ -7053,7 +7161,8 @@
       "contextLength": 16384,
       "releaseDate": "2026-03-20",
       "openrouterUrl": "https://openrouter.ai/rekaai/reka-edge",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "minimax-m2-7",
@@ -7087,7 +7196,8 @@
       "contextLength": 196608,
       "releaseDate": "2026-03-18",
       "openrouterUrl": "https://openrouter.ai/minimax/minimax-m2.7",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-4-mini",
@@ -7117,11 +7227,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.75,
       "priceOutUsd": 4.5,
-      "blendedUsd": 1.69,
+      "blendedUsd": 1.6875,
       "contextLength": 400000,
       "releaseDate": "2026-03-17",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.4-mini",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-4-nano",
@@ -7151,11 +7262,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 1.25,
-      "blendedUsd": 0.46,
+      "blendedUsd": 0.4625,
       "contextLength": 400000,
       "releaseDate": "2026-03-17",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.4-nano",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "mistral-small-2603",
@@ -7185,11 +7297,12 @@
       "bestFor": "Mistral 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
-      "blendedUsd": 0.26,
+      "blendedUsd": 0.2625,
       "contextLength": 262144,
       "releaseDate": "2026-03-16",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-small-2603",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "nemotron-3-super-120b-a12b",
@@ -7223,7 +7336,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-03-11",
       "openrouterUrl": "https://openrouter.ai/nvidia/nemotron-3-super-120b-a12b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-5-9b",
@@ -7257,7 +7371,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-03-10",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.5-9b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "seed-2-0-lite",
@@ -7287,11 +7402,12 @@
       "bestFor": "ByteDance Seed 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 2,
-      "blendedUsd": 0.69,
+      "blendedUsd": 0.6875,
       "contextLength": 262144,
       "releaseDate": "2026-03-10",
       "openrouterUrl": "https://openrouter.ai/bytedance-seed/seed-2.0-lite",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-4",
@@ -7321,11 +7437,12 @@
       "bestFor": "OpenAI 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 15,
-      "blendedUsd": 5.63,
+      "blendedUsd": 5.625,
       "contextLength": 1050000,
       "releaseDate": "2026-03-05",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.4",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-4-pro",
@@ -7359,7 +7476,8 @@
       "contextLength": 1050000,
       "releaseDate": "2026-03-05",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.4-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "seed-2-0-mini",
@@ -7389,11 +7507,12 @@
       "bestFor": "ByteDance Seed 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.4,
-      "blendedUsd": 0.18,
+      "blendedUsd": 0.175,
       "contextLength": 262144,
       "releaseDate": "2026-02-26",
       "openrouterUrl": "https://openrouter.ai/bytedance-seed/seed-2.0-mini",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-3-1-pro-preview-customtools",
@@ -7427,7 +7546,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-02-25",
       "openrouterUrl": "https://openrouter.ai/google/gemini-3.1-pro-preview-customtools",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-5-122b-a10b",
@@ -7457,11 +7577,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.26,
       "priceOutUsd": 2.08,
-      "blendedUsd": 0.72,
+      "blendedUsd": 0.715,
       "contextLength": 262144,
       "releaseDate": "2026-02-25",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.5-122b-a10b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-5-27b",
@@ -7491,11 +7612,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.26,
       "priceOutUsd": 2.6,
-      "blendedUsd": 0.85,
+      "blendedUsd": 0.845,
       "contextLength": 262144,
       "releaseDate": "2026-02-25",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.5-27b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-5-35b-a3b",
@@ -7525,11 +7647,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.14,
       "priceOutUsd": 1,
-      "blendedUsd": 0.36,
+      "blendedUsd": 0.355,
       "contextLength": 262144,
       "releaseDate": "2026-02-25",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.5-35b-a3b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-5-flash-02-23",
@@ -7559,11 +7682,12 @@
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 0.26,
-      "blendedUsd": 0.12,
+      "blendedUsd": 0.1175,
       "contextLength": 1000000,
       "releaseDate": "2026-02-25",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.5-flash-02-23",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-3-codex",
@@ -7593,11 +7717,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.75,
       "priceOutUsd": 14,
-      "blendedUsd": 4.81,
+      "blendedUsd": 4.8125,
       "contextLength": 400000,
       "releaseDate": "2026-02-24",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.3-codex",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "aion-2-0",
@@ -7631,7 +7756,8 @@
       "contextLength": 131072,
       "releaseDate": "2026-02-23",
       "openrouterUrl": "https://openrouter.ai/aion-labs/aion-2.0",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-3-1-pro-preview",
@@ -7665,7 +7791,8 @@
       "contextLength": 1048576,
       "releaseDate": "2026-02-19",
       "openrouterUrl": "https://openrouter.ai/google/gemini-3.1-pro-preview",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-sonnet-4-6",
@@ -7699,7 +7826,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-02-17",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-sonnet-4.6",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-5-397b-a17b",
@@ -7729,11 +7857,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.5,
       "priceOutUsd": 3.6,
-      "blendedUsd": 1.27,
+      "blendedUsd": 1.275,
       "contextLength": 262144,
       "releaseDate": "2026-02-16",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.5-397b-a17b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-5-plus-02-15",
@@ -7763,11 +7892,12 @@
       "bestFor": "Qwen 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.26,
       "priceOutUsd": 1.56,
-      "blendedUsd": 0.59,
+      "blendedUsd": 0.585,
       "contextLength": 1000000,
       "releaseDate": "2026-02-16",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.5-plus-02-15",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "minimax-m2-5",
@@ -7797,11 +7927,12 @@
       "bestFor": "MiniMax 在售模型（64K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1.2,
-      "blendedUsd": 0.52,
+      "blendedUsd": 0.525,
       "contextLength": 65536,
       "releaseDate": "2026-02-12",
       "openrouterUrl": "https://openrouter.ai/minimax/minimax-m2.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-5",
@@ -7835,7 +7966,8 @@
       "contextLength": 204800,
       "releaseDate": "2026-02-11",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-opus-4-6",
@@ -7869,7 +8001,8 @@
       "contextLength": 1000000,
       "releaseDate": "2026-02-04",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-opus-4.6",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-coder-next",
@@ -7903,7 +8036,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-02-04",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-coder-next",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "kimi-k2-5",
@@ -7937,7 +8071,8 @@
       "contextLength": 262144,
       "releaseDate": "2026-01-27",
       "openrouterUrl": "https://openrouter.ai/moonshotai/kimi-k2.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "palmyra-x5",
@@ -7971,7 +8106,8 @@
       "contextLength": 1040000,
       "releaseDate": "2026-01-21",
       "openrouterUrl": "https://openrouter.ai/writer/palmyra-x5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-4-7-flash",
@@ -8001,11 +8137,12 @@
       "bestFor": "Z.ai 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.06,
       "priceOutUsd": 0.4,
-      "blendedUsd": 0.15,
+      "blendedUsd": 0.145,
       "contextLength": 131072,
       "releaseDate": "2026-01-19",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-4.7-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-audio",
@@ -8035,11 +8172,12 @@
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 10,
-      "blendedUsd": 4.38,
+      "blendedUsd": 4.375,
       "contextLength": 128000,
       "releaseDate": "2026-01-19",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-audio",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-audio-mini",
@@ -8073,7 +8211,8 @@
       "contextLength": 128000,
       "releaseDate": "2026-01-19",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-audio-mini",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-2-codex",
@@ -8103,11 +8242,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.75,
       "priceOutUsd": 14,
-      "blendedUsd": 4.81,
+      "blendedUsd": 4.8125,
       "contextLength": 400000,
       "releaseDate": "2026-01-14",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.2-codex",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-4-7",
@@ -8137,11 +8277,12 @@
       "bestFor": "Z.ai 在售模型（198K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.4,
       "priceOutUsd": 1.75,
-      "blendedUsd": 0.74,
+      "blendedUsd": 0.7375,
       "contextLength": 202752,
       "releaseDate": "2025-12-22",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-4.7",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-3-flash-preview",
@@ -8171,11 +8312,12 @@
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.5,
       "priceOutUsd": 3,
-      "blendedUsd": 1.13,
+      "blendedUsd": 1.125,
       "contextLength": 1048576,
       "releaseDate": "2025-12-17",
       "openrouterUrl": "https://openrouter.ai/google/gemini-3-flash-preview",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-2",
@@ -8205,11 +8347,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.75,
       "priceOutUsd": 14,
-      "blendedUsd": 4.81,
+      "blendedUsd": 4.8125,
       "contextLength": 400000,
       "releaseDate": "2025-12-10",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.2",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-2-chat",
@@ -8239,11 +8382,12 @@
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 1.75,
       "priceOutUsd": 14,
-      "blendedUsd": 4.81,
+      "blendedUsd": 4.8125,
       "contextLength": 128000,
       "releaseDate": "2025-12-10",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.2-chat",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-2-pro",
@@ -8277,7 +8421,8 @@
       "contextLength": 400000,
       "releaseDate": "2025-12-10",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.2-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-4-6v",
@@ -8311,7 +8456,8 @@
       "contextLength": 131072,
       "releaseDate": "2025-12-08",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-4.6v",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "relace-search",
@@ -8345,7 +8491,8 @@
       "contextLength": 256000,
       "releaseDate": "2025-12-08",
       "openrouterUrl": "https://openrouter.ai/relace/relace-search",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-1-codex-max",
@@ -8375,11 +8522,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 10,
-      "blendedUsd": 3.44,
+      "blendedUsd": 3.4375,
       "contextLength": 400000,
       "releaseDate": "2025-12-04",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.1-codex-max",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "ministral-14b-2512",
@@ -8413,7 +8561,8 @@
       "contextLength": 262144,
       "releaseDate": "2025-12-02",
       "openrouterUrl": "https://openrouter.ai/mistralai/ministral-14b-2512",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "ministral-3b-2512",
@@ -8447,7 +8596,8 @@
       "contextLength": 131072,
       "releaseDate": "2025-12-02",
       "openrouterUrl": "https://openrouter.ai/mistralai/ministral-3b-2512",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "ministral-8b-2512",
@@ -8481,7 +8631,8 @@
       "contextLength": 262144,
       "releaseDate": "2025-12-02",
       "openrouterUrl": "https://openrouter.ai/mistralai/ministral-8b-2512",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "nova-2-lite-v1",
@@ -8511,11 +8662,12 @@
       "bestFor": "Amazon 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.33,
       "priceOutUsd": 2.75,
-      "blendedUsd": 0.94,
+      "blendedUsd": 0.935,
       "contextLength": 1000000,
       "releaseDate": "2025-12-02",
       "openrouterUrl": "https://openrouter.ai/amazon/nova-2-lite-v1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-v3-2",
@@ -8549,7 +8701,8 @@
       "contextLength": 163840,
       "releaseDate": "2025-12-01",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v3.2",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "mistral-large-2512",
@@ -8583,7 +8736,8 @@
       "contextLength": 262144,
       "releaseDate": "2025-12-01",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-large-2512",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-opus-4-5",
@@ -8617,7 +8771,8 @@
       "contextLength": 200000,
       "releaseDate": "2025-11-24",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-opus-4.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-1",
@@ -8647,11 +8802,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 10,
-      "blendedUsd": 3.44,
+      "blendedUsd": 3.4375,
       "contextLength": 400000,
       "releaseDate": "2025-11-13",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-1-codex",
@@ -8681,11 +8837,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 10,
-      "blendedUsd": 3.44,
+      "blendedUsd": 3.4375,
       "contextLength": 400000,
       "releaseDate": "2025-11-13",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.1-codex",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-1-codex-mini",
@@ -8715,11 +8872,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 2,
-      "blendedUsd": 0.69,
+      "blendedUsd": 0.6875,
       "contextLength": 400000,
       "releaseDate": "2025-11-13",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5.1-codex-mini",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "sonar-pro-search",
@@ -8753,7 +8911,8 @@
       "contextLength": 200000,
       "releaseDate": "2025-10-30",
       "openrouterUrl": "https://openrouter.ai/perplexity/sonar-pro-search",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "voxtral-small-24b-2507",
@@ -8787,7 +8946,8 @@
       "contextLength": 32768,
       "releaseDate": "2025-10-30",
       "openrouterUrl": "https://openrouter.ai/mistralai/voxtral-small-24b-2507",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-oss-safeguard-20b",
@@ -8817,11 +8977,12 @@
       "bestFor": "OpenAI 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.17,
       "priceOutUsd": 0.36,
-      "blendedUsd": 0.22,
+      "blendedUsd": 0.2175,
       "contextLength": 131072,
       "releaseDate": "2025-10-29",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-oss-safeguard-20b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-haiku-4-5",
@@ -8855,7 +9016,8 @@
       "contextLength": 200000,
       "releaseDate": "2025-10-15",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-haiku-4.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-vl-8b-instruct",
@@ -8885,11 +9047,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 0.75,
-      "blendedUsd": 0.38,
+      "blendedUsd": 0.375,
       "contextLength": 262144,
       "releaseDate": "2025-10-14",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-vl-8b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-2-5-flash-image",
@@ -8923,7 +9086,8 @@
       "contextLength": 32768,
       "releaseDate": "2025-10-07",
       "openrouterUrl": "https://openrouter.ai/google/gemini-2.5-flash-image",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-vl-30b-a3b-instruct",
@@ -8953,11 +9117,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
-      "blendedUsd": 0.26,
+      "blendedUsd": 0.2625,
       "contextLength": 262144,
       "releaseDate": "2025-10-06",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-vl-30b-a3b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-4-6",
@@ -8987,11 +9152,12 @@
       "bestFor": "Z.ai 在售模型（198K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.5,
       "priceOutUsd": 2,
-      "blendedUsd": 0.88,
+      "blendedUsd": 0.875,
       "contextLength": 202752,
       "releaseDate": "2025-09-30",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-4.6",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-sonnet-4-5",
@@ -9025,7 +9191,8 @@
       "contextLength": 1000000,
       "releaseDate": "2025-09-29",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-sonnet-4.5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-v3-2-exp",
@@ -9055,11 +9222,12 @@
       "bestFor": "DeepSeek 在售模型（160K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.27,
       "priceOutUsd": 0.41,
-      "blendedUsd": 0.31,
+      "blendedUsd": 0.305,
       "contextLength": 163840,
       "releaseDate": "2025-09-29",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v3.2-exp",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "cydonia-24b-v4-1",
@@ -9093,7 +9261,8 @@
       "contextLength": 131072,
       "releaseDate": "2025-09-27",
       "openrouterUrl": "https://openrouter.ai/thedrummer/cydonia-24b-v4.1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "relace-apply-3",
@@ -9127,7 +9296,8 @@
       "contextLength": 256000,
       "releaseDate": "2025-09-26",
       "openrouterUrl": "https://openrouter.ai/relace/relace-apply-3",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-vl-235b-a22b-instruct",
@@ -9157,11 +9327,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.21,
       "priceOutUsd": 1.9,
-      "blendedUsd": 0.63,
+      "blendedUsd": 0.6325,
       "contextLength": 262144,
       "releaseDate": "2025-09-23",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-vl-235b-a22b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-v3-1-terminus",
@@ -9191,11 +9362,12 @@
       "bestFor": "DeepSeek 在售模型（160K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.27,
       "priceOutUsd": 1,
-      "blendedUsd": 0.45,
+      "blendedUsd": 0.4525,
       "contextLength": 163840,
       "releaseDate": "2025-09-22",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v3.1-terminus",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-coder-flash",
@@ -9225,11 +9397,12 @@
       "bestFor": "Qwen 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 0.98,
-      "blendedUsd": 0.4,
+      "blendedUsd": 0.395,
       "contextLength": 1000000,
       "releaseDate": "2025-09-17",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-coder-flash",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-next-80b-a3b-instruct",
@@ -9259,11 +9432,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.09,
       "priceOutUsd": 1.1,
-      "blendedUsd": 0.34,
+      "blendedUsd": 0.3425,
       "contextLength": 262144,
       "releaseDate": "2025-09-11",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-next-80b-a3b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-chat-v3-1",
@@ -9293,11 +9467,12 @@
       "bestFor": "DeepSeek 在售模型（160K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 0.95,
-      "blendedUsd": 0.43,
+      "blendedUsd": 0.425,
       "contextLength": 163840,
       "releaseDate": "2025-08-21",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-chat-v3.1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5",
@@ -9327,11 +9502,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1.25,
       "priceOutUsd": 10,
-      "blendedUsd": 3.44,
+      "blendedUsd": 3.4375,
       "contextLength": 400000,
       "releaseDate": "2025-08-07",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-mini",
@@ -9361,11 +9537,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 2,
-      "blendedUsd": 0.69,
+      "blendedUsd": 0.6875,
       "contextLength": 400000,
       "releaseDate": "2025-08-07",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5-mini",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-5-nano",
@@ -9395,11 +9572,12 @@
       "bestFor": "OpenAI 在售模型（391K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.4,
-      "blendedUsd": 0.14,
+      "blendedUsd": 0.1375,
       "contextLength": 400000,
       "releaseDate": "2025-08-07",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-5-nano",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "claude-opus-4-1",
@@ -9433,7 +9611,8 @@
       "contextLength": 200000,
       "releaseDate": "2025-08-05",
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-opus-4.1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-oss-120b",
@@ -9463,11 +9642,12 @@
       "bestFor": "OpenAI 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.09,
       "priceOutUsd": 0.36,
-      "blendedUsd": 0.16,
+      "blendedUsd": 0.1575,
       "contextLength": 131072,
       "releaseDate": "2025-08-05",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-oss-120b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-oss-20b",
@@ -9497,11 +9677,12 @@
       "bestFor": "OpenAI 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.03,
       "priceOutUsd": 0.13,
-      "blendedUsd": 0.06,
+      "blendedUsd": 0.055,
       "contextLength": 131072,
       "releaseDate": "2025-08-05",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-oss-20b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "codestral-2508",
@@ -9535,7 +9716,8 @@
       "contextLength": 256000,
       "releaseDate": "2025-08-01",
       "openrouterUrl": "https://openrouter.ai/mistralai/codestral-2508",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-coder-30b-a3b-instruct",
@@ -9565,11 +9747,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 0.28,
-      "blendedUsd": 0.12,
+      "blendedUsd": 0.1225,
       "contextLength": 262144,
       "releaseDate": "2025-07-31",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-coder-30b-a3b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-30b-a3b-instruct-2507",
@@ -9599,11 +9782,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.32,
-      "blendedUsd": 0.16,
+      "blendedUsd": 0.155,
       "contextLength": 262144,
       "releaseDate": "2025-07-29",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-30b-a3b-instruct-2507",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "glm-4-5-air",
@@ -9633,11 +9817,12 @@
       "bestFor": "Z.ai 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.2,
       "priceOutUsd": 1.1,
-      "blendedUsd": 0.43,
+      "blendedUsd": 0.425,
       "contextLength": 131072,
       "releaseDate": "2025-07-25",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-4.5-air",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-coder",
@@ -9667,11 +9852,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.3,
       "priceOutUsd": 1,
-      "blendedUsd": 0.48,
+      "blendedUsd": 0.475,
       "contextLength": 262144,
       "releaseDate": "2025-07-23",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-coder",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemini-2-5-flash-lite",
@@ -9701,11 +9887,12 @@
       "bestFor": "Google 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.4,
-      "blendedUsd": 0.18,
+      "blendedUsd": 0.175,
       "contextLength": 1048576,
       "releaseDate": "2025-07-22",
       "openrouterUrl": "https://openrouter.ai/google/gemini-2.5-flash-lite",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "ui-tars-1-5-7b",
@@ -9735,11 +9922,12 @@
       "bestFor": "ByteDance 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.2,
-      "blendedUsd": 0.13,
+      "blendedUsd": 0.125,
       "contextLength": 128000,
       "releaseDate": "2025-07-22",
       "openrouterUrl": "https://openrouter.ai/bytedance/ui-tars-1.5-7b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-235b-a22b-2507",
@@ -9769,11 +9957,12 @@
       "bestFor": "Qwen 在售模型（256K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.09,
       "priceOutUsd": 0.55,
-      "blendedUsd": 0.21,
+      "blendedUsd": 0.205,
       "contextLength": 262144,
       "releaseDate": "2025-07-21",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-235b-a22b-2507",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "dolphin-mistral-24b-venice-edition",
@@ -9803,11 +9992,12 @@
       "bestFor": "Cognitivecomputations 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.45,
-      "blendedUsd": 0.19,
+      "blendedUsd": 0.1875,
       "contextLength": 128000,
       "releaseDate": "2025-07-09",
       "openrouterUrl": "https://openrouter.ai/cognitivecomputations/dolphin-mistral-24b-venice-edition",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-r1t2-chimera",
@@ -9837,11 +10027,12 @@
       "bestFor": "Tngtech 在售模型（128K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 1,
       "priceOutUsd": 2.63,
-      "blendedUsd": 1.41,
+      "blendedUsd": 1.4075,
       "contextLength": 131072,
       "releaseDate": "2025-07-08",
       "openrouterUrl": "https://openrouter.ai/tngtech/deepseek-r1t2-chimera",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "morph-v3-fast",
@@ -9875,7 +10066,8 @@
       "contextLength": 262144,
       "releaseDate": "2025-07-07",
       "openrouterUrl": "https://openrouter.ai/morph/morph-v3-fast",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "morph-v3-large",
@@ -9909,7 +10101,8 @@
       "contextLength": 262144,
       "releaseDate": "2025-07-07",
       "openrouterUrl": "https://openrouter.ai/morph/morph-v3-large",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "mistral-small-3-2-24b-instruct",
@@ -9943,7 +10136,8 @@
       "contextLength": 131072,
       "releaseDate": "2025-06-20",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-small-3.2-24b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-r1-0528",
@@ -9973,11 +10167,12 @@
       "bestFor": "DeepSeek 在售模型（160K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.5,
       "priceOutUsd": 2.15,
-      "blendedUsd": 0.91,
+      "blendedUsd": 0.9125,
       "contextLength": 163840,
       "releaseDate": "2025-05-28",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-r1-0528",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "llama-guard-4-12b",
@@ -10011,7 +10206,8 @@
       "contextLength": 163840,
       "releaseDate": "2025-04-30",
       "openrouterUrl": "https://openrouter.ai/meta-llama/llama-guard-4-12b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-14b",
@@ -10045,7 +10241,8 @@
       "contextLength": 40960,
       "releaseDate": "2025-04-28",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-14b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-30b-a3b",
@@ -10075,11 +10272,12 @@
       "bestFor": "Qwen 在售模型（40K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.12,
       "priceOutUsd": 0.5,
-      "blendedUsd": 0.22,
+      "blendedUsd": 0.215,
       "contextLength": 40960,
       "releaseDate": "2025-04-28",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-30b-a3b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen3-32b",
@@ -10113,7 +10311,8 @@
       "contextLength": 131072,
       "releaseDate": "2025-04-28",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3-32b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-4-1",
@@ -10147,7 +10346,8 @@
       "contextLength": 1047576,
       "releaseDate": "2025-04-14",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-4.1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-4-1-mini",
@@ -10181,7 +10381,8 @@
       "contextLength": 1047576,
       "releaseDate": "2025-04-14",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-4.1-mini",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-4-1-nano",
@@ -10211,11 +10412,12 @@
       "bestFor": "OpenAI 在售模型（1M+ 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.4,
-      "blendedUsd": 0.18,
+      "blendedUsd": 0.175,
       "contextLength": 1047576,
       "releaseDate": "2025-04-14",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-4.1-nano",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "llama-4-maverick",
@@ -10245,11 +10447,12 @@
       "bestFor": "Meta Llama 在售模型（512K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.35,
       "priceOutUsd": 1,
-      "blendedUsd": 0.51,
+      "blendedUsd": 0.5125,
       "contextLength": 524288,
       "releaseDate": "2025-04-05",
       "openrouterUrl": "https://openrouter.ai/meta-llama/llama-4-maverick",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "llama-4-scout",
@@ -10283,7 +10486,8 @@
       "contextLength": 1310720,
       "releaseDate": "2025-04-05",
       "openrouterUrl": "https://openrouter.ai/meta-llama/llama-4-scout",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-chat-v3-0324",
@@ -10313,11 +10517,12 @@
       "bestFor": "DeepSeek 在售模型（160K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.25,
       "priceOutUsd": 1,
-      "blendedUsd": 0.44,
+      "blendedUsd": 0.4375,
       "contextLength": 163840,
       "releaseDate": "2025-03-24",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-chat-v3-0324",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "mistral-small-3-1-24b-instruct",
@@ -10351,7 +10556,8 @@
       "contextLength": 128000,
       "releaseDate": "2025-03-17",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-small-3.1-24b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "command-a",
@@ -10381,11 +10587,12 @@
       "bestFor": "Cohere 在售模型（250K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 10,
-      "blendedUsd": 4.38,
+      "blendedUsd": 4.375,
       "contextLength": 256000,
       "releaseDate": "2025-03-13",
       "openrouterUrl": "https://openrouter.ai/cohere/command-a",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemma-3-12b-it",
@@ -10415,11 +10622,12 @@
       "bestFor": "Google 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.15,
-      "blendedUsd": 0.08,
+      "blendedUsd": 0.075,
       "contextLength": 131072,
       "releaseDate": "2025-03-13",
       "openrouterUrl": "https://openrouter.ai/google/gemma-3-12b-it",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemma-3-4b-it",
@@ -10449,11 +10657,12 @@
       "bestFor": "Google 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.05,
-      "blendedUsd": 0.04,
+      "blendedUsd": 0.0425,
       "contextLength": 131072,
       "releaseDate": "2025-03-13",
       "openrouterUrl": "https://openrouter.ai/google/gemma-3-4b-it",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemma-3-27b-it",
@@ -10483,11 +10692,12 @@
       "bestFor": "Google 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.45,
-      "blendedUsd": 0.17,
+      "blendedUsd": 0.1725,
       "contextLength": 131072,
       "releaseDate": "2025-03-12",
       "openrouterUrl": "https://openrouter.ai/google/gemma-3-27b-it",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "reka-flash-3",
@@ -10517,11 +10727,12 @@
       "bestFor": "Reka 在售模型（64K 上下文 · 支持深度推理），已自动同步实时官方定价。",
       "priceInUsd": 0.1,
       "priceOutUsd": 0.2,
-      "blendedUsd": 0.13,
+      "blendedUsd": 0.125,
       "contextLength": 65536,
       "releaseDate": "2025-03-12",
       "openrouterUrl": "https://openrouter.ai/rekaai/reka-flash-3",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "skyfall-36b-v2",
@@ -10551,11 +10762,12 @@
       "bestFor": "Thedrummer 在售模型（32K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.55,
       "priceOutUsd": 0.8,
-      "blendedUsd": 0.61,
+      "blendedUsd": 0.6125,
       "contextLength": 32768,
       "releaseDate": "2025-03-10",
       "openrouterUrl": "https://openrouter.ai/thedrummer/skyfall-36b-v2",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "sonar-deep-research",
@@ -10589,7 +10801,8 @@
       "contextLength": 128000,
       "releaseDate": "2025-03-07",
       "openrouterUrl": "https://openrouter.ai/perplexity/sonar-deep-research",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "sonar-pro",
@@ -10623,7 +10836,8 @@
       "contextLength": 200000,
       "releaseDate": "2025-03-07",
       "openrouterUrl": "https://openrouter.ai/perplexity/sonar-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "sonar-reasoning-pro",
@@ -10657,7 +10871,8 @@
       "contextLength": 128000,
       "releaseDate": "2025-03-07",
       "openrouterUrl": "https://openrouter.ai/perplexity/sonar-reasoning-pro",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "aion-rp-llama-3-1-8b",
@@ -10691,7 +10906,8 @@
       "contextLength": 32768,
       "releaseDate": "2025-02-04",
       "openrouterUrl": "https://openrouter.ai/aion-labs/aion-rp-llama-3.1-8b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen-plus",
@@ -10725,7 +10941,8 @@
       "contextLength": 1000000,
       "releaseDate": "2025-02-01",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen-plus",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen2-5-vl-72b-instruct",
@@ -10759,7 +10976,8 @@
       "contextLength": 128000,
       "releaseDate": "2025-02-01",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen2.5-vl-72b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "mistral-small-24b-instruct-2501",
@@ -10789,11 +11007,12 @@
       "bestFor": "Mistral 在售模型（32K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.05,
       "priceOutUsd": 0.08,
-      "blendedUsd": 0.06,
+      "blendedUsd": 0.0575,
       "contextLength": 32768,
       "releaseDate": "2025-01-30",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-small-24b-instruct-2501",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "sonar",
@@ -10827,7 +11046,8 @@
       "contextLength": 127072,
       "releaseDate": "2025-01-27",
       "openrouterUrl": "https://openrouter.ai/perplexity/sonar",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "phi-4",
@@ -10857,11 +11077,12 @@
       "bestFor": "Microsoft 在售模型（16K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.07,
       "priceOutUsd": 0.14,
-      "blendedUsd": 0.09,
+      "blendedUsd": 0.0875,
       "contextLength": 16384,
       "releaseDate": "2025-01-10",
       "openrouterUrl": "https://openrouter.ai/microsoft/phi-4",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "deepseek-chat",
@@ -10891,11 +11112,12 @@
       "bestFor": "DeepSeek 在售模型（160K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.26,
       "priceOutUsd": 1.03,
-      "blendedUsd": 0.45,
+      "blendedUsd": 0.4525,
       "contextLength": 163840,
       "releaseDate": "2024-12-26",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-chat",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "command-r7b-12-2024",
@@ -10925,11 +11147,12 @@
       "bestFor": "Cohere 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.15,
-      "blendedUsd": 0.07,
+      "blendedUsd": 0.0675,
       "contextLength": 128000,
       "releaseDate": "2024-12-14",
       "openrouterUrl": "https://openrouter.ai/cohere/command-r7b-12-2024",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "llama-3-3-70b-instruct",
@@ -10963,7 +11186,8 @@
       "contextLength": 131072,
       "releaseDate": "2024-12-06",
       "openrouterUrl": "https://openrouter.ai/meta-llama/llama-3.3-70b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "nova-lite-v1",
@@ -10993,11 +11217,12 @@
       "bestFor": "Amazon 在售模型（293K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.06,
       "priceOutUsd": 0.24,
-      "blendedUsd": 0.11,
+      "blendedUsd": 0.105,
       "contextLength": 300000,
       "releaseDate": "2024-12-05",
       "openrouterUrl": "https://openrouter.ai/amazon/nova-lite-v1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "nova-micro-v1",
@@ -11027,11 +11252,12 @@
       "bestFor": "Amazon 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.14,
-      "blendedUsd": 0.07,
+      "blendedUsd": 0.065,
       "contextLength": 128000,
       "releaseDate": "2024-12-05",
       "openrouterUrl": "https://openrouter.ai/amazon/nova-micro-v1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "nova-pro-v1",
@@ -11065,7 +11291,8 @@
       "contextLength": 300000,
       "releaseDate": "2024-12-05",
       "openrouterUrl": "https://openrouter.ai/amazon/nova-pro-v1",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-4o-2024-11-20",
@@ -11095,11 +11322,12 @@
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 10,
-      "blendedUsd": 4.38,
+      "blendedUsd": 4.375,
       "contextLength": 128000,
       "releaseDate": "2024-11-20",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-4o-2024-11-20",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen-2-5-coder-32b-instruct",
@@ -11129,11 +11357,12 @@
       "bestFor": "Qwen 在售模型（32K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.66,
       "priceOutUsd": 1,
-      "blendedUsd": 0.75,
+      "blendedUsd": 0.745,
       "contextLength": 32768,
       "releaseDate": "2024-11-11",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen-2.5-coder-32b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "unslopnemo-12b",
@@ -11167,7 +11396,8 @@
       "contextLength": 1024000,
       "releaseDate": "2024-11-08",
       "openrouterUrl": "https://openrouter.ai/thedrummer/unslopnemo-12b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "llama-3-2-3b-instruct",
@@ -11201,7 +11431,8 @@
       "contextLength": 131072,
       "releaseDate": "2024-09-25",
       "openrouterUrl": "https://openrouter.ai/meta-llama/llama-3.2-3b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "qwen-2-5-72b-instruct",
@@ -11235,7 +11466,8 @@
       "contextLength": 32768,
       "releaseDate": "2024-09-19",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen-2.5-72b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "command-r-08-2024",
@@ -11265,11 +11497,12 @@
       "bestFor": "Cohere 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
-      "blendedUsd": 0.26,
+      "blendedUsd": 0.2625,
       "contextLength": 128000,
       "releaseDate": "2024-08-30",
       "openrouterUrl": "https://openrouter.ai/cohere/command-r-08-2024",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "command-r-plus-08-2024",
@@ -11299,11 +11532,12 @@
       "bestFor": "Cohere 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 10,
-      "blendedUsd": 4.38,
+      "blendedUsd": 4.375,
       "contextLength": 128000,
       "releaseDate": "2024-08-30",
       "openrouterUrl": "https://openrouter.ai/cohere/command-r-plus-08-2024",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "l3-lunaris-8b",
@@ -11333,11 +11567,12 @@
       "bestFor": "Sao10k 在售模型（8K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.04,
       "priceOutUsd": 0.05,
-      "blendedUsd": 0.04,
+      "blendedUsd": 0.0425,
       "contextLength": 8192,
       "releaseDate": "2024-08-13",
       "openrouterUrl": "https://openrouter.ai/sao10k/l3-lunaris-8b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-4o-2024-08-06",
@@ -11367,11 +11602,12 @@
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 10,
-      "blendedUsd": 4.38,
+      "blendedUsd": 4.375,
       "contextLength": 128000,
       "releaseDate": "2024-08-06",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-4o-2024-08-06",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "llama-3-1-70b-instruct",
@@ -11405,7 +11641,8 @@
       "contextLength": 131072,
       "releaseDate": "2024-07-23",
       "openrouterUrl": "https://openrouter.ai/meta-llama/llama-3.1-70b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "llama-3-1-8b-instruct",
@@ -11435,11 +11672,12 @@
       "bestFor": "Meta Llama 在售模型（128K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.02,
       "priceOutUsd": 0.04,
-      "blendedUsd": 0.03,
+      "blendedUsd": 0.025,
       "contextLength": 131072,
       "releaseDate": "2024-07-23",
       "openrouterUrl": "https://openrouter.ai/meta-llama/llama-3.1-8b-instruct",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "mistral-nemo",
@@ -11473,7 +11711,8 @@
       "contextLength": 131072,
       "releaseDate": "2024-07-19",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-nemo",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-4o-mini",
@@ -11503,11 +11742,12 @@
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
-      "blendedUsd": 0.26,
+      "blendedUsd": 0.2625,
       "contextLength": 128000,
       "releaseDate": "2024-07-18",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-4o-mini",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-4o-mini-2024-07-18",
@@ -11537,11 +11777,12 @@
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.15,
       "priceOutUsd": 0.6,
-      "blendedUsd": 0.26,
+      "blendedUsd": 0.2625,
       "contextLength": 128000,
       "releaseDate": "2024-07-18",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-4o-mini-2024-07-18",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gemma-2-27b-it",
@@ -11575,7 +11816,8 @@
       "contextLength": 8192,
       "releaseDate": "2024-07-13",
       "openrouterUrl": "https://openrouter.ai/google/gemma-2-27b-it",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-4o",
@@ -11605,11 +11847,12 @@
       "bestFor": "OpenAI 在售模型（125K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 2.5,
       "priceOutUsd": 10,
-      "blendedUsd": 4.38,
+      "blendedUsd": 4.375,
       "contextLength": 128000,
       "releaseDate": "2024-05-13",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-4o",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "gpt-4o-2024-05-13",
@@ -11643,7 +11886,8 @@
       "contextLength": 128000,
       "releaseDate": "2024-05-13",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-4o-2024-05-13",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     },
     {
       "id": "mythomax-l2-13b",
@@ -11673,11 +11917,12 @@
       "bestFor": "Gryphe 在售模型（4K 上下文），已自动同步实时官方定价。",
       "priceInUsd": 0.08,
       "priceOutUsd": 0.11,
-      "blendedUsd": 0.09,
+      "blendedUsd": 0.0875,
       "contextLength": 4096,
       "releaseDate": "2023-07-02",
       "openrouterUrl": "https://openrouter.ai/gryphe/mythomax-l2-13b",
-      "onPareto": false
+      "onPareto": false,
+      "scoreStatus": "unmeasured"
     }
   ],
   "statuses": [
@@ -11727,60 +11972,137 @@
       {
         "name": "Lingxi v2.0 x Minimax-m2.5",
         "resolved": 81.2,
-        "date": "2026-03-27"
+        "date": "2026-03-27",
+        "model": "MiniMax-M2.5",
+        "agent": "Lingxi",
+        "effort": null,
+        "submission": "https://github.com/SWE-bench-submissions/verified_20260327_Lingxi_v2_minimax-m2.5",
+        "checked": false
       },
       {
         "name": "InfCode",
         "resolved": 79.4,
-        "date": "2025-10-29"
+        "date": "2025-10-29",
+        "model": "Claude 4.5 Sonnet",
+        "agent": "InfCode",
+        "effort": null,
+        "submission": "https://github.com/SWE-bench-submissions/verified_20251029_InfCode",
+        "checked": false
       },
       {
         "name": "Sonar Foundation Agent + Claude 4.5 Opus",
         "resolved": 79.2,
-        "date": "2025-12-05"
+        "date": "2025-12-05",
+        "model": "Claude 4.5 Opus",
+        "agent": "Sonar Foundation Agent",
+        "effort": null,
+        "submission": "https://github.com/SWE-bench-submissions/verified_20251205_sonar-foundation-agent_claude-opus-4-5",
+        "checked": false
       },
       {
         "name": "live-SWE-agent + Claude 4.5 Opus medium (20251101)",
         "resolved": 79.2,
-        "date": "2025-12-15"
+        "date": "2025-12-15",
+        "model": "Claude 4.5 Opus",
+        "agent": "live-SWE-agent",
+        "effort": "medium",
+        "submission": "https://github.com/SWE-bench-submissions/verified_20251215_livesweagent_claude-opus-4-5",
+        "checked": false
       },
       {
         "name": "TRAE + Doubao-Seed-Code",
         "resolved": 78.8,
-        "date": "2025-09-28"
+        "date": "2025-09-28",
+        "model": "Doubao-Seed-Code",
+        "agent": "TRAE",
+        "effort": null,
+        "submission": "https://github.com/SWE-bench-submissions/verified_20250928_trae_doubao_seed_code",
+        "checked": false
       },
       {
         "name": "OpenHands + Claude Opus 4.5",
         "resolved": 77.6,
-        "date": "2025-11-27"
+        "date": "2025-11-27",
+        "model": "Claude Opus 4.5",
+        "agent": "OpenHands",
+        "effort": null,
+        "submission": "https://github.com/SWE-bench-submissions/verified_20251127_openhands_claude-opus-4-5",
+        "checked": false
       }
     ],
     "aiderPolyglotTop": [
       {
         "model": "gpt-5 (high)",
-        "passRate": 88
+        "passRate": 88,
+        "date": "2025-08-23",
+        "version": "0.86.2.dev",
+        "commit": "32faf82",
+        "format": "diff",
+        "effort": "high",
+        "tasks": 225,
+        "passed": 198
       },
       {
         "model": "gpt-5 (medium)",
-        "passRate": 86.7
+        "passRate": 86.7,
+        "date": "2025-08-25",
+        "version": "0.86.2.dev",
+        "commit": "32faf82",
+        "format": "diff",
+        "effort": "medium",
+        "tasks": 225,
+        "passed": 195
       },
       {
         "model": "o3-pro (high)",
-        "passRate": 84.9
+        "passRate": 84.9,
+        "date": "2025-06-28",
+        "version": "0.85.1.dev",
+        "commit": "5318380",
+        "format": "diff",
+        "effort": "high",
+        "tasks": 225,
+        "passed": 191
       },
       {
         "model": "gemini-2.5-pro-preview-06-05 (32k think)",
-        "passRate": 83.1
+        "passRate": 83.1,
+        "date": "2025-06-06",
+        "version": "0.84.1.dev",
+        "commit": "f827f22",
+        "format": "diff-fenced",
+        "effort": null,
+        "tasks": 225,
+        "passed": 187
       },
       {
         "model": "o3 (high)",
-        "passRate": 81.3
+        "passRate": 81.3,
+        "date": "2025-06-25",
+        "version": "0.84.1.dev",
+        "commit": "c48fea6",
+        "format": "diff",
+        "effort": "high",
+        "tasks": 225,
+        "passed": 183
       },
       {
         "model": "gpt-5 (low)",
-        "passRate": 81.3
+        "passRate": 81.3,
+        "date": "2025-08-25",
+        "version": "0.86.2.dev",
+        "commit": "32faf82",
+        "format": "diff",
+        "effort": "low",
+        "tasks": 225,
+        "passed": 183
       }
-    ]
+    ],
+    "referenceOnly": true,
+    "sources": {
+      "swe": "https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/master/data/leaderboards.json",
+      "aider": "https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_data/polyglot_leaderboard.yml"
+    }
   },
   "ecosystem": [
     {
@@ -12290,5 +12612,15 @@
         "url": "https://gouziapi.com"
       }
     ]
+  },
+  "official": {
+    "protocolId": "gouzikit-v2-pilot-01",
+    "snapshotId": null,
+    "status": "draft",
+    "track": "model",
+    "source": "/data/evals/v2.json",
+    "targetCount": 0,
+    "eligibleCount": 0,
+    "rows": []
   }
 }

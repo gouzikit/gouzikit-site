@@ -9,10 +9,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ROOT = 'C:\\Users\\Bert Ben\\.gemini\\antigravity\\scratch\\gouzikit-site';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BASE = 'https://gouzikit.com';
 const OG_IMG = `${BASE}/og-card.png?v=17`;
-const VER = '17';
+const VER = '20';
 
 const PAGE_SEO = {
   'index.html': {
@@ -23,8 +25,8 @@ const PAGE_SEO = {
   },
   'leaderboard/index.html': {
     route: '/leaderboard/',
-    name: '全量 325 模型多维榜单',
-    keywords: 'AI模型排行榜,325模型榜单,大模型价格对比,编程大模型排行,开源大模型榜单,OpenRouter定价,帕累托前沿,LLM Leaderboard',
+    name: '模型档案与正式榜',
+    keywords: 'AI模型排行榜,模型历史档案,大模型价格对比,编程大模型排行,开源大模型榜单,OpenRouter定价,帕累托前沿,LLM Leaderboard',
     ldType: 'dataset',
   },
   'office/index.html': {
@@ -129,7 +131,7 @@ function buildJsonLd(meta, title, desc) {
     graph.push({
       '@type': 'WebSite',
       '@id': `${BASE}/#website`,
-      name: 'GouziKit — AI 模型真任务实测榜单与防降智工具',
+      name: 'GouziKit — AI 模型历史档案与正式榜与防降智工具',
       url: BASE,
       publisher: { '@id': `${BASE}/#organization` },
       inLanguage: ['zh-CN', 'en'],
@@ -141,7 +143,7 @@ function buildJsonLd(meta, title, desc) {
     });
     graph.push({
       '@type': 'Dataset',
-      name: 'GouziKit 325 AI Models Live Benchmark & Pricing Dataset',
+      name: 'GouziKit AI Model Profiles & Pricing Dataset',
       description: desc,
       url: `${BASE}/data/live-data.json`,
       creator: { '@id': `${BASE}/#organization` },
@@ -180,7 +182,7 @@ function buildJsonLd(meta, title, desc) {
           name: 'GouziKit 的模型定价和榜单数据多久更新一次？',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: '通过 GitHub Actions 每 2 小时自动同步 OpenRouter 全库 325+ 在售模型定价、上下文窗口与官方 Statuspage 状态，全部数据开放免 Key 访问（gouzikit.com/data/live-data.json）。',
+            text: '通过 GitHub Actions 每 2 小时自动同步 OpenRouter 在售模型定价、上下文窗口与官方 Statuspage 状态，全部数据开放免 Key 访问（gouzikit.com/data/live-data.json）。',
           },
         },
       ],
@@ -220,12 +222,13 @@ function buildJsonLd(meta, title, desc) {
 }
 
 for (const [rel, meta] of Object.entries(PAGE_SEO)) {
+  if (process.argv.length > 2 && !process.argv.slice(2).includes(rel)) continue;
   const fullPath = path.join(ROOT, rel);
   if (!fs.existsSync(fullPath)) continue;
   let html = fs.readFileSync(fullPath, 'utf8');
 
-  // Bump ?v=XX to VER
-  html = html.replace(/\?v=\d+/g, `?v=${VER}`);
+  // Only local scripts and styles are versioned here.
+  html = html.replace(/(\/assets\/[\w.-]+\.(?:js|css))\?v=\d+/g, `$1?v=${VER}`);
 
   // Strip any previously injected SEO block so script is 100% idempotent
   html = html.replace(/\s*<!-- GOUZIKIT-SEO-START -->[\s\S]*?<!-- GOUZIKIT-SEO-END -->/g, '');
@@ -233,7 +236,7 @@ for (const [rel, meta] of Object.entries(PAGE_SEO)) {
   const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
   const descMatch = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i);
   const title = (titleMatch?.[1] || 'GouziKit').trim();
-  const desc = (descMatch?.[1] || 'GouziKit 独立 AI 模型多维实测榜单与防降智工具').trim();
+  const desc = (descMatch?.[1] || 'GouziKit AI 模型历史档案与正式榜与防降智工具').trim();
   const canonical = `${BASE}${meta.route}`;
   const jsonLd = buildJsonLd(meta, title, desc);
 
@@ -262,7 +265,7 @@ for (const [rel, meta] of Object.entries(PAGE_SEO)) {
   <script type="application/ld+json">${jsonLd}</script>
   <!-- GOUZIKIT-SEO-END -->`;
 
-  html = html.replace('</head>', `${seoBlock}\n</head>`);
+  html = html.replace(/\s*<\/head>/, `${seoBlock}\n</head>`);
   fs.writeFileSync(fullPath, html, 'utf8');
   console.log('[seo] Enhanced:', rel);
 }

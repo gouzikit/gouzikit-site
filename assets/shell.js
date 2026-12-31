@@ -93,7 +93,7 @@
     '模型评测': 'Benchmarks',
     '监测与排障': 'Monitoring & Tools',
     '数据源与支持': 'Data & Support',
-    '全量 325 模型榜单': 'All 325 Models',
+    '全量模型榜单': 'All models',
     '多模型同场对比': 'Model Compare',
     '订阅额度与用量计算': 'Subscription Quotas',
     'Token 效率与等效价': 'Token Efficiency',
@@ -133,8 +133,8 @@
     document.querySelectorAll('a, button, h1, h2, h3, th, .drops-lead, .res-group-label').forEach((el) => {
       if (el.tagName === 'H1' && el.innerHTML.includes('<br')) {
         if (!el.dataset.origHtml) el.dataset.origHtml = el.innerHTML;
-        if (isEn && el.dataset.origHtml.includes('测清模型真实能力')) {
-          el.innerHTML = 'Benchmark real AI power<br />Track quotas &amp; drift';
+        if (isEn && el.dataset.origHtml.includes('比较模型能力与价格')) {
+          el.innerHTML = 'Compare AI models<br />Track quotas &amp; drift';
         } else if (!isEn && el.dataset.origHtml) {
           el.innerHTML = el.dataset.origHtml;
         }
@@ -379,7 +379,7 @@
                   <div class="res-list">
                     <a class="res-item" href="/leaderboard/?board=overall">
                       <strong>编程能力榜</strong>
-                      <small>五轴工程、自主交付、推理、前端与抗幻觉综合实测</small>
+                      <small>历史档案、独立正式榜与在售模型目录</small>
                     </a>
                     <a class="res-item" href="/office/">
                       <strong>办公交付榜</strong>
@@ -435,7 +435,7 @@
                     </a>
                     <a class="res-item" href="/methodology/">
                       <strong>评测方法</strong>
-                      <small>五维加权算法、方差惩罚、帕累托前沿与指纹原理</small>
+                      <small>五维权重、证据来源、均衡度与正式榜准入</small>
                     </a>
                   </div>
                   <div class="res-divider"></div>
@@ -443,7 +443,7 @@
                   <div class="res-list">
                     <a class="res-item" href="/leaderboard/?scope=all">
                       <strong>模型目录</strong>
-                      <small>浏览 55 家厂商 325 款在售模型与思考档位</small>
+                      <small>浏览在售模型与思考档位</small>
                     </a>
                     <a class="res-item" href="/network-detector/">
                       <strong>Claude 网络体检</strong>
@@ -467,7 +467,7 @@
             </nav>
 
             <div class="header-utils">
-              <button id="mdCmdBtn" class="icon-pill-btn" type="button" title="全局搜索 325 款模型与工具 (Ctrl+K)" aria-label="全局搜索">
+              <button id="mdCmdBtn" class="icon-pill-btn" type="button" title="全局搜索模型与工具 (Ctrl+K)" aria-label="全局搜索">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
               </button>
               <div class="hdr-pop-wrap">
@@ -548,13 +548,13 @@
                   <span>gouzikit</span>
                 </a>
                 <p style="margin:0;font-size:13px;color:var(--md-muted);max-width:26em;">
-                  独立 AI 模型实测榜单、订阅额度与官方状态监测，以及开源 AI 编程实战导航。每 2 小时自动同步 OpenRouter 在售模型与公开基准数据。
+                  AI 模型历史档案与独立正式榜、订阅额度与官方状态监测，以及开源 AI 编程实战导航。每 2 小时自动同步 OpenRouter 在售模型与公开基准数据。
                 </p>
               </div>
               <div class="footer-col">
                 <h3>模型评测</h3>
                 <ul>
-                  <li><a href="/leaderboard/">全量 325 模型榜单</a></li>
+                  <li><a href="/leaderboard/">全量模型榜单</a></li>
                   <li><a href="/office/">办公交付榜 (PPT/Excel/Word)</a></li>
                   <li><a href="/compare/">多模型同场对比</a></li>
                   <li><a href="/subscriptions/">订阅额度与用量计算</a></li>
@@ -667,8 +667,8 @@
 
     // Global Cmd+K / Ctrl+K Quick Search Palette (325 Models + 14 Tools)
     const QUICK_PAGES = [
-      { title: '全量 325 模型榜单', sub: '多维排序、自定义五维权重与帕累托前沿', href: '/leaderboard/', tag: '榜单' },
-      { title: 'AI 办公交付榜 (PPT / Excel / Word)', sub: '专为上班族打造的 5 维办公实测榜与 3 道盲测题', href: '/office/', tag: '办公榜' },
+      { title: '全量模型榜单', sub: '多维排序、自定义五维权重与帕累托前沿', href: '/leaderboard/', tag: '榜单' },
+      { title: 'AI 办公交付榜 (PPT / Excel / Word)', sub: '专为上班族打造的 5 维办公估算榜与 3 道盲测题', href: '/office/', tag: '办公榜' },
       { title: '直播并发实测打擂台 & 16 题盲测库', sub: '2–4 模型同场流式 PK、推箱子回放与权威测评站', href: '/arena/', tag: '直播/挑战' },
       { title: '模型指纹与防掺假检测', sub: '8 语种非语义整数指纹 + 短长双批 JSD 漂移 + 鹈鹕 SVG', href: '/detector/', tag: '检测' },
       { title: '14 档中外订阅套餐额度实测', sub: '海外 $20/$100/$200 与国产 ¥99–¥399 API 等值与计算器', href: '/subscriptions/', tag: '额度' },
@@ -677,7 +677,7 @@
       { title: '多模型深度对比工作台', sub: '2–5 模型同场切换基准看分差、价格倍率与海报导出', href: '/compare/', tag: '对比' },
       { title: 'Claude 网络环境与出口体检', sub: '实时测出口 IP、ASN、IPv6 与时区一致性', href: '/network-detector/', tag: '防封' },
       { title: '开放数据 API 与 Agent Skill', sub: '免 Key 公开 JSON 数据源与开工前自动体检 Skill', href: '/api-skill/', tag: 'API' },
-      { title: '评测方法与综合评分算法', sub: 'GouziKit Composite v1 公开公式与防污染说明', href: '/methodology/', tag: '方法' },
+      { title: '评测方法与综合评分算法', sub: 'Composite v2 公开公式与证据规则', href: '/methodology/', tag: '方法' },
     ];
 
     let cmdModal = null;
@@ -691,7 +691,7 @@
         <div class="gz-cmd-card" role="dialog" aria-modal="true" aria-label="全局快捷搜索">
           <div class="gz-cmd-input-wrap">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="gzCmdInput" type="search" placeholder="搜索 325 款 AI 模型、厂商或站内工具... (Esc 关闭)" autocomplete="off" />
+            <input id="gzCmdInput" type="search" placeholder="搜索 AI 模型、厂商或站内工具... (Esc 关闭)" autocomplete="off" />
             <kbd>ESC</kbd>
           </div>
           <div id="gzCmdResults" class="gz-cmd-results"></div>

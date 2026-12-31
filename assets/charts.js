@@ -154,23 +154,15 @@
     const maxCost = 28;
     const logMin = Math.log10(minCost);
     const logMax = Math.log10(maxCost);
-    const vals = models.map((m) => m.scores[boardKey] || m.scores.overall);
-    const minScore = Math.max(60, Math.floor(Math.min(...vals) - 3));
-    const maxScore = Math.min(98, Math.ceil(Math.max(...vals) + 2));
+    const vals = models.map((m) => m.scores[boardKey] ?? m.scores.overall);
+    const minScore = Math.max(0, Math.floor(Math.min(...vals) - 3));
+    const maxScore = Math.min(100, Math.ceil(Math.max(...vals) + 2));
 
     const sx = (usd) => pad.left + ((Math.log10(Math.max(minCost, Math.min(maxCost, usd || 0.1))) - logMin) / (logMax - logMin)) * iw;
     const sy = (sc) => pad.top + ih - ((sc - minScore) / (maxScore - minScore)) * ih;
 
-    const sorted = [...models].sort((a, b) => a.blendedUsd - b.blendedUsd || b.scores[boardKey] - a.scores[boardKey]);
-    const frontier = [];
-    let best = -Infinity;
-    for (const m of sorted) {
-      if (m.scores[boardKey] > best) {
-        frontier.push(m);
-        best = m.scores[boardKey];
-      }
-    }
-
+    const ids = window.GouziScore.pareto(models, boardKey);
+    const frontier = models.filter(m => ids.has(m.id)).sort((a,b) => a.blendedUsd - b.blendedUsd);
     const linePath = frontier.map((m, i) => `${i === 0 ? 'M' : 'L'} ${sx(m.blendedUsd).toFixed(1)} ${sy(m.scores[boardKey]).toFixed(1)}`).join(' ');
     const areaPath = frontier.length
       ? `${linePath} L ${sx(frontier[frontier.length - 1].blendedUsd).toFixed(1)} ${(pad.top + ih).toFixed(1)} L ${sx(frontier[0].blendedUsd).toFixed(1)} ${(pad.top + ih).toFixed(1)} Z`
