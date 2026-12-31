@@ -1,12 +1,12 @@
 {
   "meta": {
-    "syncedAt": "2026-12-31T10:46:10.525Z",
+    "syncedAt": "2026-12-31T12:47:39.870Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 491,
     "modelCount": 325,
     "evaluatedCount": 42,
     "vendorCount": 55,
-    "newCount": 12,
+    "newCount": 11,
     "compositeWeights": {
       "coding": 0.28,
       "agent": 0.24,
@@ -2168,7 +2168,7 @@
       "region": "global",
       "openWeight": true,
       "reasoning": true,
-      "isNew": true,
+      "isNew": false,
       "evaluated": false,
       "tier": "reasoning",
       "speedTokSec": null,
@@ -11687,7 +11687,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 21,
+      "latencyMs": 72,
       "pageUrl": "https://status.claude.com",
       "updatedAt": "2026-12-31T10:09:33.344Z"
     },
@@ -11697,7 +11697,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 146,
+      "latencyMs": 212,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -11707,9 +11707,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 94,
+      "latencyMs": 151,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2026-12-31T10:46:02.756Z"
+      "updatedAt": "2026-12-31T12:47:39.822Z"
     },
     {
       "id": "github",
@@ -11717,7 +11717,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 25,
+      "latencyMs": 59,
       "pageUrl": "https://www.githubstatus.com",
       "updatedAt": "2026-12-31T10:09:13.669Z"
     }
@@ -11794,7 +11794,7 @@
       "extraText": "在线配置页",
       "stars": 120,
       "forks": 13,
-      "pushedAt": "2026-12-28",
+      "pushedAt": "2026-12-31",
       "url": "https://github.com/gouzikit/claude-defender"
     },
     {
@@ -11806,7 +11806,7 @@
       "featured": true,
       "extraUrl": "https://github.com/gouzikit/loop/releases",
       "extraText": "下载安装包",
-      "stars": 107,
+      "stars": 109,
       "forks": 8,
       "pushedAt": "2026-12-29",
       "url": "https://github.com/gouzikit/loop"
@@ -11818,8 +11818,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238156,
-      "forks": 33060,
+      "stars": 238187,
+      "forks": 33065,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -11830,8 +11830,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161060,
-      "forks": 24933,
+      "stars": 161073,
+      "forks": 24934,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -11842,8 +11842,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 140789,
-      "forks": 22303,
+      "stars": 140804,
+      "forks": 22306,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -11854,7 +11854,7 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93333,
+      "stars": 93335,
       "forks": 12118,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/modelcontextprotocol/servers"
@@ -11866,8 +11866,8 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72463,
-      "forks": 8303,
+      "stars": 72466,
+      "forks": 8302,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },
