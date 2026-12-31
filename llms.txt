@@ -2,7 +2,7 @@
 
 > Open-source AI model catalog with historical profiles, pricing tracker, subscription API-value calculator, degradation monitor, non-semantic model fingerprint detector, and live multi-model arena. Catalog sync every 2 hours is not a benchmark run. SWE-bench and Aider are references only.
 
-Last synced: 2026-12-31T12:47:39.870Z | Models tracked: 325 across 55 vendors (42 legacy profiles, 0 officially eligible)
+Last synced: 2026-12-31T14:48:42.882Z | Models tracked: 323 across 54 vendors (42 legacy profiles, 0 officially eligible)
 
 ## Core Pages
 - [Homepage & Top 10 Coding Leaderboard](https://gouzikit.com/): Split precision dial, live official status ticker, Top 10 coding & reasoning rankings, Pareto frontier.
@@ -32,7 +32,7 @@ Last synced: 2026-12-31T12:47:39.870Z | Models tracked: 325 across 55 vendors (4
 11. **GPT-6.2 Sol Pro** (OpenAI) — Overall: 80.6 | Coding: 81.2 | Agent: 81.6 | Reasoning: 81.4 | Blended: $4/1M | Context: 1M+
 12. **GLM 5.4** (Z.ai) — Overall: 80.6 | Coding: 81.6 | Agent: 82.1 | Reasoning: 80.4 | Blended: $2.15/1M | Context: 1M+
 13. **GPT-6.2 Sol** (OpenAI) — Overall: 80.2 | Coding: 80.9 | Agent: 81.2 | Reasoning: 81 | Blended: $4/1M | Context: 1M+
-14. **Qwen4 Max** (Qwen) — Overall: 79.8 | Coding: 80.4 | Agent: 79.8 | Reasoning: 81.7 | Blended: $2.1325/1M | Context: 1M+
+14. **Qwen4 Max** (Qwen) — Overall: 79.8 | Coding: 80.4 | Agent: 79.8 | Reasoning: 81.7 | Blended: $2.1375/1M | Context: 1M+
 15. **Gemini Helium** (Google) — Overall: 79.8 | Coding: 79.5 | Agent: 80.3 | Reasoning: 79.8 | Blended: $3/1M | Context: 1M+
 
 ## Machine-Readable Data Endpoints
