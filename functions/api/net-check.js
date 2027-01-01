@@ -14,10 +14,12 @@ function maskIp(ip) {
     return `${parts.slice(0, 2).join(':')}:*:*:*`;
   }
   const oct = ip.split('.');
-  return oct.length === 4 ? `${oct[0]}.${oct[1]}.*.*` : ip;
+  return oct.length === 4 ? `${oct[0]}.${oct[1]}.*.*` : '-';
 }
 
-export async function onRequestGet({ request }) {
+export async function onRequest({request}) {
+  if(request.method!=='GET')return new Response(null,{status:405});
+  if(request.headers.get('Sec-Fetch-Site')==='cross-site')return new Response(null,{status:403});
   const cf = request.cf || {};
   const ip = request.headers.get('CF-Connecting-IP') || '';
   const country = cf.country || 'UNKNOWN';
@@ -35,7 +37,7 @@ export async function onRequestGet({ request }) {
     JSON.stringify({
       checkedAt: new Date().toISOString(),
       ipMasked: maskIp(ip),
-      ipFull: ip,
+      ...(new URL(request.url).searchParams.get('full')==='1' ? {ipFull:ip}:{}),
       isIpv6,
       country,
       region,
@@ -56,7 +58,8 @@ export async function onRequestGet({ request }) {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store',
-        'Access-Control-Allow-Origin': '*',
+        'Cross-Origin-Resource-Policy':'same-origin',
+        'X-Content-Type-Options':'nosniff',
       },
     },
   );

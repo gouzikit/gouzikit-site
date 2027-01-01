@@ -111,12 +111,10 @@
 
   function extractIntegers(text, maxVal = 355) {
     const clean = api.parse(text);
-    const matches = clean.match(/-?\d+/g) || [];
-    const nums = matches.map((s) => Number(s)).filter((n) => Number.isInteger(n) && n >= 1 && n <= maxVal);
-    return { nums, rawCount: matches.length, cleanText: clean };
+    return matcher.extract(clean,maxVal);
   }
 
-  function computeFingerprint(nums, maxVal = 355) {
+  function computeFingerprint({nums,valid}, maxVal = 355) {
     const n = nums.length;
     if (n < 20) return null;
 
@@ -164,6 +162,7 @@
 
     return {
       count: n,
+      histogram: matcher.profile(nums),valid,
       unique: freq.size,
       uniqueRatio: freq.size / n,
       entropy,
@@ -334,6 +333,66 @@
   }
 
   /* -------------------- Main Page Controller -------------------- */
+  const el=id=>document.getElementById(id);
+  const matcher=window.GouziFingerprint;
+  let bank=null;
+  function referenceAuto() {
+    const id=el('detApiPanel').hidden ? el('detManualModelNote').value.trim() : el('detModel').value.trim();
+    return bank?.models.find(m=>m.id===id)?.id || '';
+  }
+  function referenceHint(){
+    const id=el('detReference').value||referenceAuto();
+    el('referenceHint').textContent = id ? '对照 · '+id : '未指定同名参照，显示库内最近候选。';
+  }
+  async function setupLibrary() {
+    try{
+      const response=await fetch('/data/fingerprints-v1.json',{cache:'no-cache',credentials:'omit'});
+      if(!response.ok)throw Error();
+      bank=await matcher.verify(await response.arrayBuffer());
+      const names=new Map(bank.models.map(m=>[m.id,m.n]));
+      const list=bank.models.map(m=>m.id).sort();
+      for(const id of list) el('detReference').add(new Option(id,id));
+      el('bankStatus').innerHTML='<span><b>'+list.length+'</b> 个参照型号</span><span><b>'+bank.models.reduce((v,m)=>v+m.n,0).toLocaleString('zh-CN')+'</b> 份公开回复</span><span id="bankCoverage">第三方数据 · '+esc(bank.built.slice(0,10))+'</span>';
+      const render=()=>{
+        const query=el('bankSearch').value.trim().toLowerCase();
+        el('bankItems').innerHTML=list.filter(id=>id.toLowerCase().includes(query)).map(id=>
+          '<button type="button" '+(names.has(id)?'data-reference="'+esc(id)+'"':'disabled')+'>'+esc(id)+'<span>'+(names.has(id)?names.get(id)+' 份 · 选为对照':'暂无同名参照')+'</span></button>'
+        ).join('')||'没有匹配的型号。';
+      };
+      el('bankSearch').addEventListener('input',render);
+      el('bankItems').addEventListener('click',e=>{
+        const btn=e.target.closest('[data-reference]');
+        if(!btn||el('detReference').disabled)return;
+        el('detReference').value=btn.dataset.reference;
+        referenceHint();
+        btn.closest('details').open=false;
+        el('detReference').focus();
+      });
+      render(); referenceHint();
+      if(!el('detProbe1Reply').value&&!el('detProbe2Reply').value&&!el('detRunBtn').disabled && !el('detApiPanel').hidden && !el('detProbe1Text').dataset.changed){
+        activeProbePair=[-1,-2];renderManualProbes();renderCurlBox();
+      }
+      const catalog=S.store.data||await S.loadData();
+      const ids=[...new Set(catalog.models.map(m=>m.id))];
+      const covered=ids.filter(id=>names.has(id)).length;
+      list.push(...ids.filter(id=>!names.has(id)).sort());
+      el('bankCoverage').textContent='目录同名 '+covered+' / '+ids.length+' · '+bank.built.slice(0,10);
+      render();
+    }catch{
+      if(!bank)el('bankStatus').textContent='参照库加载或校验失败，仍可统计数字分布。';
+    }
+  }
+  function comparison(fp1,fp2,expected,target) {
+    if(!bank)return '<p>指纹库尚未就绪，本次仅展示分布统计。</p>';
+    const rows=matcher.rank(bank,[fp1,fp2].filter(Boolean).map((fp,i)=>({counts:fp.histogram,expected:expected[i],valid:fp.valid})));
+    if(!rows.length)return '<p>未匹配 · 每批需为纯整数序列，至少 80 个有效数字且达到题目要求数量的 55%。</p>';
+    const pos=rows.findIndex(m=>m.id===target);
+    return '<section class="dt-match"><b>库内最近候选 · 仅供相对比较</b><p>'+
+      (pos>=0 ? '所选 '+esc(target)+' 排第 '+(pos+1)+' / '+rows.length+'，距离 '+rows[pos].distance.toFixed(4) : '没有精确对应的指定参照，实际型号可能不在库内。')+
+      '</p>'+rows.slice(0,5).map((m,i)=>'<div><span>'+(i+1)+' · '+esc(m.id)+' <small>('+m.n+' 份)</small></span><i style="--width:'+((1-m.distance)*100).toFixed(1)+'%"></i><code>'+m.distance.toFixed(4)+'</code></div>').join('')+
+      '<p>按 355 个整数的频率计算 JSD（以 2 为底），数值越小越近。条长为 1 − JSD。没有校准为身份概率，不能据此判定换模。长输入与样本渠道不同可能影响结果。</p></section>';
+  }
+
   let demoActive = false;
   let activeProbePair = [0, 1];
   let activeQuickTask = 'schedule';
@@ -341,6 +400,10 @@
   let curlShell = 'bash';
 
   function buildProbePrompt(idx, isLong = false) {
+    if(idx<0){
+      const q=bank.prompts[-idx-1];
+      return {lang:'English · '+q.id,count:q.count,prompt:(isLong?LONG_CONTEXT_PREFIX:'')+q.prompt};
+    }
     const tpl = PROBE_TEMPLATES[idx % PROBE_TEMPLATES.length];
     const n = 296 + ((idx * 7) % 29);
     const body = tpl.build(n, 355);
@@ -394,7 +457,7 @@
     let path;
     try { path = base ? api.endpoint(base, protocol) : '请先选择来源或填写接口地址'; }
     catch (e) { path = e.message; }
-    target.textContent = path + ' · 最多 ' + count + ' 次请求，服务商可能计费';
+    target.textContent = (el('detRelay').checked?'本站转发 · ':'浏览器直连 · ') + path + ' · 最多 ' + count + ' 次请求，服务商可能计费';
     copy.disabled = true;
     copy.removeAttribute('data-copy');
     if (!base || !model) { code.textContent = '在上方填写 API 地址和模型 ID 后生成命令，无需在网页填写密钥。'; return; }
@@ -501,7 +564,7 @@
           <div style="padding:14px;border-radius:14px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);">
             <div style="font-size:12.5px;font-weight:650;margin-bottom:8px;">如何解读结果</div>
             <p>直方图统计各区间的数字占比。熵越低，选择越集中。两批数字的 JSD 越大，分布差异越大。</p>
-            <p>语言、采样参数和样本量都可能影响差异。本站没有可核验的型号指纹参照集，不能据此认定模型身份或换模。结果不进入正式榜。</p>
+            <p>语言、采样参数和样本量都可能影响差异。公开指纹库不覆盖所有型号，单次接近不能证明模型身份。结果不进入正式榜。</p>
           </div>
         </div>
         ${quickRes ? renderQuickResultHtml(quickRes) : ''}
@@ -509,6 +572,8 @@
     `;
     host.innerHTML = (demo ? '<p><b>模拟演示 · 不代表真实模型，未保存记录</b></p>' : '') + reportHtml;
     if (demo) return;
+    const target=el('detReference').value||referenceAuto();
+    host.insertAdjacentHTML('afterbegin',comparison(fp1,fp2,activeProbePair.map(idx=>buildProbePrompt(idx).count),target));
 
     saveHistoryItem({
       time: new Date().toLocaleTimeString('zh-CN', { hour12: false }),
@@ -540,6 +605,7 @@
   }
 
   function init() {
+    setupLibrary();
     renderSeriesPills();
     renderManualProbes();
     renderQuickTask();
@@ -552,6 +618,7 @@
       if (!btn) return;
       const mInput = document.getElementById('detModel');
       if (mInput) mInput.value = btn.dataset.detSeries;
+      referenceHint();
       renderCurlBox();
       document.querySelectorAll('#detSeriesPills [data-det-series]').forEach((b) => {
         b.style.borderColor = b === btn ? 'var(--md-accent)' : 'var(--md-line-soft)';
@@ -560,10 +627,11 @@
 
     // Mode switch
     const switchMode = (m) => {
-      if (m === 'manual') document.getElementById('detApiKey').value = '';
+      if (m === 'manual') {el('detApiKey').value = '';el('detRelay').checked=false;renderCurlBox();}
       const isApi = m === 'api';
       document.getElementById('detApiPanel').hidden = !isApi;
       document.getElementById('detManualPanel').hidden = isApi;
+      referenceHint();
       const apiBtn = document.getElementById('detModeApiBtn');
       const manBtn = document.getElementById('detModeManualBtn');
       apiBtn.style.boxShadow = isApi ? '0 0 0 2px var(--md-accent)' : '';
@@ -596,7 +664,9 @@
       document.getElementById('detProbe2Reply').value = '';
       document.getElementById('detManualResult').textContent = '请粘贴新探针的回复。';
       firstLong = false;
-      activeProbePair = [(activeProbePair[0] + 2) % PROBE_TEMPLATES.length, (activeProbePair[1] + 3) % PROBE_TEMPLATES.length];
+      el('detProbe1Text').dataset.changed='true';
+      const next=activeProbePair[0]<0?0:activeProbePair[0]+2;
+      activeProbePair=next>=PROBE_TEMPLATES.length && bank?[-2,-3]:[next%PROBE_TEMPLATES.length,(next+1)%PROBE_TEMPLATES.length];
       renderManualProbes();
       renderCurlBox();
     });
@@ -635,8 +705,8 @@
     document.getElementById('detAnalyzeManualBtn')?.addEventListener('click', () => {
       const r1 = document.getElementById('detProbe1Reply').value;
       const r2 = document.getElementById('detProbe2Reply').value;
-      const fp1 = computeFingerprint(extractIntegers(r1).nums);
-      const fp2 = r2.trim() ? computeFingerprint(extractIntegers(r2).nums) : null;
+      const fp1 = computeFingerprint(extractIntegers(r1));
+      const fp2 = r2.trim() ? computeFingerprint(extractIntegers(r2)) : null;
       if (r2.trim() && !fp2) {
         document.getElementById('detManualResult').textContent = '第二份回复至少需要 20 个有效整数，或清空后仅分析第一份。';
         return;
@@ -693,6 +763,58 @@
     const modeEl = document.getElementById('detSweepMode');
     const protoEl = document.getElementById('detApiProto');
     let active = null, pending = null;
+    const relay=el('detRelay'), listBtn=el('detLoadModels'), ref=el('detReference');
+    const resetConsent=()=>{
+      relay.checked=false;
+      let supported=false;
+      try{supported=api.relayFor(el('detBaseUrl').value,protoEl.value);}catch{}
+      relay.disabled=!supported;
+      el('detRouteHelp').textContent=supported
+        ? '浏览器直连可能受跨域限制。勾选后，本次操作的密钥与请求会经本站边缘函数发往所选服务商。本站代码不保存密钥与原始回答，建议仅用短期密钥。'
+        : '默认直连。仅支持对列出的固定来源转发，其他地址请直连或手动检测。';
+      el('detModelList').replaceChildren();
+      el('detListNotice').textContent='获取列表只查询目录，不运行模型。查询后需重新填写临时 Key。';
+      document.querySelectorAll('[data-fill-base]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fillBase===el('detBaseUrl').value)));
+      renderCurlBox();
+    };
+    const consumeRelay=()=>{
+      const approved=relay.checked&&!relay.disabled;
+      relay.checked=false;
+      return approved;
+    };
+    const controls=disable=>{
+      document.querySelectorAll('#detApiPanel input, #detApiPanel select, [data-fill-base], [data-det-series], #detModeManualBtn, #detModeApiBtn, #detRunBtn, #detReference, #detLoadModels, #detFallback').forEach(x=>x.disabled=disable);
+      if(!disable) {
+        try{relay.disabled=!api.relayFor(el('detBaseUrl').value,protoEl.value);}catch{relay.disabled=true;}
+        renderCurlBox();
+      }
+      cancel.hidden=!disable;
+      out.setAttribute('aria-busy',String(disable));
+    };
+    resetConsent();
+    relay.addEventListener('change',renderCurlBox);
+    el('detBaseUrl').addEventListener('input',resetConsent);
+    protoEl.addEventListener('change',resetConsent);
+    for(const name of ['detModel','detReference','detManualModelNote'])el(name).addEventListener('input',referenceHint);
+    document.querySelectorAll('[data-fill-base]').forEach(b=>b.addEventListener('click',resetConsent));
+    listBtn.addEventListener('click',async()=>{
+      if(active)return;
+      const key=keyEl.value.trim(),base=el('detBaseUrl').value.trim(),proto=protoEl.value;
+      if(!base||!key){el('detListNotice').textContent='请先填写接口地址和临时 Key。';return;}
+      if(key.length>=8&&base.includes(key)){el('detListNotice').textContent='请移除地址中的密钥。';keyEl.value='';return;}
+      const via=consumeRelay();
+      keyEl.value='';
+      active=new AbortController();controls(true);
+      el('detListNotice').textContent='正在查询服务商目录…';
+      try{
+        const ids=await api.models({base,key,proto,relay:via,signal:active.signal});
+        el('detModelList').replaceChildren(...ids.map(id=>new Option(id,id)));
+        if(!ids.includes(el('detModel').value.trim()))el('detModel').value='';
+        referenceHint();
+        el('detListNotice').textContent='已获取 '+ids.length+' 个模型。点击输入框选择或搜索，检测前请重新填写临时 Key 并核对连接方式。';
+      }catch(e){el('detListNotice').textContent=e.message;}
+      finally{active=null;controls(false);}
+    });
     const syncProto = () => {
       curlProto = protoEl.value;
       document.querySelectorAll('[data-curl-proto]').forEach(x => x.classList.toggle('is-active',x.dataset.curlProto === curlProto));
@@ -704,6 +826,7 @@
     document.getElementById('detWithQuick').addEventListener('change',renderCurlBox);
     cancel.addEventListener('click', () => active?.abort());
     retryManual.addEventListener('click', () => {
+      if(active)return;
       if (pending) {
         const { mode, pair, first, second } = pending;
         const a = document.getElementById('detProbe1Reply'), b = document.getElementById('detProbe2Reply');
@@ -741,28 +864,36 @@
       }
       try { api.endpoint(base,proto); } catch (e) { out.textContent = e.message; retryManual.hidden = false; return; }
       active = new AbortController();
-      const disabled = [...document.querySelectorAll('#detApiPanel input, #detApiPanel select, [data-fill-base], [data-det-series], #detModeManualBtn, #detModeApiBtn, #detRunBtn')];
-      disabled.forEach(el => el.disabled = true);
-      cancel.hidden = false;
+      const via=consumeRelay(),stream=el('detStream').value==='on',limit=Number(el('detLimit').value);
+      controls(true);
       const pair = [...activeProbePair];
       const dual = mode === 'double' || mode === 'short-vs-long';
       const count = 1 + Number(dual) + Number(withQuick);
       const progress = {mode,pair};
       let i = 0;
-      const call = prompt => {
-        out.textContent = '检测中 · 第 ' + (++i) + ' / ' + count + ' 次请求';
-        return api.call({base,key,model,proto,prompt,signal:active.signal});
+      const call = async prompt => {
+        ++i;
+        const started=performance.now();
+        let stats={stage:'连接中',count:0};
+        const tick=()=>{
+          out.textContent=(via?'本站转发':'浏览器直连')+' · 第 '+i+' / '+count+' 次 · '+stats.stage+' · '+Math.floor((performance.now()-started)/1000)+' 秒 · '+stats.count+' B';
+        };
+        const timer=setInterval(tick,1000);
+        try{
+          return await api.call({base,key,model,proto,prompt,signal:active.signal,relay:via,stream,limit,
+            onProgress:s=>{stats=s;tick();}});
+        }finally{clearInterval(timer);}
       };
       try {
         const r1 = await call(buildProbePrompt(pair[0],mode === 'long').prompt);
-        const fp1 = computeFingerprint(extractIntegers(r1.text).nums);
-        if (!fp1) throw new Error('首批回复缺少有效整数，已停止后续请求。');
+        const fp1 = computeFingerprint(extractIntegers(r1.text));
+        if (!fp1 || !fp1.valid) throw new Error('首批回复不是有效的整数序列，已停止后续请求。');
         progress.first = r1.text;
         let fp2 = null;
         if (dual) {
           const r2 = await call(buildProbePrompt(pair[1],mode === 'short-vs-long').prompt);
-          fp2 = computeFingerprint(extractIntegers(r2.text).nums);
-          if (!fp2) throw new Error('第二批回复缺少有效整数，未进行双批比较。');
+          fp2 = computeFingerprint(extractIntegers(r2.text));
+          if (!fp2 || !fp2.valid) throw new Error('第二批回复不是有效的整数序列，未进行双批比较。');
           progress.second = r2.text;
         }
         const quickRes = withQuick ? gradeSchedule((await call(QUICK_CHECKS.schedule.prompt)).text) : null;
@@ -770,12 +901,11 @@
           latencyMs:r1.latencyMs,returnedModel:r1.returnedModel,quickRes});
       } catch (err) {
         pending = progress;
-        out.textContent = '检测未完成 · ' + err.message + (progress.first ? ' 已保留有效回复，可转到手动分析。' : '');
+        out.textContent = '第 '+i+' / '+count+' 次检测未完成 · ' + err.message + (!via && api.relayFor(base,proto) ? ' 可勾选本站转发，重试前请先核对用量。' : '') + (progress.first ? ' 已保留有效回复，可转到手动分析。' : '');
         retryManual.hidden = false;
       } finally {
         active = null;
-        cancel.hidden = true;
-        disabled.forEach(el => el.disabled = false);
+        controls(false);
       }
     });
 

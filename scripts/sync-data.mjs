@@ -109,7 +109,7 @@ const GITHUB_ECOSYSTEM = [
 const STATUS_SOURCES = [
   { id: 'claude', name: 'Claude / Anthropic', url: 'https://status.claude.com/api/v2/summary.json', pageUrl: 'https://status.claude.com' },
   { id: 'openai', name: 'OpenAI / Codex', url: 'https://status.openai.com/api/v2/summary.json', pageUrl: 'https://status.openai.com' },
-  { id: 'cursor', name: 'Cursor / xAI', url: 'https://status.cursor.com/api/v2/summary.json', pageUrl: 'https://status.cursor.com' },
+  { id: 'cursor', name: 'Cursor', url: 'https://status.cursor.com/api/v2/summary.json', pageUrl: 'https://status.cursor.com' },
   { id: 'github', name: 'GitHub / Copilot', url: 'https://www.githubstatus.com/api/v2/summary.json', pageUrl: 'https://www.githubstatus.com' },
 ];
 
@@ -297,13 +297,15 @@ export async function collectSnapshot() {
     const t0 = performance.now();
     try {
       const data = await fetchJsonSafe(src.url, 10000);
+      if(!['none','minor','major','critical','maintenance'].includes(data?.status?.indicator)
+          || typeof data.status.description!=='string' || !data.status.description.trim()) throw Error('invalid status');
       const latencyMs = Math.round(performance.now() - t0);
       statuses.push({
         id: src.id,
         name: src.name,
-        indicator: data?.status?.indicator || 'none',
-        description: data?.status?.description || 'All Systems Operational',
-        activeIncidents: Array.isArray(data?.incidents) ? data.incidents.length : 0,
+        indicator: data.status.indicator,
+        description: data.status.description,
+        activeIncidents: Array.isArray(data?.incidents) ? data.incidents.length : null,
         latencyMs,
         pageUrl: src.pageUrl,
         updatedAt: data?.page?.updated_at || syncedAt,
@@ -314,7 +316,7 @@ export async function collectSnapshot() {
         name: src.name,
         indicator: 'unknown',
         description: '暂时无法连接官方状态源',
-        activeIncidents: 0,
+        activeIncidents: null,
         latencyMs: null,
         pageUrl: src.pageUrl,
         updatedAt: syncedAt,

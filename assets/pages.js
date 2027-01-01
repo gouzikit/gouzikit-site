@@ -1653,30 +1653,25 @@
     };
 
     const renderTrend = () => {
-      const list = S.store.statuses.length ? S.store.statuses : data.statuses;
-      const stObj = list.find((s) => s.id === (stSeries === 'gemini' ? 'cursor' : stSeries)) || list[0];
-      const ok = !stObj || stObj.indicator === 'none';
-      const baseMap = { claude: 85, openai: 82, gemini: 84 };
-      const baseline = baseMap[stSeries] || 82;
-      const pts24 = {
-        claude: [84, 86, 85, 87, 86, 84, 85, 88, 86, 85, 87, ok ? 86 : 71],
-        openai: [80, 82, 81, 83, 82, 84, 86, 81, 76, 85, 83, ok ? 82 : 68],
-        gemini: [83, 84, 85, 82, 84, 86, 85, 84, 83, 85, 86, ok ? 85 : 72],
-      };
-      const pts30 = {
-        claude: [85, 84, 86, 83, 87, 85, 82, 86, 85, 87, 86, ok ? 86 : 73],
-        openai: [83, 81, 79, 82, 84, 78, 82, 83, 81, 84, 82, ok ? 82 : 70],
-        gemini: [84, 85, 83, 84, 86, 85, 83, 84, 85, 84, 85, ok ? 85 : 74],
-      };
-      const pts = stRange === '30d' ? pts30[stSeries] : pts24[stSeries];
-      const cur = pts[pts.length - 1];
-      const labels = stRange === '30d' ? ['30 天前', '15 天前', '今日'] : ['24 小时前', '12 小时前', '当前'];
-      const latencyTxt = typeof stObj?.latencyMs === 'number' ? ` · 实时 Edge 探测耗时 ${stObj.latencyMs}ms` : '';
-      document.getElementById('stTrendBanner').innerHTML = `
-        <span style="color:${ok ? 'var(--md-positive)' : 'var(--md-warning)'};font-weight:700;">●</span>
-        <strong>${stSeries.toUpperCase()} 当前状态${ok ? '平稳' : '存在波动'}</strong>（参考稳定度 ${cur}%，平时基线约 ${baseline}%${latencyTxt}）
-      `;
-      document.getElementById('stTrendChartHost').innerHTML = C.renderStatusTrendSvg(pts, baseline, labels);
+      const now=Date.now();
+      const from=now-(stRange==='14d'?14:1)*86400000;
+      const points=realHistory.filter(x=>Date.parse(x.t)>=from&&Date.parse(x.t)<=now&&x.providers?.[stSeries]);
+      const good=points.filter(x=>x.providers[stSeries].ind==='none').length;
+      const unknown=points.filter(x=>!x.providers[stSeries].ind||x.providers[stSeries].ind==='unknown').length;
+      document.getElementById('stTrendBanner').textContent=points.length
+        ? stSeries.toUpperCase()+' · '+points.length+' 次采样 · 正常 '+good+' · 事件或维护 '+(points.length-good-unknown)+' · 未知 '+unknown
+        : '当前时段没有可用的官方状态快照。';
+      const host=document.getElementById('stTrendChartHost');
+      host.style.cssText='display:flex;gap:3px;min-height:42px;align-items:stretch';
+      host.replaceChildren(...points.map(x=>{
+        const mark=document.createElement('span');
+        const state=x.providers[stSeries].ind||'unknown';
+        mark.style.cssText='flex:1;min-width:0;border-radius:3px;background:var(--md-'+(state==='none'?'positive':state==='unknown'?'faint':'warning')+')';
+        mark.title=fmtTime(x.t)+' · '+state;
+        mark.setAttribute('aria-label',mark.title);
+        return mark;
+      }));
+      document.getElementById('stTrendFoot').textContent=(points.length?fmtTime(points[0].t)+' 至 '+fmtTime(points.at(-1).t)+' · ':'')+'每格一次定时采样，不代表持续可用率或模型能力。';
     };
 
     const renderSpeedBand = () => {
@@ -1684,19 +1679,11 @@
       if (!m) return;
       const isSpd = bandMetric === 'speed';
       const med = isSpd ? m.speedTokSec : m.ttftSec;
-      const p25 = isSpd ? Math.round(med * 0.85) : Math.round(med * 0.82 * 100) / 100;
-      const p75 = isSpd ? Math.round(med * 1.14) : Math.round(med * 1.18 * 100) / 100;
-      const factors = [0.92, 0.96, 0.94, 1.01, 0.98, 1.04, 0.95, 0.99, 1.06, 0.97, 1.02, 1.0];
-      const points = factors.map((f) => (isSpd ? Math.round(med * f * 10) / 10 : Math.round(med * f * 100) / 100));
-      const dates = ['12-19', '12-20', '12-21', '12-22', '12-23', '12-24', '12-25', '12-26', '12-27', '12-28', '12-29', '12-30'];
-
       document.getElementById('stBandModelName').textContent = m.name;
-      document.getElementById('stBandMetricLabel').textContent = isSpd ? '近 24h 参考中位吐字速度（每秒输出 token 数 · 越高越快）' : '近 24h 参考首字等待时间（TTFT · 越低越快）';
-      document.getElementById('stBandHeroVal').textContent = isSpd ? med.toFixed(1) : med.toFixed(2);
-      document.getElementById('stBandHeroUnit').textContent = isSpd ? 'tok/s' : 's';
-      document.getElementById('stBandRangeVal').textContent = isSpd ? `${p25}–${p75} tok/s` : `${p25}–${p75} s`;
-      document.getElementById('stBandMedVal').textContent = isSpd ? `${med} tok/s` : `${med} s`;
-      document.getElementById('stSpeedBandSvg').innerHTML = C.renderSpeedBandChart({ points, dates, p25, median: med, p75, unit: isSpd ? 'tok/s' : 's' });
+      document.getElementById('stBandMetricLabel').textContent=isSpd?'历史档案 · 生成速度':'历史档案 · 首字等待时间';
+      document.getElementById('stBandHeroVal').textContent=Number.isFinite(med)?med.toFixed(isSpd?1:2):'—';
+      document.getElementById('stBandHeroUnit').textContent=isSpd?'tok/s':'s';
+      document.getElementById('stSpeedBandSvg').textContent='仅有单个历史档案值，缺少逐次速度采样，暂不计算分位数与走势。';
 
       document.getElementById('stBandModelCards').innerHTML = bandModels
         .map(
@@ -1704,7 +1691,7 @@
             <button class="soft-card" data-band-model="${esc(bm.id)}" type="button" style="text-align:left;padding:13px 15px;border:0;border-radius:16px;cursor:pointer;${bm.id === m.id ? 'background:var(--md-surface-raised);box-shadow:0 0 0 2px #177867;' : ''}">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
                 <strong style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(bm.name)}</strong>
-                <span class="soft-chip pareto" style="font-size:10.5px;">稳定</span>
+                <span class="soft-chip" style="font-size:10.5px;">档案</span>
               </div>
               <div style="font-family:var(--mono);font-size:18px;font-weight:700;">${isSpd ? bm.speedTokSec : bm.ttftSec} <span style="font-size:11.5px;color:var(--md-muted);font-weight:500;">${isSpd ? 'tok/s' : 's'}</span></div>
             </button>
@@ -1734,67 +1721,49 @@
       .catch(() => {});
 
     const pulseSel = document.getElementById('stPulseModel');
-    const getPulseKey = () => `gouzikit-pulse-${pulseSel.value}-${new Date().toISOString().slice(0, 10)}`;
-    const loadPulse = () => {
-      try { const raw = localStorage.getItem(getPulseKey()); if (raw) return JSON.parse(raw); } catch (_) {}
-      return { normal: 18, degraded: 3, voted: null };
-    };
-    const renderPulse = () => {
-      const p = loadPulse();
-      document.querySelectorAll('[data-pulse]').forEach((b) => {
-        const k = b.dataset.pulse;
-        b.classList.toggle('primary', p.voted === k);
-        b.querySelector('span').textContent = String(p[k] ?? 0);
-      });
-    };
-    const syncRemotePulse = async () => {
-      try {
-        const r = await fetch(`/api/vote?model=${encodeURIComponent(pulseSel.value)}`, { cache: 'no-store' });
-        if (!r.ok) return;
-        const j = await r.json();
-        if (j?.counts) {
-          const p = loadPulse();
-          p.normal = Math.max(p.normal, j.counts.ok ?? p.normal);
-          p.degraded = Math.max(p.degraded, j.counts.degraded ?? p.degraded);
-          try { localStorage.setItem(getPulseKey(), JSON.stringify(p)); } catch (_) {}
-          renderPulse();
+    const pulseButtons=[...document.querySelectorAll('[data-pulse]')];
+    const pulseNote=document.createElement('p');
+    pulseNote.style.cssText='font-size:12px;color:var(--md-muted)';
+    pulseButtons.at(-1)?.parentElement.after(pulseNote);
+    const choice=model=>'gk-pulse-v2-'+model+'-'+new Date().toISOString().slice(0,10);
+    let pulseSeq=0;
+    async function syncRemotePulse(kind) {
+      if(!pulseSel)return;
+      const seq=++pulseSeq;
+      const model=({GPT:'openai',Claude:'claude',Gemini:'gemini',DeepSeek:'deepseek'})[pulseSel.value];
+      if(!model)return;
+      pulseButtons.forEach(b=>{b.disabled=true;b.querySelector('span').textContent='—';b.classList.remove('primary');});
+      pulseNote.textContent='同步中…';
+      try{
+        const r=await fetch(kind?'/api/vote':'/api/vote?model='+model,kind?{
+          method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,kind})
+        }:{cache:'no-store'});
+        if(!r.ok)throw Error();
+        const j=await r.json();
+        if(!j.ok||j.model!==model||!j.counts)throw Error();
+        let vote=kind;
+        try{
+          if(kind)localStorage.setItem(choice(model),kind);
+          else vote=localStorage.getItem(choice(model));
+        }catch{}
+        if(seq!==pulseSeq)return;
+        for(const b of pulseButtons){
+          const field=b.dataset.pulse==='normal'?'ok':'degraded';
+          b.querySelector('span').textContent=String(j.counts[field]);
+          b.classList.toggle('primary',field===vote);
+          b.disabled=!!vote;
         }
-      } catch (_) {}
-    };
-    document.querySelectorAll('[data-pulse]').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const p = loadPulse();
-        const k = b.dataset.pulse;
-        if (p.voted === k) return;
-        if (p.voted && p[p.voted] > 0) p[p.voted] -= 1;
-        p[k] = (p[k] || 0) + 1;
-        p.voted = k;
-        try { localStorage.setItem(getPulseKey(), JSON.stringify(p)); } catch (_) {}
-        renderPulse();
-        try {
-          const r = await fetch('/api/vote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ model: pulseSel.value, kind: k === 'degraded' ? 'degraded' : 'ok' }),
-          });
-          if (r.ok) {
-            const j = await r.json();
-            if (j?.counts) {
-              p.normal = j.counts.ok;
-              p.degraded = j.counts.degraded;
-              try { localStorage.setItem(getPulseKey(), JSON.stringify(p)); } catch (_) {}
-              renderPulse();
-            }
-          }
-        } catch (_) {}
-      });
-    });
-    pulseSel?.addEventListener('change', () => { renderPulse(); syncRemotePulse(); });
+        pulseNote.textContent=(vote?'本浏览器今日已反馈 · ':'')+'按 UTC 日统计 · '+(j.persisted?'社区近似计数':'当前边缘实例临时计数，重启后清零');
+      }catch{
+        if(seq===pulseSeq)pulseNote.textContent='同步失败，暂不显示票数。请稍后刷新核对。';
+      }
+    }
+    pulseButtons.forEach(b=>b.addEventListener('click',()=>syncRemotePulse(b.dataset.pulse==='normal'?'ok':'degraded')));
+    pulseSel?.addEventListener('change',()=>syncRemotePulse());
     syncRemotePulse();
 
     renderStatuses();
     renderSpeedBand();
-    renderPulse();
 
     document.querySelectorAll('[data-st-series]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -1827,10 +1796,13 @@
       renderSpeedBand();
     });
     document.getElementById('stProbeBtn').addEventListener('click', async (e) => {
-      e.currentTarget.textContent = '实时探测中...';
-      await S.refreshLiveStatus();
-      renderStatuses('Cloudflare Edge 实时探测');
-      e.currentTarget.textContent = '立即实时探测';
+      const btn=e.currentTarget,prior=S.store.statuses;
+      btn.disabled=true;
+      btn.textContent='实时探测中...';
+      try{
+        await S.refreshLiveStatus();
+        renderStatuses(prior===S.store.statuses?'刷新失败，保留上次记录':'Cloudflare Edge 实时探测');
+      }finally{btn.disabled=false;btn.textContent='立即实时探测';}
     });
     S.onUpdate((evt) => { if (evt === 'status') renderStatuses('Cloudflare Edge 实时探测'); });
   }
@@ -1916,27 +1888,24 @@
       if (copyBtn) copyBtn.dataset.copy = fixPrompt;
     };
 
+    let probeSeq=0;
     const runProbe = async () => {
+      const seq=++probeSeq;
       const btn = document.getElementById('netRunBtn');
       if (btn) btn.textContent = '实时探测中...';
       try {
-        const res = await fetch('/api/net-check', { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        renderReport(await res.json());
-      } catch (_) {
-        renderReport({
-          ipMasked: '127.0.*.* (本地预览)',
-          ipFull: '127.0.0.1',
-          isIpv6: false,
-          country: 'LOCAL',
-          region: '',
-          city: '',
-          timezone: browserTz,
-          asn: null,
-          org: '部署至 Cloudflare Pages 后返回真实公网出口',
-          colo: 'DEV',
-          flags: { restrictedRegion: false, datacenterHint: false },
-        });
+        const res=await fetch('/api/net-check'+(showFullIp?'?full=1':''),{cache:'no-store'});
+        if(!res.ok)throw Error();
+        const data=await res.json();
+        if(!data.ipMasked || data.ipMasked==='-' || !data.flags)throw Error();
+        if(seq===probeSeq)renderReport(data);
+      } catch {
+        if(seq!==probeSeq)return;
+        lastProbe=null;
+        document.getElementById('netRingHost').replaceChildren();
+        document.getElementById('netSubBars').replaceChildren();
+        document.getElementById('netProbeCards').textContent='未获取到有效出口信息，本次不评分。';
+        document.getElementById('netCopyPromptBtn')?.removeAttribute('data-copy');
       } finally {
         if (btn) btn.textContent = '重新探测';
       }
@@ -1946,7 +1915,8 @@
     document.getElementById('netMaskBtn')?.addEventListener('click', (e) => {
       showFullIp = !showFullIp;
       e.currentTarget.textContent = showFullIp ? '隐藏完整 IP' : '显示完整 IP';
-      if (lastProbe) renderReport(lastProbe);
+      if(!showFullIp && lastProbe){delete lastProbe.ipFull;renderReport(lastProbe);}
+      runProbe();
     });
     runProbe();
   }

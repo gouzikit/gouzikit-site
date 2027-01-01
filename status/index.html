@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>降智监测与官方实时状态 — GouziKit</title>
-  <meta name="description" content="Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、API 14 日 P25-P75 吞吐速度与首字等待走势及每日体感投票。" />
+  <meta name="description" content="Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、模型历史速度档案及每日体感投票。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
   <link rel="stylesheet" href="/assets/design.css?v=20" />
   <!-- GOUZIKIT-SEO-START -->
@@ -19,16 +19,16 @@
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:url" content="https://gouzikit.com/status/" />
   <meta property="og:title" content="降智监测与官方实时状态 — GouziKit" />
-  <meta property="og:description" content="Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、API 14 日 P25-P75 吞吐速度与首字等待走势及每日体感投票。" />
+  <meta property="og:description" content="Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、模型历史速度档案及每日体感投票。" />
   <meta property="og:image" content="https://gouzikit.com/og-card.png?v=17" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@gouzikit" />
   <meta name="twitter:title" content="降智监测与官方实时状态 — GouziKit" />
-  <meta name="twitter:description" content="Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、API 14 日 P25-P75 吞吐速度与首字等待走势及每日体感投票。" />
+  <meta name="twitter:description" content="Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、模型历史速度档案及每日体感投票。" />
   <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=17" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"官方状态与降智实时监测","item":"https://gouzikit.com/status/"}]},{"@type":"WebApplication","name":"降智监测与官方实时状态 — GouziKit","description":"Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、API 14 日 P25-P75 吞吐速度与首字等待走势及每日体感投票。","url":"https://gouzikit.com/status/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"},"applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"官方服务状态与历史采样","item":"https://gouzikit.com/status/"}]},{"@type":"WebApplication","name":"降智监测与官方实时状态 — GouziKit","description":"Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、模型历史速度档案及每日体感投票。","url":"https://gouzikit.com/status/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"},"applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
   <!-- GOUZIKIT-SEO-END -->
 </head>
 <body data-page="status">
@@ -39,8 +39,8 @@
       <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>降智与状态监测</span></div>
       <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
         <div>
-          <h1>官方状态与降智实时监测</h1>
-          <p id="stSourceMeta">直连 Claude / OpenAI / Cursor / GitHub 官方 Statuspage，并持续追踪主力模型吐字速度与首字等待波动。</p>
+          <h1>官方服务状态与历史采样</h1>
+          <p id="stSourceMeta">直连 Claude / OpenAI / Cursor / GitHub 官方 Statuspage，并展示已有的模型速度档案。</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <a class="md-btn sm" href="/detector/">测我的接口是不是满血</a>
@@ -60,11 +60,11 @@
           <div class="scope-switch" role="tablist" aria-label="监测系列切换">
             <button class="scope-btn is-active" data-st-series="claude" type="button">● Claude</button>
             <button class="scope-btn" data-st-series="openai" type="button">● GPT / Codex</button>
-            <button class="scope-btn" data-st-series="gemini" type="button">● Gemini</button>
+            <button class="scope-btn" data-st-series="cursor" type="button">● Cursor</button>
           </div>
           <div class="scope-switch" role="group" aria-label="时间范围">
             <button class="scope-btn is-active" data-st-range="24h" type="button">近 24 小时</button>
-            <button class="scope-btn" data-st-range="30d" type="button">近 30 天</button>
+            <button class="scope-btn" data-st-range="14d" type="button">近 14 天</button>
           </div>
         </div>
 
@@ -72,10 +72,10 @@
         <div id="stTrendChartHost"></div>
 
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid var(--md-line-soft);font-size:12.5px;color:var(--md-muted);">
-          <span id="stTrendFoot">实时结合官方状态接口与参考基线曲线展示</span>
+          <span id="stTrendFoot">正在读取官方状态快照</span>
           <div style="display:flex;gap:14px;">
             <a class="text-link sm" href="/leaderboard/">查看同梯队替代模型 →</a>
-            <a class="text-link sm" href="/detector/" style="color:var(--md-accent);font-weight:600;">测我的接口是否满血 →</a>
+            <a class="text-link sm" href="/detector/" style="color:var(--md-accent);font-weight:600;">检测我的模型接口 →</a>
           </div>
         </div>
       </div>
@@ -106,7 +106,7 @@
               <option value="DeepSeek">DeepSeek</option>
             </select>
           </div>
-          <p style="margin:0 0 12px;font-size:12.5px;color:var(--md-muted);">你最近用着正常吗？免登录，记录保存于本机浏览器。</p>
+          <p style="margin:0 0 12px;font-size:12.5px;color:var(--md-muted);">你最近用着正常吗？免登录，提交型号和选项至本站，浏览器记录当日选择。</p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <button class="md-btn sm" data-pulse="normal" type="button" style="background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);">✓ 挺正常 · <span>0</span></button>
             <button class="md-btn sm" data-pulse="degraded" type="button" style="background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);">⚠ 不对劲 / 变笨 · <span>0</span></button>
@@ -119,10 +119,10 @@
     <section class="soft-card white" style="padding:24px 26px;margin-bottom:26px;">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
         <div>
-          <div style="font-size:12px;color:var(--md-faint);margin-bottom:2px;">当前查看 · 主力模型吐字速度与首字等待参考区间</div>
+          <div style="font-size:12px;color:var(--md-faint);margin-bottom:2px;">主力模型速度档案</div>
           <div style="display:flex;align-items:center;gap:10px;">
             <h2 id="stBandModelName" style="margin:0;font-size:20px;font-weight:700;">Claude Opus 5.6</h2>
-            <span class="soft-chip pareto">未触发预警</span>
+            <span class="soft-chip pareto">历史档案</span>
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -135,23 +135,19 @@
 
       <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:10px;">
         <div>
-          <div id="stBandMetricLabel" style="font-size:12.5px;color:var(--md-muted);">近 24h 参考中位吐字速度</div>
+          <div id="stBandMetricLabel" style="font-size:12.5px;color:var(--md-muted);">历史档案 · 生成速度</div>
           <div style="display:flex;align-items:baseline;gap:10px;margin-top:2px;">
-            <strong id="stBandHeroVal" style="font-size:32px;font-weight:700;font-family:var(--mono);letter-spacing:-0.03em;">146.0</strong>
+            <strong id="stBandHeroVal" style="font-size:32px;font-weight:700;font-family:var(--mono);letter-spacing:-0.03em;">—</strong>
             <span id="stBandHeroUnit" style="font-size:14px;color:var(--md-muted);">tok/s</span>
-            <span id="stBandDeltaBadge" class="soft-chip pareto">稳定在常见带内</span>
+            <span id="stBandDeltaBadge" class="soft-chip pareto">无逐次样本</span>
           </div>
-        </div>
-        <div style="display:flex;gap:24px;font-variant-numeric:tabular-nums;">
-          <div><div style="font-size:11.5px;color:var(--md-faint);">14 日常见区间 (P25–P75)</div><strong id="stBandRangeVal" style="font-family:var(--mono);font-size:14px;">-</strong></div>
-          <div><div style="font-size:11.5px;color:var(--md-faint);">14 日中位</div><strong id="stBandMedVal" style="font-family:var(--mono);font-size:14px;">-</strong></div>
         </div>
       </div>
 
       <div id="stSpeedBandSvg"></div>
 
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--md-line-soft);">
-        <div style="font-size:12.5px;color:var(--md-muted);margin-bottom:10px;">点卡片切换上方 14 日走势</div>
+        <div style="font-size:12.5px;color:var(--md-muted);margin-bottom:10px;">选择模型查看档案值</div>
         <div id="stBandModelCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;"></div>
       </div>
     </section>
@@ -172,6 +168,6 @@
 
   <script src="/assets/shell.js?v=20"></script>
   <script src="/assets/charts.js?v=20"></script>
-  <script src="/assets/pages.js?v=20"></script>
+  <script src="/assets/pages.js?v=22"></script>
 </body>
 </html>

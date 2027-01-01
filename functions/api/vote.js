@@ -1,73 +1,34 @@
-/**
- * Cloudflare Pages Edge Function: Anonymous Community Degradation Pulse Votes
- * GET  /api/vote?model=claude
- * POST /api/vote  { "model": "claude", "kind": "ok" | "degraded" }
- * Uses KV binding `GOUZIKIT_KV` when attached; gracefully falls back to isolate memory so it never 500s.
- */
-const memStore = new Map();
-const ALLOWED = new Set(['claude', 'openai', 'gemini']);
-
-const DEFAULT_SEEDS = {
-  claude: { ok: 18, degraded: 3 },
-  openai: { ok: 24, degraded: 5 },
-  gemini: { ok: 14, degraded: 2 },
-};
-
-const CORS = {
-  'Content-Type': 'application/json; charset=utf-8',
-  'Cache-Control': 'no-store',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-};
-
-async function readCounts(env, model) {
-  const key = `pulse:${model}`;
-  if (env?.GOUZIKIT_KV) {
-    try {
-      const raw = await env.GOUZIKIT_KV.get(key, 'json');
-      if (raw && typeof raw.ok === 'number') return raw;
-    } catch (_) {}
-  }
-  return memStore.get(key) || { ...DEFAULT_SEEDS[model] };
-}
-
-async function writeCounts(env, model, val) {
-  const key = `pulse:${model}`;
-  memStore.set(key, val);
-  if (env?.GOUZIKIT_KV) {
-    try {
-      await env.GOUZIKIT_KV.put(key, JSON.stringify(val));
-    } catch (_) {}
-  }
-}
-
-export async function onRequest(context) {
-  const { request, env } = context;
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-
-  const url = new URL(request.url);
-  if (request.method === 'GET') {
-    const model = (url.searchParams.get('model') || 'claude').toLowerCase();
-    const target = ALLOWED.has(model) ? model : 'claude';
-    const counts = await readCounts(env, target);
-    return new Response(JSON.stringify({ ok: true, model: target, counts, persisted: Boolean(env?.GOUZIKIT_KV) }), { headers: CORS });
-  }
-
-  if (request.method === 'POST') {
-    try {
-      const body = await request.json();
-      const model = String(body?.model || 'claude').toLowerCase();
-      const kind = body?.kind === 'degraded' ? 'degraded' : 'ok';
-      if (!ALLOWED.has(model)) return new Response(JSON.stringify({ ok: false, error: 'invalid model' }), { status: 400, headers: CORS });
-      const counts = await readCounts(env, model);
-      counts[kind] = (counts[kind] || 0) + 1;
-      await writeCounts(env, model, counts);
-      return new Response(JSON.stringify({ ok: true, model, counts, persisted: Boolean(env?.GOUZIKIT_KV) }), { headers: CORS });
-    } catch (_) {
-      return new Response(JSON.stringify({ ok: false, error: 'bad json' }), { status: 400, headers: CORS });
+import {json,sameOrigin,readJson} from '../../lib/edge.js';
+const allowed=new Set(['claude','openai','gemini','deepseek']);
+const local=new Map();
+const valid=v=>Number.isSafeInteger(v)&&v>=0;
+export async function onRequest({request,env}) {
+  const write=request.method==='POST';
+  if(!write && request.method!=='GET')return json({ok:false},405);
+  let model,kind;
+  if(write){
+    if(!sameOrigin(request))return json({ok:false},403);
+    try{
+      const input=await readJson(request,512);
+      model=input.model;
+      kind=input.kind;
+    }catch{return json({ok:false},400);}
+    if(!['ok','degraded'].includes(kind))return json({ok:false},400);
+  }else model=new URL(request.url).searchParams.get('model')??'claude';
+  if(!allowed.has(model))return json({ok:false},400);
+  const day=new Date().toISOString().slice(0,10);
+  // New namespace deliberately excludes earlier seeded totals. Local fallback is per isolate.
+  const key='pulse:v2:'+day+':'+model,kv=env?.GOUZIKIT_KV;
+  if(local.size>12)local.clear();
+  try{
+    const counts=(kv?await kv.get(key,'json'):local.get(key))??{ok:0,degraded:0};
+    if(!valid(counts.ok)||!valid(counts.degraded))throw Error();
+    const next={ok:counts.ok,degraded:counts.degraded};
+    if(write){
+      next[kind]++;
+      if(kv)await kv.put(key,JSON.stringify(next),{expirationTtl:172800});
+      else local.set(key,next);
     }
-  }
-
-  return new Response(JSON.stringify({ ok: false, error: 'method not allowed' }), { status: 405, headers: CORS });
+    return json({ok:true,model,day,counts:next,persisted:!!kv});
+  }catch{return json({ok:false,error:'storage unavailable'},503);}
 }

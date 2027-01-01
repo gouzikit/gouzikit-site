@@ -31,47 +31,29 @@
   <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=17" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"模型指纹与防掺假降智检测","item":"https://gouzikit.com/detector/"}]},{"@type":"WebApplication","name":"模型检测 — 非语义分布指纹、跨批对比与能力快检 — GouziKit","description":"参考开源 lm-detector 思路：8 语种随机整数分布指纹 + 4 种防掺假/长短上下文漂移排查模式 + 7 队列逻辑排程与鹈鹕骑车 SVG 骨架坐标浏览器本地判分。","url":"https://gouzikit.com/detector/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"},"applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
   <!-- GOUZIKIT-SEO-END -->
+  <link rel="stylesheet" href="/assets/detector.css?v=1">
 </head>
 <body data-page="detector">
   <div id="siteHeaderHost"></div>
 
   <main class="md-wrap">
     <!-- Hero + Coverage Pills -->
-    <section class="page-hero" style="border-bottom:0;padding-bottom:14px;margin-bottom:12px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">● GouziKit 模型指纹检测</span>
-          <span class="soft-chip" style="background:var(--md-ink-fill);color:var(--md-on-ink);">纯浏览器本地分析 · 零密钥落盘</span>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="detPosterBtn" class="md-btn sm" type="button">生成体检海报</button>
-          <a class="md-btn sm" href="/status/">降智监测</a>
-          <a class="md-btn sm" href="/arena/">实战挑战赛 &amp; 题库</a>
-          <a class="md-btn sm" href="/network-detector/">Claude 网络体检</a>
-        </div>
-      </div>
-
+    <section class="dt-hero">
+      <div><a href="/leaderboard/overall/">综合指数</a> <span> / </span> 检测工具</div>
       <h1>模型检测</h1>
-      <p>使用 API 自动检测，或复制探针到聊天窗口后粘贴回答。浏览器本地比较输出分布和规则题表现，无法验证模型身份。</p>
-
-      <!-- Coverage Pill Matrix -->
-      <div style="margin-top:20px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--md-muted);flex-wrap:wrap;gap:8px;">
-          <span>模型 ID 示例 · 点击填入后，请按接口实际支持的型号核对</span>
-          <div style="display:flex;gap:14px;align-items:center;">
-            <a class="text-link sm" href="#how-it-works">了解检测机制 ↓</a>
-            <a class="text-link sm" href="/leaderboard/">查看全部型号 →</a>
-          </div>
-        </div>
-        <div id="detSeriesPills" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
-      </div>
+      <p>比较输出指纹，检查两次回答的差异。可直接连接 API，也可以粘贴聊天窗口的回复。</p>
+      <div class="dt-summary" id="bankStatus" role="status">正在校验公开指纹库…</div>
+      <details class="dt-library">
+        <summary>查看指纹库与目录覆盖</summary>
+        <input type="search" class="md-input" id="bankSearch" aria-label="搜索指纹库和模型目录" placeholder="搜索完整 ID，例如 gpt-6.3-astra">
+        <div id="bankItems"></div>
+        <p>单批离线核查 · 558 份去重后获上游接受的留出回复，排除 54 份库外型号和 64 份格式或数量不符的回复后，440 份中有 271 份首位同名、364 份前五同名。仅适用于这批样本，无法推断任意接口的鉴别准确率。<a href="https://github.com/gouzikit/gouzikit-site/blob/main/scripts/check-fingerprints.mjs">复核脚本</a></p>
+        <p>数据来自 <a href="https://github.com/Ikaleio/dubias/tree/a83878c97a1f4a99168e02ad1b4f760ea99dde1e/data" target="_blank" rel="noopener">Dubias 公开样本 ↗</a>，含不同渠道、推理档位及部分截断记录。本站仅使用汇总分布，未独立验证所有上游身份。<a href="/data/DUBIAS-LICENSE.txt">许可</a> · <a href="/data/fingerprints-v1.json">参照数据</a></p>
+      </details>
     </section>
 
     <!-- Main Dual-Mode Detector Card -->
     <section class="soft-card" style="padding:24px 26px;margin-bottom:24px;">
-      <h2 style="margin:0 0 4px;font-size:19px;font-weight:700;">开始检测</h2>
-      <p style="margin:0 0 16px;font-size:13px;color:var(--md-muted);">两种模式共用同一套 8 语种非语义整数分布指纹引擎，所有统计与 JSD 散度计算全部在你的浏览器本地完成。</p>
-
       <div class="bento-2" style="margin-bottom:18px;">
         <button id="detModeApiBtn" aria-pressed="true" class="soft-card white" type="button" style="text-align:left;padding:18px 20px;border:0;cursor:pointer;box-shadow:0 0 0 2px var(--md-accent);">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
@@ -79,7 +61,7 @@
             <strong style="font-size:15.5px;">API 自动检测</strong>
             <span class="soft-chip">4 种检测模式</span>
           </div>
-          <p style="margin:0;font-size:13px;color:var(--md-muted);">浏览器直连所选接口，记录首批总耗时，可比较两次回复的分布。</p>
+          <p style="margin:0;font-size:13px;color:var(--md-muted);">浏览器直连或单次授权转发，支持模型目录和流式检测。</p>
         </button>
 
         <button id="detModeManualBtn" aria-pressed="false" class="soft-card white" type="button" style="text-align:left;padding:18px 20px;border:0;cursor:pointer;">
@@ -92,6 +74,11 @@
         </button>
       </div>
 
+      <div class="dt-reference">
+        <label for="detReference">对照指纹</label>
+        <select class="md-select" id="detReference"><option value="">自动推荐 · 仅精确 ID 匹配</option></select>
+        <small id="referenceHint">可不指定，展示库内最近候选。</small>
+      </div>
       <!-- Mode 1: API Auto Detection -->
       <div id="detApiPanel" class="soft-card white" style="padding:20px 22px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:12.5px;color:var(--md-muted);">
@@ -100,15 +87,27 @@
           <button class="soft-chip" data-fill-base="https://api.anthropic.com" data-fill-proto="anthropic" type="button" style="border:0;cursor:pointer;">Anthropic 官方</button>
           <button class="soft-chip" data-fill-base="https://openrouter.ai/api" data-fill-proto="openai-chat" type="button" style="border:0;cursor:pointer;">OpenRouter</button>
           <button class="soft-chip" data-fill-base="https://api.deepseek.com" data-fill-proto="openai-chat" type="button" style="border:0;cursor:pointer;">DeepSeek 官方</button>
-          <button class="soft-chip" data-fill-base="https://gouziapi.com" data-fill-proto="openai-chat" type="button" style="border:0;cursor:pointer;">Gouzi API</button>
+          <button class="soft-chip" data-fill-base="https://gouziapi.com/v1" data-fill-proto="openai-resp" type="button" style="border:0;cursor:pointer;">Gouzi API</button>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px;">
-          <input id="detBaseUrl" aria-label="API 地址" class="md-input" type="url" placeholder="API Base URL（如 https://openrouter.ai/api）" />
-          <input id="detApiKey" aria-label="临时 API Key" class="md-input" type="password" placeholder="临时 API Key（发起后立刻清空）" autocomplete="off" />
-          <input id="detModel" class="md-input" type="text" placeholder="待测模型 ID（如 claude-opus-5-6）" aria-label="模型 ID" />
+        <h3 class="dt-step"><span>1</span>连接接口</h3>
+        <div class="dt-fields">
+          <label>API 地址<input id="detBaseUrl" type="url" class="md-input" placeholder="https://example.com/v1" autocomplete="off" spellcheck="false"></label>
+          <label>临时 API Key<input id="detApiKey" type="password" class="md-input" placeholder="仅本次使用，发送后清空" autocomplete="off"></label>
         </div>
-
+        <div class="dt-route">
+          <label><input type="checkbox" id="detRelay"> 本次允许经 GouziKit 转发</label>
+          <div id="detRouteHelp">默认从浏览器直连。转发仅支持快捷来源，临时密钥和请求将经过本站边缘函数到达所选服务商。本站代码不保存密钥和原始回答。</div>
+        </div>
+        <h3 class="dt-step"><span>2</span>选择待测模型</h3>
+        <div class="dt-model">
+          <input id="detModel" class="md-input" type="text" list="detModelList" aria-label="模型 ID" placeholder="输入模型 ID，或先查询服务商目录" autocomplete="off">
+          <datalist id="detModelList"></datalist>
+          <button class="md-btn sm" type="button" id="detLoadModels">获取模型列表</button>
+        </div>
+        <p id="detListNotice" role="status">查询目录不调用生成接口。查询后需重新填写临时 Key。</p>
+        <details><summary>从示例选择 · 请核对服务商 ID</summary><div id="detSeriesPills"></div></details>
+        <h3 class="dt-step"><span>3</span>设置探针</h3>
         <!-- Advanced Sweep Settings (ModelDial 4 Troubleshooting Modes) -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px;padding:12px 14px;border-radius:14px;background:var(--md-card);">
           <label style="display:grid;gap:4px;font-size:12px;color:var(--md-muted);">
@@ -134,16 +133,21 @@
           </label>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <span style="font-size:12px;color:var(--md-faint);">● 密钥仅由你的浏览器发往上方填写的地址，发起后立即清空输入框，绝不写入数据库、日志或本站服务器。</span>
-          <div id="detTarget" style="font:12px var(--mono);overflow-wrap:anywhere;color:var(--md-muted);flex:1 0 100%"></div>
-          <button id="detCancel" class="md-btn sm" type="button" hidden>取消检测</button>
-          <button id="detRunBtn" class="md-btn primary sm" type="button">发起本地直连检测</button>
+        <details class="dt-advanced">
+          <summary>高级设置 · 传输方式与输出上限</summary>
+          <div class="dt-fields">
+            <label>返回方式<select class="md-select" id="detStream"><option value="on">流式 SSE · 推荐</option><option value="off">完整 JSON</option></select></label>
+            <label>单次最大输出 Token<select class="md-select" id="detLimit"><option>2048</option><option>4096</option><option>8192</option></select></label>
+          </div>
+          <p>单次最长 240 秒，连续 75 秒无数据时停止。转发等待响应头最多 65 秒。取消或失败不会重发，服务商仍可能计费。</p>
+        </details>
+        <div id="detTarget"></div>
+        <div class="dt-actions">
+          <button id="detRunBtn" class="md-btn primary" type="button">开始检测</button>
+          <button id="detCancel" class="md-btn" type="button" hidden>取消</button>
+          <button id="detFallback" class="md-btn sm" type="button">转到手动检测 · 免 Key</button>
         </div>
-        <div id="detOutput" role="status" aria-live="polite" style="padding:14px 16px;border-radius:14px;background:var(--md-card);font-size:13px;color:var(--md-muted);word-break:break-word;">
-          请先选择接口来源并填写对应模型 ID。没有 Key 可直接使用手动检测。
-        </div>
-        <button id="detFallback" class="md-btn sm" type="button" style="margin-top:10px" hidden>转到手动检测 · 免 Key</button>
+        <div id="detOutput" role="status" aria-live="polite">填写服务商信息后开始，结果仅供对照。</div>
       </div>
 
       <!-- Mode 2: Manual Fingerprint Mode (Zero API Key) -->
@@ -285,8 +289,9 @@
   <script src="/assets/shell.js?v=21"></script>
   <script src="/assets/poster.js?v=17"></script>
   <script src="/assets/charts.js?v=17"></script>
-  <script src="/assets/pages.js?v=21"></script>
-  <script src="/assets/model-api.js?v=1"></script>
-  <script src="/assets/detector-pro.js?v=21"></script>
+  <script src="/assets/pages.js?v=22"></script>
+  <script src="/assets/model-api.js?v=2"></script>
+  <script src="/assets/fingerprint.js?v=1"></script>
+  <script src="/assets/detector-pro.js?v=22"></script>
 </body>
 </html>
