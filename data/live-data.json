@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2027-01-01T18:40:48.886Z",
+    "syncedAt": "2027-01-01T20:33:10.586Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 490,
     "modelCount": 324,
@@ -7043,13 +7043,13 @@
       },
       "officeScores": null,
       "bestFor": "Google 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.079,
-      "priceOutUsd": 0.132,
-      "priceCacheUsd": 0.039,
+      "priceInUsd": 0.029,
+      "priceOutUsd": 0.049,
+      "priceCacheUsd": 0.015,
       "contextLength": 262144,
       "releaseDate": "2026-04-02",
       "openrouterUrl": "https://openrouter.ai/google/gemma-4-31b-it",
-      "blendedUsd": 0.09225,
+      "blendedUsd": 0.034,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -12083,9 +12083,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 15,
+      "latencyMs": 130,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2027-01-01T17:56:15.171Z"
+      "updatedAt": "2027-01-01T19:59:31.567Z"
     },
     {
       "id": "openai",
@@ -12093,7 +12093,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": null,
-      "latencyMs": 150,
+      "latencyMs": 189,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -12103,9 +12103,9 @@
       "indicator": "none",
       "description": "No active Gemini incidents",
       "activeIncidents": 0,
-      "latencyMs": 23,
+      "latencyMs": 60,
       "pageUrl": "https://status.cloud.google.com",
-      "updatedAt": "2027-01-01T18:40:49.326Z"
+      "updatedAt": "2027-01-01T20:33:11.262Z"
     },
     {
       "id": "cursor",
@@ -12113,9 +12113,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 104,
+      "latencyMs": 232,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2027-01-01T18:40:42.337Z"
+      "updatedAt": "2027-01-01T20:33:04.048Z"
     },
     {
       "id": "github",
@@ -12123,9 +12123,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 14,
+      "latencyMs": 73,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2027-01-01T17:54:46.518Z"
+      "updatedAt": "2027-01-01T19:59:12.966Z"
     }
   ],
   "cliReleases": {
@@ -12321,8 +12321,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238607,
-      "forks": 33133,
+      "stars": 238642,
+      "forks": 33139,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -12333,8 +12333,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161185,
-      "forks": 24952,
+      "stars": 161196,
+      "forks": 24953,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -12345,8 +12345,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 140977,
-      "forks": 22351,
+      "stars": 140978,
+      "forks": 22350,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -12357,7 +12357,7 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93362,
+      "stars": 93366,
       "forks": 12122,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/modelcontextprotocol/servers"
@@ -12369,7 +12369,7 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72482,
+      "stars": 72483,
       "forks": 8307,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
