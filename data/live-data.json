@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2026-12-31T22:35:01.303Z",
+    "syncedAt": "2027-01-01T00:51:53.064Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 489,
     "modelCount": 323,
@@ -4183,12 +4183,12 @@
       },
       "officeScores": null,
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.13,
-      "priceOutUsd": 0.59,
+      "priceInUsd": 0.05,
+      "priceOutUsd": 0.24,
       "contextLength": 1048576,
       "releaseDate": "2026-09-10",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash",
-      "blendedUsd": 0.245,
+      "blendedUsd": 0.0975,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -6423,12 +6423,12 @@
       },
       "officeScores": null,
       "bestFor": "Qwen 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.45,
+      "priceInUsd": 0.32,
       "priceOutUsd": 3.2,
       "contextLength": 262144,
       "releaseDate": "2026-04-27",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen3.6-27b",
-      "blendedUsd": 1.1375,
+      "blendedUsd": 1.04,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -6843,12 +6843,12 @@
       },
       "officeScores": null,
       "bestFor": "Google 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.059,
-      "priceOutUsd": 0.098,
+      "priceInUsd": 0.079,
+      "priceOutUsd": 0.132,
       "contextLength": 262144,
       "releaseDate": "2026-04-02",
       "openrouterUrl": "https://openrouter.ai/google/gemma-4-31b-it",
-      "blendedUsd": 0.06875,
+      "blendedUsd": 0.09225,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -10553,12 +10553,12 @@
       },
       "officeScores": null,
       "bestFor": "Google 在售模型（128K 上下文），已自动同步实时官方定价。",
-      "priceInUsd": 0.05,
-      "priceOutUsd": 0.1,
+      "priceInUsd": 0.04,
+      "priceOutUsd": 0.05,
       "contextLength": 131072,
       "releaseDate": "2025-03-13",
       "openrouterUrl": "https://openrouter.ai/google/gemma-3-4b-it",
-      "blendedUsd": 0.0625,
+      "blendedUsd": 0.0425,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -11533,12 +11533,12 @@
       },
       "officeScores": null,
       "bestFor": "Meta Llama 在售模型（128K 上下文），已自动同步实时官方定价。",
-      "priceInUsd": 0.02,
-      "priceOutUsd": 0.04,
+      "priceInUsd": 0.05,
+      "priceOutUsd": 0.08,
       "contextLength": 131072,
       "releaseDate": "2024-07-23",
       "openrouterUrl": "https://openrouter.ai/meta-llama/llama-3.1-8b-instruct",
-      "blendedUsd": 0.025,
+      "blendedUsd": 0.0575,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -11796,9 +11796,9 @@
       "indicator": "minor",
       "description": "Partially Degraded Service",
       "activeIncidents": 1,
-      "latencyMs": 33,
+      "latencyMs": 162,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2026-12-31T22:22:29.225Z"
+      "updatedAt": "2027-01-01T00:31:52.810Z"
     },
     {
       "id": "openai",
@@ -11806,7 +11806,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 198,
+      "latencyMs": 155,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -11816,9 +11816,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 182,
+      "latencyMs": 195,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2026-12-31T22:34:57.564Z"
+      "updatedAt": "2027-01-01T00:51:49.154Z"
     },
     {
       "id": "github",
@@ -11826,9 +11826,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 25,
+      "latencyMs": 102,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2026-12-31T22:04:23.104Z"
+      "updatedAt": "2027-01-01T00:31:21.724Z"
     }
   ],
   "openBenchmarks": {
@@ -12004,9 +12004,9 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238340,
-      "forks": 33089,
-      "pushedAt": "2026-12-31",
+      "stars": 238351,
+      "forks": 33093,
+      "pushedAt": "2027-01-01",
       "url": "https://github.com/anomalyco/opencode"
     },
     {
@@ -12016,8 +12016,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161124,
-      "forks": 24944,
+      "stars": 161131,
+      "forks": 24945,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -12028,8 +12028,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 140862,
-      "forks": 22324,
+      "stars": 140869,
+      "forks": 22330,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -12040,8 +12040,8 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93345,
-      "forks": 12121,
+      "stars": 93344,
+      "forks": 12122,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/modelcontextprotocol/servers"
     },
@@ -12052,8 +12052,8 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72472,
-      "forks": 8303,
+      "stars": 72475,
+      "forks": 8304,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },
@@ -12064,7 +12064,7 @@
       "desc": "老牌 Git 原生终端结对编程工具，并维护 Polyglot 公开编码榜单",
       "installCmd": "pip install aider-install",
       "featured": false,
-      "stars": 50662,
+      "stars": 50665,
       "forks": 5229,
       "pushedAt": "2026-05-22",
       "url": "https://github.com/Aider-AI/aider"
