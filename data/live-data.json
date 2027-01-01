@@ -1,11 +1,11 @@
 {
   "meta": {
-    "syncedAt": "2027-01-01T16:45:15.446Z",
+    "syncedAt": "2027-01-01T18:40:48.886Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 490,
     "modelCount": 324,
     "vendorCount": 55,
-    "newCount": 10,
+    "newCount": 9,
     "scoreVersion": "2.0",
     "evaluatedCount": 42,
     "legacyCount": 42,
@@ -688,7 +688,7 @@
       "region": "global",
       "openWeight": false,
       "reasoning": true,
-      "isNew": true,
+      "isNew": false,
       "evaluated": true,
       "tier": "high",
       "speedTokSec": 192,
@@ -1922,7 +1922,7 @@
         "reasoning": 69.8,
         "webdev": 70.2,
         "antiHallucination": 71.6,
-        "value": 81.5
+        "value": 79.5
       },
       "officeScores": {
         "overall": 71.9,
@@ -1933,17 +1933,17 @@
         "reliable": 72.3
       },
       "bestFor": "超低单价（$0.08/$0.24）高频 API 批处理与边缘轻量任务",
-      "priceInUsd": 0.084,
-      "priceOutUsd": 0.24,
-      "priceCacheUsd": 0.01,
+      "priceInUsd": 0.168,
+      "priceOutUsd": 0.48,
+      "priceCacheUsd": 0.02,
       "contextLength": 1048576,
       "releaseDate": "2026-12-17",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-5-flash",
-      "blendedUsd": 0.123,
+      "blendedUsd": 0.246,
       "algo": {
         "weightedBase": 70.848,
         "stdDev": 0.71,
-        "valueRaw": 81.5366452422
+        "valueRaw": 79.4896412717
       },
       "onPareto": false,
       "scoreStatus": "legacy"
@@ -2127,13 +2127,13 @@
       },
       "officeScores": null,
       "bestFor": "Mistral 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.042,
-      "priceOutUsd": 0.12,
-      "priceCacheUsd": 0.005,
+      "priceInUsd": 0.084,
+      "priceOutUsd": 0.24,
+      "priceCacheUsd": 0.01,
       "contextLength": 1048576,
       "releaseDate": "2026-12-17",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-5-nano",
-      "blendedUsd": 0.0615,
+      "blendedUsd": 0.123,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -4314,13 +4314,13 @@
       },
       "officeScores": null,
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.05,
-      "priceOutUsd": 0.24,
-      "priceCacheUsd": 0.024,
+      "priceInUsd": 0.13,
+      "priceOutUsd": 0.59,
+      "priceCacheUsd": 0.002,
       "contextLength": 1048576,
       "releaseDate": "2026-09-10",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash",
-      "blendedUsd": 0.0975,
+      "blendedUsd": 0.245,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -7043,13 +7043,13 @@
       },
       "officeScores": null,
       "bestFor": "Google 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.041,
-      "priceOutUsd": 0.069,
-      "priceCacheUsd": 0.021,
+      "priceInUsd": 0.079,
+      "priceOutUsd": 0.132,
+      "priceCacheUsd": 0.039,
       "contextLength": 262144,
       "releaseDate": "2026-04-02",
       "openrouterUrl": "https://openrouter.ai/google/gemma-4-31b-it",
-      "blendedUsd": 0.048,
+      "blendedUsd": 0.09225,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -12083,9 +12083,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 57,
+      "latencyMs": 15,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2027-01-01T15:40:45.713Z"
+      "updatedAt": "2027-01-01T17:56:15.171Z"
     },
     {
       "id": "openai",
@@ -12093,7 +12093,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": null,
-      "latencyMs": 280,
+      "latencyMs": 150,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -12103,9 +12103,9 @@
       "indicator": "none",
       "description": "No active Gemini incidents",
       "activeIncidents": 0,
-      "latencyMs": 88,
+      "latencyMs": 23,
       "pageUrl": "https://status.cloud.google.com",
-      "updatedAt": "2027-01-01T16:45:17.089Z"
+      "updatedAt": "2027-01-01T18:40:49.326Z"
     },
     {
       "id": "cursor",
@@ -12113,9 +12113,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 172,
+      "latencyMs": 104,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2027-01-01T16:45:07.874Z"
+      "updatedAt": "2027-01-01T18:40:42.337Z"
     },
     {
       "id": "github",
@@ -12123,9 +12123,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 84,
+      "latencyMs": 14,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2027-01-01T14:54:15.316Z"
+      "updatedAt": "2027-01-01T17:54:46.518Z"
     }
   ],
   "cliReleases": {
@@ -12321,8 +12321,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238575,
-      "forks": 33125,
+      "stars": 238607,
+      "forks": 33133,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -12333,7 +12333,7 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161179,
+      "stars": 161185,
       "forks": 24952,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/anthropics/claude-code"
@@ -12345,7 +12345,7 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 140961,
+      "stars": 140977,
       "forks": 22351,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
@@ -12357,9 +12357,9 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93358,
-      "forks": 12124,
-      "pushedAt": "2026-12-31",
+      "stars": 93362,
+      "forks": 12122,
+      "pushedAt": "2027-01-01",
       "url": "https://github.com/modelcontextprotocol/servers"
     },
     {
@@ -12369,8 +12369,8 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72481,
-      "forks": 8306,
+      "stars": 72482,
+      "forks": 8307,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },
@@ -12381,8 +12381,8 @@
       "desc": "老牌 Git 原生终端结对编程工具，并维护 Polyglot 公开编码榜单",
       "installCmd": "pip install aider-install",
       "featured": false,
-      "stars": 50676,
-      "forks": 5232,
+      "stars": 50679,
+      "forks": 5233,
       "pushedAt": "2026-05-22",
       "url": "https://github.com/Aider-AI/aider"
     }
