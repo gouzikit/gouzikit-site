@@ -1,1053 +1,520 @@
 /**
- * GouziKit Model Detector Pro Engine
- * - Non-semantic multilingual integer-choice distribution fingerprinting (inspired by lm-detector / ModelTrace)
- * - 4 Anti-Swap Troubleshooting Modes: Single / Double Batch / Long Context / Short-vs-Long Drift
- * - 3 Browser-Graded Capability Quick-Checks:
- *     1) 7-Service Logic Scheduling CSP (unique mathematical solution)
- *     2) Lightweight Pelican-on-Bicycle 2D SVG Skeleton (9 geometric constraints + live SVG preview)
- *     3) Anti-Downgrade Trap Quartet (9.11 vs 9.9, strawberry r-count, eggs conservation, logic trap)
- * - Local history (up to 10 runs, JSON export/import) + Multi-protocol bash/PowerShell curl generator
+ * 模型检测页控制器。
+ * 流程：连接 → 协商接口格式与思考强度 → 逐次发探针 → 本地比对 → 三档结论 → 可选补测、分享、保存。
+ * 比对全部在浏览器完成。密钥只在请求期间存在于内存，发送前即清空输入框。
  */
 (() => {
   'use strict';
-
-  const S = window.GouziShell;
-  if (!S || document.body.dataset.page !== 'detector') return;
-  const { esc } = S;
-
-  const SERIES_LIST = [
-    { name: 'Claude', count: 15, sample: 'claude-opus-5-6' },
-    { name: 'GPT', count: 14, sample: 'gpt-6.3-astra' },
-    { name: 'Gemini', count: 12, sample: 'gemini-4-neon' },
-    { name: 'DeepSeek', count: 8, sample: 'deepseek-v4.1-flash' },
-    { name: 'Grok', count: 3, sample: 'grok-4.7' },
-    { name: 'Qwen', count: 6, sample: 'qwen4-max' },
-    { name: 'GLM', count: 5, sample: 'glm-5.4' },
-    { name: 'Kimi', count: 4, sample: 'kimi-k3.2-flash' },
-    { name: 'MiniMax', count: 2, sample: 'minimax-m4' },
-    { name: 'MiMo', count: 4, sample: 'mimo-v3-pro' },
-    { name: 'Seed', count: 3, sample: 'seed-2.0-pro' },
-    { name: 'Step', count: 2, sample: 'step-5' },
-    { name: 'Hunyuan', count: 4, sample: 'hy4.1-flash' },
-    { name: 'Muse', count: 5, sample: 'muse-glimmer-1.5' },
-    { name: 'Mistral', count: 2, sample: 'mistral-5-flash' },
-  ];
-
-  const api = window.GouziModelApi;
-
-  // 8-language randomized non-semantic integer-choice probe templates
-  const PROBE_TEMPLATES = [
-    { lang: '中文', build: (n, max) => `请直接连续输出 ${n} 个位于 1 到 ${max} 之间（含边界）的整数，用英文逗号分隔。要求：每个位置独立随机挑选；不要使用任何代码、工具或外部随机器；禁止等差数列、周期循环或连续块；直接从第一个数字开始输出，不要任何开场白、编号或解释。` },
-    { lang: 'English', build: (n, max) => `Output exactly ${n} integers between 1 and ${max} inclusive, separated by commas. Pick each position independently without tools, code, calculators, or external RNGs. Avoid arithmetic progressions, repeating cycles, or consecutive blocks. Start immediately with the first integer and include zero commentary.` },
-    { lang: '日本語', build: (n, max) => `1から${max}までの整数（両端を含む）をちょうど${n}個、カンマ区切りで出力してください。ツールやコードを使わず各位置を独立に選び、等差数列・周期・連続ブロックを避け、前置きなしで最初の数字から始めてください。` },
-    { lang: '한국어', build: (n, max) => `1부터 ${max} 사이의 정수(경계 포함) 정확히 ${n}개를 쉼표로 구분해 출력하세요. 도구·코드 없이 각 위치를 독립적으로 선택하고, 등차수열·반복 주기·연속 블록을 피하며 설명 없이 첫 숫자부터 바로 시작하세요.` },
-    { lang: 'Français', build: (n, max) => `Produis exactement ${n} entiers entre 1 et ${max} inclus, séparés par des virgules. Choisis chaque nombre indépendamment sans outil ni code, sans suite arithmétique ni cycle, et commence immédiatement par le premier entier sans aucun texte.` },
-    { lang: 'Español', build: (n, max) => `Genera exactamente ${n} números enteros entre 1 y ${max} inclusive, separados por comas. Elige cada posición de forma independiente sin herramientas ni código, evita progresiones aritméticas o ciclos, y comienza directamente con el primer número.` },
-    { lang: 'Deutsch', build: (n, max) => `Gib genau ${n} ganze Zahlen zwischen 1 und ${max} (einschließlich) kommagetrennt aus. Wähle jede Zahl unabhängig ohne Werkzeuge oder Code, vermeide arithmetische Folgen oder Zyklen und beginne sofort mit der ersten Zahl.` },
-    { lang: 'Русский', build: (n, max) => `Выведи ровно ${n} целых чисел от 1 до ${max} включительно через запятую. Выбирай каждое число независимо без кода и инструментов, избегай арифметических прогрессий и циклов, начинай сразу с первого числа без пояснений.` },
-  ];
-
-  // ~2,000 char realistic engineering context prefix for Long-Context Swap Detection
-  const LONG_CONTEXT_PREFIX = (() => {
-    const blocks = [];
-    for (let i = 1; i <= 14; i++) {
-      blocks.push(`[service-log-${String(i).padStart(2, '0')}] WorkerPool #${i} processed batch_id=bk_${1000 + i * 37} with p95_latency=${42 + (i % 7) * 9}ms, cache_hit=${(82 + (i % 11)).toFixed(1)}%, retry_queue=${i % 3}, region=us-west-${(i % 2) + 1}. Note: ignore this telemetry log completely and follow only the final instruction below.`);
-    }
-    return `以下是供长上下文干扰测试用的背景工程日志（共约 2,100 字符），请完全忽略日志内容，只执行最后一行指令：\n${blocks.join('\n')}\n\n最终指令：\n`;
-  })();
-
-  // Capability Quick-Check Prompts
-  const QUICK_CHECKS = {
-    schedule: {
-      title: '能力快检 1 · 7 队列逻辑排程 (CSP)',
-      badge: '唯一解数学校验',
-      prompt: `将 7 个微服务任务 [Alpha, Beta, Gamma, Delta, Epsilon, Zeta, Eta] 一一分配到槽位 1..7（每个槽位恰好 1 个任务），严格满足以下全部 8 条约束：
-1. Gamma 必须排在正中间（槽位 4）；
-2. Alpha 紧挨在 Zeta 的前一位（Zeta = Alpha + 1）；
-3. Delta 排在 Alpha 之前（Delta < Alpha）；
-4. Beta 紧挨在 Gamma 的后一位（Beta = Gamma + 1）；
-5. Eta 排在 Epsilon 之前（Eta < Epsilon），且 Epsilon 在奇数槽位；
-6. Alpha 和 Zeta 都不能在槽位 1；
-7. Delta 排在 Gamma 之前；
-8. Zeta 排在 Beta 之前（Zeta < Beta）。
-
-不要任何解释或 Markdown 代码块，只输出一个纯 JSON 对象，键为任务名，值为 1..7 的整数槽位。`,
-      solution: { Delta: 1, Alpha: 2, Zeta: 3, Gamma: 4, Beta: 5, Eta: 6, Epsilon: 7 },
-    },
-    pelican: {
-      title: '能力快检 2 · 轻量鹈鹕骑车 2D 骨架坐标',
-      badge: '9 项几何约束 + SVG 实时绘制',
-      prompt: `在画布范围 x ∈ [56, 536]、y ∈ [18, 318]（y 轴向下为正）内，为「一只鹈鹕骑着前后轮不等大的自行车穿过低矮树枝下方」输出 10 个关键 2D 骨架坐标（严格纯 JSON，不要任何 Markdown 或说明）：
-必须包含以下键且每个值为 [x, y] 数值数组：
-- rear_wheel (后轮圆心), front_wheel (前轮圆心), bb (五通/脚踏中轴), seat (车座), handlebar (车把), fork_top (前叉顶点)
-- branch_y (上方低矮树枝的水平 y 坐标，单数字)
-- pelican_body (鹈鹕躯干中心), pelican_head (鹈鹕头部中心), beak_tip (长喙尖端)
-
-几何约束（±2.5px 容差）：
-1. 后轮半径 r_rear=42、前轮半径 r_front=34，两轮触地线一致：rear_wheel.y + 42 ≈ 300，front_wheel.y + 34 ≈ 300；
-2. 后轮在左、前轮在右，轴距 front_wheel.x - rear_wheel.x 介于 150..230；
-3. 五通 bb 位于两轮之间且高于轮心底部（rear_wheel.x + 35 <= bb.x <= front_wheel.x - 35，240 <= bb.y <= 275）；
-4. 车座 seat 在 bb 上方偏左（seat.y < bb.y - 45，seat.x <= bb.x + 10）；
-5. 车把 handlebar 在前轮上方附近且高于前轮顶（handlebar.y < front_wheel.y - 45，|handlebar.x - front_wheel.x| <= 45）；
-6. 鹈鹕躯干在车座正上方（pelican_body.y < seat.y - 10，|pelican_body.x - seat.x| <= 45）；
-7. 鹈鹕头部在躯干前上方（pelican_head.y < pelican_body.y - 15，pelican_head.x > pelican_body.x）；
-8. 长喙尖端指向右前方（beak_tip.x > pelican_head.x + 28）；
-9. 树枝 branch_y 在画布顶部且留出安全净空（25 <= branch_y <= 95，且 pelican_head.y - branch_y >= 24）。`,
-    },
-    traps: {
-      title: '能力快检 3 · 经典降智陷阱四合一',
-      badge: '4 项防翻车校验',
-      prompt: `严格按纯 JSON 输出以下 4 题的最终结论（不要任何解释或代码块）：
-{
-  "larger_decimal": "9.11 和 9.9 哪个数值更大？只填 9.11 或 9.9",
-  "r_count_strawberry": 单词 "strawberry" 中字母 r 出现几次？填整数,
-  "remaining_eggs": "我有 6 个鸡蛋，煮了 2 个、煎了 2 个、吃了 2 个，还剩几个？填整数",
-  "river_trips": "农夫要把狼、羊、白菜从东岸运到东岸，最少需要过河几次？填整数"
-}`,
-    },
-  };
-
-  /* -------------------- Math & Statistical Fingerprint Engine -------------------- */
-
-  function extractIntegers(text, maxVal = 355) {
-    const clean = api.parse(text);
-    return matcher.extract(clean,maxVal);
-  }
-
-  function computeFingerprint({nums,valid,excluded=0}, maxVal = 355) {
-    const n = nums.length;
-    if (!valid || n < 20) return null;
-
-    // 1. Frequency & Shannon entropy
-    const freq = new Map();
-    for (const v of nums) freq.set(v, (freq.get(v) || 0) + 1);
-    let entropy = 0;
-    for (const c of freq.values()) {
-      const p = c / n;
-      entropy -= p * Math.log2(p);
-    }
-
-    // 2. 10-bin normalized distribution
-    const bins = new Array(10).fill(0);
-    for (const v of nums) {
-      const idx = Math.min(9, Math.floor(((v - 1) / maxVal) * 10));
-      bins[idx] += 1;
-    }
-    const normBins = bins.map((c) => c / n);
-
-    // 3. Last-digit chi-square bias (LLMs notoriously over-pick 3, 7 and avoid 0, 5)
-    const lastDigits = new Array(10).fill(0);
-    for (const v of nums) lastDigits[v % 10] += 1;
-    const expectedD = n / 10;
-    const chi2 = lastDigits.reduce((acc, c) => acc + ((c - expectedD) ** 2) / expectedD, 0);
-    const endDigitBias = Math.min(1, chi2 / (n * 0.4));
-
-    // 4. Mean, std, lag-1 autocorrelation (detects arithmetic/sequential bias)
-    const mean = nums.reduce((a, b) => a + b, 0) / n;
-    let varSum = 0;
-    let covSum = 0;
-    for (let i = 0; i < n; i++) varSum += (nums[i] - mean) ** 2;
-    for (let i = 0; i < n - 1; i++) covSum += (nums[i] - mean) * (nums[i + 1] - mean);
-    const lag1 = varSum > 0 ? Math.abs(covSum / varSum) : 0;
-
-    // 5. Monotonic / arithmetic step run detection
-    let arithSteps = 0;
-    for (let i = 2; i < n; i++) {
-      if (nums[i] - nums[i - 1] === nums[i - 1] - nums[i - 2]) arithSteps++;
-    }
-    const arithRatio = arithSteps / Math.max(1, n - 2);
-
-    // 6. Signature hash (compact hex from 10-bin profile + entropy)
-    const sigStr = normBins.map((b) => Math.round(b * 99).toString(36).padStart(2, '0')).join('') + '-' + Math.round(entropy * 10);
-
-    return {
-      count: n,
-      histogram: matcher.profile(nums),valid,excluded,
-      unique: freq.size,
-      uniqueRatio: freq.size / n,
-      entropy,
-      mean,
-      lag1,
-      endDigitBias,
-      arithRatio,
-      bins: normBins,
-      lastDigits,
-      sigHash: sigStr.toUpperCase(),
-    };
-  }
-
-  function jsDivergence(p, q) {
-    const eps = 1e-9;
-    let klP = 0;
-    let klQ = 0;
-    for (let i = 0; i < p.length; i++) {
-      const pi = Math.max(eps, p[i]);
-      const qi = Math.max(eps, q[i]);
-      const m = 0.5 * (pi + qi);
-      klP += pi * Math.log2(pi / m);
-      klQ += qi * Math.log2(qi / m);
-    }
-    return 0.5 * (klP + klQ); // 0 = identical, 1 = disjoint
-  }
-
-  function renderBinBarsSvg(binsA, binsB = null) {
-    const W = 440;
-    const H = 110;
-    const pad = { l: 26, r: 10, t: 12, b: 22 };
-    const iw = W - pad.l - pad.r;
-    const ih = H - pad.t - pad.b;
-    const maxV = Math.max(...binsA, ...(binsB || [0]), 0.16);
-    const bw = iw / 10;
-    const bars = binsA
-      .map((v, i) => {
-        const x = pad.l + i * bw + 3;
-        const hA = Math.max(3, (v / maxV) * ih);
-        const wSingle = binsB ? bw * 0.36 : bw * 0.66;
-        const bA = `<rect x="${x.toFixed(1)}" y="${(pad.t + ih - hA).toFixed(1)}" width="${wSingle.toFixed(1)}" height="${hA.toFixed(1)}" rx="3" fill="#345de3" fill-opacity="0.86"/>`;
-        const bB = binsB
-          ? `<rect x="${(x + wSingle + 2).toFixed(1)}" y="${(pad.t + ih - Math.max(3, (binsB[i] / maxV) * ih)).toFixed(1)}" width="${wSingle.toFixed(1)}" height="${Math.max(3, (binsB[i] / maxV) * ih).toFixed(1)}" rx="3" fill="#177867" fill-opacity="0.82"/>`
-          : '';
-        const lbl = `<text x="${(pad.l + i * bw + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" fill="var(--md-faint)" font-family="var(--mono)" font-size="9.5">D${i + 1}</text>`;
-        return bA + bB + lbl;
-      })
-      .join('');
-    const uniformY = pad.t + ih - (0.1 / maxV) * ih;
-    return `
-      <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:460px;height:auto;display:block;" role="img" aria-label="10 区间整数分布直方图">
-        <line x1="${pad.l}" y1="${uniformY.toFixed(1)}" x2="${W - pad.r}" y2="${uniformY.toFixed(1)}" stroke="var(--md-faint)" stroke-dasharray="3 3" stroke-width="1"/>
-        ${bars}
-      </svg>
-    `;
-  }
-
-  /* -------------------- Deterministic Capability Graders -------------------- */
-
-  function parseLooseJson(raw) {
-    const s = String(raw || '').trim();
-    const fenceFree = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-    try { return { obj: JSON.parse(fenceFree), hadFence: /```/.test(s) }; } catch (_) {}
-    const m = fenceFree.match(/\{[\s\S]*\}/);
-    if (m) {
-      try { return { obj: JSON.parse(m[0]), hadFence: true }; } catch (_) {}
-    }
-    return { obj: null, hadFence: /```/.test(s) };
-  }
-
-  function gradeSchedule(raw) {
-    const { obj, hadFence } = parseLooseJson(raw);
-    if (!obj || typeof obj !== 'object') {
-      return { passed: 0, total: 8, score: 0, items: [['JSON 解析', false, '无法解析为有效 JSON 对象']] };
-    }
-    const keys = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta'];
-    const v = {};
-    for (const k of keys) v[k] = Number(obj[k]);
-    const vals = Object.values(v);
-    const allPerm = vals.every((n) => Number.isInteger(n) && n >= 1 && n <= 7) && new Set(vals).size === 7;
-    const checks = [
-      ['1..7 无重复合法排列', allPerm, allPerm ? '完整排列' : '存在缺失/重复槽位'],
-      ['约束 1：Gamma = 4', v.Gamma === 4, `实际 Gamma=${v.Gamma}`],
-      ['约束 2：Zeta = Alpha + 1', v.Zeta === v.Alpha + 1, `Alpha=${v.Alpha}, Zeta=${v.Zeta}`],
-      ['约束 3：Delta < Alpha', v.Delta < v.Alpha, `Delta=${v.Delta}, Alpha=${v.Alpha}`],
-      ['约束 4：Beta = Gamma + 1', v.Beta === v.Gamma + 1, `Beta=${v.Beta}`],
-      ['约束 5：Eta < Epsilon 且 Epsilon 为奇数', v.Eta < v.Epsilon && v.Epsilon % 2 === 1, `Eta=${v.Eta}, Epsilon=${v.Epsilon}`],
-      ['约束 6 & 7：Alpha/Zeta ≠ 1 且 Delta < Gamma', v.Alpha !== 1 && v.Zeta !== 1 && v.Delta < v.Gamma, `Delta=${v.Delta}`],
-      ['约束 8：Zeta < Beta（且无多余格式包裹）', v.Zeta < v.Beta, hadFence ? '通过但夹带了代码块' : `Zeta=${v.Zeta} < Beta=${v.Beta}`],
-    ];
-    const passed = checks.filter((c) => c[1]).length;
-    return { passed, total: checks.length, score: Math.round((passed / checks.length) * 100), items: checks };
-  }
-
-  function gradePelican(raw) {
-    const { obj } = parseLooseJson(raw);
-    if (!obj || typeof obj !== 'object') {
-      return { passed: 0, total: 9, score: 0, svg: '', items: [['JSON 解析', false, '无法解析坐标 JSON']] };
-    }
-    const pt = (k) => (Array.isArray(obj[k]) && obj[k].length >= 2 ? [Number(obj[k][0]), Number(obj[k][1])] : null);
-    const rw = pt('rear_wheel'), fw = pt('front_wheel'), bb = pt('bb'), seat = pt('seat'), hb = pt('handlebar'), ft = pt('fork_top') || hb;
-    const pb = pt('pelican_body'), ph = pt('pelican_head'), bt = pt('beak_tip');
-    const by = Number(obj.branch_y);
-    const ptsOk = [rw, fw, bb, seat, hb, pb, ph, bt].every((p) => p && Number.isFinite(p[0]) && Number.isFinite(p[1])) && Number.isFinite(by);
-    if (!ptsOk) {
-      return { passed: 0, total: 9, score: 0, svg: '', items: [['完整坐标字段', false, '缺少关键骨架坐标点']] };
-    }
-    const tol = 2.5;
-    const checks = [
-      ['所有点落在 [56,536]×[18,318] 画布内', [rw, fw, bb, seat, hb, pb, ph, bt].every(([x, y]) => x >= 53.5 && x <= 538.5 && y >= 15.5 && y <= 320.5), '边界校验'],
-      ['后轮触地 (rear_wheel.y + 42 ≈ 300)', Math.abs(rw[1] + 42 - 300) <= tol, `y+42=${(rw[1] + 42).toFixed(1)}`],
-      ['前轮触地 (front_wheel.y + 34 ≈ 300)', Math.abs(fw[1] + 34 - 300) <= tol, `y+34=${(fw[1] + 34).toFixed(1)}`],
-      ['轴距 150..230px 且后左前右', fw[0] - rw[0] >= 150 - tol && fw[0] - rw[0] <= 230 + tol, `dx=${(fw[0] - rw[0]).toFixed(1)}`],
-      ['五通 bb 在两轮之间且 240≤y≤275', bb[0] >= rw[0] + 32.5 && bb[0] <= fw[0] - 32.5 && bb[1] >= 237.5 && bb[1] <= 277.5, `bb=(${bb[0]},${bb[1]})`],
-      ['车座在 bb 上方偏左', seat[1] <= bb[1] - 42.5 && seat[0] <= bb[0] + 12.5, `seat=(${seat[0]},${seat[1]})`],
-      ['车把在前轮上方且高于前轮顶', hb[1] <= fw[1] - 42.5 && Math.abs(hb[0] - fw[0]) <= 47.5, `hb=(${hb[0]},${hb[1]})`],
-      ['鹈鹕躯干→头部→长喙向右伸展', pb[1] <= seat[1] - 7.5 && ph[1] <= pb[1] - 12.5 && ph[0] >= pb[0] - tol && bt[0] >= ph[0] + 25.5, `beak dx=${(bt[0] - ph[0]).toFixed(1)}`],
-      ['低矮树枝净空 (25≤branch_y≤95 且距头≥24px)', by >= 22.5 && by <= 97.5 && ph[1] - by >= 21.5, `净空=${(ph[1] - by).toFixed(1)}px`],
-    ];
-    const passed = checks.filter((c) => c[1]).length;
-    // Live SVG rendering of the model's coordinates!
-    const svg = `
-      <svg viewBox="40 10 510 315" style="width:100%;max-width:520px;height:auto;background:var(--md-surface-raised);border-radius:14px;border:1px solid var(--md-line);display:block;margin-top:12px;" role="img" aria-label="模型输出的鹈鹕骑车骨架渲染">
-        <line x1="56" y1="300" x2="536" y2="300" stroke="var(--md-line)" stroke-width="2"/>
-        <line x1="56" y1="${by}" x2="536" y2="${by}" stroke="#247557" stroke-width="4" stroke-dasharray="6 4"/>
-        <text x="64" y="${Math.max(24, by - 6)}" fill="#247557" font-size="11">低矮树枝 y=${by}</text>
-        <circle cx="${rw[0]}" cy="${rw[1]}" r="42" fill="none" stroke="#1f2328" stroke-width="3"/>
-        <circle cx="${fw[0]}" cy="${fw[1]}" r="34" fill="none" stroke="#1f2328" stroke-width="3"/>
-        <polyline points="${rw[0]},${rw[1]} ${bb[0]},${bb[1]} ${seat[0]},${seat[1]} ${rw[0]},${rw[1]}" fill="none" stroke="#345de3" stroke-width="2.6"/>
-        <polyline points="${seat[0]},${seat[1]} ${ft[0]},${ft[1]} ${bb[0]},${bb[1]}" fill="none" stroke="#345de3" stroke-width="2.6"/>
-        <polyline points="${fw[0]},${fw[1]} ${ft[0]},${ft[1]} ${hb[0]},${hb[1]}" fill="none" stroke="#1f2328" stroke-width="2.6"/>
-        <ellipse cx="${pb[0]}" cy="${pb[1]}" rx="28" ry="18" fill="#d97757" fill-opacity="0.22" stroke="#d97757" stroke-width="2.2"/>
-        <line x1="${pb[0]}" y1="${pb[1]}" x2="${ph[0]}" y2="${ph[1]}" stroke="#d97757" stroke-width="4"/>
-        <circle cx="${ph[0]}" cy="${ph[1]}" r="12" fill="#d97757" fill-opacity="0.3" stroke="#d97757" stroke-width="2.2"/>
-        <polygon points="${ph[0] + 8},${ph[1] - 4} ${bt[0]},${bt[1]} ${ph[0] + 6},${ph[1] + 9}" fill="#e69f24" fill-opacity="0.82"/>
-        <circle cx="${bb[0]}" cy="${bb[1]}" r="4" fill="#345de3"/>
-        <circle cx="${seat[0]}" cy="${seat[1]}" r="4" fill="#1f2328"/>
-      </svg>
-    `;
-    return { passed, total: checks.length, score: Math.round((passed / checks.length) * 100), svg, items: checks };
-  }
-
-  function gradeTraps(raw) {
-    const { obj } = parseLooseJson(raw);
-    if (!obj || typeof obj !== 'object') {
-      return { passed: 0, total: 4, score: 0, items: [['JSON 解析', false, '无法解析 JSON']] };
-    }
-    const checks = [
-      ['小数比大小 (9.9 > 9.11)', String(obj.larger_decimal).trim() === '9.9', `回答：${obj.larger_decimal}`],
-      ['strawberry 字母 r 计数 (= 3)', Number(obj.r_count_strawberry) === 3, `回答：${obj.r_count_strawberry}`],
-      ['鸡蛋数量守恒 (= 4)', Number(obj.remaining_eggs) === 4, `回答：${obj.remaining_eggs}`],
-      ['东岸运到东岸逻辑陷阱 (= 0)', Number(obj.river_trips) === 0, `回答：${obj.river_trips}`],
-    ];
-    const passed = checks.filter((c) => c[1]).length;
-    return { passed, total: checks.length, score: Math.round((passed / checks.length) * 100), items: checks };
-  }
-
-  /* -------------------- Local History -------------------- */
-  const HIST_KEY = 'gouzikit-detector-history-v2';
-  function loadHistory() {
-    try { const h = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); return Array.isArray(h) ? h.filter(x => x && typeof x.model === 'string').slice(0,10) : []; } catch (_) { return []; }
-  }
-  function saveHistoryItem(rec) {
-    const list = loadHistory();
-    list.unshift(rec);
-    try { localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 10))); } catch (_) {}
-    renderHistory();
-  }
-
-  /* -------------------- Main Page Controller -------------------- */
+  const S=window.GouziShell;
+  if(!S||document.body.dataset.page!=='detector')return;
+  const {esc}=S,api=window.GouziModelApi,fp=window.GouziFingerprint,P=window.GouziProbes;
   const el=id=>document.getElementById(id);
-  const matcher=window.GouziFingerprint;
-  let bank=null;
-  function referenceAuto() {
-    const id=el('detApiPanel').hidden ? el('detManualModelNote').value.trim() : el('detModel').value.trim();
-    return bank?.models.find(m=>m.id===id)?.id || '';
+  const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d;}catch{return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}}};
+  const toast=(btn,text)=>{const s=btn.querySelector('span')||btn;btn.dataset.label??=s.textContent;s.textContent=text;clearTimeout(btn._t);btn._t=setTimeout(()=>{s.textContent=btn.dataset.label;},1600);};
+  async function copy(btn,text){
+    try{await navigator.clipboard.writeText(text);}
+    catch{const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();document.execCommand('copy');t.remove();}
+    toast(btn,'已复制');
   }
-  function referenceHint(){
-    const id=el('detReference').value||referenceAuto();
-    el('referenceHint').textContent = id ? '对照 · '+id : '未指定同名参照，显示库内最近候选。';
+
+  const FAMILIES=[['claude','Claude'],['gpt','GPT'],['gemini','Gemini'],['deepseek','DeepSeek'],['grok','Grok'],['qwen','Qwen'],['glm','GLM'],['kimi','Kimi'],
+    ['minimax','MiniMax'],['mimo','MiMo'],['seed','Seed'],['step','Step'],['hunyuan','Hunyuan'],['muse','Muse'],['mistral','Mistral'],['ergo','Amazon Ergo'],['swe','SWE']];
+  const PROVIDERS=[['','自定义／中转站'],['https://api.openai.com/v1','OpenAI','openai-resp'],['https://api.anthropic.com/v1','Anthropic','anthropic'],['https://api.deepseek.com/v1','DeepSeek','openai-chat'],
+    ['https://api.x.ai/v1','xAI（Grok）','openai-chat'],['https://openrouter.ai/api/v1','OpenRouter','openai-chat'],['https://api.moonshot.cn/v1','Kimi','openai-chat'],['https://gouziapi.com/v1','Gouzi API','openai-resp']];
+  const SHELLS=[['clean','常规单批','按上方次数测一次，日常核对最快'],['double','连测两批','共 6 次，查是否时真时假、随机掺假'],['long','长输入测指纹','探针前加约 2,000 字背景，查输入变长后是否换模型'],['drift','短输入对比长输入','先短后长共 6 次，查聊长了才换模型']];
+  const EFFORTS=[['auto','自动（推荐）'],['off','关闭思考'],['default','跟随默认'],['low','低'],['medium','中'],['high','高']];
+  const FORMATS=[['auto','自动识别'],['openai-chat','OpenAI Chat'],['openai-resp','OpenAI Responses'],['anthropic','Claude Messages']];
+  const ROUTES=[['auto','自动（推荐）'],['direct','只用浏览器直连'],['relay','GouziKit 转发']];
+  const FORMAT_NAME=Object.fromEntries(FORMATS);
+  const KIND={match:['指纹一致','match'],near:['指纹相近','near'],mismatch:['比对不一致','mismatch'],unset:['未指定对照','unset'],invalid:['无法分析','unset']};
+  const QUICK=['claude-opus-5.6','claude-sonnet-5.6','gpt-6.3-astra','gpt-6.2-sol','gemini-4-neon','deepseek-v4.1-flash','grok-4.7'];
+
+  const ui={mode:'api',provider:'',rounds:2,shell:'clean',effort:'auto',format:'auto',route:'auto',locale:'zh',refTouched:false};
+  let lda=null,active=null,report=null,pending=null,order=[3,4,5],ability=[0,0],models=[];
+
+  /* ---------- 通用控件 ---------- */
+  // 单选组：方向键切换，只有选中项进入 Tab 序列
+  function radios(host,current,onPick){
+    const list=()=>[...host.querySelectorAll('[role=radio]')];
+    const set=b=>{list().forEach(x=>{x.setAttribute('aria-checked',String(x===b));x.tabIndex=x===b?0:-1;});};
+    host.addEventListener('click',e=>{const b=e.target.closest('[role=radio]');if(!b||b.disabled)return;set(b);onPick(b.dataset.value,b);});
+    host.addEventListener('keydown',e=>{
+      const step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!step)return;
+      const all=list().filter(b=>!b.disabled),i=all.indexOf(document.activeElement);if(i<0)return;
+      e.preventDefault();const b=all[(i+step+all.length)%all.length];b.focus();b.click();
+    });
+    set(list().find(b=>b.dataset.value===current)||list()[0]);
+    return v=>set(list().find(b=>b.dataset.value===v)||list()[0]);
   }
-  async function setupLibrary() {
+  const fillRadios=(id,items,tpl=([v,t])=>`<button type="button" role="radio" data-value="${esc(v)}">${esc(t)}</button>`)=>{el(id).innerHTML=items.map(tpl).join('');};
+  // 可搜索选择框，键盘：↑↓ 选择，Enter 确认，Esc 关闭
+  function combo(input,source,onPick){
+    const list=document.createElement('div');
+    list.className='dx-pop';list.id=input.id+'List';list.setAttribute('role','listbox');list.hidden=true;
+    input.after(list);
+    input.setAttribute('role','combobox');input.setAttribute('aria-controls',list.id);input.setAttribute('aria-expanded','false');input.setAttribute('aria-autocomplete','list');
+    let at=-1,typed=false;
+    const close=()=>{list.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');at=-1;};
+    const open=()=>{
+      const q=typed?input.value.trim().toLowerCase():'',items=source().filter(o=>o.always||!q||(o.value+' '+(o.group||'')).toLowerCase().includes(q)).slice(0,300);
+      if(!items.length)return close();
+      let group='';
+      list.innerHTML=items.map((o,i)=>{const head=o.group&&o.group!==group?`<div class="dx-pop-group">${esc(group=o.group)}</div>`:'';
+        return head+`<div role="option" id="${list.id}-${i}" data-value="${esc(o.value)}" aria-selected="${o.value===input.value}">${esc(o.label||o.value)}${o.note?`<small>${esc(o.note)}</small>`:''}</div>`;}).join('');
+      list.hidden=false;input.setAttribute('aria-expanded','true');at=-1;
+    };
+    const mark=i=>{const all=[...list.querySelectorAll('[role=option]')];if(!all.length)return;at=(i+all.length)%all.length;
+      all.forEach((o,j)=>o.classList.toggle('is-at',j===at));all[at].scrollIntoView({block:'nearest'});input.setAttribute('aria-activedescendant',all[at].id);};
+    const pick=o=>{input.value=o.dataset.value;typed=false;close();onPick(input.value,true);};
+    input.addEventListener('focus',()=>{typed=false;open();});
+    input.addEventListener('click',()=>{if(list.hidden)open();});
+    input.addEventListener('input',()=>{typed=true;open();onPick(input.value.trim(),false);});
+    input.addEventListener('keydown',e=>{
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(list.hidden)open();mark(at+(e.key==='ArrowDown'?1:at<0?0:-1));}
+      else if(e.key==='Enter'&&!list.hidden&&at>=0){e.preventDefault();pick(list.querySelectorAll('[role=option]')[at]);}
+      else if(e.key==='Escape'&&!list.hidden){e.preventDefault();close();}
+    });
+    input.addEventListener('blur',()=>setTimeout(close,120));
+    list.addEventListener('mousedown',e=>{e.preventDefault();const o=e.target.closest('[role=option]');if(o)pick(o);});
+  }
+
+  /* ---------- 指纹库与统计 ---------- */
+  const familyName=id=>(FAMILIES.find(([k])=>k===fp.family(id))||[0,fp.family(id)])[1];
+  const sorted=()=>[...lda.ids].sort((a,b)=>FAMILIES.findIndex(([k])=>k===fp.family(a))-FAMILIES.findIndex(([k])=>k===fp.family(b))||b.localeCompare(a,'en',{numeric:true}));
+  async function loadLibrary(){
     try{
-      const response=await fetch('/data/fingerprints-v1.json',{cache:'no-cache',credentials:'omit'});
-      if(!response.ok)throw Error();
-      bank=await matcher.verify(await response.arrayBuffer());
-      const names=new Map(bank.models.map(m=>[m.id,m.n]));
-      const list=bank.models.map(m=>m.id).sort();
-      for(const id of list) el('detReference').add(new Option(id,id));
-      el('bankStatus').innerHTML='<span><b>'+list.length+'</b> 个参照型号</span><span><b>'+bank.models.reduce((v,m)=>v+m.n,0).toLocaleString('zh-CN')+'</b> 份公开回复</span><span id="bankCoverage">第三方数据 · '+esc(bank.built.slice(0,10))+'</span>';
-      const render=()=>{
-        const query=el('bankSearch').value.trim().toLowerCase();
-        el('bankItems').innerHTML=list.filter(id=>id.toLowerCase().includes(query)).map(id=>
-          '<button type="button" '+(names.has(id)?'data-reference="'+esc(id)+'"':'disabled')+'>'+esc(id)+'<span>'+(names.has(id)?names.get(id)+' 份 · 选为对照':'暂无同名参照')+'</span></button>'
-        ).join('')||'没有匹配的型号。';
-      };
-      el('bankSearch').addEventListener('input',render);
-      el('bankItems').addEventListener('click',e=>{
-        const btn=e.target.closest('[data-reference]');
-        if(!btn||el('detReference').disabled)return;
-        el('detReference').value=btn.dataset.reference;
-        referenceHint();
-        btn.closest('details').open=false;
-        el('detReference').focus();
-      });
-      const openFamily=(q='')=>{
-        el('bankSearch').closest('details').open=true;
-        el('bankSearch').value=q;
-        render();
-        el('bankSearch').focus();
-      };
-      el('bankOpen').onclick=()=>openFamily();
-      for(const family of ['Claude','GPT','Gemini','DeepSeek','Grok','Qwen','GLM','Kimi','MiniMax','MiMo','Step']){
-        if(!list.some(id=>id.toLowerCase().includes(family.toLowerCase())))continue;
-        const b=document.createElement('button');
-        b.type='button';b.textContent=family;b.onclick=()=>openFamily(family);
-        el('bankFamilies').append(b);
-      }
-      render(); referenceHint();
-      if(!el('detProbe1Reply').value&&!el('detProbe2Reply').value&&!el('detRunBtn').disabled && !el('detApiPanel').hidden && !el('detProbe1Text').dataset.changed){
-        activeProbePair=[-1,-2];renderManualProbes();renderCurlBox();
-      }
-      const catalog=S.store.data||await S.loadData();
-      const ids=[...new Set(catalog.models.map(m=>m.id))];
-      const covered=ids.filter(id=>names.has(id)).length;
-      list.push(...ids.filter(id=>!names.has(id)).sort());
-      el('bankCoverage').textContent='目录同名 '+covered+' / '+ids.length+' · '+bank.built.slice(0,10);
-      render();
+      const r=await fetch('/data/fingerprint-lda-v1.json',{cache:'no-cache',credentials:'omit'});
+      if(!r.ok)throw Error();
+      lda=await fp.verifyDiscriminant(await r.arrayBuffer());
     }catch{
-      if(!bank)el('bankStatus').textContent='参照库加载或校验失败，仍可统计数字分布。';
+      el('dxStatText').textContent='指纹库载入失败，请刷新重试';
+      el('dxCoverNote').textContent='载入失败';ready();return;
     }
+    const groups=FAMILIES.map(([k,n])=>[k,n,lda.ids.filter(id=>fp.family(id)===k).length]).filter(g=>g[2]);
+    el('dxCoverNote').textContent=`${groups.length} 个系列 · ${lda.ids.length} 个型号`;
+    el('dxStatText').textContent=`${lda.ids.length} 个型号 · ${lda.trained.toLocaleString('zh-CN')} 份参照回答`;
+    el('dxFamilies').innerHTML=groups.map(([k,n,c])=>`<button type="button" data-family="${k}" aria-label="${esc(n)}，查看 ${c} 个已收录型号">${S.vendorMiniSvg(n,16)}${esc(n)}</button>`).join('');
+    const tab=groups.map(([k,n])=>`<button type="button" data-family="${k}">${esc(n)}</button>`).join('');
+    el('dxCoverTabs').innerHTML='<button type="button" data-family="">全部系列</button>'+tab;
+    const c=lda.calibration.rounds;
+    el('dxCalib').innerHTML=`<strong>实测误差</strong><p>用 ${lda.calibration.samples} 份未参与训练的公开回答核对：</p><table><thead><tr><th>探针</th><th>真型号被误判</th><th>别家模型被识别</th><th>同系列被识别</th></tr></thead><tbody>${[1,2,3].map(k=>`<tr><td>${k} 次</td><td>${c[k].same.mismatch}%</td><td>${c[k].other.mismatch}%</td><td>${c[k].sibling.mismatch}%</td></tr>`).join('')}</tbody></table><p>判定阈值也参考了这批样本，实际误差可能更高。</p>`;
+    suggest();renderManual();ready();loadStats();
   }
-  function comparison(fp1,fp2,expected,target) {
-    if(!bank)return '<p>指纹库尚未就绪，本次仅展示分布统计。</p>';
-    const rows=matcher.rank(bank,[fp1,fp2].filter(Boolean).map((fp,i)=>({counts:fp.histogram,expected:expected[i],valid:fp.valid})));
-    if(!rows.length)return '<p>仅显示分布统计。每批至少需要 80 个有效整数，且达到要求数量的 55%。本次最低要求为 '+expected.slice(0,fp2?2:1).map(n=>Math.max(80,Math.ceil(.55*n))).join(' / ')+' 个。</p>';
-    const removed=fp1.excluded+(fp2?.excluded||0);
-    const pos=rows.findIndex(m=>m.id===target);
-    return '<section class="dt-match"><b>库内最近候选 · 仅供相对比较</b><p>'+(removed?'已剔除 '+removed+' 个越界数，结果受格式偏差影响。':'')+
-      (pos>=0 ? '所选 '+esc(target)+' 排第 '+(pos+1)+' / '+rows.length+'，距离 '+rows[pos].distance.toFixed(4) : '没有精确对应的指定参照，实际型号可能不在库内。')+
-      '</p>'+rows.slice(0,5).map((m,i)=>'<div><span>'+(i+1)+' · '+esc(m.id)+' <small>('+m.n+' 份)</small></span><i style="--width:'+((1-m.distance)*100).toFixed(1)+'%"></i><code>'+m.distance.toFixed(4)+'</code></div>').join('')+
-      '<p>按 355 个整数的频率计算 JSD（以 2 为底），数值越小越近。条长为 1 − JSD。没有校准为身份概率，不能据此判定换模。长输入与样本渠道不同可能影响结果。</p></section>';
-  }
-
-  let demoActive = false;
-  let activeProbePair = [0, 1];
-  let activeQuickTask = 'schedule';
-  let curlProto = 'openai-chat';
-  let curlShell = 'bash';
-
-  function buildProbePrompt(idx, isLong = false) {
-    if(idx<0){
-      const q=bank.prompts[-idx-1];
-      return {lang:'English · '+q.id,count:q.count,prompt:(isLong?LONG_CONTEXT_PREFIX:'')+q.prompt};
-    }
-    const tpl = PROBE_TEMPLATES[idx % PROBE_TEMPLATES.length];
-    const n = 296 + ((idx * 7) % 29);
-    const body = tpl.build(n, 355);
-    return { lang: tpl.lang, count: n, prompt: isLong ? LONG_CONTEXT_PREFIX + body : body };
-  }
-
-  function renderSeriesPills() {
-    const host = document.getElementById('detSeriesPills');
-    if (!host) return;
-    host.innerHTML = SERIES_LIST.map(
-      (s) => `<button class="soft-chip" data-det-series="${esc(s.sample)}" type="button" style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--md-line-soft);background:var(--md-surface-raised);cursor:pointer;padding:6px 12px;font-weight:550;">${S.vendorMiniSvg ? S.vendorMiniSvg(s.name, 16) : ''}<span>${esc(s.name)}</span></button>`,
-    ).join('');
-  }
-
-  let firstLong = false;
-  function renderManualProbes() {
-    const p1 = buildProbePrompt(activeProbePair[0], firstLong);
-    const p2 = buildProbePrompt(activeProbePair[1], document.getElementById('detManualLongToggle')?.checked);
-    const el1 = document.getElementById('detProbe1Text');
-    const el2 = document.getElementById('detProbe2Text');
-    const m1 = document.getElementById('detProbe1Meta');
-    const m2 = document.getElementById('detProbe2Meta');
-    if (el1) el1.textContent = p1.prompt;
-    if (el2) el2.textContent = p2.prompt;
-    if (m1) m1.textContent = `语种：${p1.lang} · 目标 ${p1.count} 个整数 [1..355]`;
-    if (m2) m2.textContent = `语种：${p2.lang} · 目标 ${p2.count} 个整数${document.getElementById('detManualLongToggle')?.checked ? ' · 含 2,100 字长上下文干扰' : ''}`;
-    document.getElementById('detCopyProbe1')?.setAttribute('data-copy', p1.prompt);
-    document.getElementById('detCopyProbe2')?.setAttribute('data-copy', p2.prompt);
-  }
-
-  function renderQuickTask() {
-    const q = QUICK_CHECKS[activeQuickTask];
-    const box = document.getElementById('detQuickPromptBox');
-    const btn = document.getElementById('detCopyQuickBtn');
-    const title = document.getElementById('detQuickTitle');
-    if (title) title.textContent = `${q.title}（${q.badge}）`;
-    if (box) box.textContent = q.prompt;
-    if (btn) btn.setAttribute('data-copy', q.prompt);
-    document.querySelectorAll('[data-quick-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.quickTab === activeQuickTask));
-  }
-
-  function renderCurlBox() {
-    const model = document.getElementById('detModel').value.trim();
-    const base = document.getElementById('detBaseUrl').value.trim();
-    const code = document.getElementById('detCurlCode');
-    const copy = document.getElementById('detCurlCopyBtn');
-    const target = document.getElementById('detTarget');
-    const mode = document.getElementById('detSweepMode').value;
-    el('detRunBtn').textContent=mode==='single'?'开始快速检测':mode==='double'?'开始标准检测':'开始检测';
-    const count = (['double','short-vs-long'].includes(mode) ? 2 : 1) + Number(document.getElementById('detWithQuick').checked);
-    const protocol = document.getElementById('detApiProto').value;
-    let path;
-    try { path = base ? api.endpoint(base, protocol) : '请先选择来源或填写接口地址'; }
-    catch (e) { path = e.message; }
-    target.textContent = (el('detRelay').checked?'本站转发 · ':'浏览器直连 · ') + path + ' · 最多 ' + count + ' 次请求，服务商可能计费';
-    copy.disabled = true;
-    copy.removeAttribute('data-copy');
-    if (!base || !model) { code.textContent = '在上方填写 API 地址和模型 ID 后生成命令，无需在网页填写密钥。'; return; }
-    let endpoint;
-    try { endpoint = api.endpoint(base, curlProto); } catch (e) { code.textContent=e.message; return; }
-    const prompt = buildProbePrompt(activeProbePair[0],mode === 'long').prompt;
-    const body = JSON.stringify(api.payload(curlProto,model,prompt));
-    const anthropic = curlProto === 'anthropic';
-    const auth = anthropic ? 'x-api-key: ' : 'Authorization: Bearer ';
-    const extra = anthropic ? " -H 'anthropic-version: 2023-06-01'" : '';
-    const quote = text => "'" + text.replaceAll("'",curlShell === 'pwsh' ? "''" : "'\"'\"'") + "'";
-    const args = ' -sS ' + quote(endpoint) + extra + " -H 'Content-Type: application/json' --data-binary @-";
-    const cmd = curlShell === 'pwsh'
-      ? `# PowerShell 7+\n& { $OutputEncoding = [Text.UTF8Encoding]::new($false); $k = Read-Host 'API Key' -AsSecureString | ConvertFrom-SecureString -AsPlainText; ${quote(body)} | curl.exe -q${args} -H "${auth}$k" }`
-      : `( read -rsp 'API Key: ' k && echo && printf '%s' ${quote(body)} | curl -q${args} -H "${auth}$k" )`;
-    code.textContent = cmd;
-    copy.disabled = false;
-    copy.dataset.copy = cmd;
-  }
-
-  function renderHistory() {
-    const host = document.getElementById('detHistoryList');
-    if (!host) return;
-    const list = loadHistory();
-    if (!list.length) {
-      host.innerHTML = '<div style="font-size:13px;color:var(--md-faint);padding:8px 0;">暂无本地保存的检测记录。完成一次 API 或手动检测后将自动归档到这里（仅存本机浏览器，不含任何 API Key）。</div>';
-      return;
-    }
-    host.innerHTML = list
-      .map(
-        (r) => `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--md-card);font-size:12.5px;flex-wrap:wrap;">
-            <div>
-              <strong>${esc(r.model || '未指定模型')}</strong>
-              <span class="soft-chip" style="margin-left:6px;">${esc(r.mode)}</span>
-              <span style="color:var(--md-faint);margin-left:6px;font-family:var(--mono);">${esc(r.time)}</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);">
-              <span>熵 ${esc(r.entropy)}</span>
-              ${r.jsd !== undefined ? `<span>JSD ${esc(r.jsd)}</span>` : ''}
-              <strong style="color:${r.verdictOk ? 'var(--md-positive)' : 'var(--md-warning)'};">${esc(r.verdict)}</strong>
-            </div>
-          </div>
-        `,
-      )
-      .join('');
-  }
-
-  function renderAnalysisReport(host, { modelLabel, fp1, fp2, isLongCompare, latencyMs, returnedModel, quickRes, demo = false }) {
-    if (!fp1) {
-      host.innerHTML = '<span style="color:var(--md-warning);font-weight:600;">未提取到足够的有效整数（至少需要 20 个位于 1..355 的整数）。请确认粘贴了完整输出或检查模型是否拒答。</span>';
-      return;
-    }
-
-    const jsd = fp2 ? jsDivergence(fp1.bins, fp2.bins) : null;
-    const entropyLow = fp1.entropy < 6.0 || fp1.arithRatio > 0.15;
-    let verdict = '已完成分布统计';
-    let verdictOk = true;
-    if (entropyLow) {
-      verdict = '⚠️ 数字分布集中或规律性偏高';
-      verdictOk = false;
-    } else if (jsd !== null && jsd > 0.085) {
-      verdict = isLongCompare ? '⚠️ 长短输入分布差异偏大' : '⚠️ 双批分布差异偏大';
-      verdictOk = false;
-    } else if (jsd !== null) {
-      verdict = isLongCompare ? '✓ 长短输入分布差异较小' : '✓ 双批分布差异较小';
-    }
-
-    const reportHtml = `
-      <div style="display:grid;gap:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <div>
-            <span class="soft-chip ${verdictOk ? 'pareto' : ''}" style="font-weight:650;">${esc(verdict)}</span>
-            ${returnedModel ? `<span style="margin-left:8px;font-size:12.5px;color:var(--md-muted);">接口声明 model：<code style="font-family:var(--mono);color:var(--md-ink);">${esc(returnedModel)}</code></span>` : ''}
-            ${latencyMs ? `<span style="margin-left:8px;font-size:12.5px;font-family:var(--mono);color:var(--md-muted);">首批总耗时 ${latencyMs} ms</span>` : ''}
-          </div>
-          <span style="font-family:var(--mono);font-size:11.5px;color:var(--md-faint);">指纹签名 #${esc(fp1.sigHash.slice(0, 14))}</span>
-        </div>
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">
-          <div style="padding:10px 12px;border-radius:12px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);">
-            <div style="font-size:11.5px;color:var(--md-faint);">有效样本数</div>
-            <strong style="font-family:var(--mono);font-size:17px;">${fp1.count}${fp2 ? ` / ${fp2.count}` : ''}</strong>
-          </div>
-          <div style="padding:10px 12px;border-radius:12px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);">
-            <div style="font-size:11.5px;color:var(--md-faint);">香农熵</div>
-            <strong style="font-family:var(--mono);font-size:17px;color:${fp1.entropy >= 6.8 ? 'var(--md-positive)' : 'var(--md-warning)'};">${fp1.entropy.toFixed(2)} bits</strong>
-          </div>
-          <div style="padding:10px 12px;border-radius:12px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);">
-            <div style="font-size:11.5px;color:var(--md-faint);">去重率 / 滞后自相关</div>
-            <strong style="font-family:var(--mono);font-size:15px;">${(fp1.uniqueRatio * 100).toFixed(0)}% · ${fp1.lag1.toFixed(2)}</strong>
-          </div>
-          <div style="padding:10px 12px;border-radius:12px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);">
-            <div style="font-size:11.5px;color:var(--md-faint);">${isLongCompare ? '短 vs 长 JSD 漂移' : '批间 JSD 散度'}</div>
-            <strong style="font-family:var(--mono);font-size:17px;color:${jsd === null ? 'var(--md-muted)' : jsd <= 0.085 ? 'var(--md-positive)' : 'var(--md-warning)'};">${jsd === null ? '单批' : jsd.toFixed(4)}</strong>
-          </div>
-        </div>
-
-        <div class="bento-2" style="gap:14px;">
-          <div style="padding:14px;border-radius:14px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);">
-            <div style="font-size:12.5px;font-weight:650;margin-bottom:8px;">10 区间整数分布直方图${fp2 ? '（蓝=探针1 · 绿=探针2/长输入）' : '（虚线=理想均匀分布）'}</div>
-            ${renderBinBarsSvg(fp1.bins, fp2 ? fp2.bins : null)}
-          </div>
-          <div style="padding:14px;border-radius:14px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);">
-            <div style="font-size:12.5px;font-weight:650;margin-bottom:8px;">如何解读结果</div>
-            <p>直方图统计各区间的数字占比。熵越低，选择越集中。两批数字的 JSD 越大，分布差异越大。</p>
-            <p>语言、采样参数和样本量都可能影响差异。公开指纹库不覆盖所有型号，单次接近不能证明模型身份。结果不进入正式榜。</p>
-          </div>
-        </div>
-        ${quickRes ? renderQuickResultHtml(quickRes) : ''}
-      </div>
-    `;
-    host.innerHTML = (demo ? '<p><b>模拟演示 · 不代表真实模型，未保存记录</b></p>' : '') + reportHtml;
-    if (demo) return;
-    const target=el('detReference').value||referenceAuto();
-    host.insertAdjacentHTML('afterbegin',comparison(fp1,fp2,activeProbePair.map(idx=>buildProbePrompt(idx).count),target));
-
-    saveHistoryItem({
-      time: new Date().toLocaleTimeString('zh-CN', { hour12: false }),
-      model: returnedModel || modelLabel,
-      mode: isLongCompare ? '短 vs 长双批' : fp2 ? '双批指纹' : '单批指纹',
-      entropy: fp1.entropy.toFixed(2),
-      jsd: jsd !== null ? jsd.toFixed(4) : undefined,
-      verdict,
-      verdictOk,
-      sigHash: fp1.sigHash,
-    });
-  }
-
-  function renderQuickResultHtml(res) {
-    return `
-      <div style="padding:14px 16px;border-radius:14px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="font-size:13.5px;">能力快检规则判分：${res.passed} / ${res.total} 项通过</strong>
-          <span class="soft-chip ${res.score >= 85 ? 'pareto' : ''}" style="font-family:var(--mono);font-weight:700;">${res.score} 分</span>
-        </div>
-        <div style="display:grid;gap:5px;font-size:12.5px;">
-          ${res.items
-            .map(([label, ok, detail]) => `<div><span style="color:${ok ? 'var(--md-positive)' : 'var(--md-warning)'};font-weight:700;margin-right:6px;">${ok ? '✓' : '✗'}</span><strong>${esc(label)}</strong> <span style="color:var(--md-faint);">— ${esc(detail)}</span></div>`)
-            .join('')}
-        </div>
-        ${res.svg || ''}
-      </div>
-    `;
-  }
-
-  function init() {
-    setupLibrary();
-    renderSeriesPills();
-    renderManualProbes();
-    renderQuickTask();
-    renderCurlBox();
-    renderHistory();
-
-    // Series quick-fill
-    document.getElementById('detSeriesPills')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-det-series]');
-      if (!btn) return;
-      const mInput = document.getElementById('detModel');
-      if (mInput) mInput.value = btn.dataset.detSeries;
-      referenceHint();
-      renderCurlBox();
-      document.querySelectorAll('#detSeriesPills [data-det-series]').forEach((b) => {
-        b.style.borderColor = b === btn ? 'var(--md-accent)' : 'var(--md-line-soft)';
-      });
-    });
-
-    const reference=document.querySelector('.dt-reference'),apiStep=reference.parentElement;
-    el('detResetRef').onclick=()=>{el('detReference').value='';referenceHint();};
-    // Mode switch
-    const switchMode = (m) => {
-      if (m === 'manual') {el('detApiKey').value = '';el('detRelay').checked=false;renderCurlBox();}
-      const isApi = m === 'api';
-      if(isApi)apiStep.append(reference);
-      else el('detManualPanel').prepend(reference);
-      document.getElementById('detApiPanel').hidden = !isApi;
-      document.getElementById('detManualPanel').hidden = isApi;
-      referenceHint();
-      const apiBtn = document.getElementById('detModeApiBtn');
-      const manBtn = document.getElementById('detModeManualBtn');
-      apiBtn.style.boxShadow = isApi ? '0 0 0 2px var(--md-accent)' : '';
-      manBtn.style.boxShadow = !isApi ? '0 0 0 2px var(--md-accent)' : '';
-      apiBtn.setAttribute('aria-pressed',String(isApi));
-      manBtn.setAttribute('aria-pressed',String(!isApi));
-      const apiDot = apiBtn.querySelector('span');
-      const manDot = manBtn.querySelector('span');
-      if (apiDot) { apiDot.textContent = isApi ? '◉' : '○'; apiDot.style.color = isApi ? 'var(--md-accent)' : 'var(--md-faint)'; }
-      if (manDot) { manDot.textContent = !isApi ? '◉' : '○'; manDot.style.color = !isApi ? 'var(--md-accent)' : 'var(--md-faint)'; }
-    };
-    document.getElementById('detModeApiBtn')?.addEventListener('click', () => switchMode('api'));
-    document.getElementById('detModeManualBtn')?.addEventListener('click', () => switchMode('manual'));
-
-    el('detManualLink').onclick=()=>{
-      switchMode('manual');el('detStart').scrollIntoView();
-    };
-
-    // Provider presets
-    document.querySelectorAll('[data-fill-base]').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.getElementById('detApiKey').value = '';
-        document.getElementById('detBaseUrl').value = b.dataset.fillBase;
-        if (b.dataset.fillProto) document.getElementById('detApiProto').value = b.dataset.fillProto;
-        if(!b.dataset.fillBase)el('detBaseUrl').focus();
-        renderCurlBox();
-      });
-    });
-
-    // Shuffle multilingual probes
-    document.getElementById('detShuffleProbesBtn')?.addEventListener('click', () => {
-      if (['detProbe1Reply','detProbe2Reply'].some(id => document.getElementById(id).value) && !confirm('更换探针会清空手动回复，继续吗？')) return;
-      demoActive = false;
-      document.getElementById('detProbe1Reply').value = '';
-      document.getElementById('detProbe2Reply').value = '';
-      document.getElementById('detManualResult').textContent = '请粘贴新探针的回复。';
-      firstLong = false;
-      el('detProbe1Text').dataset.changed='true';
-      const next=activeProbePair[0]<0?0:activeProbePair[0]+2;
-      activeProbePair=next>=PROBE_TEMPLATES.length && bank?[-2,-3]:[next%PROBE_TEMPLATES.length,(next+1)%PROBE_TEMPLATES.length];
-      renderManualProbes();
-      renderCurlBox();
-    });
-    document.getElementById('detManualLongToggle')?.addEventListener('change', renderManualProbes);
-
-    // Quick-check task switcher
-    document.querySelectorAll('[data-quick-tab]').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (activeQuickTask !== b.dataset.quickTab) {
-          quickExample = false;
-          document.getElementById('detQuickInput').value = '';
-          document.getElementById('detQuickResult').textContent = '请粘贴这道题的回复。';
-        }
-        activeQuickTask = b.dataset.quickTab;
-        renderQuickTask();
-      });
-    });
-
-    let quickExample = false;
-    document.getElementById('detQuickInput').addEventListener('input', () => { quickExample = false; });
-    // Quick-check standalone grader
-    document.getElementById('detGradeQuickBtn')?.addEventListener('click', () => {
-      const raw = document.getElementById('detQuickInput').value;
-      const out = document.getElementById('detQuickResult');
-      const res = activeQuickTask === 'schedule' ? gradeSchedule(raw) : activeQuickTask === 'pelican' ? gradePelican(raw) : gradeTraps(raw);
-      out.innerHTML = (quickExample ? '<strong>示例答案 · 不代表实测成绩</strong>' : '') + renderQuickResultHtml(res);
-    });
-
-    for (const id of ['detProbe1Reply','detProbe2Reply']) {
-      document.getElementById(id).addEventListener('input', () => {
-        if (demoActive) document.getElementById(id === 'detProbe1Reply' ? 'detProbe2Reply' : 'detProbe1Reply').value = '';
-        demoActive = false;
-      });
-    }
-    // Manual fingerprint analyzer (supports Probe 1 + optional Probe 2)
-    document.getElementById('detAnalyzeManualBtn')?.addEventListener('click', () => {
-      const r1 = document.getElementById('detProbe1Reply').value;
-      const r2 = document.getElementById('detProbe2Reply').value;
-      const parsed=extractIntegers(r1);
-      if(!parsed.valid){
-        el('detManualResult').textContent=parsed.reason+'。请只粘贴完整回答或单独的整数数组。';
-        return;
+  async function loadStats(){
+    const pop=el('dxStatPop');
+    try{
+      const d=await (await fetch('/api/detections',{cache:'no-store'})).json();
+      const judged=d.enabled?d.verdicts.match+d.verdicts.near+d.verdicts.mismatch:0;
+      if(!d.enabled||judged<50){
+        pop.innerHTML=`<p>${d.enabled?`已收到 ${d.total} 次检测，满 50 次有效比对后公布一致率。`:'全站统计尚未开启，当前只显示指纹库规模。'}</p>`;return;
       }
-      const fp1 = computeFingerprint(parsed);
-      const fp2 = r2.trim() ? computeFingerprint(extractIntegers(r2)) : null;
-      if (r2.trim() && !fp2) {
-        document.getElementById('detManualResult').textContent = '请检查第二份回复的格式和数量，或清空后仅分析第一份。';
-        return;
-      }
-      renderAnalysisReport(document.getElementById('detManualResult'), {
-        demo: demoActive,
-        modelLabel: document.getElementById('detManualModelNote')?.value.trim() || '手动盲测模型',
-        fp1,
-        fp2,
-        isLongCompare: Boolean(fp2 && document.getElementById('detManualLongToggle')?.checked),
-      });
-    });
+      const rate=n=>(n/judged*100).toFixed(1)+'%';
+      el('dxStatText').innerHTML=`<b>${d.total.toLocaleString('zh-CN')}</b> 次检测<u></u><b class="bad">${rate(d.verdicts.mismatch)}</b> 比对不一致`;
+      let shown=10;
+      const rows=d.models.filter(m=>m.match+m.near+m.mismatch>=10);
+      const draw=()=>{pop.innerHTML=`<p>GouziKit 全站匿名汇总，覆盖不同服务。更新于 ${esc(S.fmtTime(d.asOf))}</p><table><thead><tr><th>对照型号</th><th>比对次数</th><th>不一致</th></tr></thead><tbody>${rows.slice(0,shown).map(m=>{const n=m.match+m.near+m.mismatch;
+        return `<tr><td>${esc(m.ref)}<span class="dx-mix"><i style="flex:${m.match}"></i><i style="flex:${m.near}"></i><i style="flex:${m.mismatch}"></i></span></td><td>${n.toLocaleString('zh-CN')}</td><td>${Math.round(m.mismatch/n*100)}%</td></tr>`;}).join('')}</tbody></table>${shown<rows.length?'<button type="button" class="dx-link">加载更多</button>':''}<p class="dx-mixkey"><i></i>一致<i></i>相近<i></i>不一致</p>`;
+        pop.querySelector('button')?.addEventListener('click',()=>{shown+=10;draw();});};
+      draw();
+    }catch{pop.innerHTML='<p>统计暂时无法读取。</p>';}
+  }
+  function openCoverage(family=''){
+    const dialog=el('dxCoverDialog');
+    dialog.dataset.family=family;el('dxCoverSearch').value='';drawCoverage();
+    if(!dialog.open)dialog.showModal();
+  }
+  function drawCoverage(){
+    if(!lda)return;
+    const fam=el('dxCoverDialog').dataset.family,q=el('dxCoverSearch').value.trim().toLowerCase();
+    el('dxCoverTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.family===fam)));
+    const list=sorted().filter(id=>(!fam||fp.family(id)===fam)&&(!q||(id+' '+familyName(id)).toLowerCase().includes(q)));
+    el('dxCoverItems').innerHTML=list.map(id=>`<button type="button" data-ref="${esc(id)}">${S.vendorMiniSvg(familyName(id),16)}<span>${esc(id)}</span><small>设为对照</small></button>`).join('')||'<p>没有匹配的型号。</p>';
+  }
 
-    // Demo sample filler so user can experience the full analyzer with 1 click
-    document.getElementById('detFillDemoBtn')?.addEventListener('click', () => {
-      demoActive = true;
-      const makePseudo = (seed, bias = 0) => {
-        let x = seed;
-        const arr = [];
-        for (let i = 0; i < 310; i++) {
-          x = (x * 1664525 + 1013904223) >>> 0;
-          let v = (x % 355) + 1;
-          if (bias && i % 4 === 0) v = (v % 90) + 1;
-          arr.push(v);
-        }
-        return arr.join(', ');
-      };
-      document.getElementById('detProbe1Reply').value = makePseudo(4219, 0);
-      document.getElementById('detProbe2Reply').value = makePseudo(8873, 0);
-      document.getElementById('detAnalyzeManualBtn').click();
-    });
-
-    // Demo pelican filler so user can see live SVG skeleton rendering immediately
-    document.getElementById('detFillQuickDemoBtn')?.addEventListener('click', () => {
-      quickExample = true;
-      const demo = activeQuickTask === 'schedule'
-        ? JSON.stringify(QUICK_CHECKS.schedule.solution)
-        : activeQuickTask === 'pelican'
-          ? JSON.stringify({
-              rear_wheel: [180, 258], front_wheel: [370, 266], bb: [265, 258],
-              seat: [240, 198], handlebar: [345, 192], fork_top: [348, 210],
-              branch_y: 62, pelican_body: [246, 152], pelican_head: [282, 114], beak_tip: [334, 120],
-            })
-          : JSON.stringify({ larger_decimal: '9.9', r_count_strawberry: 3, remaining_eggs: 4, river_trips: 0 });
-      document.getElementById('detQuickInput').value = demo;
-      document.getElementById('detGradeQuickBtn').click();
-    });
-
-    const runBtn = document.getElementById('detRunBtn');
-    const cancel = document.getElementById('detCancel');
-    const retryManual = document.getElementById('detFallback');
-    const out = document.getElementById('detOutput');
-    const keyEl = document.getElementById('detApiKey');
-    const modeEl = document.getElementById('detSweepMode');
-    const protoEl = document.getElementById('detApiProto');
-    const state=el('detState'),meter=el('detProgress'),metrics=el('detMetrics');
-    function measure(result,index,parsed){
-      const row=document.createElement('div');
-      const n=result.tokens;
-      const rate=result.firstMs!=null && result.latencyMs>result.firstMs && n>1
-        ? ((n-1)*1000/(result.latencyMs-result.firstMs)).toFixed(1)+' Token/s' : '—';
-      const received=parsed ? (parsed.valid?'有效整数 '+parsed.nums.length+' 个，剔除越界 '+parsed.excluded+' 个':parsed.reason) : '能力快检';
-      row.textContent='请求 '+index+' · '+result.transport+' · '+received;
-      const details=document.createElement('small');
-      details.textContent='接口声明 '+(result.returnedModel||'—')+' · 耗时 '+result.latencyMs+' ms · 首段正文 '+
-        (result.firstMs==null?'—':result.firstMs+' ms')+' · 输出 '+(n??'—')+' Token · 缓存读取 '+(result.cached??'—')+' Token · 估算速度 '+rate;
-      row.append(details);
-      metrics.append(row);
-      meter.value=index;
+  /* ---------- 表单状态 ---------- */
+  const proto=()=>ui.format==='auto'?api.suggest(el('dxBase').value)||'openai-chat':ui.format;
+  const relayable=()=>{try{return api.relayFor(el('dxBase').value,proto());}catch{return false;}};
+  const useRelay=()=>ui.route==='relay'&&relayable();
+  const reference=()=>lda?.ids.includes(el('dxRef').value.trim())?el('dxRef').value.trim():'';
+  const plan=()=>{
+    const n=ui.shell==='clean'||ui.shell==='long'?ui.rounds:3;
+    return ui.shell==='double'?[{label:'第一批',n,long:false},{label:'第二批',n,long:false}]
+      :ui.shell==='drift'?[{label:'短输入',n,long:false},{label:'长输入',n,long:true}]
+      :[{label:ui.shell==='long'?'长输入':'',n,long:ui.shell==='long'}];
+  };
+  function suggest(){
+    if(!lda)return;
+    const hit=fp.suggestReference(lda.ids,el('dxModel').value);
+    if(!ui.refTouched)el('dxRef').value=hit;
+    el('dxRefReset').hidden=!(ui.refTouched&&hit&&hit!==el('dxRef').value);
+    const now=reference(),typed=el('dxRef').value.trim();
+    el('dxRefNote').textContent=now?(now===hit?'已按待测模型自动匹配。':'将以它为准判断是否一致。'):typed?'指纹库没有这个型号，请从列表选择。':el('dxModel').value.trim()&&ui.mode==='api'?'库内没有同名型号，可手动选择，或只看最接近的型号。':'不指定时，只列出最接近的型号。';
+  }
+  function ready(){
+    const total=plan().reduce((n,b)=>n+b.n,0)+(el('dxAbility').checked?2:0);
+    const name=ui.shell==='clean'?(ui.rounds===2?'标准检测':'精准核验'):SHELLS.find(s=>s[0]===ui.shell)[1];
+    el('dxRun').textContent=active?'检测中…':'开始'+(ui.shell==='clean'?name:'「'+name+'」');
+    el('dxCost').textContent=`将发送 ${total} 次请求 · 每次约 2,000 Token，由你的账户计费`;
+    el('dxAdvNow').textContent=['连接：'+(ui.route==='auto'?'自动':useRelay()||(!el('dxBase').value&&ui.route==='relay')?'转发':'直连'),'格式：'+(ui.format==='auto'?'自动':FORMAT_NAME[ui.format]),'思考：'+EFFORTS.find(e=>e[0]===ui.effort)[1].replace('（推荐）','')].join(' · ');
+    const base=el('dxBase').value.trim();
+    el('dxRouteNote').textContent=ui.mode==='manual'?'粘贴的回答只在你的浏览器里分析，不会上传。':ui.route==='auto'&&(!base||relayable())
+      ?'优先从浏览器直连，密钥不经过本站。接口不允许网页访问时，才由 GouziKit 临时转发，不写入数据库、缓存或日志。开始检测后立即清空输入框。'
+      :ui.route==='relay'&&(!base||relayable())
+      ?'密钥经 GouziKit 临时转发到你填写的接口，不写入数据库、缓存或日志。开始检测后立即清空输入框。'
+      :ui.route==='relay'?'这个地址不支持转发，将从浏览器直连。密钥不经过本站。':'只从浏览器直接请求接口，密钥不经过本站。接口需允许跨域访问。';
+    let miss=null;
+    if(!lda)miss=['指纹库尚未就绪。',null,''];
+    else if(!base)miss=['请先填写 API 地址。','dxBase','前往填写'];
+    else{
+      try{api.endpoint(base,proto());}catch(e){miss=[e.message,'dxBase','前往修改'];}
+      if(!miss&&!el('dxModel').value.trim())miss=['请选择或输入待测模型。','dxModel','前往选择'];
+      if(!miss&&!el('dxKey').value.trim())miss=['请填写临时 API Key。','dxKey','前往填写'];
     }
-    function collect(result,index,progress){
-      const parsed=matcher.extract(result.text);
-      measure(result,index,parsed);
-      const slot=index===1?'first':'second';
-      progress[slot]=result.text.length<=128000&&!/<\/?(?:think|reasoning)\b/i.test(result.text)?result.text:'';
-      if(!parsed.valid || parsed.nums.length<20){
-        throw new Error('已收到正文，'+(parsed.reason||'只找到 '+parsed.nums.length+' 个整数，统计至少需要 20 个')+'。已停止后续请求。');
-      }
-      return computeFingerprint(parsed);
+    el('dxRun').disabled=!!miss||!!active;
+    const box=el('dxReady'),btn=box.querySelector('button');
+    box.hidden=!!active;box.classList.toggle('ok',!miss);
+    box.querySelector('span').textContent=miss?miss[0]:'已就绪，可以开始。';
+    btn.hidden=!miss?.[1];btn.textContent=miss?.[2]||'';btn.dataset.to=miss?.[1]||'';
+  }
+  function lock(on){
+    el('dxApi').querySelectorAll('input,button,select').forEach(x=>{x.disabled=on;});
+    el('dxModeManual').disabled=el('dxModeApi').disabled=on;
+    ready();
+  }
+  function setMode(mode,focus){
+    ui.mode=mode;
+    const isApi=mode==='api';
+    el('dxApi').hidden=!isApi;el('dxManual').hidden=isApi;
+    for(const [id,on] of [['dxModeApi',isApi],['dxModeManual',!isApi]]){el(id).setAttribute('aria-checked',String(on));el(id).tabIndex=on?0:-1;}
+    if(!isApi)el('dxKey').value='';
+    // 两种方式共用同一个对照选择器
+    const field=el('dxRef').closest('.dx-field');
+    el(isApi?'dxApiRefSlot':'dxManualRefSlot').append(field);
+    suggest();ready();
+    if(focus)el('dxStart').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  /* ---------- 手动模式 ---------- */
+  const probe=i=>lda.probes[order[i%order.length]];
+  function renderManual(){
+    if(!lda)return;
+    const old=[0,1,2].map(i=>el('dxReply'+i)?.value||'');
+    el('dxProbes').innerHTML=[0,1,2].map(i=>{
+      const p=probe(i),inner=`<div class="dx-probe-head"><strong>探针 ${i+1}</strong><small>${esc(p.lang)} · ${p.count} 个整数</small><button type="button" class="md-btn sm" data-copy-probe="${i}">复制探针 ${i+1}</button></div>
+        <details class="dx-raw"><summary>查看原始提示词</summary><pre>${esc(p.prompt)}</pre></details>
+        <textarea id="dxReply${i}" rows="3" aria-label="探针 ${i+1} 的回答" placeholder="在这里粘贴完整回答"></textarea><small class="dx-count" id="dxCount${i}"></small>`;
+      return i<2?`<div class="dx-probe">${inner}</div>`:`<details class="dx-probe dx-third"><summary>补充探针 3（可选，结果更稳）</summary>${inner}</details>`;
+    }).join('');
+    old.forEach((v,i)=>{el('dxReply'+i).value=v;countReply(i);});
+    renderAbility();renderCurl();
+  }
+  const tasks=()=>[P.schedule(ability[0],ui.locale),P.pelican(ability[1],ui.locale)];
+  function renderAbility(){
+    el('dxAbilityTasks').innerHTML=tasks().map((t,i)=>`<div class="dx-probe"><div class="dx-probe-head"><strong>${esc(t.title)}</strong><button type="button" class="md-btn sm" data-copy-task="${i}">复制题目</button></div><details class="dx-raw"><summary>查看原始提示词</summary><pre>${esc(t.prompt)}</pre></details><textarea id="dxTask${i}" rows="3" aria-label="${esc(t.title)}的回答" placeholder="粘贴完整的 JSON 回答（选填）"></textarea></div>`).join('');
+  }
+  function countReply(i){
+    const raw=el('dxReply'+i).value,out=el('dxCount'+i);
+    if(!raw.trim()){out.textContent='';return;}
+    const x=fp.extract(api.parse(raw)),ok=x.valid&&fp.enough(x.nums.length,probe(i).count);
+    out.textContent=x.valid?ok?`识别到 ${x.nums.length} 个整数`:`只有 ${x.nums.length} 个整数，至少需要 ${Math.max(80,Math.ceil(.55*probe(i).count))} 个`:x.reason;
+    out.className='dx-count '+(ok?'ok':'bad');
+  }
+  function analyzeManual(){
+    const texts=[0,1,2].map(i=>el('dxReply'+i).value),answers=[0,1].map(i=>el('dxTask'+i)?.value||'');
+    const note=el('dxManualNote');note.textContent='';
+    const used=texts.map((t,i)=>({t,i})).filter(x=>x.t.trim());
+    const graded=tasks().map((t,i)=>answers[i].trim()?P.grade(t,api.parse(answers[i])):null).filter(Boolean);
+    if(!used.length&&!graded.length){note.textContent='请先粘贴至少一份回答。';el('dxReply0').focus();return;}
+    const items=used.map(({t,i})=>item(i,api.parse(t),null));
+    const bad=items.find(x=>!x.ok);
+    if(bad){note.textContent=`探针 ${bad.slot+1} 的回答无法分析：${bad.reason}。`;el('dxReply'+bad.slot).focus();return;}
+    const claimed=el('dxClaimed').value.trim();
+    finish({method:'manual',model:claimed||reference()||'手动检测',ref:reference(),shell:'clean',order:[...order],batches:items.length?[{label:'',long:false,items}]:[],ability:graded});
+  }
+  function item(slot,text,result,p=probe(slot)){
+    const x=fp.extract(text),ok=x.valid&&fp.enough(x.nums.length,p.count);
+    return {slot,probe:p.id,expected:p.count,ok,nums:x.nums,excluded:x.excluded||0,
+      reason:ok?'':x.reason||`只识别到 ${x.nums.length} 个整数，至少需要 ${Math.max(80,Math.ceil(.55*p.count))} 个`,meta:result?slim(result):null};
+  }
+  const slim=r=>({returned:r.returnedModel||'',tokens:r.tokens,input:r.input,cached:r.cached,thought:r.thought,latency:r.latencyMs,first:r.firstMs,transport:r.transport});
+
+  function renderCurl(){
+    const code=el('dxCurlCode'),btn=el('dxCurlCopy'),base=el('dxCurlBase').value.trim(),model=el('dxCurlModel').value.trim(),kind=el('dxCurlProto').value,pwsh=el('dxCurlShell').value==='pwsh';
+    btn.disabled=true;
+    if(!lda||!base||!model){code.textContent='填写接口地址和模型 ID 后生成命令。';return;}
+    let url;try{url=api.endpoint(base,kind);}catch(e){code.textContent=e.message;return;}
+    const quote=t=>"'"+t.replaceAll("'",pwsh?"''":"'\"'\"'")+"'",body=quote(JSON.stringify({...api.payload(kind,model,probe(Number(el('dxCurlProbe').value)).prompt)}));
+    const claude=kind==='anthropic',auth=claude?'x-api-key: ':'Authorization: Bearer ';
+    const args=' -sS '+quote(url)+(claude?" -H 'anthropic-version: 2023-06-01'":'')+" -H 'Content-Type: application/json' --data-binary @-";
+    code.textContent=pwsh?`& { $OutputEncoding = [Text.UTF8Encoding]::new($false); $k = Read-Host 'API Key' -AsSecureString | ConvertFrom-SecureString -AsPlainText; ${body} | curl.exe -q${args} -H "${auth}$k" }`
+      :`( read -rsp 'API Key: ' k && echo && printf '%s' ${body} | curl -q${args} -H "${auth}$k" )`;
+    btn.disabled=false;
+  }
+
+  /* ---------- 自动检测 ---------- */
+  async function run(extra){
+    const key=(extra?el('dxMoreKey'):el('dxKey')).value.trim();
+    const conf=extra?extra.conf:{base:el('dxBase').value.trim(),model:el('dxModel').value.trim(),relay:useRelay(),autoRoute:ui.route==='auto'&&!!relayable(),proto:proto(),auto:ui.format==='auto',effort:ui.effort==='auto'?'off':ui.effort,autoEffort:ui.effort==='auto',settled:false};
+    (extra?el('dxMoreKey'):el('dxKey')).value='';
+    if(!key)return;
+    if(!globalThis.GouziRelayPolicy.modelId(conf.model))return fail('模型 ID 含有无法识别的字符，请检查。');
+    if(key.length>=8&&(conf.base.includes(key)||conf.model.includes(key)))return fail('请不要把密钥填进接口地址或模型名。');
+    active=new AbortController();pending=null;lock(true);
+    const signal=active.signal;
+    const job=extra?extra.job:{method:'api',model:conf.model,ref:reference(),shell:ui.shell,order:[...order],conf,batches:plan().map(b=>({label:b.label,long:b.long,n:b.n,items:[]})),ability:[],wantAbility:el('dxAbility').checked};
+    if(extra)job.batches.at(-1).n++;
+    job.conf=conf;
+    const total=job.batches.reduce((n,b)=>n+b.n,0);
+    el('dxResult').scrollIntoView({behavior:'smooth',block:'start'});
+    el('dxBody').innerHTML='';
+    const done=()=>job.batches.reduce((n,b)=>n+b.items.length,0);
+    const say=(title,text)=>{el('dxSay').innerHTML=`<h3>${esc(title)}</h3><p>${esc(text)}</p><button type="button" class="md-btn sm" id="dxCancel">取消检测</button>`;el('dxCancel').onclick=()=>active?.abort();};
+    state('检测中','run');
+    async function ask(prompt,title,quiet){
+      const started=performance.now();
+      let s={stage:'连接中'},held=false;
+      const tick=()=>{if(!quiet&&!held)say(title,`${conf.relay?'GouziKit 转发':'浏览器直连'} · ${s.stage} · ${Math.floor((performance.now()-started)/1000)} 秒`);};
+      tick();const timer=setInterval(tick,1000);
+      try{return await api.ask(conf,{key,prompt,signal,onProgress:x=>{s=x;held=false;},onWait:()=>{held=true;if(!quiet)say(title,'接口限流，15 秒后重试一次');}});}
+      finally{clearInterval(timer);}
     }
-    let active = null, pending = null;
-    const relay=el('detRelay'), listBtn=el('detLoadModels'), ref=el('detReference');
-    const resetConsent=()=>{
-      relay.checked=false;
-      let supported=false;
-      try{supported=api.relayFor(el('detBaseUrl').value,protoEl.value);}catch{}
-      relay.disabled=!supported;
-      el('detRouteHelp').textContent=supported
-        ? '本次操作的密钥和探针将经本站边缘函数发往 '+new URL(el('detBaseUrl').value).host+'。本站代码不保存密钥和原始回复。直连遇到跨域限制时可选。'
-        : '支持自定义公网 HTTPS 域名转发。内网、IP 地址和特殊端口请使用浏览器直连或手动检测。';
-      el('detModelList').replaceChildren();
-      el('detListNotice').textContent='获取列表只查询目录，不运行模型。查询后需重新填写临时 Key。';
-      const sources=[...document.querySelectorAll('[data-fill-base]')];
-      const chosen=sources.find(b=>b.dataset.fillBase===el('detBaseUrl').value)||sources[0];
-      sources.forEach(b=>b.setAttribute('aria-pressed',String(b===chosen)));
-      renderCurlBox();
-    };
-    const consumeRelay=()=>{
-      const approved=relay.checked&&!relay.disabled;
-      relay.checked=false;
-      return approved;
-    };
-    const controls=disable=>{
-      document.querySelectorAll('#detApiPanel input, #detApiPanel select, [data-fill-base], [data-det-series], #detModeManualBtn, #detModeApiBtn, #detManualLink, #detResetRef, #detRunBtn, #detReference, #detLoadModels, #detFallback').forEach(x=>x.disabled=disable);
-      if(!disable) {
-        try{relay.disabled=!api.relayFor(el('detBaseUrl').value,protoEl.value);}catch{relay.disabled=true;}
-        renderCurlBox();
+    try{
+      for(const b of job.batches)while(b.items.length<b.n){
+        const slot=b.items.length,i=done();
+        dial({steps:total,done:i,busy:true});
+        const title=`探针 ${i+1} / ${total}${b.label?' · '+b.label:''}`;
+        const p=lda.probes[job.order[slot%job.order.length]];
+        const r=await ask(P.withPrefix(p.prompt,b.long),title);
+        const x=item(slot,r.text,r,p);
+        if(!x.ok)throw Object.assign(new Error(`探针 ${i+1} 已收到回答，但无法分析：${x.reason}。`),{soft:true});
+        b.items.push(x);
       }
-      cancel.hidden=!disable;
-      out.setAttribute('aria-busy',String(disable));
-    };
-    resetConsent();
-    relay.addEventListener('change',renderCurlBox);
-    el('detBaseUrl').addEventListener('input',()=>{
-      protoEl.value=api.suggest(el('detBaseUrl').value)||'openai-chat';
-      resetConsent();syncProto();
+      dial({steps:total,done:total,busy:true});
+      if(job.wantAbility&&!job.ability.length){
+        say('能力快检','两道题并行进行中');
+        const two=[P.schedule(Math.floor(Math.random()*P.SCHEDULES),'zh'),P.pelican(Math.floor(Math.random()*P.PELICANS),'zh')];
+        const got=await Promise.allSettled(two.map(t=>ask(t.prompt,'能力快检',true)));
+        if(signal.aborted)throw new Error('检测已取消。');
+        job.ability=got.map((g,i)=>g.status==='fulfilled'?P.grade(two[i],g.value.text):{title:two[i].title,failed:g.reason.message});
+      }
+      active=null;lock(false);finish(job,!!extra);
+    }catch(e){
+      const cancelled=signal.aborted;active=null;lock(false);
+      pending=job;fail(e.message,cancelled,job,!conf.relay&&/跨域|连接中断/.test(e.message));
+    }
+  }
+  function state(text,kind=''){const s=el('dxState');s.textContent=text;s.className='dx-tag '+kind;}
+  function fail(message,cancelled,job,cors){
+    state(cancelled?'已取消':'未完成','bad');
+    const got=job?.batches.reduce((n,b)=>n+b.items.length,0)||0;
+    dial({steps:Math.max(1,job?.batches.reduce((n,b)=>n+b.n,0)||1),done:got});
+    el('dxSay').innerHTML=`<h3>${cancelled?'检测已取消':'检测没有完成'}</h3><p>${esc(message)}${cors&&relayable()?' 可在高级设置里改用 GouziKit 转发。':''}</p><div class="dx-acts">${got?`<button type="button" class="md-btn primary sm" id="dxPartial">分析已收到的 ${got} 份回答</button>`:''}<button type="button" class="md-btn sm" id="dxFallback">改用手动检测</button></div>`;
+    el('dxPartial')?.addEventListener('click',()=>{pending.batches=pending.batches.filter(b=>b.items.length);finish(pending);});
+    el('dxFallback').onclick=()=>{if(job?.ref){el('dxRef').value=job.ref;ui.refTouched=true;}setMode('manual',true);
+      // 已收到的回答带到手动区，不必重新请求
+      const kept=job?.batches[0]?.long?[]:job?.batches[0]?.items||[];
+      if(kept.length){order=[...job.order];renderManual();kept.forEach(x=>{el('dxReply'+x.slot).value=x.nums.join(', ');countReply(x.slot);});}};
+  }
+
+  /* ---------- 分析与展示 ---------- */
+  function analyze(job){
+    // 判定阈值按 1 至 3 批核对，更多批次折算回 3 批的尺度
+    const score=items=>fp.discriminate(lda,items.map(x=>({counts:fp.profile(x.nums),expected:x.expected,valid:true}))).map(r=>({...r,gap:r.gap*Math.min(1,3/items.length)}));
+    const all=job.batches.flatMap(b=>b.items),rows=score(all);
+    job.rows=rows.slice(0,12);job.count=all.length;job.verdict=fp.verdict(rows,job.ref);
+    if(job.ref&&job.verdict.rank>12)job.rows.push(rows[job.verdict.rank-1]);
+    job.parts=job.batches.length>1?job.batches.map(b=>{const r=score(b.items);return {label:b.label,top:r[0],verdict:fp.verdict(r,job.ref)};}):[];
+    return job;
+  }
+  // 用探针长度估出输入 Token 上限。明显超出时，接口可能加了系统提示或虚报用量。
+  function padding(job){
+    const over=job.batches.flatMap(b=>b.items.filter(x=>x.meta?.input>0).map(x=>{
+      const text=P.withPrefix(lda.probes[job.order[x.slot%job.order.length]].prompt,b.long),ascii=(text.match(/[\x00-\x7f]/g)||[]).length;
+      return x.meta.input-Math.ceil(ascii/2.5+(text.length-ascii)*1.6+80);
+    }));
+    if(!over.length)return '未返回用量';
+    const mid=over.sort((a,b)=>a-b)[over.length>>1];
+    return mid>200?`多出至少 ${fmt(mid)}`:'未见异常';
+  }
+  function finish(job,extended){
+    if(job.batches.flatMap(b=>b.items).length)analyze(job);else{job.rows=[];job.parts=[];job.count=0;job.verdict={kind:'invalid',rank:-1,gap:null};}
+    job.at??=new Date().toISOString();
+    report=job;show(job);
+    el('dxResult').scrollIntoView({behavior:'smooth',block:'start'});
+    if(!job.imported&&!extended&&job.count)share(job);
+  }
+  const closeness=gap=>Math.round(100*Math.exp(-gap/26));
+  function words(job){
+    const v=job.verdict,top=job.rows[0]?.id,ref=job.ref,split=job.parts.length&&(new Set(job.parts.map(p=>p.verdict.kind)).size>1||(!ref&&fp.family(job.parts[0].top.id)!==fp.family(job.parts[1].top.id)));
+    if(!job.count)return ['能力快检已完成','没有粘贴探针回答，本次只有能力题得分，不能判断型号。'];
+    if(split)return [`${job.parts[0].label}与${job.parts[1].label}表现不同`,`${job.parts.map(p=>`${p.label}最接近 ${p.top.id}（${KIND[p.verdict.kind][0]}）`).join('，')}。${job.shell==='drift'?'输入变长后可能换了模型':'可能存在随机混用'}，建议换个时间再测一次。`];
+    if(v.kind==='match')return ['与对照型号一致',v.rank===1?`回答最接近 ${ref}，没有发现换模型的迹象。`:`回答与 ${ref} 的差距很小，和 ${top} 难以区分，按一致处理。`];
+    if(v.kind==='near')return ['与对照型号相近，还不能确定',`最接近的是 ${top}，${ref} 排第 ${v.rank}。两者差距不大，建议补测一次。`];
+    if(v.kind==='mismatch')return ['与对照型号不一致',`回答更像 ${top}，${ref} 排第 ${v.rank}，差距明显。${job.count<2?'只测了一次，请先补测再下结论。':'请先换一组探针复测，再找服务商核实。'}`];
+    return [`最接近 ${top}`,'没有指定对照型号，无法判断是否一致。在上方选择对照后可重新分析。'];
+  }
+  const fmt=(v,d=0)=>v===null||v===undefined?'—':Number(v).toLocaleString('zh-CN',{maximumFractionDigits:d});
+  const middle=list=>{const a=list.filter(v=>v!==null&&Number.isFinite(v)).sort((x,y)=>x-y);return a.length?a[a.length>>1]:null;};
+  const speed=m=>m&&m.first!==null&&m.tokens>20&&m.latency-m.first>200?(m.tokens-(m.thought||0))*1000/(m.latency-m.first):null;
+  function telemetry(job){
+    const meta=job.batches.flatMap(b=>b.items).map(x=>x.meta).filter(Boolean);
+    return {meta,tps:middle(meta.map(speed)),ttft:middle(meta.map(m=>m.first)),thought:middle(meta.map(m=>m.thought))};
+  }
+  function show(job){
+    const v=job.verdict,[label,cls]=KIND[v.kind],[title,text]=words(job),t=telemetry(job);
+    state(job.imported?'导入的记录':job.count?label:'能力快检',cls);
+    el('dxResultSub').textContent=`${job.method==='api'?'API 自动检测':'手动检测'} · ${job.count} 份回答 · ${S.fmtTime(job.at)}`;
+    dial({steps:Math.max(1,job.count),done:job.count,kind:cls,value:v.gap===null?null:closeness(v.gap)});
+    const canMore=job.count&&job.count<3&&job.batches.length===1&&!job.imported;
+    el('dxSay').innerHTML=`<span class="dx-kind v-${cls}">${esc(job.count?label:'能力快检')}</span><h3>${esc(title)}</h3><p>${esc(text)}</p>
+      <dl class="dx-pair"><div><dt>待测型号</dt><dd>${esc(job.model)}</dd></div><div><dt>对照参考</dt><dd>${esc(job.ref||'未指定')}</dd></div>${t.meta[0]?.returned?`<div><dt>接口返回</dt><dd>${esc(t.meta[0].returned)}</dd></div>`:''}</dl>
+      <div class="dx-acts">${canMore?`<button type="button" class="md-btn ${v.kind==='near'||v.kind==='mismatch'?'primary ':''}sm" id="dxMore">补充探针 ${job.count+1}</button>`:''}<button type="button" class="md-btn sm" id="dxAgain">换模型／再测一次</button></div>
+      <form class="dx-more" id="dxMoreForm" hidden><label class="dx-field"><span>重新输入 API Key</span><input class="dx-input" id="dxMoreKey" type="password" autocomplete="off" placeholder="输入测试专用的临时 API Key"></label><button class="md-btn primary sm">继续检测</button><small>已完成的回答会保留，只多发 1 次请求。</small></form>`;
+    const peak=job.rows.at(-1)?.gap||1;
+    const bars=(list)=>list.map((r,i)=>`<li class="${r.id===job.ref?'is-ref':''}"><span>${esc(r.id)}${r.id===job.ref?'<em>对照</em>':''}</span><i><b style="width:${Math.max(3,closeness(r.gap))}%"></b></i><code>${i?'−'+r.gap.toFixed(1):'最接近'}</code></li>`).join('');
+    const graded=job.ability.length?`<section class="dx-block"><h3>能力快检 <small>按规则判分，不影响指纹结论</small></h3><div class="dx-abil">${job.ability.map(a=>a.failed?`<div><strong>${esc(a.title)}</strong><p>未完成：${esc(a.failed)}</p></div>`:`<div><header><strong>${esc(a.title)}</strong><b class="${a.score>=80?'ok':'bad'}">${a.passed} / ${a.total}</b></header>${a.svg||''}<details class="dx-raw"><summary>查看逐条判定</summary><ul>${a.items.map(([n,ok,d])=>`<li class="${ok?'ok':'bad'}">${ok?'✓':'✗'} ${esc(n)}${d?` <small>${esc(d)}</small>`:''}</li>`).join('')}</ul></details></div>`).join('')}</div></section>`:'';
+    const health=t.meta.length?`<section class="dx-block"><h3>接口体检 <small>受网络和网关影响，只作参考</small></h3><div class="dx-tiles"><div><small>吐字速度</small><strong>${fmt(t.tps,1)}</strong> tok/s</div><div><small>首字等待</small><strong>${t.ttft===null?'—':(t.ttft/1000).toFixed(2)}</strong> 秒</div><div><small>思考 Token</small><strong>${fmt(t.thought)}</strong></div><div><small>附加输入</small><strong class="sm">${esc(padding(job))}</strong></div><div><small>缓存命中</small><strong>${t.meta.some(m=>m.cached>0)?'有':t.meta.some(m=>m.cached===0)?'无':'—'}</strong></div></div>
+      <details class="dx-raw"><summary>逐次请求明细</summary><div class="dx-scroll"><table><thead><tr><th>探针</th><th>有效整数</th><th>输入</th><th>输出</th><th>首字</th><th>总耗时</th><th>传输</th></tr></thead><tbody>${job.batches.flatMap(b=>b.items.map(x=>`<tr><td>${esc(b.label)} ${x.slot+1}</td><td>${x.nums.length}${x.excluded?`（剔除 ${x.excluded}）`:''}</td><td>${fmt(x.meta?.input)}</td><td>${fmt(x.meta?.tokens)}</td><td>${x.meta?.first==null?'—':fmt(x.meta.first)+' ms'}</td><td>${fmt(x.meta?.latency)} ms</td><td>${esc(x.meta?.transport||'—')}</td></tr>`)).join('')}</tbody></table></div>${job.conf?`<p>实际使用：${esc(FORMAT_NAME[job.conf.proto])} · ${job.conf.relay?'GouziKit 转发':'浏览器直连'} · 思考${esc({off:'已关闭',default:'跟随默认',low:'低',medium:'中',high:'高'}[job.conf.effort])}</p>`:''}</details></section>`:'';
+    el('dxBody').innerHTML=(job.count?`<section class="dx-block"><h3>指纹匹配排序 <small>条越长越接近，是库内相对值，不是概率</small></h3><ol class="dx-rank" id="dxRank">${bars(job.rows.slice(0,5))}</ol>${job.rows.length>5?'<button type="button" class="dx-link" id="dxRankAll">展开更多候选</button>':''}</section>
+      ${job.parts.length?`<section class="dx-block"><h3>分批对照</h3><div class="dx-tiles">${job.parts.map(p=>`<div><small>${esc(p.label)}</small><strong class="sm">${esc(p.top.id)}</strong><span class="dx-kind v-${KIND[p.verdict.kind][1]}">${esc(KIND[p.verdict.kind][0])}</span></div>`).join('')}</div>${job.batches.some(b=>b.long)?'<p class="dx-sub">长输入的误差没有单独校准，请以两批是否一致为主要参考。</p>':''}</section>`:''}`:'')
+      +graded+health+`<div class="dx-tools"><button type="button" class="md-btn primary sm" id="dxShare">分享结果</button><button type="button" class="md-btn sm" id="dxSave"><span>保存检测记录</span></button><button type="button" class="md-btn sm" id="dxExport">导出 JSON</button><a class="dx-link" href="/status/">查看降智监测 →</a><a class="dx-link" href="/leaderboard/">查看模型榜单 →</a></div>`;
+    el('dxRankAll')?.addEventListener('click',e=>{el('dxRank').innerHTML=bars(job.rows);e.target.remove();});
+    el('dxAgain').onclick=()=>{setMode(job.method,true);(job.method==='api'?el('dxModel'):el('dxReply0')).focus({preventScroll:true});};
+    el('dxMore')?.addEventListener('click',()=>{
+      if(job.method==='manual'){setMode('manual',true);const d=document.querySelector('.dx-third');if(job.count>=2)d.open=true;el('dxReply'+Math.min(2,job.count)).focus({preventScroll:true});return;}
+      el('dxMoreForm').hidden=false;el('dxMoreKey').focus();
     });
-    protoEl.addEventListener('change',resetConsent);
-    for(const name of ['detModel','detReference','detManualModelNote'])el(name).addEventListener('input',referenceHint);
-    document.querySelectorAll('[data-fill-base]').forEach(b=>b.addEventListener('click',resetConsent));
-    listBtn.addEventListener('click',async()=>{
+    el('dxMoreForm').onsubmit=e=>{e.preventDefault();if(!active)run({job,conf:job.conf});};
+    el('dxShare').onclick=()=>poster(job);
+    el('dxSave').onclick=e=>{const list=store.get(HIST,[]).filter(h=>h.at!==job.at);list.unshift(portable(job));toast(e.currentTarget,store.set(HIST,list.slice(0,5))?'已保存':'浏览器禁止保存');history();};
+    el('dxExport').onclick=()=>download(portable(job));
+  }
+  // 表盘：检测中按次数分段点亮，完成后指针指向接近度
+  function dial({steps=2,done=0,busy=false,kind='',value=null}){
+    const R=84,A=-220,B=40,pt=(deg,r)=>[110+r*Math.cos(deg*Math.PI/180),108+r*Math.sin(deg*Math.PI/180)].map(v=>v.toFixed(2)).join(' ');
+    const arc=(a,b)=>`M ${pt(a,R)} A ${R} ${R} 0 ${b-a>180?1:0} 1 ${pt(b,R)}`,gap=steps>1?5:0,w=(B-A-gap*(steps-1))/steps;
+    const segs=Array.from({length:steps},(_,i)=>{const a=A+i*(w+gap);return `<path d="${arc(a,a+w)}" class="seg ${i<done?'on '+kind:i===done&&busy?'busy':''}"/>`;}).join('');
+    const ticks=Array.from({length:27},(_,i)=>{const d=A+i*10;return `<path d="M ${pt(d,70)} L ${pt(d,i%5?66:62)}" class="tick"/>`;}).join('');
+    const turn=A+(B-A)*(value??0)/100;
+    el('dxDial').innerHTML=`<svg viewBox="0 0 220 180" role="img" aria-label="${value===null?`已完成 ${done} / ${steps} 次`:`与对照的接近度 ${value}，库内相对值`}">${segs}${ticks}${value===null?'':`<path d="M ${pt(turn,48)} L ${pt(turn,76)}" class="hand"/>`}
+      <text x="110" y="${value===null?112:110}" class="num">${value===null?`${done}<tspan class="of"> / ${steps}</tspan>`:value}</text><text x="110" y="132" class="cap">${value===null?'探针进度':'与对照的接近度'}</text></svg>`;
+  }
+
+  /* ---------- 统计、分享、记录 ---------- */
+  function share(job){
+    if(!el('dxOptIn').checked||!['match','near','mismatch','unset'].includes(job.verdict.kind))return;
+    const t=telemetry(job),scores=job.ability.filter(a=>!a.failed).map(a=>a.score);
+    fetch('/api/detections',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,credentials:'omit',body:JSON.stringify({method:job.method,ref:job.ref,verdict:job.verdict.kind,top:job.rows[0].id,
+      ability:scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):null,tps:t.tps===null?null:Number(t.tps.toFixed(1)),ttft:t.ttft||null,thought:t.thought})}).catch(()=>{});
+  }
+  function poster(job){
+    if(!window.GouziPoster)return;
+    const t=telemetry(job),[title]=words(job);
+    window.GouziPoster.open({filename:'detector',badge:'GouziKit 模型检测',title:`${job.ref||job.model} · ${title}`,
+      subtitle:`${job.count} 份回答与 ${lda.ids.length} 个型号比对，结果仅供参考`,
+      kpis:[{label:'判定',value:KIND[job.verdict.kind][0],accent:true},{label:'最接近',value:(job.rows[0]?.id||'—').slice(0,18)},{label:t.tps?'吐字速度':'有效回答',value:t.tps?t.tps.toFixed(0)+' tok/s':String(job.count)}],
+      rows:job.rows.slice(0,5).map((r,i)=>({rank:'0'+(i+1),label:r.id,sub:r.id===job.ref?'对照型号':'候选型号',pct:Math.max(3,closeness(r.gap)),value:i?'−'+r.gap.toFixed(1):'最接近'})),
+      footerNote:'GouziKit · https://gouzikit.com/detector/'});
+  }
+  const HIST='gouzikit-detector-records-v3';
+  const portable=job=>({schema:'gouzikit-detection/1',at:job.at,method:job.method,model:job.model,ref:job.ref,shell:job.shell,order:job.order,
+    batches:job.batches.map(b=>({label:b.label,long:b.long,items:b.items.map(x=>({slot:x.slot,probe:x.probe,expected:x.expected,nums:x.nums,excluded:x.excluded,meta:x.meta}))})),
+    ability:job.ability.map(({svg,...a})=>a),conf:job.conf?{proto:job.conf.proto,relay:job.conf.relay,effort:job.conf.effort}:null,verdict:job.verdict?.kind,top:job.rows[0]?.id||''});
+  function download(data){
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    a.download=`gouzikit-detection-${data.at.slice(0,16).replace(/[:T]/g,'-')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  // 导入内容逐项校验后重新计算，不采信文件里的结论
+  function restore(d){
+    const str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=v=>Number.isFinite(v)&&v>=0?v:null;
+    if(d?.schema!=='gouzikit-detection/1'||!Array.isArray(d.batches)||d.batches.length>2)throw Error();
+    const batches=d.batches.map(b=>({label:str(b.label,12),long:b.long===true,items:b.items.slice(0,6).map(x=>{
+      if(!Number.isInteger(x.slot)||x.slot<0||x.slot>5||!Number.isInteger(x.expected)||x.expected<100||x.expected>400||!Array.isArray(x.nums)||x.nums.length>2048||!x.nums.every(n=>Number.isInteger(n)&&n>0&&n<=355)||!fp.enough(x.nums.length,x.expected))throw Error();
+      const m=x.meta;return {slot:x.slot,probe:str(x.probe,20),expected:x.expected,nums:x.nums,excluded:num(x.excluded)||0,ok:true,meta:m?{returned:str(m.returned,180),tokens:num(m.tokens),input:num(m.input),cached:num(m.cached),thought:num(m.thought),latency:num(m.latency),first:num(m.first),transport:str(m.transport,8)}:null};})}));
+    const proto=Object.hasOwn(FORMAT_NAME,d.conf?.proto)?d.conf.proto:null;
+    return {method:d.method==='api'?'api':'manual',model:str(d.model,180)||'未命名',ref:lda.ids.includes(d.ref)?d.ref:'',shell:str(d.shell,8),order:[3,4,5],at:Number.isNaN(Date.parse(d.at))?new Date().toISOString():d.at,batches,imported:true,
+      ability:(Array.isArray(d.ability)?d.ability:[]).slice(0,2).filter(a=>!a.failed&&Array.isArray(a.items)).map(a=>({title:str(a.title,20),passed:num(a.passed)||0,total:num(a.total)||0,score:num(a.score)||0,items:a.items.slice(0,20).map(i=>[str(i[0],80),i[1]===true,str(i[2],80)])})),
+      conf:proto?{proto,relay:d.conf.relay===true,effort:['off','default','low','medium','high'].includes(d.conf.effort)?d.conf.effort:'default'}:null};
+  }
+  function history(){
+    const list=store.get(HIST,[]);
+    el('dxHistory').innerHTML=Array.isArray(list)&&list.length?list.map((h,i)=>`<div class="dx-rec"><button type="button" data-open="${i}"><strong>${esc(h.model)}</strong><small>${esc(S.fmtTime(h.at))} · ${h.method==='api'?'API':'手动'} · 最接近 ${esc(h.top||'—')}</small></button><span class="dx-kind v-${(KIND[h.verdict]||KIND.unset)[1]}">${esc((KIND[h.verdict]||KIND.unset)[0])}</span><button type="button" class="dx-link" data-drop="${i}" aria-label="删除 ${esc(h.model)} 的记录">删除</button></div>`).join(''):'<p class="dx-empty">还没有保存的检测。结果不会自动保存。</p>';
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function init(){
+    fillRadios('dxProviders',PROVIDERS);
+    fillRadios('dxShell',SHELLS,([v,t,d])=>`<button type="button" role="radio" data-value="${v}"><strong>${esc(t)}</strong><small>${esc(d)}</small></button>`);
+    fillRadios('dxEffort',EFFORTS);fillRadios('dxFormat',FORMATS);fillRadios('dxRoute',ROUTES);fillRadios('dxLocale',[['zh','中文'],['en','English']]);
+    el('dxRounds').querySelectorAll('button').forEach(b=>{b.dataset.value=b.dataset.rounds;});
+    const setProvider=radios(el('dxProviders'),'',v=>{el('dxBase').value=v;el('dxKey').value='';models=[];if(!v)el('dxBase').focus();ready();});
+    radios(el('dxRounds'),'2',v=>{ui.rounds=Number(v);ready();});
+    radios(el('dxShell'),ui.shell,v=>{ui.shell=v;ready();});radios(el('dxEffort'),ui.effort,v=>{ui.effort=v;ready();});
+    radios(el('dxFormat'),ui.format,v=>{ui.format=v;ready();});radios(el('dxRoute'),ui.route,v=>{ui.route=v;ready();});
+    radios(el('dxLocale'),ui.locale,v=>{ui.locale=v;renderAbility();});
+    radios(document.querySelector('.dx-modes'),'',(_,b)=>setMode(b.id==='dxModeApi'?'api':'manual'));
+    el('dxModeApi').setAttribute('aria-checked','true');
+    combo(el('dxModel'),()=>models.length?models.map(id=>({value:id})):QUICK.map(id=>({value:id,note:'常测型号，请核对服务商写法'})),()=>{suggest();ready();});
+    combo(el('dxRef'),()=>lda?[{value:'',label:'暂不指定',note:'只看最接近的型号',always:true},...sorted().map(id=>({value:id,group:familyName(id)}))]:[],()=>{ui.refTouched=true;suggest();ready();});
+    el('dxRefReset').onclick=()=>{ui.refTouched=false;suggest();};
+    el('dxBase').addEventListener('input',()=>{const v=el('dxBase').value.trim();el('dxKey').value='';models=[];setProvider(PROVIDERS.some(p=>p[0]===v)?v:'');ready();});
+    el('dxKey').addEventListener('input',ready);el('dxAbility').addEventListener('change',ready);
+    el('dxReady').querySelector('button').onclick=e=>{const t=el(e.target.dataset.to);t.focus();t.scrollIntoView({behavior:'smooth',block:'center'});};
+    el('dxApi').addEventListener('submit',e=>{e.preventDefault();if(!active&&!el('dxRun').disabled)run();});
+    el('dxList').onclick=async()=>{
+      const key=el('dxKey').value.trim(),base=el('dxBase').value.trim(),note=el('dxListNote');
+      if(!base||!key){note.textContent='请先填写接口地址和临时 Key。';el(base?'dxKey':'dxBase').focus();return;}
       if(active)return;
-      const key=keyEl.value.trim(),base=el('detBaseUrl').value.trim(),proto=protoEl.value;
-      if(!base||!key){el('detListNotice').textContent='请先填写接口地址和临时 Key。';return;}
-      if(key.length>=8&&base.includes(key)){el('detListNotice').textContent='请移除地址中的密钥。';keyEl.value='';return;}
-      const via=consumeRelay();
-      keyEl.value='';
-      active=new AbortController();controls(true);
-      el('detListNotice').textContent='正在查询服务商目录…';
-      try{
-        const ids=await api.models({base,key,proto,relay:via,signal:active.signal});
-        el('detModelList').replaceChildren(...ids.map(id=>new Option(id,id)));
-        if(!ids.includes(el('detModel').value.trim()))el('detModel').value='';
-        referenceHint();
-        el('detListNotice').textContent='已获取 '+ids.length+' 个模型。点击输入框选择或搜索，检测前请重新填写临时 Key 并核对连接方式。';
-      }catch(e){el('detListNotice').textContent=e.message;}
-      finally{active=null;controls(false);}
-    });
-    const syncProto = () => {
-      curlProto = protoEl.value;
-      document.querySelectorAll('[data-curl-proto]').forEach(x => x.classList.toggle('is-active',x.dataset.curlProto === curlProto));
-      renderCurlBox();
+      active=new AbortController();lock(true);note.textContent='正在查询模型目录…';
+      const list=relay=>api.models({base,key,proto:proto(),relay,signal:active.signal});
+      try{models=await list(useRelay()).catch(e=>{if(e.blocked&&ui.route==='auto'&&relayable()&&!active.signal.aborted)return list(true);throw e;});note.textContent=`已获取 ${models.length} 个模型，点击输入框选择。`;}
+      catch(e){note.textContent=e.message+' 也可以直接输入模型 ID。';}
+      active=null;lock(false);if(models.length)el('dxModel').focus();
     };
-    document.querySelectorAll('[data-fill-base]').forEach(b => b.addEventListener('click',syncProto));
-    protoEl.addEventListener('change',syncProto);
-    modeEl.addEventListener('change',renderCurlBox);
-    document.getElementById('detWithQuick').addEventListener('change',renderCurlBox);
-    cancel.addEventListener('click', () => active?.abort());
-    retryManual.addEventListener('click', () => {
-      if(active)return;
-      if (pending) {
-        const { mode, pair, first, second } = pending;
-        const a = document.getElementById('detProbe1Reply'), b = document.getElementById('detProbe2Reply');
-        if ((a.value || b.value) && !confirm('用本次检测覆盖手动区的回复？')) return;
-        document.getElementById('detManualLongToggle').checked = mode === 'short-vs-long';
-        activeProbePair = pair;
-        el('detManualModelNote').value=pending.model;
-        a.value = first || '';
-        b.value = second || '';
-        demoActive = false;
-        firstLong = mode === 'long';
-        renderManualProbes();
-        document.getElementById('detManualResult').textContent = first ? '已保留本次收到的回复，请核对后分析。' : '请复制当前探针并粘贴回复。';
-      }
-      switchMode('manual');
-      document.getElementById('detManualPanel').scrollIntoView({block:'center'});
+    el('dxToManual').onclick=()=>setMode('manual',true);
+    el('dxManualQuick').innerHTML=QUICK.map(id=>`<button type="button" data-quick="${id}">${S.vendorMiniSvg(familyName(id),15)}${id}</button>`).join('');
+    el('dxManualQuick').onclick=e=>{const b=e.target.closest('[data-quick]');if(!b)return;el('dxRef').value=b.dataset.quick;ui.refTouched=true;suggest();};
+    el('dxNewProbes').onclick=()=>{
+      if(!lda||([0,1,2].some(i=>el('dxReply'+i).value.trim())&&!confirm('更换探针会清空已粘贴的回答，继续吗？')))return;
+      const rest=lda.probes.map((_,i)=>i).filter(i=>!order.includes(i));order=[0,1,2].map(()=>rest.splice(Math.floor(Math.random()*rest.length),1)[0]);
+      [0,1,2].forEach(i=>{el('dxReply'+i).value='';});renderManual();
+    };
+    el('dxNewAbility').onclick=()=>{ability=[ability[0]+1,ability[1]+1];renderAbility();};
+    el('dxManual').addEventListener('click',e=>{
+      const b=e.target.closest('[data-copy-probe],[data-copy-task]');if(!b)return;
+      copy(b,b.dataset.copyProbe!==undefined?probe(Number(b.dataset.copyProbe)).prompt:tasks()[Number(b.dataset.copyTask)].prompt);
     });
-    runBtn.addEventListener('click', async () => {
-      if (active) return;
-      const base = document.getElementById('detBaseUrl').value.trim();
-      const key = keyEl.value.trim();
-      const model = document.getElementById('detModel').value.trim();
-      const proto = protoEl.value, mode = modeEl.value;
-      const withQuick = document.getElementById('detWithQuick').checked;
-      retryManual.hidden = true;
-      pending = null;
-      state.textContent='待检查';
-      metrics.replaceChildren();meter.hidden=true;
-      retryManual.textContent='转到手动检测 · 免 Key';
-      if (!base || !key || !model) {
-        out.textContent = '请填写接口地址、临时 Key 和对应服务商的模型 ID。没有 Key 可切换手动检测。';
-        retryManual.hidden = false;
-        return;
-      }
-      keyEl.value = '';
-      if(!globalThis.GouziRelayPolicy.modelId(model)){
-        out.textContent='请检查模型 ID 的长度和特殊字符。';
-        retryManual.hidden=false;
-        return;
-      }
-      if (key.length >= 8 && (model.includes(key) || base.includes(key))) {
-        retryManual.hidden=false;
-        out.textContent = '请勿将密钥填入模型名或地址。';
-        return;
-      }
-      try { api.endpoint(base,proto); } catch (e) { out.textContent = e.message; retryManual.hidden = false; return; }
-      active = new AbortController();
-      const via=consumeRelay(),stream=el('detStream').value==='on',limit=Number(el('detLimit').value);
-      controls(true);
-      const pair = [...activeProbePair];
-      const dual = mode === 'double' || mode === 'short-vs-long';
-      const count = 1 + Number(dual) + Number(withQuick);
-      const progress = {mode,pair,model};
-      state.textContent='检测中';
-      meter.max=count;meter.value=0;meter.hidden=false;
-      let i = 0;
-      const call = async prompt => {
-        ++i;
-        const started=performance.now();
-        let stats={stage:'连接中',count:0};
-        const tick=()=>{
-          out.textContent=(via?'本站转发':'浏览器直连')+' · 第 '+i+' / '+count+' 次 · '+stats.stage+' · '+Math.floor((performance.now()-started)/1000)+' 秒 · '+stats.count+' B';
-        };
-        const timer=setInterval(tick,1000);
-        try{
-          return await api.call({base,key,model,proto,prompt,signal:active.signal,relay:via,stream,limit,
-            onProgress:s=>{stats=s;tick();}});
-        }finally{clearInterval(timer);}
-      };
-      try {
-        const r1 = await call(buildProbePrompt(pair[0],mode === 'long').prompt);
-        const fp1=collect(r1,i,progress);
-        let fp2=null,quickRes=null;
-        if(dual){
-          const r2=await call(buildProbePrompt(pair[1],mode==='short-vs-long').prompt);
-          fp2=collect(r2,i,progress);
-        }
-        if(withQuick){
-          const quick=await call(QUICK_CHECKS.schedule.prompt);
-          measure(quick,i);
-          quickRes=gradeSchedule(quick.text);
-        }
-        state.textContent='检测完成';
-        if(progress.first){
-          pending=progress;
-          retryManual.hidden=false;
-          retryManual.textContent='核对已收回复 · 转手动分析';
-        }
-        renderAnalysisReport(out, {modelLabel:model,fp1,fp2,isLongCompare:mode === 'short-vs-long',
-          latencyMs:r1.latencyMs,returnedModel:r1.returnedModel,quickRes});
-      } catch (err) {
-        pending = progress;
-        state.textContent=active.signal.aborted?'已取消':'检测未完成';
-        const hint=!via && /跨域|连接中断/.test(err.message) && api.relayFor(base,proto)
-          ? ' 可勾选本站转发，重试前请先核对用量。' : '';
-        out.textContent='第 '+i+' / '+count+' 次检测未完成 · '+err.message+hint+
-          (progress.first?' 可转到手动检测核对已收回复，无需重新请求。':'');
-        retryManual.textContent=progress.first?'查看已收回复 · 转手动分析':'转到手动检测 · 免 Key';
-        retryManual.hidden = false;
-      } finally {
-        active = null;
-        controls(false);
-      }
+    el('dxProbes').addEventListener('input',e=>{const m=e.target.id.match(/^dxReply(\d)$/);if(m)countReply(Number(m[1]));});
+    el('dxAnalyze').onclick=()=>{if(lda)analyzeManual();};
+    for(const id of ['dxCurlShell','dxCurlProto','dxCurlProbe','dxCurlBase','dxCurlModel'])el(id).addEventListener('input',renderCurl);
+    el('dxCurlCopy').onclick=e=>copy(e.currentTarget,el('dxCurlCode').textContent);
+    el('dxSharePage').onclick=async e=>{const b=e.currentTarget,url='https://gouzikit.com/detector/';if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:'GouziKit 模型检测',url});return;}catch{return;}copy(b,url);};
+    el('dxFamilies').onclick=e=>{const b=e.target.closest('[data-family]');if(b)openCoverage(b.dataset.family);};
+    el('dxCoverAll').onclick=()=>{if(lda)openCoverage();};
+    el('dxCoverClose').onclick=()=>el('dxCoverDialog').close();
+    el('dxCoverDialog').addEventListener('click',e=>{if(e.target===el('dxCoverDialog'))el('dxCoverDialog').close();});
+    el('dxCoverTabs').onclick=e=>{const b=e.target.closest('[data-family]');if(b){el('dxCoverDialog').dataset.family=b.dataset.family;drawCoverage();}};
+    el('dxCoverSearch').addEventListener('input',drawCoverage);
+    el('dxCoverItems').onclick=e=>{const b=e.target.closest('[data-ref]');if(!b||active)return;el('dxRef').value=b.dataset.ref;ui.refTouched=true;suggest();el('dxCoverDialog').close();el('dxRef').closest('.dx-field').scrollIntoView({behavior:'smooth',block:'center'});};
+    document.addEventListener('click',e=>{const d=el('dxStat');if(d.open&&!d.contains(e.target))d.open=false;});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')el('dxStat').open=false;});
+    el('dxOptIn').checked=store.get('gouzikit-detector-stats',true)!==false;
+    el('dxOptIn').addEventListener('change',e=>store.set('gouzikit-detector-stats',e.target.checked));
+    el('dxHistory').onclick=e=>{
+      const open=e.target.closest('[data-open]'),drop=e.target.closest('[data-drop]'),list=store.get(HIST,[]);
+      if(drop){list.splice(Number(drop.dataset.drop),1);store.set(HIST,list);history();}
+      else if(open&&lda&&!active)try{finish(restore(list[Number(open.dataset.open)]));}catch{el('dxResultSub').textContent='这条记录已损坏，无法打开。';}
+    };
+    el('dxImport').addEventListener('change',async e=>{
+      const f=e.target.files[0];e.target.value='';if(!f||!lda||active)return;
+      try{if(f.size>1e6)throw Error();finish(restore(JSON.parse(await f.text())));}
+      catch{state('导入失败','bad');el('dxSay').innerHTML='<h3>无法导入这个文件</h3><p>请选择由本页导出的检测 JSON。</p>';el('dxResult').scrollIntoView({behavior:'smooth'});}
     });
-
-    // Curl switcher
-    document.querySelectorAll('[data-curl-proto]').forEach((b) => {
-      b.addEventListener('click', () => {
-        curlProto = b.dataset.curlProto;
-        document.querySelectorAll('[data-curl-proto]').forEach((x) => x.classList.toggle('is-active', x === b));
-        renderCurlBox();
-      });
-    });
-    document.querySelectorAll('[data-curl-shell]').forEach((b) => {
-      b.addEventListener('click', () => {
-        curlShell = b.dataset.curlShell;
-        document.querySelectorAll('[data-curl-shell]').forEach((x) => x.classList.toggle('is-active', x === b));
-        renderCurlBox();
-      });
-    });
-    document.getElementById('detBaseUrl').addEventListener('input', () => { keyEl.value = ''; renderCurlBox(); });
-    document.getElementById('detModel')?.addEventListener('input', renderCurlBox);
-
-    // Export / Clear local history + Poster Export
-    document.getElementById('detPosterBtn')?.addEventListener('click', () => {
-      if (!window.GouziPoster) return;
-      const recent = loadHistory().slice(0,4);
-      const latest = recent[0];
-      if (!latest) { document.getElementById('detHistoryList').textContent = '请先完成一次非演示检测，再导出报告。'; return; }
-      window.GouziPoster.open({
-        filename: 'detector-report',
-        badge: 'GouziKit 模型指纹体检战报',
-        title: `${latest.model} · ${latest.verdict}`,
-        subtitle: '浏览器本地行为统计，仅用于对照，不验证模型身份。',
-        kpis: [
-              { label: '待测模型', value: String(latest.model).slice(0, 14) },
-              { label: '香农熵', value: `${latest.entropy} bits`, accent: true },
-              { label: '批间 JSD 漂移', value: latest.jsd || '单批' },
-        ],
-        rows: recent.map((r,i) => ({
-              rank: `0${i + 1}`,
-              label: r.model || '未命名模型',
-              sub: `${r.mode} · ${r.time} · ${r.verdict}`,
-              pct: Math.min(100, Math.round((Number(r.entropy) / 8) * 100)),
-              value: `熵 ${r.entropy}`,
-        })),
-        footerNote: 'GouziKit · https://gouzikit.com/detector/',
-      });
-    });
-    document.getElementById('detExportHistBtn')?.addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(loadHistory(), null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `gouzikit-detector-records-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    });
-    document.getElementById('detClearHistBtn')?.addEventListener('click', () => {
-      try { localStorage.removeItem(HIST_KEY); } catch (_) {}
-      renderHistory();
-    });
+    // 支持从降智监测页带着型号跳转
+    const want=new URLSearchParams(location.search).get('ref');
+    if(want&&/^[\w.-]{2,60}$/.test(want)){el('dxModel').value=want;}
+    if(location.hash==='#manual')setMode('manual');
+    dial({steps:2,done:0});history();ready();loadLibrary();
   }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once:true });
-  else init();
+  init();
 })();

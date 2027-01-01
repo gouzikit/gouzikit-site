@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 模型测评题库 — 会换数字的自动判分题 — GouziKit</title>
+  <meta name="description" content="40 种自动判分题型，每次更换数字和条件，避免模型背答案。接上 API 一键测一套，也可以复制题目手动测。另有 20 道网页作品题和公开经典题。" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/design.css?v=25" />
+  <link rel="stylesheet" href="/assets/questions.css?v=25" />
+  <!-- GOUZIKIT-SEO-START -->
+  <meta name="keywords" content="大模型测评题库,AI降智测试题,大模型测试题目,AI编程测试题,提示词测试,模型能力测试,防刷题测评" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="author" content="GouziKit" />
+  <link rel="canonical" href="https://gouzikit.com/questions/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://gouzikit.com/questions/" />
+  <link rel="alternate" hreflang="x-default" href="https://gouzikit.com/questions/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GouziKit" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:url" content="https://gouzikit.com/questions/" />
+  <meta property="og:title" content="AI 模型测评题库 — 会换数字的自动判分题 — GouziKit" />
+  <meta property="og:description" content="40 种自动判分题型，每次更换数字和条件，避免模型背答案。接上 API 一键测一套，也可以复制题目手动测。另有 20 道网页作品题和公开经典题。" />
+  <meta property="og:image" content="https://gouzikit.com/og-card.png?v=17" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@gouzikit" />
+  <meta name="twitter:title" content="AI 模型测评题库 — 会换数字的自动判分题 — GouziKit" />
+  <meta name="twitter:description" content="40 种自动判分题型，每次更换数字和条件，避免模型背答案。接上 API 一键测一套，也可以复制题目手动测。另有 20 道网页作品题和公开经典题。" />
+  <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=17" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"AI 模型测评题库","item":"https://gouzikit.com/questions/"}]},{"@type":"WebApplication","name":"AI 模型测评题库 — 会换数字的自动判分题 — GouziKit","description":"40 种自动判分题型，每次更换数字和条件，避免模型背答案。接上 API 一键测一套，也可以复制题目手动测。另有 20 道网页作品题和公开经典题。","url":"https://gouzikit.com/questions/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"},"applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- GOUZIKIT-SEO-END -->
+</head>
+<body data-page="questions">
+  <a class="skip-link" href="#qbMain">跳到内容</a>
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap" id="qbMain">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>测评题库</span></div>
+      <h1>测评题库</h1>
+      <p>题型固定，数字和条件每次都换，答案由程序算出。只背答案拿不到分，得现场做。</p>
+    </section>
+
+    <section class="soft-card qb-run" aria-labelledby="qbRunTitle">
+      <header><h2 id="qbRunTitle">接上 API，自动测一套</h2><p>自动出题、运行和判分。没有 Key 时，直接用下面的题目手动测。</p></header>
+      <form id="qbForm" autocomplete="off">
+        <div class="qb-fields">
+          <label><span>API 接口地址</span><input id="qbBase" class="md-input" list="qbBases" type="text" inputmode="url" spellcheck="false" placeholder="https://api.example.com/v1" /></label>
+          <label><span>API Key</span><input id="qbKey" class="md-input" type="password" spellcheck="false" autocomplete="new-password" placeholder="建议用临时 Key" /></label>
+          <label><span>模型 ID</span><input id="qbModel" class="md-input" type="text" spellcheck="false" placeholder="例如 gpt-6.3-astra" /></label>
+          <datalist id="qbBases"><option value="https://gouziapi.com/v1"></option><option value="https://api.openai.com/v1"></option><option value="https://api.anthropic.com/v1"></option><option value="https://api.deepseek.com/v1"></option><option value="https://openrouter.ai/api/v1"></option><option value="https://api.moonshot.cn/v1"></option><option value="https://api.x.ai/v1"></option></datalist>
+        </div>
+        <div class="qb-suites" id="qbSuites" role="radiogroup" aria-label="题量"></div>
+        <label class="qb-check"><input type="checkbox" id="qbDirect" /><span>只用浏览器直连。默认先直连，接口不允许网页访问时才由 GouziKit 临时转发。两种方式都不保存密钥，开始后立即清空。</span></label>
+        <div class="qb-go"><button class="md-btn primary" type="submit" id="qbStart">开始测试</button><button class="md-btn" type="button" id="qbStop" hidden>停止</button><span id="qbNote" role="status"></span></div>
+      </form>
+      <div id="qbReport" hidden></div>
+    </section>
+
+    <section aria-labelledby="qbListTitle" id="list">
+      <div class="qb-head"><h2 id="qbListTitle">全部题目</h2><input id="qbSearch" class="md-input" type="search" placeholder="搜索题目或考察点" aria-label="搜索题目" /></div>
+      <div class="scope-switch" id="qbCats" role="tablist" aria-label="题目类别"></div>
+      <p id="qbCatNote" class="qb-catnote"></p>
+      <div id="qbList" class="qb-list"></div>
+    </section>
+
+    <section class="qb-faq" aria-labelledby="qbFaqTitle">
+      <h2 id="qbFaqTitle">怎么看结果</h2>
+      <details><summary>为什么同一个模型两次得分不一样？</summary><p>每次抽到的题和数字不同，模型回答也有随机性。14 题里错一题就差 7 分左右，相差一两题不能说明变强或变笨。想比较两个接口，请各测两三次再看平均。</p></details>
+      <details><summary>怎样才算通过？</summary><p>一道题的所有检查点都满足才算通过。答案题只认「答案：」后面的内容。代码题在隔离沙箱里运行隐藏用例，超过 4 秒按未通过计。请求失败的题单独列出，不算答错。</p></details>
+      <details><summary>总分很高，说明模型很强吗？</summary><p>不一定。基础题主要用来发现接口异常，正常的主流模型应该全对。比较强模型请选「困难」，并看困难题那一栏的通过数。</p></details>
+      <details><summary>题目会不会被模型背下来？</summary><p>每种题型有多组数字和条件，直接背答案没有用。但题型是公开的，模型仍可能针对题型训练。「经典题」流传更久，只适合快速试探。</p></details>
+      <details><summary>这个分数能和排行榜比吗？</summary><p>不能。题量小，难度分级由人工按步骤多少和规则复杂程度判断，还没有用真实模型校准。它适合检查你手里的接口今天是否正常，或同一模型前后有没有明显变化。怀疑换了模型，请用<a href="/detector/">模型检测</a>。</p></details>
+      <details><summary>我的回答和密钥会上传吗？</summary><p>判分在浏览器里完成，成绩只保存在本机，不进入本站统计。经由转发时，密钥和题目会经过 GouziKit 的边缘函数，不写入数据库、缓存或日志。</p></details>
+    </section>
+  </main>
+
+  <dialog id="qbStage" class="qb-stage" aria-labelledby="qbStageTitle">
+    <header><strong id="qbStageTitle"></strong><button type="button" class="md-btn sm" id="qbStageClose">关闭</button></header>
+    <textarea id="qbStageCode" spellcheck="false" placeholder="粘贴模型输出的 HTML 或 SVG" aria-label="模型输出的代码"></textarea>
+    <div class="qb-go"><button type="button" class="md-btn primary sm" id="qbStageRun">运行</button><span>在隔离沙箱里运行，不能访问接口，也读不到本站数据。</span></div>
+    <div id="qbStageFrame" class="qb-frame"></div>
+    <fieldset id="qbStageChecks"></fieldset>
+  </dialog>
+
+  <div id="siteFooterHost"></div>
+  <script src="/assets/shell.js?v=25"></script>
+  <script src="/assets/relay-policy.js?v=25"></script>
+  <script src="/assets/model-api.js?v=25"></script>
+  <script src="/assets/bank-core.js?v=25"></script>
+  <script src="/assets/bank-extra.js?v=25"></script>
+  <script src="/assets/poster.js?v=25"></script>
+  <script src="/assets/questions.js?v=25"></script>
+</body>
+</html>

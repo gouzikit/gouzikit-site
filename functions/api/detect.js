@@ -3,10 +3,11 @@ import {allowed} from '../../lib/probe-pins.js';
 
 import '../../assets/relay-policy.js';
 const {publicBase,modelId}=globalThis.GouziRelayPolicy;
+const pinned=new Set(allowed);
 // Custom names rely on Cloudflare edge fetch's network-level private address block.
 // Outside that runtime only fixed production endpoints can be reached.
 const presets = new Set(['https://gouziapi.com/v1','https://api.openai.com/v1','https://api.anthropic.com/v1',
-  'https://openrouter.ai/api/v1','https://api.deepseek.com/v1']);
+  'https://openrouter.ai/api/v1','https://api.deepseek.com/v1','https://api.x.ai/v1','https://api.moonshot.cn/v1']);
 const bursts=new Map();
 function throttled(request){
   const client=request.headers.get('cf-connecting-ip');
@@ -27,10 +28,15 @@ async function validatedBody(body,proto) {
   const input=proto==='openai-resp'?body.input:body.messages?.[0]?.content;
   if(typeof input!=='string'||input.length>6000)throw Error();
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(input));
-  if(!allowed.includes(Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')))throw Error();
+  if(!pinned.has(Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')))throw Error();
   const limit=proto==='openai-resp'?'max_output_tokens':proto==='openai-chat'&&'max_completion_tokens' in body?'max_completion_tokens':'max_tokens';
   if(![2048,4096,8192].includes(body[limit]))throw Error();
-  return {model:body.model,[limit]:body[limit],stream:body.stream===true,
+  const levels=['none','low','medium','high'],extra={};
+  if(proto==='openai-chat'&&levels.includes(body.reasoning_effort))extra.reasoning_effort=body.reasoning_effort;
+  if(proto==='openai-resp'&&levels.includes(body.reasoning?.effort))extra.reasoning={effort:body.reasoning.effort};
+  if(proto==='anthropic'&&body.thinking?.type==='disabled')extra.thinking={type:'disabled'};
+  if(proto==='anthropic'&&levels.slice(1).includes(body.output_config?.effort))extra.output_config={effort:body.output_config.effort};
+  return {model:body.model,[limit]:body[limit],stream:body.stream===true,...extra,
     ...(proto==='openai-resp'?{input}:{messages:[{role:'user',content:input}]})};
 }
 export async function onRequest({request}) {

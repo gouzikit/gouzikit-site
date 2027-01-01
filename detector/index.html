@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>模型检测 — 非语义分布指纹、跨批对比与能力快检 — GouziKit</title>
-  <meta name="description" content="参考开源 lm-detector 思路：8 语种随机整数分布指纹 + 4 种防掺假/长短上下文漂移排查模式 + 7 队列逻辑排程与鹈鹕骑车 SVG 骨架坐标浏览器本地判分。" />
+  <title>模型检测 — 核对中转站与 API 是否换了模型 — GouziKit</title>
+  <meta name="description" content="用 2 到 3 次探针比对 90 款模型指纹，核对中转站或 API 是否换了模型。支持 API 自动检测和免 Key 手动检测，附能力快检，结果在浏览器本地计算。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
-  <link rel="stylesheet" href="/assets/design.css?v=21" />
-
+  <link rel="stylesheet" href="/assets/design.css?v=25" />
+  <link rel="stylesheet" href="/assets/detector.css?v=25">
   <!-- GOUZIKIT-SEO-START -->
   <meta name="keywords" content="AI模型检测,中转站掺假检测,API偷换模型检测,ChatGPT降智检测,Claude满血检测,lm-detector,分布指纹检测,鹈鹕骑车测试" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -19,277 +19,178 @@
   <meta property="og:site_name" content="GouziKit" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:url" content="https://gouzikit.com/detector/" />
-  <meta property="og:title" content="模型检测 — 非语义分布指纹、跨批对比与能力快检 — GouziKit" />
-  <meta property="og:description" content="参考开源 lm-detector 思路：8 语种随机整数分布指纹 + 4 种防掺假/长短上下文漂移排查模式 + 7 队列逻辑排程与鹈鹕骑车 SVG 骨架坐标浏览器本地判分。" />
+  <meta property="og:title" content="模型检测 — 核对中转站与 API 是否换了模型 — GouziKit" />
+  <meta property="og:description" content="用 2 到 3 次探针比对 90 款模型指纹，核对中转站或 API 是否换了模型。支持 API 自动检测和免 Key 手动检测，附能力快检，结果在浏览器本地计算。" />
   <meta property="og:image" content="https://gouzikit.com/og-card.png?v=17" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@gouzikit" />
-  <meta name="twitter:title" content="模型检测 — 非语义分布指纹、跨批对比与能力快检 — GouziKit" />
-  <meta name="twitter:description" content="参考开源 lm-detector 思路：8 语种随机整数分布指纹 + 4 种防掺假/长短上下文漂移排查模式 + 7 队列逻辑排程与鹈鹕骑车 SVG 骨架坐标浏览器本地判分。" />
+  <meta name="twitter:title" content="模型检测 — 核对中转站与 API 是否换了模型 — GouziKit" />
+  <meta name="twitter:description" content="用 2 到 3 次探针比对 90 款模型指纹，核对中转站或 API 是否换了模型。支持 API 自动检测和免 Key 手动检测，附能力快检，结果在浏览器本地计算。" />
   <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=17" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"模型指纹与防掺假降智检测","item":"https://gouzikit.com/detector/"}]},{"@type":"WebApplication","name":"模型检测 — 非语义分布指纹、跨批对比与能力快检 — GouziKit","description":"参考开源 lm-detector 思路：8 语种随机整数分布指纹 + 4 种防掺假/长短上下文漂移排查模式 + 7 队列逻辑排程与鹈鹕骑车 SVG 骨架坐标浏览器本地判分。","url":"https://gouzikit.com/detector/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"},"applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"模型指纹检测","item":"https://gouzikit.com/detector/"}]},{"@type":"WebApplication","name":"模型检测 — 核对中转站与 API 是否换了模型 — GouziKit","description":"用 2 到 3 次探针比对 90 款模型指纹，核对中转站或 API 是否换了模型。支持 API 自动检测和免 Key 手动检测，附能力快检，结果在浏览器本地计算。","url":"https://gouzikit.com/detector/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"},"applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
   <!-- GOUZIKIT-SEO-END -->
-  <link rel="stylesheet" href="/assets/detector.css?v=2">
 </head>
 <body data-page="detector">
+  <a class="skip-link" href="#dxMain">跳到内容</a>
   <div id="siteHeaderHost"></div>
 
-  <main class="md-wrap">
-    <!-- Hero + Coverage Pills -->
-    <section class="dt-hero">
-      <div class="dt-top"><a href="/leaderboard/overall/">GouziKit · 模型工具</a><div class="dt-summary" id="bankStatus" role="status">正在校验公开指纹库…</div></div>
-      <h1>模型检测</h1>
-      <p>对照公开指纹，查看中转站或官方 API 的输出更接近哪些模型。</p>
-      <div class="dt-links"><button type="button" id="detManualLink">没有 API Key？复制探针检测 →</button><a href="/leaderboard/overall/">综合指数</a><a href="#how-it-works">了解检测原理</a></div>
-      <div class="dt-families"><strong>指纹库覆盖</strong><div id="bankFamilies"></div><button type="button" id="bankOpen">查看全部型号</button></div>
-      <details class="dt-library">
-        <summary>指纹库与来源详情</summary>
-        <input type="search" class="md-input" id="bankSearch" aria-label="搜索指纹库和模型目录" placeholder="搜索完整 ID，例如 gpt-6.3-astra">
-        <div id="bankItems"></div>
-        <p>单批离线核查 · 558 份去重后获上游接受的留出回复，排除 54 份库外型号和 19 份格式或数量不符的回复后，485 份中有 294 份首位同名、391 份前五同名。解析器调试时查看过样本格式，数据只用于回归核查。<a href="https://github.com/gouzikit/gouzikit-site/blob/main/scripts/check-fingerprints.mjs">复核脚本</a></p>
-        <p>数据来自 <a href="https://github.com/Ikaleio/dubias/tree/a83878c97a1f4a99168e02ad1b4f760ea99dde1e/data" target="_blank" rel="noopener">Dubias 公开样本 ↗</a>，含不同渠道、推理档位及部分截断记录。本站仅使用汇总分布，未独立验证所有上游身份。<a href="/data/DUBIAS-LICENSE.txt">许可</a> · <a href="/data/fingerprints-v1.json">参照数据</a></p>
-      </details>
-    </section>
-
-    <!-- Main Dual-Mode Detector Card -->
-    <section class="soft-card dt-start" id="detStart">
-      <h2>开始检测</h2>
-      <p>两种方式共用同一份指纹库，结果仅供对照。</p>
-      <div class="dt-modes">
-        <button id="detModeApiBtn" aria-pressed="true" type="button">
-          <span>◉</span><strong>API 自动检测</strong><small>填写接口地址与临时 Key，自动发起探针并记录耗时。<br>自定义中转站 · 官方 API</small>
-        </button>
-        <button id="detModeManualBtn" aria-pressed="false" type="button">
-          <span>○</span><strong>手动复制指纹 <em>免 API Key</em></strong><small>复制探针到 ChatGPT、Claude 或 Codex，再粘贴完整回答。<br>网页版 · 客户端 · IDE</small>
-        </button>
-      </div>
-      <!-- Mode 1: API Auto Detection -->
-      <div id="detApiPanel">
-        <div class="dt-safety">默认从浏览器直连，发送后清空密钥。仅在你勾选转发时，密钥才会经过 GouziKit。</div>
-        <section class="dt-stage"><h3 class="dt-step"><span>1</span>连接 API</h3>
-        <div class="dt-label">接口来源 <small>中转站可直接粘贴地址，官方接口可点选填入</small></div>
-        <div class="dt-sources">
-          <button class="soft-chip" data-fill-base="" data-fill-proto="openai-chat" type="button">自定义 / 中转站</button>
-          <button class="soft-chip" data-fill-base="https://api.openai.com" data-fill-proto="openai-chat" type="button" style="border:0;cursor:pointer;">OpenAI 官方</button>
-          <button class="soft-chip" data-fill-base="https://api.anthropic.com" data-fill-proto="anthropic" type="button" style="border:0;cursor:pointer;">Anthropic 官方</button>
-          <button class="soft-chip" data-fill-base="https://openrouter.ai/api" data-fill-proto="openai-chat" type="button" style="border:0;cursor:pointer;">OpenRouter</button>
-          <button class="soft-chip" data-fill-base="https://api.deepseek.com" data-fill-proto="openai-chat" type="button" style="border:0;cursor:pointer;">DeepSeek 官方</button>
-          <button class="soft-chip" data-fill-base="https://gouziapi.com/v1" data-fill-proto="openai-resp" type="button" style="border:0;cursor:pointer;">Gouzi API</button>
-        </div>
-
-
-        <div class="dt-fields">
-          <label>API 地址<input id="detBaseUrl" type="url" class="md-input" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false"><small>支持 /v1、/anthropic、自定义前缀或完整接口路径。</small></label>
-          <label>临时 API Key<input id="detApiKey" type="password" class="md-input" placeholder="输入测试专用的临时 API Key" autocomplete="off"><small>请先核对域名，检测结束后撤销临时密钥。</small></label>
-        </div>
-        <div class="dt-route">
-          <label><input type="checkbox" id="detRelay"> 本次允许经 GouziKit 转发</label>
-          <div id="detRouteHelp">默认从浏览器直连。临时密钥和请求将经过本站边缘函数到达所选服务商。本站代码不保存密钥和原始回答。</div>
-        </div>
-        </section><section class="dt-stage"><h3 class="dt-step"><span>2</span>选择待测模型</h3>
-        <div class="dt-model">
-          <input id="detModel" class="md-input" type="text" list="detModelList" aria-label="模型 ID" placeholder="输入模型 ID，或先查询服务商目录" autocomplete="off">
-          <datalist id="detModelList"></datalist>
-          <button class="md-btn sm" type="button" id="detLoadModels">获取模型列表</button>
-        </div>
-        <p id="detListNotice" role="status">查询目录不调用生成接口。查询后需重新填写临时 Key。</p>
-        <details><summary>从示例选择 · 请核对服务商 ID</summary><div id="detSeriesPills"></div></details>
-              <div class="dt-reference">
-        <label for="detReference">对照参考 · 公开指纹库</label><button id="detResetRef" type="button">恢复建议</button>
-        <select class="md-select" id="detReference"><option value="">自动推荐 · 仅精确 ID 匹配</option></select>
-        <small id="referenceHint">可不指定，展示库内最近候选。</small>
-      </div>
-        </section><section class="dt-stage"><h3 class="dt-step"><span>3</span>选择探针次数，开始检测</h3>
-        <div class="dt-fields dt-probes">
-          <label>探针模式
-            <select id="detSweepMode" class="md-select" style="min-height:36px;">
-              <option value="single" selected>快速检测 · 单批（1 次）</option>
-              <option value="double">标准检测 · 双批对照（2 次）</option>
-              <option value="long">长输入测指纹 · 查输入变长换模（+2,100 字前缀）</option>
-              <option value="short-vs-long">短输入与长输入对照（2 次）</option>
-            </select>
-          </label>
-          <label style="display:grid;gap:4px;font-size:12px;color:var(--md-muted);">
-            <span>接口格式 · 按地址推荐，可手动切换</span>
-            <select id="detApiProto" class="md-select" style="min-height:36px;">
-              <option value="openai-chat">OpenAI Chat Completions (/v1/chat/completions)</option>
-              <option value="openai-resp">OpenAI Responses (/v1/responses)</option>
-              <option value="anthropic">Claude Messages (/v1/messages)</option>
-            </select>
-          </label>
-        </div>
-        <label class="dt-extra">
-            <input id="detWithQuick" type="checkbox" style="accent-color:var(--md-accent);" />
-            <span>附带跑 1 题「7 队列逻辑排程」能力快检</span>
-        </label>
-        <details class="dt-advanced">
-          <summary>高级设置 · 传输方式与输出上限</summary>
-          <div class="dt-fields">
-            <label>返回方式<select class="md-select" id="detStream"><option value="on">流式 SSE · 推荐</option><option value="off">完整 JSON</option></select></label>
-            <label>单次最大输出 Token<select class="md-select" id="detLimit"><option>2048</option><option>4096</option><option>8192</option></select></label>
-          </div>
-          <p>单次最长 240 秒，连续 75 秒无数据时停止。转发等待响应头最多 65 秒。取消或失败不会重发，服务商仍可能计费。</p>
+  <main class="md-wrap dx" id="dxMain">
+    <section class="dx-hero">
+      <div class="dx-badges">
+        <span class="dx-tag"><i class="dx-dot"></i>GouziKit 模型检测</span>
+        <details class="dx-stat" id="dxStat">
+          <summary><i class="dx-dot ok"></i><span id="dxStatText">正在校验指纹库…</span><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <div class="dx-stat-pop" id="dxStatPop"></div>
         </details>
-        <div id="detTarget"></div>
-        <div class="dt-actions">
-          <button id="detRunBtn" class="md-btn primary" type="button">开始检测</button>
-          <button id="detCancel" class="md-btn" type="button" hidden>取消</button>
-          <button id="detFallback" class="md-btn sm" type="button">转到手动检测 · 免 Key</button>
-        </div>
+      </div>
+      <h1>模型检测</h1>
+      <p class="dx-lead">怀疑接口降智，或中转站换了模型？用指纹比对，核对你实际用到的是哪一款。</p>
+      <div class="dx-links">
+        <button type="button" class="dx-link" id="dxToManual">没有 API Key？复制探针也能测 →</button>
+        <span class="dx-links-r">
+          <a href="/status/">降智监测</a><a href="/token-efficiency/">Token 效率</a><a href="#dxFaq">了解检测过程</a>
+          <button type="button" class="dx-share" id="dxSharePage"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>分享检测页</span></button>
+        </span>
+      </div>
+      <div class="dx-cover">
+        <strong>指纹库覆盖</strong><small id="dxCoverNote">载入中</small>
+        <div id="dxFamilies" class="dx-cover-list"></div>
+        <button type="button" class="dx-link" id="dxCoverAll">查看全部型号</button>
+      </div>
+    </section>
+
+    <section class="dx-panel" id="dxStart" aria-labelledby="dxStartTitle">
+      <h2 id="dxStartTitle">开始检测</h2>
+      <p class="dx-sub">两种方式共用同一套指纹库和判定标准。</p>
+      <div class="dx-modes" role="radiogroup" aria-label="检测方式">
+        <button type="button" role="radio" aria-checked="true" id="dxModeApi" class="dx-mode"><i></i><span><strong>API 自动检测</strong><small>填入接口地址和临时 Key，自动发题，并测响应与耗时</small><small class="dx-faint">中转站 · 官方 API</small></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" id="dxModeManual" class="dx-mode"><i></i><span><strong>手动复制探针 <em>免 API Key</em></strong><small>把探针发给 ChatGPT 网页版、Codex、Claude 等，再粘贴回答</small><small class="dx-faint">订阅用户 · 网页 · IDE</small></span></button>
+      </div>
+      <div class="dx-note"><i class="dx-dot ok"></i><span id="dxRouteNote"></span>
+        <details class="dx-note-more"><summary>统计说明</summary><div>检测完成后会提交一条匿名结果，只含检测方式、库内型号名、判定档位、能力快检得分和速度。不含密钥、接口地址、回答正文和你填写的型号 ID。<label class="dx-check"><input type="checkbox" id="dxOptIn" checked><span>参与匿名统计</span></label></div></details>
+      </div>
+
+      <form id="dxApi" autocomplete="off" novalidate>
+        <section class="dx-step"><h3><b>1</b>连接 API</h3>
+          <div class="dx-label">接口来源 <small>中转站保持默认即可，官方接口点选快填</small></div>
+          <div class="dx-chips" id="dxProviders" role="radiogroup" aria-label="接口来源"></div>
+          <div class="dx-grid2">
+            <label class="dx-field"><span>API 接口地址</span><input id="dxBase" class="dx-input" type="url" inputmode="url" spellcheck="false" placeholder="https://api.example.com/v1"><small>原样粘贴服务商给的地址，只填域名时自动补 /v1。</small></label>
+            <label class="dx-field"><span>API Key <em>仅用于本次</em></span><input id="dxKey" class="dx-input" type="password" autocomplete="off" spellcheck="false" placeholder="输入测试专用的临时 API Key"><small>建议用临时 Key，测完即撤销。</small></label>
+          </div>
         </section>
-        <section class="dt-results" id="detResults">
-          <div class="dt-results-head"><h2>检测结果</h2><span id="detState">等待开始</span></div>
-          <progress id="detProgress" max="1" value="0" hidden></progress>
-          <div id="detOutput" role="status" aria-live="polite">连接 API 或粘贴回复后，可查看指纹排序、分布和请求详情。</div>
-          <div id="detMetrics"></div>
+        <section class="dx-step"><h3><b>2</b>选择待测模型</h3>
+          <div class="dx-grid2">
+            <div class="dx-field"><span class="dx-field-head"><label for="dxModel">待测模型</label><button type="button" class="dx-link" id="dxList">获取模型列表 ↻</button></span>
+              <div class="dx-combo"><input id="dxModel" class="dx-input" type="text" spellcheck="false" placeholder="输入模型 ID，或获取列表后选择"></div>
+              <small id="dxListNote" role="status">获取列表只查询目录，不调用模型。</small></div>
+            <div id="dxApiRefSlot"><div class="dx-field"><span class="dx-field-head"><label for="dxRef">对照参考 <small>GouziKit 指纹库</small></label><button type="button" class="dx-link" id="dxRefReset" hidden>恢复建议</button></span>
+              <div class="dx-combo"><input id="dxRef" class="dx-input" type="text" spellcheck="false" placeholder="暂不指定 · 仅看最接近的型号"></div>
+              <small id="dxRefNote">填好待测模型后，会自动建议对照型号。</small></div></div>
+          </div>
         </section>
-      </div>
-
-      <!-- Mode 2: Manual Fingerprint Mode (Zero API Key) -->
-      <div id="detManualPanel" class="soft-card white" style="padding:20px 22px;" hidden>
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <input id="detManualModelNote" class="md-input" type="text" placeholder="备注待测模型（如 ChatGPT Plus / Codex）" style="min-width:240px;min-height:36px;" />
-            <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--md-muted);cursor:pointer;">
-              <input id="detManualLongToggle" type="checkbox" style="accent-color:var(--md-accent);" />
-              <span>探针 2 附加 2,100 字长上下文（测短 vs 长漂移）</span>
-            </label>
+        <section class="dx-step"><h3><b>3</b>选择探针次数，开始检测</h3>
+          <div class="dx-rounds" id="dxRounds" role="radiogroup" aria-label="探针次数">
+            <button type="button" role="radio" aria-checked="true" data-rounds="2"><strong>标准检测 <em>推荐</em></strong><small>2 次请求 · 速度与费用均衡</small></button>
+            <button type="button" role="radio" aria-checked="false" tabindex="-1" data-rounds="3"><strong>精准核验</strong><small>3 次请求 · 有分歧或深度排查时用</small></button>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button id="detShuffleProbesBtn" class="md-btn sm" type="button">换一组语种探针 ↻</button>
-            <button id="detFillDemoBtn" class="md-btn sm" type="button">填入演示样本体验</button>
-          </div>
-        </div>
-
-        <div class="bento-2" style="gap:14px;margin-bottom:14px;">
-          <div style="padding:14px;border-radius:14px;background:var(--md-card);">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong style="font-size:13.5px;">探针 1（必填 · 新开窗口发送）</strong>
-              <button id="detCopyProbe1" class="md-btn sm" type="button">复制探针 1</button>
+          <label class="dx-ability"><input type="checkbox" id="dxAbility"><span><strong>附带能力快检</strong> <em>可选 · 并行 2 题</em><small>加跑两道随机题（逻辑排程 + 轻量鹈鹕），按规则判分并单独展示。</small></span></label>
+          <details class="dx-adv" id="dxAdv"><summary><strong>高级设置</strong><small id="dxAdvNow"></small></summary>
+            <div class="dx-adv-body">
+              <div class="dx-opt"><div class="dx-label">排查模式 <small>怀疑随机掺假，或聊长了才换模型时切换</small></div><div class="dx-cards" id="dxShell" role="radiogroup" aria-label="排查模式"></div></div>
+              <div class="dx-opt"><div class="dx-label">思考强度 <small>自动会先请求关闭思考，接口不支持时改用默认值重试一次</small></div><div class="dx-seg" id="dxEffort" role="radiogroup" aria-label="思考强度"></div></div>
+              <div class="dx-opt"><div class="dx-label">接口格式 <small>按地址匹配，识别失败时再手动指定</small></div><div class="dx-seg" id="dxFormat" role="radiogroup" aria-label="接口格式"></div></div>
+              <div class="dx-opt"><div class="dx-label">连接方式</div><div class="dx-seg" id="dxRoute" role="radiogroup" aria-label="连接方式"></div></div>
             </div>
-            <div id="detProbe1Meta" style="font-size:11.5px;color:var(--md-faint);margin-bottom:6px;"></div>
-            <div id="detProbe1Text" style="font-family:var(--mono);font-size:12px;color:var(--md-ink);background:var(--md-surface-raised);padding:10px;border-radius:10px;max-height:90px;overflow:auto;margin-bottom:8px;"></div>
-            <textarea id="detProbe1Reply" rows="3" placeholder="粘贴模型原文回复（也支持直接粘贴 curl 返回的原始 JSON / SSE 流）..." style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--md-line);background:var(--md-surface-raised);font-family:var(--mono);font-size:12px;resize:vertical;"></textarea>
+          </details>
+          <div class="dx-go">
+            <button type="submit" class="md-btn primary" id="dxRun">开始标准检测</button>
+            <span id="dxCost"></span>
           </div>
+          <div class="dx-ready" id="dxReady"><span></span><button type="button" class="dx-link"></button></div>
+        </section>
+      </form>
 
-          <div style="padding:14px;border-radius:14px;background:var(--md-card);">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong style="font-size:13.5px;">探针 2（可选 · 跨批/长短对照）</strong>
-              <button id="detCopyProbe2" class="md-btn sm" type="button">复制探针 2</button>
-            </div>
-            <div id="detProbe2Meta" style="font-size:11.5px;color:var(--md-faint);margin-bottom:6px;"></div>
-            <div id="detProbe2Text" style="font-family:var(--mono);font-size:12px;color:var(--md-ink);background:var(--md-surface-raised);padding:10px;border-radius:10px;max-height:90px;overflow:auto;margin-bottom:8px;"></div>
-            <textarea id="detProbe2Reply" rows="3" placeholder="可选：新开会话发送探针 2 后粘贴回答，计算两批之间的 JSD 分布漂移..." style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--md-line);background:var(--md-surface-raised);font-family:var(--mono);font-size:12px;resize:vertical;"></textarea>
+      <div id="dxManual" hidden>
+        <section class="dx-step"><h3><b>1</b>确认你在测哪款模型</h3>
+          <div class="dx-chips" id="dxManualQuick" aria-label="常测型号"></div>
+          <div class="dx-grid2">
+            <div id="dxManualRefSlot"></div>
+            <label class="dx-field"><span>备注 <small>选填</small></span><input id="dxClaimed" class="dx-input" type="text" maxlength="60" placeholder="例如：ChatGPT 网页版"><small>只保存在你的检测记录里。</small></label>
           </div>
-        </div>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <span style="font-size:12px;color:var(--md-faint);">提示：请保持相同模型与思考档位、每次新开会话，原样粘贴回复即可（自动剥离 JSON/SSE 外壳）。</span>
-          <button id="detAnalyzeManualBtn" class="md-btn primary sm" type="button">分析分布指纹</button>
-        </div>
-        <div id="detManualResult" role="status" style="padding:14px 16px;border-radius:14px;background:var(--md-card);font-size:13px;color:var(--md-muted);">
-          粘贴探针回复后点击「分析分布指纹」（或点右上角「填入演示样本体验」预览效果）。
-        </div>
+        </section>
+        <section class="dx-step"><h3><b>2</b>发送探针，粘贴回答</h3>
+          <div class="dx-manual-bar"><small>每道探针都新开一个会话，关闭联网和工具，保持同一型号与思考档位。</small><button type="button" class="dx-link" id="dxNewProbes">换一组探针 ↻</button></div>
+          <div id="dxProbes" class="dx-probes"></div>
+          <details class="dx-adv" id="dxManualAbility"><summary><strong>能力快检</strong><small>可选 · 逻辑排程 + 轻量鹈鹕</small></summary><div class="dx-adv-body">
+            <div class="dx-manual-bar"><div class="dx-seg" id="dxLocale" role="radiogroup" aria-label="题目语言"></div><button type="button" class="dx-link" id="dxNewAbility">换一组能力题 ↻</button></div>
+            <div id="dxAbilityTasks" class="dx-probes"></div>
+          </div></details>
+          <div class="dx-go"><button type="button" class="md-btn primary" id="dxAnalyze">分析回答</button><span id="dxManualNote" role="status"></span></div>
+        </section>
+        <details class="dx-adv dx-curl" id="dxCurl"><summary><strong>开发者工具</strong><small>用本机 curl 跑同一道探针，密钥只在终端输入</small></summary><div class="dx-adv-body">
+          <div class="dx-grid3">
+            <label class="dx-field"><span>终端</span><select id="dxCurlShell" class="dx-input"><option value="bash">macOS / Linux</option><option value="pwsh">Windows PowerShell 7</option></select></label>
+            <label class="dx-field"><span>接口格式</span><select id="dxCurlProto" class="dx-input"><option value="openai-chat">Chat Completions</option><option value="openai-resp">Responses</option><option value="anthropic">Claude Messages</option></select></label>
+            <label class="dx-field"><span>探针</span><select id="dxCurlProbe" class="dx-input"><option value="0">探针 1</option><option value="1">探针 2</option><option value="2">探针 3</option></select></label>
+            <label class="dx-field"><span>接口地址</span><input id="dxCurlBase" class="dx-input" type="url" placeholder="https://api.example.com/v1"></label>
+            <label class="dx-field"><span>模型 ID</span><input id="dxCurlModel" class="dx-input" type="text" placeholder="服务商提供的精确 ID"></label>
+          </div>
+          <pre id="dxCurlCode" tabindex="0">填写接口地址和模型 ID 后生成命令。</pre>
+          <button type="button" class="md-btn sm" id="dxCurlCopy" disabled>复制命令</button>
+        </div></details>
       </div>
     </section>
 
-    <!-- Deterministic Capability Quick-Check (Logic Scheduling + Pelican SVG + Anti-Downgrade Traps) -->
-    <section class="soft-card white" style="padding:24px 26px;margin-bottom:24px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
-        <div>
-          <h2 style="margin:0 0 4px;font-size:18px;font-weight:700;">附带能力快检（浏览器本地规则自动判分）</h2>
-          <p style="margin:0;font-size:13px;color:var(--md-muted);">免 API Key 即可单测：覆盖 7 队列唯一解逻辑排程、鹈鹕骑车 2D 骨架几何校验（实时出图）与 4 合 1 经典降智陷阱。</p>
-        </div>
-        <div class="scope-switch">
-          <button class="scope-btn is-active" data-quick-tab="schedule" type="button">逻辑排程 (CSP)</button>
-          <button class="scope-btn" data-quick-tab="pelican" type="button">鹈鹕骑车 SVG</button>
-          <button class="scope-btn" data-quick-tab="traps" type="button">降智陷阱 4 合 1</button>
-        </div>
+    <section class="dx-panel dx-result" id="dxResult" aria-labelledby="dxResultTitle">
+      <div class="dx-result-head"><div><h2 id="dxResultTitle">检测结果</h2><p class="dx-sub" id="dxResultSub">查看指纹结论和下一步建议。</p></div><span class="dx-tag" id="dxState">等待开始</span></div>
+      <div class="dx-verdict">
+        <div class="dx-dial" id="dxDial"></div>
+        <div class="dx-say" id="dxSay" role="status" aria-live="polite"><h3>检测完成后，结论会显示在这里</h3><p>连接 API 自动检测，或粘贴模型的回答开始分析。表盘会逐次显示进度。</p></div>
       </div>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-        <strong id="detQuickTitle" style="font-size:14px;"></strong>
-        <div style="display:flex;gap:8px;">
-          <button id="detFillQuickDemoBtn" class="md-btn sm" type="button">填入满分示例</button>
-          <button id="detCopyQuickBtn" class="md-btn primary sm" type="button">复制快检题目</button>
-        </div>
-      </div>
-      <pre id="detQuickPromptBox" style="margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--md-card);font-family:var(--mono);font-size:12px;white-space:pre-wrap;color:var(--md-ink);max-height:170px;overflow:auto;"></pre>
-
-      <div style="display:grid;gap:10px;">
-        <textarea id="detQuickInput" rows="3" placeholder="把模型输出的 JSON 原文粘贴到这里，点击下方按钮立即逐条规则判分..." style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--md-line);background:var(--md-surface-raised);font-family:var(--mono);font-size:12.5px;resize:vertical;"></textarea>
-        <div style="display:flex;justify-content:flex-end;">
-          <button id="detGradeQuickBtn" class="md-btn primary sm" type="button">立即规则判分</button>
-        </div>
-        <div id="detQuickResult" style="padding:14px 16px;border-radius:14px;background:var(--md-card);font-size:13px;color:var(--md-muted);">
-          等待粘贴回复；点击「填入满分示例」可立即预览逻辑排程判分或鹈鹕骑车 SVG 骨架绘制效果。
-        </div>
-      </div>
+      <div id="dxBody"></div>
+      <p class="dx-legal">结果反映行为相似程度，仅供参考，不能作为接口造假的证据。部分相近型号无法区分。</p>
     </section>
 
-    <!-- Developer Local Curl Generator + Local History -->
-    <section class="bento-2" style="margin-bottom:24px;">
-      <div class="soft-card white" style="padding:20px 22px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-          <h2 style="margin:0;font-size:16px;font-weight:700;">开发者工具：本机 curl 运行同题对照</h2>
-          <div class="scope-switch">
-            <button class="scope-btn is-active" data-curl-shell="bash" type="button">Bash</button>
-            <button class="scope-btn" data-curl-shell="pwsh" type="button">PowerShell</button>
-          </div>
-        </div>
-        <div class="scope-switch" style="margin-bottom:10px;">
-          <button class="scope-btn is-active" data-curl-proto="openai-chat" type="button">OpenAI Chat</button>
-          <button class="scope-btn" data-curl-proto="openai-resp" type="button">Responses</button>
-          <button class="scope-btn" data-curl-proto="anthropic" type="button">Claude Messages</button>
-        </div>
-        <p style="margin:0 0 10px;font-size:12.5px;color:var(--md-muted);">遇到浏览器 CORS 拦截时，在本机终端交互式输入 Key 运行，再把返回的原始 JSON 直接粘贴回上方「手动复制指纹」自动提取。</p>
-        <pre id="detCurlCode" style="margin:0 0 10px;padding:12px;border-radius:12px;background:var(--md-card);font-family:var(--mono);font-size:11.5px;white-space:pre-wrap;word-break:break-all;color:var(--md-ink);"></pre>
-        <button id="detCurlCopyBtn" class="md-btn sm" type="button">复制终端命令</button>
-      </div>
-
-      <div class="soft-card white" style="padding:20px 22px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-          <h2 style="margin:0;font-size:16px;font-weight:700;">本地检测记录（最多保留 10 条）</h2>
-          <div style="display:flex;gap:6px;">
-            <button id="detExportHistBtn" class="md-btn sm" type="button">导出 JSON</button>
-            <button id="detClearHistBtn" class="md-btn sm" type="button">清空</button>
-          </div>
-        </div>
-        <div id="detHistoryList" style="display:grid;gap:8px;"></div>
-      </div>
+    <section class="dx-two">
+      <div class="dx-panel sm"><div class="dx-result-head"><div><h2>本地记录</h2><p class="dx-sub">主动保存，最多 5 条，只存在这台设备。</p></div><label class="md-btn sm dx-import">导入检测 JSON<input type="file" id="dxImport" accept="application/json,.json"></label></div><div id="dxHistory"></div></div>
+      <div class="dx-panel sm" id="dxGuide"><h2>如何理解结果</h2>
+        <dl>
+          <dt><i class="v-match"></i>一致</dt><dd>最接近的就是对照型号，或差距小到无法与它区分。</dd>
+          <dt><i class="v-near"></i>相近</dt><dd>有一定差距，还不足以下结论。建议补测一次。</dd>
+          <dt><i class="v-mismatch"></i>不一致</dt><dd>与对照型号差距明显，更像库里的另一款。</dd>
+          <dt><i class="v-unset"></i>未指定</dt><dd>没有选对照型号，只列出最接近的几款。</dd>
+        </dl><div id="dxCalib" class="dx-calib"></div></div>
     </section>
 
-    <!-- How It Works Disclosure -->
-    <section id="how-it-works" class="soft-card" style="padding:22px 26px;">
-      <h2 style="margin:0 0 10px;font-size:17px;font-weight:700;">统计与判分说明</h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;font-size:13px;color:var(--md-muted);line-height:1.65;">
-        <div>
-          <strong style="color:var(--md-ink);display:block;margin-bottom:4px;">1. 非语义整数分布指纹（lm-detector 思路）</strong>
-          只分析独立的整数序列，越界数占比不超过 2% 时剔除并列出数量。每批至少 80 个有效整数且达到要求数量的 55% 才参与匹配。
-        </div>
-        <div>
-          <strong style="color:var(--md-ink);display:block;margin-bottom:4px;">2. 长短输入的分布差异</strong>
-          比较两批回复的分布差异。差异不能单独证明服务商切换了模型。
-        </div>
-        <div>
-          <strong style="color:var(--md-ink);display:block;margin-bottom:4px;">3. 确定性几何与逻辑排程快检</strong>
-          7 队列逻辑排程具备唯一数学解，鹈鹕骑车坐标具备 9 项精确几何约束并实时渲染 SVG；结果只描述这道题的约束符合情况。
-        </div>
-      </div>
+    <section class="dx-faq" id="dxFaq"><h2>常见问题</h2>
+      <details><summary>检测的原理是什么？</summary><p>让模型凭直觉连续写几百个 1 到 355 的整数。每款模型都有自己偏爱的数字，这种偏好很难伪装。我们把分布和 90 款型号的公开样本比对，找出最接近的一款。</p></details>
+      <details><summary>ChatGPT 或 Codex 降智了，能测出来吗？</summary><p>能测出「是否换成了别的型号」。如果型号没变，只是思考变短或状态变差，指纹可能仍然一致，这时请看能力快检和<a href="/status/">降智监测</a>。</p></details>
+      <details><summary>结果不一致，就说明模型被换了吗？</summary><p>不一定。系统提示词、采样参数和网关改写都会影响分布。先换一组探针复测，再用同一型号的官方接口做对照。多次不一致才值得找服务商核实。</p></details>
+      <details><summary>两次探针够吗？</summary><p>日常核对够用。结果是「相近」，或者你准备据此退款、换服务商时，用精准核验或补测第三次。</p></details>
+      <details><summary>会消耗我的额度吗？</summary><p>会。标准检测发 2 次请求，每次约 2,000 Token，由你的接口账户计费。开启能力快检会多 2 次。被限流时最多重试 1 次。</p></details>
+      <details><summary>密钥和回答会保存在哪里？</summary><p>选择转发时，密钥经 GouziKit 的边缘函数发往你填写的接口，代码不写数据库、缓存和日志；选择直连时不经过本站。开始检测后输入框立即清空。回答只留在当前页面，除非你主动保存或导出。</p></details>
+      <details><summary>指纹数据来自哪里？</summary><p>参照样本来自 <a href="https://github.com/Ikaleio/dubias/tree/a83878c97a1f4a99168e02ad1b4f760ea99dde1e" target="_blank" rel="noopener">Dubias 公开数据集</a>（<a href="/data/DUBIAS-LICENSE.txt">MIT 许可</a>），判别权重与阈值由本站计算，<a href="https://github.com/gouzikit/gouzikit-site/blob/main/docs/detector-review.md" target="_blank" rel="noopener">方法与误差</a>公开可复核。</p></details>
     </section>
   </main>
 
+  <dialog class="dx-dialog" id="dxCoverDialog" aria-labelledby="dxCoverTitle">
+    <div class="dx-dialog-head"><h2 id="dxCoverTitle">已收录型号</h2><button type="button" class="icon-pill-btn" id="dxCoverClose" aria-label="关闭">✕</button></div>
+    <input type="search" class="dx-input" id="dxCoverSearch" aria-label="搜索型号" placeholder="搜索模型名称或 ID">
+    <div class="dx-chips" id="dxCoverTabs"></div>
+    <div id="dxCoverItems" class="dx-cover-items"></div>
+  </dialog>
+
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=21"></script>
-  <script src="/assets/poster.js?v=17"></script>
-  <script src="/assets/charts.js?v=17"></script>
-  <script src="/assets/pages.js?v=22"></script>
-  <script src="/assets/relay-policy.js?v=1"></script>
-  <script src="/assets/model-api.js?v=3"></script>
-  <script src="/assets/fingerprint.js?v=2"></script>
-  <script src="/assets/detector-pro.js?v=23"></script>
+  <script src="/assets/shell.js?v=25"></script>
+  <script src="/assets/poster.js?v=25"></script>
+  <script src="/assets/relay-policy.js?v=25"></script>
+  <script src="/assets/model-api.js?v=25"></script>
+  <script src="/assets/fingerprint.js?v=25"></script>
+  <script src="/assets/probes.js?v=25"></script>
+  <script src="/assets/detector-pro.js?v=25"></script>
 </body>
 </html>

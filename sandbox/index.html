@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>沙箱</title></head><body>
+<script>
+// 只在题库页的隔离框架里使用。响应头禁止联网和同源访问，这里只接收父页面发来的代码。
+addEventListener('message', function (e) {
+  if (e.source !== parent || parent === window || !e.data) return;
+  var d = e.data;
+  if (d.kind === 'page' && typeof d.html === 'string') {
+    document.open(); document.write(d.html); document.close();
+  } else if (d.kind === 'code' && typeof d.source === 'string' && /^[A-Za-z]\w*$/.test(d.fn)) {
+    var tail = '\n;self.onmessage=function(e){self.postMessage(e.data.map(function(a){try{var v=' + d.fn + '.apply(null,a);return {ok:true,json:JSON.stringify(v)};}catch(x){return {ok:false};}}));};';
+    var url = URL.createObjectURL(new Blob([d.source + tail], { type: 'text/javascript' })), worker = new Worker(url), timer;
+    var end = function (results) { clearTimeout(timer); worker.terminate(); URL.revokeObjectURL(url); parent.postMessage({ kind: 'result', id: d.id, results: results }, '*'); };
+    timer = setTimeout(function () { end(null); }, 4000);
+    worker.onmessage = function (m) { end(m.data); };
+    worker.onerror = function () { end(null); };
+    worker.postMessage(d.cases);
+  }
+});
+parent.postMessage({ kind: 'ready' }, '*');
+</script>
+</body></html>

@@ -1,4 +1,4 @@
-/* Exploratory matching against Dubias aggregate counts. No model identity or confidence inference. */
+/* 与公开参照库做行为相似度比较。三档判定按留出样本核对过误差，但不构成身份证明。 */
 (function(root,make) {
   if (typeof module === 'object' && module.exports) module.exports = make();
   else root.GouziFingerprint = make();
@@ -68,5 +68,62 @@
       return {id,n,distance:Math.max(0,distance)};
     }).sort((a,b)=>a.distance-b.distance||a.id.localeCompare(b.id));
   }
-  return {verify,extract,profile,rank};
+  const ldaPin='2f480a347814cc95219cab3c5b92814288ded2e4318ab3e43ac3a2484e7f0916';
+  async function verifyDiscriminant(bytes) {
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+    if (hash!==ldaPin) throw new Error('判别权重校验失败');
+    return loadDiscriminant(JSON.parse(new TextDecoder().decode(bytes)));
+  }
+  function loadDiscriminant(data) {
+    const raw=atob(data.weights),buf=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)buf[i]=raw.charCodeAt(i);
+    const view=new DataView(buf.buffer),weights=new Float64Array(buf.length/2);
+    for(let i=0;i<weights.length;i++)weights[i]=view.getInt16(i*2,true)*data.scale;
+    if(weights.length!==data.ids.length*355)throw new Error('判别权重维度不符');
+    return {...data,weights};
+  }
+  const enough=(n,expected)=>n>=Math.max(80,Math.ceil(.55*expected));
+  function embed(counts) {
+    const n=counts.reduce((a,v)=>a+v,0);
+    return Float64Array.from(counts,v=>Math.sqrt(v/n));
+  }
+  // 返回按匹配度降序的候选。gap 是与第一名的证据差，批数越多差距越可信。
+  function discriminate(lda,batches) {
+    if(!lda||!batches.length||batches.some(b=>b.valid===false||b.counts.length!==355||
+        !enough(b.counts.reduce((a,v)=>a+v,0),b.expected)))return [];
+    const x=new Float64Array(355);
+    for(const b of batches)embed(b.counts).forEach((v,i)=>{x[i]+=v/batches.length;});
+    const rows=lda.ids.map((id,c)=>{
+      let s=lda.bias[c];
+      for(let i=0;i<355;i++)s+=lda.weights[c*355+i]*x[i];
+      return {id,score:s*batches.length};
+    }).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+    return rows.map(r=>({id:r.id,gap:rows[0].score-r.score}));
+  }
+  const family=id=>{
+    const s=String(id||'').toLowerCase().split('/').pop();
+    const hit=[['claude',/^claude/],['gpt',/^(gpt|chatgpt|codex|o\d)/],['gemini',/^gemini/],['deepseek',/^deepseek/],['grok',/^grok/],
+      ['qwen',/^(qwen|qwq)/],['glm',/^(glm|chatglm)/],['kimi',/^(kimi|moonshot)/],['minimax',/^(minimax|abab)/],['mimo',/^mimo/],
+      ['seed',/^(seed|doubao)/],['step',/^step/],['hunyuan',/^(hy\d|hunyuan)/],['muse',/^muse/],['mistral',/^(mistral|magistral|devstral)/]].find(([,re])=>re.test(s));
+    return hit?hit[0]:s.split('-')[0];
+  };
+  const MATCH_GAP=8,NEAR_GAP=30;
+  function verdict(rows,target) {
+    if(!rows.length)return {kind:'invalid',rank:-1,gap:null};
+    const pos=rows.findIndex(r=>r.id===target);
+    if(pos<0)return {kind:'unset',rank:-1,gap:null};
+    const gap=rows[pos].gap;
+    return {kind:pos===0||gap<=MATCH_GAP?'match':gap<=NEAR_GAP?'near':'mismatch',rank:pos+1,gap};
+  }
+  // 中转站常改写型号写法：去掉供应商前缀、日期、思考后缀，并统一小数点。
+  const canon=id=>String(id||'').toLowerCase().trim().split('/').pop().replace(/^\[[^\]]*\]\s*/,'').replace(/[:@].*$/,'')
+    .replace(/(\d)[-_](?=\d{1,2}(?:\D|$))/g,'$1.').replace(/-(20\d{6}|20\d\d-\d\d-\d\d|latest|thinking|reasoning|max|xhigh|high|medium|low)$/,'');
+  function suggestReference(ids,model) {
+    const raw=String(model||'').toLowerCase().trim();
+    if(!raw)return '';
+    if(ids.includes(raw))return raw;
+    const key=canon(raw),hits=ids.filter(id=>id===key||canon(id)===key);
+    return hits.length===1?hits[0]:hits.includes(key)?key:'';
+  }
+  return {verify,extract,profile,rank,verifyDiscriminant,loadDiscriminant,enough,embed,discriminate,verdict,family,suggestReference,MATCH_GAP,NEAR_GAP};
 });

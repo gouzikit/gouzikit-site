@@ -11,12 +11,13 @@ Last synced: 2027-01-01T14:46:25.874Z | Models tracked: 323 across 54 vendors (4
 - [Multi-Model Comparison Workbench](https://gouzikit.com/compare/): Side-by-side 2-5 model comparison with delta scores, cost ratios, and radar overlay.
 - [AI Subscription Quota & Value Tracker](https://gouzikit.com/subscriptions/): Real API-equivalent value and multipliers for 14 global ($20/$100/$200) and China (¥99-¥399) plans.
 - [Token Efficiency & Effective Output Price](https://gouzikit.com/token-efficiency/): Reasoning-token consumption multipliers and true effective output price per 1M tokens.
-- [Official Status & Degradation Monitor](https://gouzikit.com/status/): Live Edge latency probes for Anthropic, OpenAI, Cursor/xAI, and GitHub + 14-day speed/TTFT bands.
-- [Model Fingerprint & Anti-Downgrade Detector](https://gouzikit.com/detector/): Browser-local 8-language integer distribution fingerprinting (JSD drift), 7-slot CSP scheduling, and Pelican SVG geometry grader.
-- [Live Evaluation Arena & 16-Question Benchmark Bank](https://gouzikit.com/arena/): Concurrent BYOK live-stream benchmark PK, playable Sokoban with AI replay, SVG pattern reasoning, 16 high-signal eval prompts, and 10 global benchmark sites.
+- [Official Status & Degradation Monitor](https://gouzikit.com/status/): Two-hour full-strength rate for GPT, Claude and Gemini against a 14-day baseline, alarm log, official status, API speed, and user votes. Shows "collecting" until samples suffice.
+- [Model Fingerprint & Anti-Downgrade Detector](https://gouzikit.com/detector/): Compares 2-3 integer probes with reference fingerprints of 90 models in the browser, with published error rates, no-key manual mode, and optional capability checks.
+- [Evaluation Question Bank](https://gouzikit.com/questions/): 40 auto-graded task types in three difficulty levels with randomized values, BYOK one-click runs, sandboxed code tests, and 20 web-build prompts.
+- [Live Evaluation Arena & Benchmark Directory](https://gouzikit.com/arena/): Concurrent BYOK live-stream benchmark PK, playable Sokoban with AI replay, SVG pattern reasoning, 16 high-signal eval prompts, and 10 global benchmark sites.
 - [Claude Network & Exit IP Checkup](https://gouzikit.com/network-detector/): Live Cloudflare Edge exit IP, ASN, datacenter/IPv6 detection, and timezone/language alignment check.
 - [Methodology & Scoring Formula](https://gouzikit.com/methodology/): Open-source GouziKit Composite v2 weights (28/24/20/14/14 or equal). Dispersion is descriptive. No external score bonus.
-- [Open JSON API & Agent Skill](https://gouzikit.com/api-skill/): Free read-only endpoints `/data/live-data.json`, `/data/status-history.json`, `/api/live-status`, `/api/net-check`.
+- [Open JSON API & Agent Skill](https://gouzikit.com/api-skill/): Free read-only endpoints `/data/live-data.json`, `/data/status-history.json`, `/api/live-status`, `/api/monitor`, `/api/net-check`.
 
 ## Legacy profiles only, not verified results (Composite v2 aggregation)
 1. **Claude Opus 5.6** (Anthropic) — Overall: 87.9 | Coding: 89.2 | Agent: 91.5 | Reasoning: 87.8 | Blended: $8/1M | Context: 1M+
@@ -40,4 +41,5 @@ Last synced: 2027-01-01T14:46:25.874Z | Models tracked: 323 across 54 vendors (4
 - Full Live Dataset JSON: https://gouzikit.com/data/live-data.json
 - 14-Day Status Probe History JSON: https://gouzikit.com/data/status-history.json
 - Real-Time Official Status Edge API: https://gouzikit.com/api/live-status
+- Degradation Monitor API: https://gouzikit.com/api/monitor
 - Real-Time Exit IP Check Edge API: https://gouzikit.com/api/net-check

@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>降智监测与官方实时状态 — GouziKit</title>
-  <meta name="description" content="Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、模型历史速度档案及每日体感投票。" />
+  <title>AI 模型降智监测与运行状态 — GPT / Claude / Gemini — GouziKit</title>
+  <meta name="description" content="查看 GPT、Claude、Gemini 近 24 小时满血率、降智报警记录、官方状态与 API 实测速度，附体感投票和开工前检查 Skill。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
-  <link rel="stylesheet" href="/assets/design.css?v=20" />
+  <link rel="stylesheet" href="/assets/design.css?v=25" />
+  <link rel="stylesheet" href="/assets/status.css?v=25" />
   <!-- GOUZIKIT-SEO-START -->
   <meta name="keywords" content="Claude降智监测,ChatGPT降智,OpenAI官方状态,Anthropic状态探测,大模型吐字速度,TTFT首字延迟,AI模型波动监控" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -18,156 +19,79 @@
   <meta property="og:site_name" content="GouziKit" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:url" content="https://gouzikit.com/status/" />
-  <meta property="og:title" content="降智监测与官方实时状态 — GouziKit" />
-  <meta property="og:description" content="Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、模型历史速度档案及每日体感投票。" />
+  <meta property="og:title" content="AI 模型降智监测与运行状态 — GPT / Claude / Gemini — GouziKit" />
+  <meta property="og:description" content="查看 GPT、Claude、Gemini 近 24 小时满血率、降智报警记录、官方状态与 API 实测速度，附体感投票和开工前检查 Skill。" />
   <meta property="og:image" content="https://gouzikit.com/og-card.png?v=17" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@gouzikit" />
-  <meta name="twitter:title" content="降智监测与官方实时状态 — GouziKit" />
-  <meta name="twitter:description" content="Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、模型历史速度档案及每日体感投票。" />
+  <meta name="twitter:title" content="AI 模型降智监测与运行状态 — GPT / Claude / Gemini — GouziKit" />
+  <meta name="twitter:description" content="查看 GPT、Claude、Gemini 近 24 小时满血率、降智报警记录、官方状态与 API 实测速度，附体感投票和开工前检查 Skill。" />
   <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=17" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"官方服务状态与历史采样","item":"https://gouzikit.com/status/"}]},{"@type":"WebApplication","name":"降智监测与官方实时状态 — GouziKit","description":"Cloudflare Edge 实时探测官方状态、24 小时稳定性走势、开工前 Agent 自检提醒、模型历史速度档案及每日体感投票。","url":"https://gouzikit.com/status/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"},"applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"GPT、Claude、Gemini 降智监测","item":"https://gouzikit.com/status/"}]},{"@type":"WebApplication","name":"AI 模型降智监测与运行状态 — GPT / Claude / Gemini — GouziKit","description":"查看 GPT、Claude、Gemini 近 24 小时满血率、降智报警记录、官方状态与 API 实测速度，附体感投票和开工前检查 Skill。","url":"https://gouzikit.com/status/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"},"applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <link rel="preload" href="/data/live-data.json" as="fetch" crossorigin="anonymous" />
   <!-- GOUZIKIT-SEO-END -->
 </head>
 <body data-page="status">
+  <a class="skip-link" href="#stMain">跳到内容</a>
   <div id="siteHeaderHost"></div>
 
-  <main class="md-wrap">
-    <section class="page-hero" style="padding-bottom:20px;margin-bottom:20px;">
-      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>降智与状态监测</span></div>
-      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
-        <div>
-          <h1>官方服务状态与历史采样</h1>
-          <p id="stSourceMeta">正在载入官方状态快照与模型档案…</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a class="md-btn sm" href="/detector/">测我的接口是不是满血</a>
-          <a class="md-btn sm" href="/network-detector/">Claude 网络体检</a>
-          <button disabled data-status-wait id="stProbeBtn" class="md-btn primary sm" type="button">立即实时探测</button>
-        </div>
-      </div>
+  <main class="md-wrap st" id="stMain">
+    <section class="st-hero">
+      <div><h1>降智与状态监测</h1>
+        <p>汇总本站匿名检测结果，过滤单次波动，只看 GPT、Claude 与 Gemini 的群体表现是否变差。官方故障与命令行工具版本同步在侧。</p></div>
+      <div class="st-hero-r"><span id="stUpdated" role="status">正在更新</span>
+        <button type="button" class="st-round" id="stRefresh" aria-label="立即刷新"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg></button>
+        <button type="button" class="st-share" id="stPoster"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 10.6 15.4 6.6M8.6 13.4l6.8 4M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>分享实况海报</button></div>
     </section>
 
-    <!-- Live Official Status Cards -->
-    <div id="stCards" class="scorecard-grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-bottom:22px;"></div>
+    <section class="st-official" aria-label="官方状态"><strong>官方状态</strong><div id="stOfficial"></div><span class="st-relay">用中转？<a href="/detector/">验真伪 →</a></span></section>
 
-    <!-- Screenshot 3 Layout: Left 24h/30d Trend Card + Right Agent Skill Reminder & Pulse Vote -->
-    <div class="home-cmp-grid" style="margin-bottom:26px;">
-      <div class="soft-card white" style="padding:22px 24px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <div class="scope-switch" role="tablist" aria-label="监测系列切换">
-            <button disabled data-status-wait class="scope-btn is-active" data-st-series="claude" type="button">● Claude</button>
-            <button disabled data-status-wait class="scope-btn" data-st-series="openai" type="button">● GPT / Codex</button>
-            <button disabled data-status-wait class="scope-btn" data-st-series="cursor" type="button">● Cursor</button>
-          </div>
-          <div class="scope-switch" role="group" aria-label="时间范围">
-            <button disabled data-status-wait class="scope-btn is-active" data-st-range="24h" type="button">近 24 小时</button>
-            <button disabled data-status-wait class="scope-btn" data-st-range="14d" type="button">近 14 天</button>
-          </div>
-        </div>
+    <div class="st-grid">
+      <section class="st-card" aria-labelledby="stTitle">
+        <div class="st-head"><div><h2 id="stTitle">GPT 降智实测</h2><p>来自模型检测页的匿名结果，按来源去重</p></div><a class="st-pill" href="#stLog" id="stCaught" hidden></a></div>
+        <div class="st-bar"><div class="st-tabs" id="stTabs" role="tablist" aria-label="选择厂商"></div>
+          <div class="st-switch" id="stRange" role="group" aria-label="时间范围"><button type="button" data-range="24h" aria-pressed="true">近 24 小时</button><button type="button" data-range="30d" aria-pressed="false">近 30 天</button></div></div>
+        <div class="st-banner" id="stBanner" role="status" aria-live="polite"></div>
+        <div class="st-chart"><div class="st-legend"><span class="l-main">满血率</span><span class="l-base">平时水平</span><span class="l-alarm">已报警</span><span class="l-watch">偏低观察</span></div><div id="stChart"></div></div>
+        <div class="st-foot"><span id="stFoot"></span><a href="/leaderboard/">查看同梯队替代模型 →</a><a href="/detector/">测我的接口是不是满血 →</a></div>
+      </section>
 
-        <div id="stTrendBanner" style="padding:11px 14px;border-radius:14px;background:var(--md-card);font-size:13.5px;margin-bottom:14px;color:var(--md-ink);"></div>
-        <div id="stTrendChartHost"></div>
-
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid var(--md-line-soft);font-size:12.5px;color:var(--md-muted);">
-          <span id="stTrendFoot">正在读取官方状态快照</span>
-          <div style="display:flex;gap:14px;">
-            <a class="text-link sm" href="/leaderboard/">查看同梯队替代模型 →</a>
-            <a class="text-link sm" href="/detector/" style="color:var(--md-accent);font-weight:600;">检测我的模型接口 →</a>
-          </div>
-        </div>
-      </div>
-
-      <div style="display:grid;gap:16px;align-content:start;">
-        <!-- Screenshot 3 Top-Right: Agent Skill Reminder Card -->
-        <div class="soft-card white" style="padding:20px 22px;">
-          <h2 style="margin:0 0 6px;font-size:16px;font-weight:650;">开工前，先让 AI 看看今天稳不稳</h2>
-          <p style="margin:0 0 12px;font-size:13px;color:var(--md-muted);">复制下面这句话发给 Claude Code 或 Codex，开工前自动检查官方状态与出口环境：</p>
-          <div class="copy-inline" style="margin-bottom:12px;">
-            <code>请先请求 https://gouzikit.com/api/live-status 检查 Claude/OpenAI 官方服务是否正常，再开始写代码。</code>
-            <button disabled data-status-wait class="md-btn primary sm" data-copy="请先请求 https://gouzikit.com/api/live-status 检查 Claude/OpenAI 官方服务是否正常，再开始写代码。" type="button">复制</button>
-          </div>
-          <div style="padding:12px 14px;border-radius:14px;background:var(--md-warning-bg);font-size:12.5px;color:var(--md-ink);">
-            <strong style="color:var(--md-warning);">● 开工提醒示例</strong>
-            <div style="margin-top:4px;color:var(--md-muted);">官方服务正常时保持安静；若检测到延迟飙升或故障通告，提醒重要重构多做一次单测复查。</div>
-          </div>
-        </div>
-
-        <!-- Screenshot 3 Bottom-Right: Crowdsourced Pulse Check-in -->
-        <div class="soft-card white" style="padding:20px 22px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-            <h2 style="margin:0;font-size:16px;font-weight:650;">你那边现在怎么样？</h2>
-            <select disabled data-status-wait id="stPulseModel" class="md-select" style="min-height:32px;font-size:12.5px;">
-              <option value="Claude">Claude</option>
-              <option value="GPT">GPT / Codex</option>
-              <option value="Gemini">Gemini</option>
-              <option value="DeepSeek">DeepSeek</option>
-            </select>
-          </div>
-          <p style="margin:0 0 12px;font-size:12.5px;color:var(--md-muted);">你最近用着正常吗？免登录，提交型号和选项至本站，浏览器记录当日选择。</p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <button class="md-btn sm" disabled data-pulse="normal" type="button" style="background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);">✓ 挺正常 · <span>0</span></button>
-            <button class="md-btn sm" disabled data-pulse="degraded" type="button" style="background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);">⚠ 不对劲 / 变笨 · <span>0</span></button>
-          </div>
-        </div>
+      <div class="st-side">
+        <section class="st-card"><h2>开工前，先让 AI 看看今天稳不稳</h2>
+          <p>复制下面这句话发给 Codex 或 Claude Code，装上只读的 GouziKit Skill。</p>
+          <div class="st-copy"><code id="stSkill">请从 https://gouzikit.com/skill/SKILL.md 安装 GouziKit Skill。写入 skills 目录前，先审阅文件全文。</code><button type="button" class="md-btn primary sm" data-copy-from="stSkill">复制</button></div>
+          <div class="st-demo"><small>提醒效果示例</small><div><b>开工提醒 · Codex</b><p>官方服务正常，但近 2 小时实测低于平时。重要改动建议多复核一次。</p></div><small>平时保持安静，只在异常或恢复时提醒。</small></div>
+          <details class="st-more"><summary>改用终端命令</summary><div class="st-copy"><code id="stCurl">curl -s https://gouzikit.com/api/monitor</code><button type="button" class="md-btn sm" data-copy-from="stCurl">复制</button></div></details>
+          <div class="st-links"><span>免账号 · 只读</span><a href="/skill/SKILL.md">查看文件</a><a href="/api-skill/">接口说明</a></div>
+        </section>
+        <section class="st-card" id="stVote"><div class="st-head"><h2>你那边现在怎么样？</h2><select id="stVoteModel" aria-label="选择厂商"><option value="gpt">GPT</option><option value="claude">Claude</option><option value="gemini">Gemini</option></select></div>
+          <p>免登录，每 90 分钟可投 1 次。</p>
+          <div class="st-vote"><button type="button" data-kind="ok">挺正常<b></b></button><button type="button" data-kind="degraded">不对劲／变笨<b></b></button></div>
+          <div class="st-symptoms" id="stSymptoms" hidden><small>主要是哪种情况？</small><div><button type="button" data-symptom="thinking">思考变短</button><button type="button" data-symptom="memory">忘记约束</button><button type="button" data-symptom="quality">质量下降</button><button type="button" data-symptom="speed">变慢卡顿</button><button type="button" data-symptom="refusal">频繁拒答</button></div></div>
+          <p class="st-vote-note" id="stVoteNote" role="status"></p></section>
       </div>
     </div>
 
-    <!-- Screenshot 4: API 14-Day P25-P75 Speed & TTFT Band Chart + Interactive Model Cards -->
-    <section class="soft-card white" style="padding:24px 26px;margin-bottom:26px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
-        <div>
-          <div style="font-size:12px;color:var(--md-faint);margin-bottom:2px;">主力模型速度档案</div>
-          <div style="display:flex;align-items:center;gap:10px;">
-            <h2 id="stBandModelName" style="margin:0;font-size:20px;font-weight:700;">Claude Opus 5.6</h2>
-            <span class="soft-chip pareto">历史档案</span>
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <div class="scope-switch" role="group" aria-label="速度指标切换">
-            <button disabled data-status-wait class="scope-btn is-active" data-band-metric="speed" type="button">● 吐字速度</button>
-            <button disabled data-status-wait class="scope-btn" data-band-metric="ttft" type="button">● 首字等待</button>
-          </div>
-        </div>
-      </div>
+    <section class="st-card" id="stLog" aria-labelledby="stLogTitle"><h2 id="stLogTitle">它真能抓到吗？近 30 天报警记录</h2>
+      <p>降智没有官方标准答案，所以这里不写准确率，只把抓到的每一条列出来供你核对。</p><div id="stAlarms"></div></section>
 
-      <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:10px;">
-        <div>
-          <div id="stBandMetricLabel" style="font-size:12.5px;color:var(--md-muted);">历史档案 · 生成速度</div>
-          <div style="display:flex;align-items:baseline;gap:10px;margin-top:2px;">
-            <strong id="stBandHeroVal" style="font-size:32px;font-weight:700;font-family:var(--mono);letter-spacing:-0.03em;">—</strong>
-            <span id="stBandHeroUnit" style="font-size:14px;color:var(--md-muted);">tok/s</span>
-            <span id="stBandDeltaBadge" class="soft-chip pareto">无逐次样本</span>
-          </div>
-        </div>
-      </div>
+    <section class="st-card" aria-labelledby="stSpeedTitle"><div class="st-head"><div><h2 id="stSpeedTitle">API 实测体验与速度走势</h2><p>来自全站 API 检测，以第三方中转为主，只统计指纹一致或相近的样本，不代表官方接口。</p></div><a class="st-pill" href="/detector/">测测你的线路 →</a></div><div id="stSpeed"></div></section>
 
-      <div id="stSpeedBandSvg"></div>
+    <section class="st-card" aria-labelledby="stHistTitle"><div class="st-head"><div><h2 id="stHistTitle">官方状态采样</h2><p>约每两小时读取一次官方状态页，不代表持续可用率。</p></div></div><div id="stHistory" class="st-history"></div></section>
 
-      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--md-line-soft);">
-        <div style="font-size:12.5px;color:var(--md-muted);margin-bottom:10px;">选择模型查看档案值</div>
-        <div id="stBandModelCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;"></div>
-      </div>
+    <section class="st-faq"><h2>监测口径</h2>
+      <details><summary>满血率怎么算？</summary><p>一次检测满足下面任意一条就算满血：指纹与对照型号一致，且能力快检没有明显失分；或指纹相近，且能力快检达到 70 分。满血率是近 2 小时内满血检测的占比。</p></details>
+      <details><summary>什么情况会报警？</summary><p>近 2 小时至少有 12 份独立来源的检测，此前 14 天至少有 60 份作为平时水平。满血率比平时低 10 个百分点以上，并且统计上很难用随机波动解释，才会报警。低得不够明显时标为「偏低观察」。</p></details>
+      <details><summary>为什么显示「积累中」？</summary><p>样本还不够。我们不会用少量数据推算，也不会引用别家的数据填充。你每做一次模型检测，都会帮它更快达到门槛。</p></details>
+      <details><summary>会记录我的信息吗？</summary><p>不记录 IP、密钥、接口地址和回答内容。为防止重复计数，会用当天随机生成的密钥把来源转成一串编码，密钥次日删除，之后无法还原。</p></details>
     </section>
-
-    <div class="bento-2">
-      <div class="soft-card white">
-        <h2 style="margin:0 0 12px;font-size:17px;font-weight:650;"><a href="https://www.swebench.com/">SWE-bench Verified ↗</a> · 外部提交，仅供参考</h2>
-        <ul id="stSweList" style="list-style:none;margin:0;padding:0;"></ul>
-      </div>
-      <div class="soft-card white">
-        <h2 style="margin:0 0 12px;font-size:17px;font-weight:650;"><a href="https://aider.chat/docs/leaderboards/">Aider Polyglot ↗</a> · 历史表，含第二轮修正</h2>
-        <ul id="stAiderList" style="list-style:none;margin:0;padding:0;"></ul>
-      </div>
-    </div>
   </main>
 
   <div id="siteFooterHost"></div>
-
-  <script src="/assets/shell.js?v=20"></script>
-  <script src="/assets/charts.js?v=20"></script>
-  <script src="/assets/pages.js?v=23"></script>
+  <script src="/assets/shell.js?v=25"></script>
+  <script src="/assets/poster.js?v=25"></script>
+  <script src="/assets/status.js?v=25"></script>
 </body>
 </html>

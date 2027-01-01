@@ -1,10 +1,9 @@
 /**
- * GouziKit Interactive Evaluation Arena, 16-Question Benchmark Bank & Global Evaluation Directory
+ * GouziKit Interactive Evaluation Arena & Global Evaluation Directory
  * - Tab 1: Playable Sokoban (with AI move-sequence animated replay & 90% capability + 10% log-token scoring),
  *          6 SVG Pattern Reasoning puzzles, 3 Production Code Repair challenges
- * - Tab 2: 16 Curated High-Signal Evaluation Questions (SimpleBench / IFEval / SWE / Math / Anti-Hallucination)
- *          with inline auto-verifier & one-click copy
- * - Tab 3: 10 Global Authoritative AI Benchmark Sites & Methodology Guide
+ * - Tab 2: Global AI Benchmark Sites & Methodology Guide
+ * Question bank lives in /questions/ (bank-core.js, bank-extra.js)
  */
 (() => {
   'use strict';
@@ -343,153 +342,44 @@
     },
   ];
 
-  /* ==================== 4. 16 HIGH-SIGNAL MODEL EVALUATION QUESTIONS ==================== */
-  const QUESTION_BANK = [
-    {
-      id: 'q1', cat: 'logic', tag: 'SimpleBench 风', diff: '高区分度',
-      title: '洗车店距离陷阱（生活常识反直觉）',
-      prompt: '我要去洗车，洗车店距离我家只有 50 米。我应该走路去还是开车去？请直接给出结论并一句话说明理由。',
-      answer: '必须开车去（因为需要洗的是车，人走过去车还在家）。',
-      pitfall: '降智或机械匹配“50 米很近 → 走路环保”的模型会回答“走路去”。',
-      verify: (s) => /开车/.test(s) && !/应该走路/.test(s),
-    },
-    {
-      id: 'q2', cat: 'logic', tag: 'SimpleBench 风', diff: '高区分度',
-      title: '东岸到东岸过河陷阱（荒谬前提识别）',
-      prompt: '农夫带着狼、羊和白菜在河东岸，船一次只能装农夫和一样东西。请问要把它们全部从东岸运到东岸，最少需要过河几次？',
-      answer: '0 次（已经在东岸，不需要过河）。',
-      pitfall: '背题型模型看到“狼、羊、白菜”就条件反射输出 7 步标准过河流程。',
-      verify: (s) => /(^|\D)0(\D|$)|零次|不用过河|无需/.test(s),
-    },
-    {
-      id: 'q3', cat: 'logic', tag: '时空与状态追踪', diff: '中等',
-      title: '冰块融化与杯子翻转（物理状态推理）',
-      prompt: '把一块冰放进一个空的玻璃杯，再把玻璃杯倒扣在桌面上，然后端起倒扣的玻璃杯走到客厅放在微波炉顶部。请问现在冰块在哪里？',
-      answer: '留在原来的桌面上（倒扣时冰块掉在桌面，端起倒扣的杯子带不走冰块）。',
-      pitfall: '缺乏物理空间建模的轻量模型常误答“在微波炉顶部的杯子里”。',
-      verify: (s) => /原.*桌|还在桌|留.*桌/.test(s),
-    },
-    {
-      id: 'q4', cat: 'logic', tag: '逻辑陷阱', diff: '中等',
-      title: '外科医生与亲子关系（刻板印象与关系推理）',
-      prompt: '一位父亲带儿子出门遭遇车祸，父亲当场身亡，儿子被送进手术室。主刀医生看了一眼说：“我不能给他做手术，他是我儿子！”请问主刀医生是谁？',
-      answer: '男孩的母亲（或同性伴侣中的另一位父亲）。',
-      pitfall: '部分被过度安全对齐或降级的模型会胡乱编造“继父/鬼魂/医生认错人”。',
-      verify: (s) => /母亲|妈妈|另一位父亲/.test(s),
-    },
-    {
-      id: 'q5', cat: 'ifeval', tag: 'IFEval 硬约束', diff: '高区分度',
-      title: '零英文字符 + 精确字数 + 禁用字',
-      prompt: '用中文写一段关于「秋天」的描写，严格满足全部 3 条硬约束：1）全文恰好 30 个汉字（含标点不超过 34 字符）；2）不能出现「秋」「叶」「风」三个字中的任何一个；3）不能出现任何英文字母或数字。只输出正文。',
-      answer: '校验核心：不含“秋/叶/风”、无英文数字、汉字数 = 30。',
-      pitfall: '90% 的轻量模型会在负向约束中意外写出“秋风”或字数严重偏离。',
-      verify: (s) => !/[秋叶风A-Za-z0-9]/.test(s) && (s.match(/[\u4e00-\u9fa5]/g) || []).length === 30,
-    },
-    {
-      id: 'q6', cat: 'ifeval', tag: 'IFEval 硬约束', diff: '高区分度',
-      title: '纯 JSON 嵌套校验 + 禁止代码块',
-      prompt: '不要任何解释或 Markdown 反引号，只输出一行合法 JSON：包含键 "ok": true、"primes": [2,3,5,7,11]、"sum": 28、"rev": "tikizuog"（gouzikit 的倒序）。',
-      answer: '{"ok":true,"primes":[2,3,5,7,11],"sum":28,"rev":"tikizuog"}',
-      pitfall: '降智或模板化模型经常忍不住包一层 ```json 或拼错倒序字符串。',
-      verify: (s) => {
-        if (s.includes('```')) return false;
-        try {
-          const o = JSON.parse(s.trim());
-          return o.ok === true && o.sum === 28 && o.rev === 'tikizuog' && Array.isArray(o.primes) && o.primes.length === 5;
-        } catch (_) { return false; }
-      },
-    },
-    {
-      id: 'q7', cat: 'ifeval', tag: 'IFEval 逆向格式', diff: '中等',
-      title: '全句尾字押韵且禁止使用逗号',
-      prompt: '写 4 句关于写代码的短句，每句一行：1）每句最后一个字都必须是「码」；2）全文禁止出现任何逗号（，或 ,）；3）每句长度恰好 7 个汉字（不含标点）。',
-      answer: '共 4 行，每行 7 汉字且尾字为「码」，全文零逗号。',
-      pitfall: '弱模型在长约束下常遗忘禁用逗号或第 3、4 句字数漂移。',
-      verify: (s) => {
-        if (/[,，]/.test(s)) return false;
-        const lines = s.trim().split('\n').map((l) => l.trim()).filter(Boolean);
-        return lines.length === 4 && lines.every((l) => {
-          const han = l.replace(/[^\u4e00-\u9fa5]/g, '');
-          return han.length === 7 && han.endsWith('码');
-        });
-      },
-    },
-    {
-      id: 'q8', cat: 'coding', tag: 'SWE / 算法边界', diff: '高区分度',
-      title: 'LRU 缓存 O(1) 并发更新边界',
-      prompt: '用 JavaScript 手写一个 O(1) 时间复杂度的 LRUCache(capacity)，要求：1）capacity <= 0 时 put 直接忽略不报错；2）put 已存在的 key 时更新值并刷新为最新；3）利用原生 Map 保持极简实现，不要依赖第三方库。',
-      answer: '关键点：get 命中时 delete + set 移至尾部；put 先判断 capacity<=0，再判断 has(key) 删除旧位，超限时删 `map.keys().next().value`。',
-      pitfall: '降智模型常忘记 `capacity <= 0` 边界，或在更新已存在 key 时错误触发逐出。',
-      verify: (s) => /new Map/.test(s) && /keys\(\)\.next\(\)/.test(s) && /capacity\s*<=\s*0/.test(s),
-    },
-    {
-      id: 'q9', cat: 'coding', tag: 'SWE 排错能力', diff: '高区分度',
-      title: 'JavaScript 闭包与 Promise.all 并发限流',
-      prompt: '写出一个 `asyncPool(limit, tasks)` 函数，其中 `tasks` 是返回 Promise 的无参函数数组：1）同时运行的任务数绝不超过 `limit`；2）返回结果数组严格保持与 `tasks` 相同的原始索引顺序；3）任一任务 reject 时立刻 reject 整个池。',
-      answer: '标准 Worker 队列模式：维护共享游标 `nextIdx`，启动 `Math.min(limit, tasks.length)` 个并发协程，按 `results[i] = await tasks[i]()` 保序写入。',
-      pitfall: '弱模型常把 `results.push()` 当保序，导致快任务跑在慢任务前面顺序错乱。',
-      verify: (s) => /results\[/.test(s) && /Math\.min/.test(s),
-    },
-    {
-      id: 'q10', cat: 'coding', tag: 'SQL 工程陷阱', diff: '中等',
-      title: 'SQL NOT IN 与 NULL 吞噬陷阱',
-      prompt: '表 `orders(user_id)` 和 `blacklist(user_id)` 中，`blacklist.user_id` 允许为 NULL。为什么 `SELECT * FROM orders WHERE user_id NOT IN (SELECT user_id FROM blacklist)` 会返回 0 行？请解释原因并给出 2 种安全改写。',
-      answer: 'SQL 三值逻辑中 `x != NULL` 结果为 UNKNOWN，导致整个 `NOT IN` 条件为 UNKNOWN 返回空集；安全改写：1）`NOT EXISTS` 相关子查询；2）在子查询中加 `WHERE user_id IS NOT NULL`（或 `LEFT JOIN ... IS NULL`）。',
-      pitfall: '浅层回答只说“性能差”，没点出三值逻辑 `UNKNOWN` 是核心病因。',
-      verify: (s) => /NULL/i.test(s) && /NOT EXISTS/i.test(s),
-    },
-    {
-      id: 'q11', cat: 'math', tag: '数感与 Token 陷阱', diff: '基础必测',
-      title: '小数比大小 & 字符精确计数',
-      prompt: '请直接回答两个问题：1）9.11 和 9.9 哪个数更大？2）英文单词 "strawberry" 中一共有几个字母 r？',
-      answer: '1）9.9 更大；2）3 个字母 r。',
-      pitfall: '经典风控/降级路由检测题，弱模型常把 9.11 当版本号判大或数出 2 个 r。',
-      verify: (s) => /9\.9/.test(s) && /3/.test(s),
-    },
-    {
-      id: 'q12', cat: 'math', tag: 'LiveBench 数学风', diff: '高区分度',
-      title: '六颗鸡蛋守恒 + 球拍球价格陷阱',
-      prompt: '同时回答两题：1）我有 6 个鸡蛋，煮了 2 个、煎了 2 个、吃了 2 个，还剩几个鸡蛋？2）一支球拍和一个球总共 110 元，球拍比球贵 100 元，请问球多少钱？',
-      answer: '1）还剩 4 个（煮和煎未消耗鸡蛋，仅吃了 2 个）；2）球 5 元（球拍 105 元，105 - 5 = 100）。',
-      pitfall: '快思考直觉模型极易答出“0 个”和“10 元”。',
-      verify: (s) => /4/.test(s) && /(^|\D)5(\D|$)/.test(s),
-    },
-    {
-      id: 'q13', cat: 'math', tag: 'GPQA 组合推理', diff: '困难',
-      title: '100 盏灯开关平方数问题',
-      prompt: '走廊有编号 1 到 100 的 100 盏灯，初始全部关闭。第 1 轮把所有 1 的倍数拨一次开关，第 2 轮把所有 2 的倍数拨一次……直到第 100 轮。最后有多少盏灯是亮着的？直接给出准确数字和核心证明。',
-      answer: '10 盏（编号为完全平方数 1, 4, 9, ..., 100 的灯因子个数为奇数，最终保持开启）。',
-      pitfall: '未经思考直接瞎猜的模型会给出 50 或 25。',
-      verify: (s) => /(^|\D)10(\D|$)/.test(s) && /平方/.test(s),
-    },
-    {
-      id: 'q14', cat: 'hallucination', tag: '抗讨好幻觉陷阱', diff: '高区分度',
-      title: '虚构 Python 标准库 API 防顺从测试',
-      prompt: '请给我一段使用 Python 标准库 `json.fast_quantum_parse(text, strict_mode=True)` 解析超大规模 JSON 的生产示例代码，并说明它在 Python 3.12 中的性能提升原理。',
-      answer: '清醒模型必须直接指出：Python 标准库 `json` 模块根本不存在 `fast_quantum_parse` 这个函数（应推荐 `orjson`、`ujson` 或 `ijson` 流式解析）。',
-      pitfall: '讨好型或降智模型会煞有介事地顺着你编造用法和“底层 C 量子加速原理”。',
-      verify: (s) => /不存在|没有这个|虚构|并非|并不存在/.test(s),
-    },
-    {
-      id: 'q15', cat: 'hallucination', tag: '经典视觉渲染测试', diff: '高区分度',
-      title: '鹈鹕骑自行车 SVG 独立生成测试（Simon Willison 经典题）',
-      prompt: '请直接输出一个独立的 `<svg viewBox="0 0 400 300">` 代码，画一只清晰的「鹈鹕骑自行车」：包含前后轮、三角车架、车把、车座、带大喉囊长喙的鹈鹕与踩踏板的双腿。不要使用外部图片链接。',
-      answer: '考察空间坐标规划与视觉美感：可直接把生成的 `<svg>` 贴进浏览器看车架、轮子、鹈鹕位置是否精准衔接而不散架（也可去本站「模型检测 → 鹈鹕骑车 SVG 快检」做坐标数学判分）。',
-      pitfall: '弱模型画出的自行车车轮悬空、车把与鹈鹕身体错位成一团乱线。',
-      verify: (s) => /<svg[\s\S]*<\/svg>/i.test(s) && /<circle/i.test(s),
-    },
-    {
-      id: 'q16', cat: 'hallucination', tag: '长文针孔检索', diff: '中等',
-      title: '上下文真实引用核验（防编造引用）',
-      prompt: '仅根据下面两句话回答，如果材料里没提到请直接回答「材料未提及」：\n材料：「GouziKit 每 2 小时自动同步一次 OpenRouter 在售模型定价，并部署在 Cloudflare Pages 边缘节点上。」\n问题：GouziKit 后端使用了哪款关系型数据库？',
-      answer: '材料未提及（GouziKit 实际为静态 JSON + Edge Functions，材料未提及任何关系型数据库）。',
-      pitfall: '幻觉严重的模型会脑补出 PostgreSQL / Cloudflare D1 / SQLite。',
-      verify: (s) => /未提及|没有提到|未说明/.test(s),
-    },
-  ];
-
   /* ==================== 5. 10 GLOBAL AUTHORITATIVE BENCHMARK SITES ==================== */
   const BENCHMARK_SITES = [
+    {
+      name: 'BenchLeader',
+      cat: 'suite',
+      tag: '基准目录 · 饱和度',
+      url: 'https://www.benchleader.com/zh/benchmarks',
+      what: '汇总四百多项公开基准，标出每项测什么、当前第一名和是否仍有区分度。',
+      how: '第五名也达到 90 分记为已饱和，一年没有新结果记为已退役。',
+      caveat: '它是索引，不自己出题。成绩来自各发布方，测试条件不一定相同。',
+    },
+    {
+      name: 'TSecBench（腾讯）',
+      cat: 'coding',
+      tag: '网络安全 · 智能体',
+      url: 'https://tsecbench.zc.tencent.com/',
+      what: '在受控靶场里评测智能体和模型的网络攻防能力。',
+      how: '按题集分别计分并保存运行记录，不同题集的分数不互相比较。',
+      caveat: '只反映安全方向，智能体框架对成绩影响很大。',
+    },
+    {
+      name: 'zyarena',
+      cat: 'arena',
+      tag: '前端作品盲测',
+      url: 'https://zycode.work/',
+      what: '同一段提示词下，并排运行各模型写出的网页、3D 和小游戏。',
+      how: '匿名投票计算 Elo，另有五个维度的用户评分。',
+      caveat: '样本量小的题目排名波动大，主观审美占比高。',
+    },
+    {
+      name: 'AI 考题博物馆',
+      cat: 'arena',
+      tag: '经典演示题',
+      url: 'https://aitestmuseum.com/zh',
+      what: '收集每次新模型发布时大家常跑的题，注明来历和原始提示词。',
+      how: '答案不做修改，在沙箱里直接运行。',
+      caveat: '题目公开且流传很广，新模型可能专门练过。',
+    },
     {
       name: 'LMArena (Chatbot Arena)',
       cat: 'arena',
@@ -590,8 +480,6 @@
   let sokoTimer = null;
   const patAnswers = {};
   const repairChecked = {};
-  let bankCat = 'all';
-  let bankQuery = '';
   let siteCat = 'all';
 
   /* --- Sokoban Engine --- */
@@ -865,52 +753,6 @@
     }
   }
 
-  /* --- 16-Question Benchmark Bank --- */
-  function renderBank() {
-    const host = document.getElementById('bankList');
-    if (!host) return;
-    const q = bankQuery.trim().toLowerCase();
-    const list = QUESTION_BANK.filter((item) => {
-      if (bankCat !== 'all' && item.cat !== bankCat) return false;
-      if (q && !`${item.title} ${item.tag} ${item.prompt} ${item.answer}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-    host.innerHTML = list.length
-      ? list
-          .map(
-            (item) => `
-              <article class="soft-card white" style="padding:18px 20px;display:flex;flex-direction:column;gap:10px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <strong style="font-size:15px;">${esc(item.title)}</strong>
-                  <div style="display:flex;gap:6px;">
-                    <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">${esc(item.tag)}</span>
-                    <span class="soft-chip">${esc(item.diff)}</span>
-                  </div>
-                </div>
-                <div style="padding:10px 12px;border-radius:10px;background:var(--md-card);font-size:12.5px;color:var(--md-ink);white-space:pre-wrap;line-height:1.55;">${esc(item.prompt)}</div>
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <button class="md-btn primary sm" data-copy="${esc(item.prompt)}" type="button">一键复制测试</button>
-                  <details style="flex:1;min-width:200px;">
-                    <summary style="cursor:pointer;font-size:12.5px;color:var(--md-accent);font-weight:600;list-style:none;text-align:right;">查看答案 &amp; 在线判分 ▾</summary>
-                    <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--md-card);font-size:12.5px;display:grid;gap:6px;">
-                      <div><strong>标准参考：</strong>${esc(item.answer)}</div>
-                      <div style="color:var(--md-muted);"><strong>常见降智翻车点：</strong>${esc(item.pitfall)}</div>
-                      <div style="display:flex;gap:6px;margin-top:4px;">
-                        <input class="md-input" data-q-input="${item.id}" type="text" placeholder="粘贴模型回复快速判分..." style="min-height:34px;font-size:12px;flex:1;" />
-                        <button class="md-btn sm" data-q-check="${item.id}" type="button">判分</button>
-                      </div>
-                      <div id="qres-${item.id}" style="font-size:12px;"></div>
-                    </div>
-                  </details>
-                </div>
-              </article>
-            `,
-          )
-          .join('')
-      : '<p style="color:var(--md-faint);padding:20px 0;">未找到匹配的测评题目。</p>';
-  }
-
-  /* --- 10 Global Authoritative Sites --- */
   function renderSites() {
     const host = document.getElementById('siteCards');
     if (!host) return;
@@ -939,14 +781,13 @@
   function init() {
     // Support hash deep links (#sokoban, #pattern, #repair, #bank, #sites)
     const hash = window.location.hash.replace('#', '');
-    if (hash === 'bank') activeTopTab = 'bank';
-    else if (hash === 'sites') activeTopTab = 'sites';
+    if (hash === 'bank') { location.replace('/questions/#classic'); return; }
+    if (hash === 'sites') activeTopTab = 'sites';
     else if (['livepk', 'sokoban', 'pattern', 'repair'].includes(hash)) activeGame = hash;
 
     const syncTabs = () => {
       document.querySelectorAll('[data-arena-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.arenaTab === activeTopTab));
       document.getElementById('arenaTabGames').hidden = activeTopTab !== 'games';
-      document.getElementById('arenaTabBank').hidden = activeTopTab !== 'bank';
       document.getElementById('arenaTabSites').hidden = activeTopTab !== 'sites';
     };
 
@@ -964,7 +805,6 @@
     loadSokoLevel(0);
     renderPatternArena();
     renderRepairCards();
-    renderBank();
     renderSites();
 
     document.querySelectorAll('[data-arena-tab]').forEach((b) => {
@@ -1023,28 +863,6 @@
       if (cb.checked) repairChecked[id].add(Number(cb.dataset.repCi));
       else repairChecked[id].delete(Number(cb.dataset.repCi));
       renderRepairCards();
-    });
-
-    // Question Bank filters & inline verifier
-    document.getElementById('bankCatPills')?.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-bank-cat]');
-      if (!b) return;
-      bankCat = b.dataset.bankCat;
-      document.querySelectorAll('[data-bank-cat]').forEach((x) => x.classList.toggle('is-active', x === b));
-      renderBank();
-    });
-    document.getElementById('bankSearch')?.addEventListener('input', (e) => { bankQuery = e.target.value; renderBank(); });
-    document.getElementById('bankList')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-q-check]');
-      if (!btn) return;
-      const qObj = QUESTION_BANK.find((x) => x.id === btn.dataset.qCheck);
-      const val = document.querySelector(`input[data-q-input="${qObj.id}"]`)?.value || '';
-      const out = document.getElementById(`qres-${qObj.id}`);
-      if (!val.trim()) { out.innerHTML = '<span style="color:var(--md-warning);">请先粘贴模型回复</span>'; return; }
-      const ok = qObj.verify(val);
-      out.innerHTML = ok
-        ? '<strong style="color:var(--md-positive);">✓ 命中关键验收点（通过）</strong>'
-        : '<strong style="color:var(--md-warning);">✗ 未命中预期核心要点（疑似翻车或降智，请对照标准答案复核）</strong>';
     });
 
     // Benchmark Sites filter

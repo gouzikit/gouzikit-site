@@ -6,7 +6,7 @@
   <title>开放 API 与 Agent Skill 集成 — GouziKit</title>
   <meta name="description" content="免鉴权直接调用 GouziKit 实时 325 模型 JSON 数据源、官方状态探测 Edge API 与网络出口体检接口，一键为 Claude Code / Codex 装上开工前体检 Skill。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
-  <link rel="stylesheet" href="/assets/design.css?v=20" />
+  <link rel="stylesheet" href="/assets/design.css?v=25" />
   <!-- GOUZIKIT-SEO-START -->
   <meta name="keywords" content="免费AI榜单API,大模型定价JSON接口,Claude Code Skill,Codex开工检查Skill,OpenRouter同步数据" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -29,6 +29,7 @@
   <meta name="twitter:description" content="免鉴权直接调用 GouziKit 实时 325 模型 JSON 数据源、官方状态探测 Edge API 与网络出口体检接口，一键为 Claude Code / Codex 装上开工前体检 Skill。" />
   <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=17" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"开放数据 API 与 Agent Skill","item":"https://gouzikit.com/api-skill/"}]},{"@type":"TechArticle","name":"开放 API 与 Agent Skill 集成 — GouziKit","description":"免鉴权直接调用 GouziKit 实时 325 模型 JSON 数据源、官方状态探测 Edge API 与网络出口体检接口，一键为 Claude Code / Codex 装上开工前体检 Skill。","url":"https://gouzikit.com/api-skill/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"}}]}</script>
+  <link rel="preload" href="/data/live-data.json" as="fetch" crossorigin="anonymous" />
   <!-- GOUZIKIT-SEO-END -->
 </head>
 <body data-page="api-skill">
@@ -48,10 +49,10 @@
           <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);margin-bottom:6px;">推荐给 Claude Code / Codex 用户</span>
           <h2 style="margin:0;font-size:19px;font-weight:700;">一句话给你的 AI 助手装上「开工前稳不稳」只读检查</h2>
         </div>
-        <button class="md-btn primary sm" data-copy="开工前请先请求 https://gouzikit.com/api/live-status 检查 Claude 与 OpenAI 官方服务状态，再请求 https://gouzikit.com/api/net-check 核对当前出口 IP 所在国家与 ASN 是否干净；如发现官方故障或高风险机房出口请先提醒我，一切正常则保持安静直接干活。" type="button">一键复制 Skill 提示词</button>
+        <button class="md-btn primary sm" data-copy="开工前请先请求 https://gouzikit.com/api/monitor 查看 GPT、Claude、Gemini 近 2 小时满血率，再请求 https://gouzikit.com/api/live-status 检查官方服务状态，再请求 https://gouzikit.com/api/net-check 核对当前出口 IP 所在国家与 ASN 是否干净；如发现官方故障或高风险机房出口请先提醒我，一切正常则保持安静直接干活。" type="button">一键复制 Skill 提示词</button>
       </div>
       <div style="padding:14px 16px;border-radius:14px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);font-family:var(--mono);font-size:12.5px;color:var(--md-ink);line-height:1.6;">
-        开工前请先请求 https://gouzikit.com/api/live-status 检查 Claude 与 OpenAI 官方服务状态，再请求 https://gouzikit.com/api/net-check 核对当前出口 IP 所在国家与 ASN 是否干净；如发现官方故障或高风险机房出口请先提醒我，一切正常则保持安静直接干活。
+        开工前请先请求 https://gouzikit.com/api/monitor 查看 GPT、Claude、Gemini 近 2 小时满血率，再请求 https://gouzikit.com/api/live-status 检查官方服务状态，再请求 https://gouzikit.com/api/net-check 核对当前出口 IP 所在国家与 ASN 是否干净；如发现官方故障或高风险机房出口请先提醒我，一切正常则保持安静直接干活。
       </div>
     </section>
 
@@ -69,6 +70,21 @@
         <div style="display:flex;gap:8px;">
           <button class="md-btn sm" data-copy="curl -s https://gouzikit.com/data/live-data.json | jq '.meta'" type="button">复制 curl</button>
           <a class="md-btn sm" href="/data/live-data.json" target="_blank" rel="noopener">直接查看 JSON ↗</a>
+        </div>
+      </article>
+
+      <article class="soft-card white" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>降智监测汇总</strong>
+            <span class="soft-chip pareto">GET JSON</span>
+          </div>
+          <code style="display:block;padding:8px 10px;border-radius:10px;background:var(--md-card);font-size:12px;margin-bottom:10px;word-break:break-all;">https://gouzikit.com/api/monitor</code>
+          <p style="margin:0;font-size:13px;color:var(--md-muted);">GPT、Claude、Gemini 的近 2 小时满血率、平时水平、样本数和报警记录。样本不足时 state 为 collecting，不给出估算值。</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="md-btn sm" data-copy="curl -s https://gouzikit.com/api/monitor" type="button">复制 curl</button>
+          <a class="md-btn sm" href="/skill/SKILL.md" target="_blank" rel="noopener">查看 Skill ↗</a>
         </div>
       </article>
 
@@ -106,8 +122,8 @@
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=20"></script>
-  <script src="/assets/charts.js?v=20"></script>
-  <script src="/assets/pages.js?v=20"></script>
+  <script src="/assets/shell.js?v=25"></script>
+  <script src="/assets/charts.js?v=25"></script>
+  <script src="/assets/pages.js?v=25"></script>
 </body>
 </html>

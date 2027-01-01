@@ -245,6 +245,7 @@
     let homeLimit = 10;
     let paretoRegion = 'all';
     let paretoSelId = dialId;
+    let monitor; // undefined: loading, null: unavailable
 
     const top5 = evalModels.slice(0, 5);
 
@@ -263,12 +264,25 @@
       const st = S.store.statuses || [];
       const claude = st.find((x) => x.id === 'claude');
       const openai = st.find((x) => x.id === 'openai');
-      const allOk = (!claude || claude.indicator === 'none') && (!openai || openai.indicator === 'none');
+      const known = [claude, openai].filter((x) => x && x.indicator && x.indicator !== 'unknown');
+      const warn = known.some((x) => x.indicator !== 'none');
       const newest = data.recentDrops[0];
+      const rates = [['gpt', 'GPT'], ['claude', 'Claude'], ['gemini', 'Gemini']]
+        .map(([id, name]) => [name, monitor?.providers?.[id]])
+        .filter(([, p]) => p && p.state !== 'collecting' && p.current);
+      const word = { ok: '平稳', watch: '略低', alarm: '明显偏低' };
+      const health = rates.length
+        ? rates.map(([name, p]) => `
+          <a class="ticker-seg" href="/status/#${name.toLowerCase()}">
+            <span class="live-dot ${p.state === 'ok' ? '' : 'warn'}"></span>
+            <span>${name} 满血率 · <strong class="${p.state === 'alarm' ? 'warn-text' : ''}">${Math.round(p.current.rate * 100)}% ${word[p.state] || ''}</strong></span>
+          </a>`).join('')
+        : monitor === undefined ? '' : '<a class="ticker-seg" href="/status/"><span>满血率 · <strong>样本积累中</strong></span></a>';
       host.innerHTML = `
+        ${health}
         <a class="ticker-seg" href="/status/">
-          <span class="live-dot ${allOk ? '' : 'warn'}"></span>
-          <span>官方状态 · <strong>${allOk ? 'Claude / OpenAI 正常' : '检测到官方波动'}</strong></span>
+          <span class="live-dot ${warn || known.length < 2 ? 'warn' : ''}"></span>
+          <span>官方状态 · <strong>${warn ? '检测到官方波动' : known.length < 2 ? '暂未核实' : 'Claude / OpenAI 正常'}</strong></span>
         </a>
         <a class="ticker-seg" href="/model/?id=${esc(newest.id)}${boardView.suffix()}">
           <span>${esc(newest.releaseDate.slice(5))} 上新 · <strong>${esc(newest.name)} ${esc(newest.contextLabel)}</strong></span>
@@ -278,6 +292,35 @@
         </a>
       `;
     };
+
+    const renderHealth = () => {
+      const host = document.getElementById('homeHealth');
+      if (!host || monitor === undefined) return;
+      host.innerHTML = [['gpt', 'GPT'], ['claude', 'Claude'], ['gemini', 'Gemini']].map(([id, name]) => {
+        const p = monitor?.providers?.[id];
+        const live = p && p.state !== 'collecting' && p.current;
+        return `<div><small>${name}</small><strong class="${live && p.state === 'alarm' ? 'warn-text' : ''}">${live ? `${Math.round(p.current.rate * 100)}%` : '积累中'}</strong><small>${live ? `平时约 ${Math.round(p.current.base * 100)}%` : `近 24 小时 ${p?.samples24h || 0} 份`}</small></div>`;
+      }).join('');
+    };
+
+    let pickTask = 'coding';
+    let pickBudget = 'all';
+    const renderPick = () => {
+      const priced = evalModels.filter((m) => m.blendedUsd > 0);
+      const prices = priced.map((m) => m.blendedUsd).sort((a, b) => a - b);
+      const cap = { all: Infinity, mid: prices[Math.floor((prices.length - 1) / 2)], low: prices[Math.floor((prices.length - 1) / 4)] }[pickBudget];
+      const list = priced.filter((m) => m.blendedUsd <= cap && Number.isFinite(m.scores[pickTask])).sort((a, b) => b.scores[pickTask] - a.scores[pickTask] || a.blendedUsd - b.blendedUsd).slice(0, 3);
+      document.getElementById('pickList').innerHTML = list.map((m) => `<li><a href="/model/?id=${esc(m.id)}${boardView.suffix()}"><strong>${esc(m.name)}</strong><span><b>${m.scores[pickTask].toFixed(1)}</b> 分</span><small>${esc(m.vendor)} · 1M 综合单价 ${fmtPrice(m.blendedUsd)}</small></a></li>`).join('');
+    };
+    const bindPick = (id, key, set) => document.getElementById(id)?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      set(btn.dataset[key]);
+      btn.parentElement.querySelectorAll('button').forEach((b) => { b.classList.toggle('is-active', b === btn); b.setAttribute('aria-pressed', String(b === btn)); });
+      renderPick();
+    });
+    bindPick('pickTask', 'pick', (v) => { pickTask = v; });
+    bindPick('pickBudget', 'budget', (v) => { pickBudget = v; });
 
     const renderDial = () => {
       const active = top5.find((m) => m.id === dialId) || top5[0];
@@ -373,7 +416,13 @@
       .join('');
 
     renderTicker();
+    fetch('/api/monitor')
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((d) => { monitor = d?.ok ? d : null; renderTicker(); renderHealth(); });
     renderDial();
+    document.getElementById('homeDialSvg').removeAttribute('aria-busy');
+    renderPick();
     renderTable();
     renderHomeCompare();
     renderHomePareto();
@@ -1622,192 +1671,6 @@
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
-  /* ==================== 7. STATUS PAGE (Screenshots 3 & 4) ==================== */
-  function initStatus(data) {
-    bindCopyButtons();
-    let stSeries = 'claude';
-    let stRange = '24h';
-    let bandMetric = 'speed';
-    const bandModels = data.models.filter((m) => m.evaluated && m.speedTokSec).slice(0, 6);
-    let bandModelId = bandModels[0]?.id || 'claude-opus-5-6';
-
-    const renderStatuses = (source = 'GitHub Actions 定时快照') => {
-      const list = S.store.statuses.length ? S.store.statuses : data.statuses;
-      document.getElementById('stSourceMeta').textContent = `当前来源：${source} · 更新于 ${fmtTime(list[0]?.updatedAt || data.meta.syncedAt)}`;
-      document.getElementById('stCards').innerHTML = list
-        .map((s) => {
-          const ok = s.indicator === 'none';
-          const badge = ok ? '运行正常' : s.indicator === 'minor' ? '轻微波动' : '待复核';
-          return `
-            <a class="soft-card" href="${esc(s.pageUrl)}" target="_blank" rel="noopener" style="padding:18px 20px;display:block;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-                <strong style="font-size:15.5px;">${esc(s.name)}</strong>
-                <span class="soft-chip ${ok ? 'pareto' : ''}">${esc(badge)}</span>
-              </div>
-              <p style="margin:0;font-size:13px;color:var(--md-muted);">${esc(s.description)}${typeof s.latencyMs === 'number' ? ` · Edge 探测 ${s.latencyMs}ms` : ''}</p>
-            </a>
-          `;
-        })
-        .join('');
-      renderTrend();
-    };
-
-    const renderTrend = () => {
-      const now=Date.now();
-      const from=now-(stRange==='14d'?14:1)*86400000;
-      const points=realHistory.filter(x=>Date.parse(x.t)>=from&&Date.parse(x.t)<=now&&x.providers?.[stSeries]);
-      const good=points.filter(x=>x.providers[stSeries].ind==='none').length;
-      const unknown=points.filter(x=>!x.providers[stSeries].ind||x.providers[stSeries].ind==='unknown').length;
-      document.getElementById('stTrendBanner').textContent=points.length
-        ? stSeries.toUpperCase()+' · '+points.length+' 次采样 · 正常 '+good+' · 事件或维护 '+(points.length-good-unknown)+' · 未知 '+unknown
-        : '当前时段没有可用的官方状态快照。';
-      const host=document.getElementById('stTrendChartHost');
-      host.style.cssText='display:flex;gap:3px;min-height:42px;align-items:stretch';
-      host.replaceChildren(...points.map(x=>{
-        const mark=document.createElement('span');
-        const state=x.providers[stSeries].ind||'unknown';
-        mark.style.cssText='flex:1;min-width:0;border-radius:3px;background:var(--md-'+(state==='none'?'positive':state==='unknown'?'faint':'warning')+')';
-        mark.title=fmtTime(x.t)+' · '+state;
-        mark.setAttribute('aria-label',mark.title);
-        return mark;
-      }));
-      document.getElementById('stTrendFoot').textContent=(points.length?fmtTime(points[0].t)+' 至 '+fmtTime(points.at(-1).t)+' · ':'')+'每格一次定时采样，不代表持续可用率或模型能力。';
-    };
-
-    const renderSpeedBand = () => {
-      const m = bandModels.find((x) => x.id === bandModelId) || bandModels[0];
-      if (!m) return;
-      const isSpd = bandMetric === 'speed';
-      const med = isSpd ? m.speedTokSec : m.ttftSec;
-      document.getElementById('stBandModelName').textContent = m.name;
-      document.getElementById('stBandMetricLabel').textContent=isSpd?'历史档案 · 生成速度':'历史档案 · 首字等待时间';
-      document.getElementById('stBandHeroVal').textContent=Number.isFinite(med)?med.toFixed(isSpd?1:2):'—';
-      document.getElementById('stBandHeroUnit').textContent=isSpd?'tok/s':'s';
-      document.getElementById('stSpeedBandSvg').textContent='仅有单个历史档案值，缺少逐次速度采样，暂不计算分位数与走势。';
-
-      document.getElementById('stBandModelCards').innerHTML = bandModels
-        .map(
-          (bm) => `
-            <button class="soft-card" data-band-model="${esc(bm.id)}" type="button" style="text-align:left;padding:13px 15px;border:0;border-radius:16px;cursor:pointer;${bm.id === m.id ? 'background:var(--md-surface-raised);box-shadow:0 0 0 2px #177867;' : ''}">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
-                <strong style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(bm.name)}</strong>
-                <span class="soft-chip" style="font-size:10.5px;">档案</span>
-              </div>
-              <div style="font-family:var(--mono);font-size:18px;font-weight:700;">${isSpd ? bm.speedTokSec : bm.ttftSec} <span style="font-size:11.5px;color:var(--md-muted);font-weight:500;">${isSpd ? 'tok/s' : 's'}</span></div>
-            </button>
-          `,
-        )
-        .join('');
-    };
-
-    const ob = data.openBenchmarks || {};
-    const mkList = (arr, kName, kVal) =>
-      !arr?.length ? '<li>本次未取得快照，请查阅原表。</li>' : arr
-        .map((r) => `<li style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--md-line-soft);font-size:13.5px;"><span>${esc(r[kName])}<small style="display:block;color:var(--md-muted)">${esc(r.date || '日期待核')} · ${esc(r.agent || r.format || '配置见原表')} ${esc(r.effort || '')}</small></span><strong style="font-family:var(--mono);color:var(--md-accent);flex-shrink:0;">${Number(r[kVal]).toFixed(1)}%</strong></li>`)
-        .join('');
-    document.getElementById('stSweList').innerHTML = mkList(ob.sweBenchVerifiedTop, 'name', 'resolved');
-    document.getElementById('stAiderList').innerHTML = mkList(ob.aiderPolyglotTop, 'model', 'passRate');
-
-    // Sync real 14-day probe history (data/status-history.json) + Edge community pulse API (/api/vote)
-    let realHistory = [];
-    fetch('/data/status-history.json', { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((h) => {
-        if (Array.isArray(h?.points) && h.points.length) {
-          realHistory = h.points;
-          renderTrend();
-        }
-      })
-      .catch(() => {});
-
-    const pulseSel = document.getElementById('stPulseModel');
-    const pulseButtons=[...document.querySelectorAll('[data-pulse]')];
-    const pulseNote=document.createElement('p');
-    pulseNote.style.cssText='font-size:12px;color:var(--md-muted)';
-    pulseButtons.at(-1)?.parentElement.after(pulseNote);
-    const choice=model=>'gk-pulse-v2-'+model+'-'+new Date().toISOString().slice(0,10);
-    let pulseSeq=0;
-    async function syncRemotePulse(kind) {
-      if(!pulseSel)return;
-      const seq=++pulseSeq;
-      const model=({GPT:'openai',Claude:'claude',Gemini:'gemini',DeepSeek:'deepseek'})[pulseSel.value];
-      if(!model)return;
-      pulseButtons.forEach(b=>{b.disabled=true;b.querySelector('span').textContent='—';b.classList.remove('primary');});
-      pulseNote.textContent='同步中…';
-      try{
-        const r=await fetch(kind?'/api/vote':'/api/vote?model='+model,kind?{
-          method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,kind})
-        }:{cache:'no-store'});
-        if(!r.ok)throw Error();
-        const j=await r.json();
-        if(!j.ok||j.model!==model||!j.counts)throw Error();
-        let vote=kind;
-        try{
-          if(kind)localStorage.setItem(choice(model),kind);
-          else vote=localStorage.getItem(choice(model));
-        }catch{}
-        if(seq!==pulseSeq)return;
-        for(const b of pulseButtons){
-          const field=b.dataset.pulse==='normal'?'ok':'degraded';
-          b.querySelector('span').textContent=String(j.counts[field]);
-          b.classList.toggle('primary',field===vote);
-          b.disabled=!!vote;
-        }
-        pulseNote.textContent=(vote?'本浏览器今日已反馈 · ':'')+'按 UTC 日统计 · '+(j.persisted?'社区近似计数':'当前边缘实例临时计数，重启后清零');
-      }catch{
-        if(seq===pulseSeq)pulseNote.textContent='同步失败，暂不显示票数。请稍后刷新核对。';
-      }
-    }
-    pulseButtons.forEach(b=>b.addEventListener('click',()=>syncRemotePulse(b.dataset.pulse==='normal'?'ok':'degraded')));
-    pulseSel?.addEventListener('change',()=>syncRemotePulse());
-    syncRemotePulse();
-
-    renderStatuses();
-    renderSpeedBand();
-
-    document.querySelectorAll('[data-st-series]').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('[data-st-series]').forEach((x) => x.classList.remove('is-active'));
-        b.classList.add('is-active');
-        stSeries = b.dataset.stSeries;
-        renderTrend();
-      });
-    });
-    document.querySelectorAll('[data-st-range]').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('[data-st-range]').forEach((x) => x.classList.remove('is-active'));
-        b.classList.add('is-active');
-        stRange = b.dataset.stRange;
-        renderTrend();
-      });
-    });
-    document.querySelectorAll('[data-band-metric]').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('[data-band-metric]').forEach((x) => x.classList.remove('is-active'));
-        b.classList.add('is-active');
-        bandMetric = b.dataset.bandMetric;
-        renderSpeedBand();
-      });
-    });
-    document.getElementById('stBandModelCards').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-band-model]');
-      if (!btn) return;
-      bandModelId = btn.dataset.bandModel;
-      renderSpeedBand();
-    });
-    document.getElementById('stProbeBtn').addEventListener('click', async (e) => {
-      const btn=e.currentTarget,prior=S.store.statuses;
-      btn.disabled=true;
-      btn.textContent='实时探测中...';
-      try{
-        await S.refreshLiveStatus();
-        renderStatuses(prior===S.store.statuses?'刷新失败，保留上次记录':'Cloudflare Edge 实时探测');
-      }finally{btn.disabled=false;btn.textContent='立即实时探测';}
-    });
-    S.onUpdate((evt) => { if (evt === 'status') renderStatuses('Cloudflare Edge 实时探测'); });
-    document.querySelectorAll('[data-status-wait]').forEach(control=>{control.disabled=false;});
-  }
-
   /* ==================== 8. CLAUDE NETWORK CHECKUP (/network-detector/) ==================== */
   function initNetworkDetector() {
     bindCopyButtons();
@@ -1923,10 +1786,6 @@
   }
 
   /* ==================== 9. MODEL DETECTOR (Handled by detector-pro.js) ==================== */
-  function initDetector() {
-    bindCopyButtons();
-  }
-
   /* ==================== 10. AI CODING NAV PORTAL (/nav/) ==================== */
   function initNavPortal(data) {
     bindCopyButtons();
@@ -2012,11 +1871,22 @@
       .join('');
   }
 
+  /* ==================== METHODOLOGY ==================== */
+  function initMethodology(data) {
+    const ob = data.openBenchmarks || {};
+    const mkList = (arr, kName, kVal) =>
+      !arr?.length ? '<li>本次未取得快照，请查阅原表。</li>' : arr
+        .map((r) => `<li style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--md-line-soft);font-size:13.5px;"><span>${esc(r[kName])}<small style="display:block;color:var(--md-muted)">${esc(r.date || '日期待核')} · ${esc(r.agent || r.format || '配置见原表')} ${esc(r.effort || '')}</small></span><strong style="font-family:var(--mono);color:var(--md-accent);flex-shrink:0;">${Number(r[kVal]).toFixed(1)}%</strong></li>`)
+        .join('');
+    document.getElementById('extSweList').innerHTML = mkList(ob.sweBenchVerifiedTop, 'name', 'resolved');
+    document.getElementById('extAiderList').innerHTML = mkList(ob.aiderPolyglotTop, 'model', 'passRate');
+    bindCopyButtons();
+  }
+
   /* ==================== BOOT ==================== */
   async function boot() {
     const page = document.body.dataset.page || 'home';
     try {
-      if (page === 'detector') initDetector();
       const data = await S.loadData();
       if (core && data.meta.scoreVersion !== '2.0') throw new Error('数据版本正在切换，请刷新页面。');
       if (page === 'home') initHome(data);
@@ -2025,15 +1895,15 @@
       else if (page === 'compare') initCompare(boardView.companion(data));
       else if (page === 'subscriptions') initSubscriptions(data);
       else if (page === 'token-efficiency') initTokenEfficiency(data);
-      else if (page === 'status') initStatus(data);
       else if (page === 'network-detector') initNetworkDetector();
-      else if (page === 'arena' || page === 'office' || page === 'methodology' || page === 'api-skill' || page === 'about') bindCopyButtons();
+      else if (page === 'arena' || page === 'office' || page === 'api-skill' || page === 'about') bindCopyButtons();
+      else if (page === 'methodology') initMethodology(data);
       else if (page === 'nav') initNavPortal(data);
       S.refreshLiveStatus();
     } catch (err) {
-      if(page==='status')document.getElementById('stSourceMeta').textContent='快照不可用，请刷新后再试。';
+      document.querySelectorAll('.sk').forEach((el) => el.remove());
       const main = document.querySelector('main');
-      if (main) main.insertAdjacentHTML('afterbegin', `<div class="md-wrap" style="padding:20px 0;color:var(--md-danger);">数据加载失败：${esc(err.message)}</div>`);
+      if (main) main.insertAdjacentHTML('afterbegin', `<div class="md-wrap" role="alert" style="padding:20px 0;color:var(--md-danger);">数据加载失败：${esc(err.message)}</div>`);
     }
   }
 

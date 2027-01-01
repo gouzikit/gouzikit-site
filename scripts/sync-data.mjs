@@ -5,6 +5,7 @@
  * syncs official Statuspage JSONs, SWE-bench Verified, Aider Polyglot, and GitHub ecosystem stars.
  */
 
+import { googleSummary } from '../functions/api/live-status.js';
 import { publishSnapshot, writeGuide } from './build-scores.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -109,6 +110,7 @@ const GITHUB_ECOSYSTEM = [
 const STATUS_SOURCES = [
   { id: 'claude', name: 'Claude / Anthropic', url: 'https://status.claude.com/api/v2/summary.json', pageUrl: 'https://status.claude.com' },
   { id: 'openai', name: 'OpenAI / Codex', url: 'https://status.openai.com/api/v2/summary.json', pageUrl: 'https://status.openai.com' },
+  { id: 'gemini', name: 'Gemini / Vertex AI', url: 'https://status.cloud.google.com/incidents.json', pageUrl: 'https://status.cloud.google.com', google: true },
   { id: 'cursor', name: 'Cursor', url: 'https://status.cursor.com/api/v2/summary.json', pageUrl: 'https://status.cursor.com' },
   { id: 'github', name: 'GitHub / Copilot', url: 'https://www.githubstatus.com/api/v2/summary.json', pageUrl: 'https://www.githubstatus.com' },
 ];
@@ -296,7 +298,8 @@ export async function collectSnapshot() {
   for (const src of STATUS_SOURCES) {
     const t0 = performance.now();
     try {
-      const data = await fetchJsonSafe(src.url, 10000);
+      const raw = await fetchJsonSafe(src.url, 10000);
+      const data = src.google ? googleSummary(raw) : raw;
       if(!['none','minor','major','critical','maintenance'].includes(data?.status?.indicator)
           || typeof data.status.description!=='string' || !data.status.description.trim()) throw Error('invalid status');
       const latencyMs = Math.round(performance.now() - t0);
@@ -327,6 +330,15 @@ export async function collectSnapshot() {
   // GitHub ecosystem live stars
   console.log('[sync] Fetching GitHub live stars...');
   const ghHeaders = process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {};
+  // 命令行工具最新版本，供降智监测页对照发版时间
+  const cliReleases = {};
+  for (const [id, name, repo] of [['gpt', 'Codex CLI', 'openai/codex'], ['claude', 'Claude Code', 'anthropics/claude-code'], ['gemini', 'Gemini CLI', 'google-gemini/gemini-cli']]) {
+    try {
+      const r = await fetchJsonSafe(`https://api.github.com/repos/${repo}/releases/latest`, 10000, ghHeaders);
+      const version = String(r.tag_name || '').match(/\d+\.\d+\.\d+[\w.-]*/)?.[0];
+      if (version && !Number.isNaN(Date.parse(r.published_at))) cliReleases[id] = { name, version: 'v' + version, publishedAt: r.published_at, url: `https://github.com/${repo}/releases` };
+    } catch (_) {}
+  }
   const ecosystem = [];
   for (const item of GITHUB_ECOSYSTEM) {
     try {
@@ -352,6 +364,7 @@ export async function collectSnapshot() {
     },
     models,
     statuses,
+    cliReleases,
     openBenchmarks,
     ecosystem,
     subscriptions: [
@@ -450,6 +463,7 @@ async function main() {
     ['/token-efficiency/', '0.90', 'daily'],
     ['/status/', '0.90', 'hourly'],
     ['/detector/', '0.90', 'weekly'],
+    ['/questions/', '0.90', 'weekly'],
     ['/arena/', '0.90', 'weekly'],
     ['/network-detector/', '0.85', 'weekly'],
     ['/nav/', '0.85', 'weekly'],

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BASE = 'https://gouzikit.com';
 const OG_IMG = `${BASE}/og-card.png?v=17`;
-const VER = '20';
+const VER = '25';
 
 const PAGE_SEO = {
   'index.html': {
@@ -55,20 +55,26 @@ const PAGE_SEO = {
   },
   'status/index.html': {
     route: '/status/',
-    name: '官方状态与降智实时监测',
+    name: 'GPT、Claude、Gemini 降智监测',
     keywords: 'Claude降智监测,ChatGPT降智,OpenAI官方状态,Anthropic状态探测,大模型吐字速度,TTFT首字延迟,AI模型波动监控',
     ldType: 'webapp',
   },
   'detector/index.html': {
     route: '/detector/',
-    name: '模型指纹与防掺假降智检测',
+    name: '模型指纹检测',
     keywords: 'AI模型检测,中转站掺假检测,API偷换模型检测,ChatGPT降智检测,Claude满血检测,lm-detector,分布指纹检测,鹈鹕骑车测试',
     ldType: 'webapp',
   },
   'arena/index.html': {
     route: '/arena/',
-    name: '直播并发实测打擂台与 16 题盲测库',
+    name: 'AI 模型实战挑战赛与测评站导航',
     keywords: '大模型测评题库,AI降智测试题,推箱子AI挑战赛,SimpleBench题库,IFEval测试,多模型并发实测,AI直播测评工具,权威大模型测评网站',
+    ldType: 'webapp',
+  },
+  'questions/index.html': {
+    route: '/questions/',
+    name: 'AI 模型测评题库',
+    keywords: '大模型测评题库,AI降智测试题,大模型测试题目,AI编程测试题,提示词测试,模型能力测试,防刷题测评',
     ldType: 'webapp',
   },
   'network-detector/index.html': {
@@ -158,7 +164,7 @@ function buildJsonLd(meta, title, desc) {
           name: '如何检测第三方 API 中转站有没有偷偷换模型或降智？',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: '可在 GouziKit 模型检测页（gouzikit.com/detector/）使用 8 语种非语义随机整数分布指纹与「短 vs 长双批 JSD 散度」排查模式，在浏览器本地直接比对香农熵与长上下文漂移，并配合 7 队列逻辑排程与鹈鹕骑车 SVG 骨架校验，无需上传 API Key。',
+            text: '可在 GouziKit 模型检测页（gouzikit.com/detector/）选择声称型号并发送 2 到 3 次探针，页面会把回答与 90 款模型的参照指纹比对，给出一致、接近或不一致的结论。结果在浏览器本地计算，不保存 API Key；没有 Key 时可以用手动模式。结论是统计判断，存在误判可能，建议复测后再下定论。',
           },
         },
         {
@@ -240,6 +246,10 @@ for (const [rel, meta] of Object.entries(PAGE_SEO)) {
   const canonical = `${BASE}${meta.route}`;
   const jsonLd = buildJsonLd(meta, title, desc);
 
+  const preload = /\/assets\/(?:pages|office|overall|status)\.js/.test(html)
+    ? '\n  <link rel="preload" href="/data/live-data.json" as="fetch" crossorigin="anonymous" />'
+    : '';
+
   const seoBlock = `
   <!-- GOUZIKIT-SEO-START -->
   <meta name="keywords" content="${meta.keywords}" />
@@ -262,7 +272,7 @@ for (const [rel, meta] of Object.entries(PAGE_SEO)) {
   <meta name="twitter:title" content="${title.replace(/"/g, '&quot;')}" />
   <meta name="twitter:description" content="${desc.replace(/"/g, '&quot;')}" />
   <meta name="twitter:image" content="${OG_IMG}" />
-  <script type="application/ld+json">${jsonLd}</script>
+  <script type="application/ld+json">${jsonLd}</script>${preload}
   <!-- GOUZIKIT-SEO-END -->`;
 
   html = html.replace(/\s*<\/head>/, `${seoBlock}\n</head>`);

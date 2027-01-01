@@ -6,7 +6,7 @@
 
 ## Composite v2
 
-- `scripts/sync-data.mjs` 通过 OpenRouter 模型 ID 关联 `BENCHMARK_PROFILES` 历史档案。该表没有公开逐题记录，禁止作为正式实测输入。SWE-bench Verified 和 Aider 只在状态页展示，来源元数据随快照存档。
+- `scripts/sync-data.mjs` 通过 OpenRouter 模型 ID 关联 `BENCHMARK_PROFILES` 历史档案。该表没有公开逐题记录，禁止作为正式实测输入。SWE-bench Verified 和 Aider 只在评测方法页展示，来源元数据随快照存档。
 - `assets/score-core.js` 是构建端与浏览器共用的五维计算函数。工程、自主、推理、前端、抗幻觉依次为 28/24/20/14/14 或等权。五维完整才计算，标准差单列。零价或缺价不生成性价比指数。
 - `data/live-data.json` 保留旧接口。`models[].evaluated` 与 `meta.evaluatedCount` 仅指档案可用。读取 `scoreStatus` 区分 `legacy` 和 `unmeasured`。正式排名只看 `official.rows` 中 `eligible=true` 的记录。`meta.syncedAt` 是目录同步时间。
 - [v1 历史快照](https://github.com/gouzikit/gouzikit-site/blob/2b644e63dcf291ce19fc919991586ddf307f0b71/data/live-data.json) 保留原始分数。v2 删除了与被评模型不匹配的榜首修正和离散度扣分。档案不提供虚构的样本量或区间。
@@ -17,7 +17,7 @@
 
 ```sh
 node scripts/build-scores.mjs
-node --test tests/scoring.test.mjs
+node --test tests/*.test.mjs
 ```
 
 第一条只重算仓库内快照及 `llms.txt`，不刷新采集时间。测试包含合成数据与模拟上游请求。使用静态 HTTP 服务预览页面。需要更新目录时运行 `node scripts/sync-data.mjs`，它会联网并生成目录、状态历史、站点地图和 `llms.txt`。定时任务每两小时执行。修改 SEO 后可按页面执行 `node scripts/apply-seo.mjs leaderboard/index.html`。
@@ -31,3 +31,7 @@ node --test tests/scoring.test.mjs
 3. `submissions[].results` 提交原始比例、逐项配置、版本、覆盖数、运行日期、公开证据及审核人。事实性与拒答需分组记录。示例结构见 `tests/scoring.test.mjs` 的合成 fixture，禁止发布测试数据作为真实成绩。
 4. `scripts/evaluate.mjs` 仅校验记录结构、配置、覆盖、重复和算术。审核者另行验证原始日志与哈希、版权、隐私、任务近重复、参照隔离、盲评与统计区间。不得提交密钥、用户数据或未脱敏轨迹。人工审核后才可将独立协议标为 approved。未估计的区间保持 null。
 5. 复算并检查档案、正式榜、详情页、比较页和公开 JSON。GitHub main 变更会触发现有生产发布流程。
+
+## 模型检测与降智监测
+
+算法、误差、隐私和统计口径见 [模型检测与后端复核](docs/detector-review.md)。降智监测使用 D1 数据库，绑定写在 `wrangler.toml` 中，变量名为 `GOUZIKIT_DB`。未绑定时检测照常可用，满血率、报警和投票不会累计。公开接口为 `/api/monitor`，Skill 位于 `skill/SKILL.md`。

@@ -24,7 +24,17 @@
     url.pathname = path;
     return url.href;
   }
-  function payload(proto, model, prompt) {
+  // effort 为空时沿用接口默认。off 会请求关闭思考，不支持的接口由调用方回退。
+  function thinking(proto,effort) {
+    if(!effort||effort==='default')return {};
+    if(proto==='openai-resp')return {reasoning:{effort:effort==='off'?'none':effort}};
+    if(proto==='anthropic')return effort==='off'?{thinking:{type:'disabled'}}:{output_config:{effort}};
+    return {reasoning_effort:effort==='off'?'none':effort};
+  }
+  function payload(proto, model, prompt, effort) {
+    return {...basePayload(proto,model,prompt),...thinking(proto,effort)};
+  }
+  function basePayload(proto, model, prompt) {
     if (proto === 'openai-resp') return { model, input:prompt, max_output_tokens:2048 };
     const messages = [{role:'user',content:prompt}];
     const limit = proto === 'openai-chat' && /^(?:openai\/)?(?:gpt-[5-9]|o[134])/i.test(model)
@@ -148,15 +158,16 @@
       if(!ids.length || ids.length>20000) throw new Error('未返回模型列表，请手动填写 ID。');
       return [...new Set(ids)].sort();
     } catch(e){
+      const blocked=e instanceof TypeError&&!ctrl.signal.aborted;
       if(signal?.aborted) throw new Error('已取消。');
       if(ctrl.signal.aborted) throw new Error('目录请求超时，可手动填写型号。');
       if(/^HTTP \d{3} · |^未返回模型/.test(e.message)) throw e;
-      throw new Error('模型目录不可用，检查跨域限制或手动填写 ID。');
+      throw Object.assign(new Error('模型目录不可用，检查跨域限制或手动填写 ID。'),{blocked});
     } finally {clearTimeout(timer);signal?.removeEventListener('abort',stop);}
   }
   async function call({base,key,model,proto,prompt,signal,timeout=240000,stream=false,relay=false,
-                       onProgress=()=>{},idle=75000,limit=2048}) {
-    const body=payload(proto,model,prompt);
+                       onProgress=()=>{},idle=75000,limit=2048,effort}) {
+    const body=payload(proto,model,prompt,effort);
     for(const k of ['max_completion_tokens','max_output_tokens','max_tokens']) if(k in body) body[k]=limit;
     if(stream) body.stream=true;
     const [url,init]=request(base,proto,key,relay,body);
@@ -170,12 +181,16 @@
     const deadline=setTimeout(()=>expire('请求超时（总时限）'),timeout);
     const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>expire(received?'等待后续数据超时':'等待响应头超时'),Math.min(idle,timeout));};
     const progress=stage=>onProgress({stage,count,first,elapsed:Math.round(performance.now()-start)});
-    let event='',tokens=null,cached=null;
+    let event='',tokens=null,cached=null,input=null,thought=null;
     function record(obj){
       const id=obj?.model;
       if(globalThis.GouziRelayPolicy?.modelId(id)&&!id.includes(key))returnedModel=id;
       const u=obj?.usage;
       const n=u?.output_tokens??u?.completion_tokens;
+      const i=u?.input_tokens??u?.prompt_tokens;
+      const t=u?.output_tokens_details?.reasoning_tokens??u?.completion_tokens_details?.reasoning_tokens;
+      if(Number.isSafeInteger(i)&&i>=0)input=i;
+      if(Number.isSafeInteger(t)&&t>=0)thought=t;
       const c=u?.input_tokens_details?.cached_tokens??u?.prompt_tokens_details?.cached_tokens??u?.cache_read_input_tokens;
       if(Number.isSafeInteger(n)&&n>=0)tokens=n;
       if(Number.isSafeInteger(c)&&c>=0)cached=c;
@@ -205,7 +220,7 @@
       progress('等待响应头');
       const res=await fetch(url,{...safe,...init,signal:ctrl.signal});
       received=true;
-      if(!res.ok)throw new Error(status(res.status));
+      if(!res.ok)throw Object.assign(new Error(status(res.status)),{status:res.status});
       const type=res.headers.get('content-type')||'';
       if(/text\/html/i.test(type)||!res.body)throw new Error('接口未返回 JSON 或 SSE，请检查 API 路径。');
       reader=res.body.getReader();
@@ -243,11 +258,11 @@
       }
       const text=full||pieces;
       if(typeof text!=='string'||!text.trim())throw new Error('没有完整文本，可能已截断、拒答或协议不匹配。');
-      return {text:text.replaceAll(key,'[已隐藏]').replace(/^\s*<think>[\s\S]*?<\/think>/i,''),returnedModel,tokens,cached,transport:sse?'SSE':'JSON',latencyMs:Math.round(performance.now()-start),firstMs:first};
+      return {text:text.replaceAll(key,'[已隐藏]').replace(/^\s*<think>[\s\S]*?<\/think>/i,''),returnedModel,tokens,cached,input,thought,transport:sse?'SSE':'JSON',latencyMs:Math.round(performance.now()-start),firstMs:first};
     } catch(e){
       if(signal?.aborted)throw new Error('检测已取消，已发送的请求仍可能计费。');
       if(reason)throw new Error(reason+'，未自动重发。');
-      if(e instanceof TypeError || e.name==='AbortError')throw new Error('连接中断，可能是网络、跨域限制（CORS）或重定向。');
+      if(e instanceof TypeError || e.name==='AbortError')throw Object.assign(new Error('连接中断，可能是网络、跨域限制（CORS）或重定向。'),{blocked:e instanceof TypeError&&!received});
       throw e;
     } finally {
       clearTimeout(deadline);clearTimeout(timer);
@@ -255,5 +270,32 @@
       if(reader)reader.cancel().catch(()=>{});
     }
   }
-  return { suggest,endpoint,payload,answer,delta,parse,status,call,models,relayFor };
+  const pause=(ms,signal)=>new Promise((ok,no)=>{
+    if(signal?.aborted)return no(new Error('检测已取消。'));
+    const stop=()=>{clearTimeout(timer);no(new Error('检测已取消。'));};
+    const timer=setTimeout(()=>{signal?.removeEventListener('abort',stop);ok();},ms);
+    signal?.addEventListener('abort',stop,{once:true});
+  });
+  /** 首次成功前依次协商连接方式、思考参数和接口格式，结果写回 conf。限流时等待后只重试一次。 */
+  async function ask(conf,{key,prompt,signal,limit=8192,onProgress,onWait=()=>{}}) {
+    let waited=false;
+    for(let guard=0;guard<6;guard++){
+      try{
+        const r=await call({base:conf.base,key,model:conf.model,proto:conf.proto,prompt,signal,relay:conf.relay,stream:true,limit,effort:conf.effort,onProgress});
+        conf.settled=true;return r;
+      }catch(e){
+        if(signal?.aborted)throw e;
+        if(e.blocked&&!conf.settled&&conf.autoRoute&&!conf.relay){conf.relay=true;continue;}
+        if(e.status===429&&!waited){waited=true;onWait();await pause(15000,signal);continue;}
+        if(!conf.settled&&conf.autoEffort&&conf.effort==='off'&&[400,422].includes(e.status)){conf.effort='default';continue;}
+        if(!conf.settled&&conf.auto&&[400,404,405].includes(e.status)&&!conf.tried){
+          conf.tried=true;if(conf.autoEffort)conf.effort='off';
+          conf.proto=conf.proto==='openai-chat'?(/claude/i.test(conf.model)?'anthropic':'openai-resp'):'openai-chat';continue;
+        }
+        throw e;
+      }
+    }
+    throw new Error('接口多次拒绝请求，请手动指定接口格式。');
+  }
+  return { suggest,endpoint,payload,thinking,answer,delta,parse,status,call,ask,models,relayFor };
 });

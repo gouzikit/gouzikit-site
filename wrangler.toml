@@ -1,0 +1,11 @@
+# Cloudflare Pages 项目配置。数据库只绑定到正式环境，预览分支不写线上数据。
+name = "gouzikit-site"
+pages_build_output_dir = "./"
+compatibility_date = "2026-12-30"
+
+[env.production]
+
+[[env.production.d1_databases]]
+binding = "GOUZIKIT_DB"
+database_name = "gouzikit-monitor"
+database_id = "e4865fac-db79-4683-80aa-061c9c9da957"

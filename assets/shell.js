@@ -11,10 +11,11 @@
     { key: 'subscriptions', label: '额度实测', href: '/subscriptions/' },
     { key: 'status', label: '降智监测', href: '/status/' },
     { key: 'detector', label: '模型检测', href: '/detector/' },
+    { key: 'network-detector', label: 'Claude 检测', href: '/network-detector/' },
   ];
 
   const BOARD_NAV_KEYS = new Set(['overall', 'leaderboard', 'office', 'token-efficiency', 'arena']);
-  const RESOURCE_KEYS = new Set(['methodology', 'api-skill', 'about', 'network-detector', 'nav']);
+  const RESOURCE_KEYS = new Set(['methodology', 'api-skill', 'about', 'nav', 'questions']);
 
   const store = {
     data: null,
@@ -219,7 +220,7 @@
     const s = String(raw || '').trim().toLowerCase();
     if (s.includes('claude')) return 'claude';
     if (s.includes('anthropic')) return 'anthropic';
-    if (s.includes('openai') || s.includes('chatgpt') || s === 'gpt') return 'openai';
+    if (s.includes('openai') || s.includes('chatgpt') || s.startsWith('gpt')) return 'openai';
     if (s.includes('gemini')) return 'gemini';
     if (s.includes('google')) return 'google';
     if (s.includes('deepseek')) return 'deepseek';
@@ -233,7 +234,7 @@
     if (s.includes('step')) return 'stepfun';
     if (s.includes('mistral')) return 'mistral';
     if (s.includes('meta') || s.includes('llama')) return 'meta';
-    if (s.includes('tencent') || s.includes('hunyuan')) return 'hunyuan';
+    if (s.includes('tencent') || s.includes('hunyuan') || /^hy\d/.test(s)) return 'hunyuan';
     if (s.includes('bytedance') || s.includes('seed') || s.includes('doubao')) return 'doubao';
     if (s.includes('amazon') || s.includes('nova') || s.includes('bedrock')) return 'amazon';
     if (s.includes('nvidia')) return 'nvidia';
@@ -434,9 +435,9 @@
                 <div id="mdResPop" class="hdr-popover res-popover" hidden>
                   <div class="res-group-label">评测体系</div>
                   <div class="res-list">
-                    <a class="res-item" href="/arena/#bank">
-                      <strong>实测题库与挑战赛</strong>
-                      <small>16 道高区分度盲测题、人机实战与 10 大权威站</small>
+                    <a class="res-item" href="/questions/">
+                      <strong>测评题库</strong>
+                      <small>40 种会换数字的自动判分题、20 道网页作品题</small>
                     </a>
                     <a class="res-item" href="/methodology/">
                       <strong>评测方法</strong>
@@ -676,11 +677,12 @@
       { title: '综合指数', sub: '比较五维历史得分、费用与耗时估算', href: '/leaderboard/overall/', tag: '榜单' },
       { title: '全量模型榜单', sub: '多维排序、自定义五维权重与帕累托前沿', href: '/leaderboard/', tag: '榜单' },
       { title: 'AI 办公交付榜 (PPT / Excel / Word)', sub: '专为上班族打造的 5 维办公估算榜与 3 道盲测题', href: '/office/', tag: '办公榜' },
-      { title: '直播并发实测打擂台 & 16 题盲测库', sub: '2–4 模型同场流式 PK、推箱子回放与权威测评站', href: '/arena/', tag: '直播/挑战' },
-      { title: '模型指纹与防掺假检测', sub: '8 语种非语义整数指纹 + 短长双批 JSD 漂移 + 鹈鹕 SVG', href: '/detector/', tag: '检测' },
+      { title: '测评题库', sub: '会换数字的自动判分题，接上 API 一键测一套', href: '/questions/', tag: '题库' },
+      { title: '直播并发实测打擂台', sub: '2–4 模型同场流式 PK、推箱子回放与测评站导航', href: '/arena/', tag: '直播/挑战' },
+      { title: '模型检测', sub: '核对中转站或 API 是否换了模型，支持免 Key 手动检测', href: '/detector/', tag: '检测' },
       { title: '14 档中外订阅套餐额度实测', sub: '海外 $20/$100/$200 与国产 ¥99–¥399 API 等值与计算器', href: '/subscriptions/', tag: '额度' },
       { title: 'Token 效率与等效输出价', sub: '含思考 Token 消耗倍率与双对数成本散点图', href: '/token-efficiency/', tag: '效率' },
-      { title: '官方状态与降智实时监测', sub: 'Claude / OpenAI / Cursor / GitHub Edge 探测与 14 天走势', href: '/status/', tag: '监测' },
+      { title: '降智监测', sub: 'GPT / Claude / Gemini 满血率、报警记录与官方状态', href: '/status/', tag: '监测' },
       { title: '多模型深度对比工作台', sub: '2–5 模型同场切换基准看分差、价格倍率与海报导出', href: '/compare/', tag: '对比' },
       { title: 'Claude 网络环境与出口体检', sub: '实时测出口 IP、ASN、IPv6 与时区一致性', href: '/network-detector/', tag: '防封' },
       { title: '开放数据 API 与 Agent Skill', sub: '免 Key 公开 JSON 数据源与开工前自动体检 Skill', href: '/api-skill/', tag: 'API' },
@@ -765,7 +767,7 @@
   }
 
   async function loadData() {
-    const res = await fetch('/data/live-data.json', { cache: 'no-cache' });
+    const res = await fetch('/data/live-data.json');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     store.data = await res.json();
     store.fx = store.data?.meta?.fxUsdToCny || 7.2;
