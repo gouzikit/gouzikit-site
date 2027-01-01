@@ -40,12 +40,12 @@
       <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;">
         <div>
           <h1>官方服务状态与历史采样</h1>
-          <p id="stSourceMeta">直连 Claude / OpenAI / Cursor / GitHub 官方 Statuspage，并展示已有的模型速度档案。</p>
+          <p id="stSourceMeta">正在载入官方状态快照与模型档案…</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <a class="md-btn sm" href="/detector/">测我的接口是不是满血</a>
           <a class="md-btn sm" href="/network-detector/">Claude 网络体检</a>
-          <button id="stProbeBtn" class="md-btn primary sm" type="button">立即实时探测</button>
+          <button disabled data-status-wait id="stProbeBtn" class="md-btn primary sm" type="button">立即实时探测</button>
         </div>
       </div>
     </section>
@@ -58,13 +58,13 @@
       <div class="soft-card white" style="padding:22px 24px;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
           <div class="scope-switch" role="tablist" aria-label="监测系列切换">
-            <button class="scope-btn is-active" data-st-series="claude" type="button">● Claude</button>
-            <button class="scope-btn" data-st-series="openai" type="button">● GPT / Codex</button>
-            <button class="scope-btn" data-st-series="cursor" type="button">● Cursor</button>
+            <button disabled data-status-wait class="scope-btn is-active" data-st-series="claude" type="button">● Claude</button>
+            <button disabled data-status-wait class="scope-btn" data-st-series="openai" type="button">● GPT / Codex</button>
+            <button disabled data-status-wait class="scope-btn" data-st-series="cursor" type="button">● Cursor</button>
           </div>
           <div class="scope-switch" role="group" aria-label="时间范围">
-            <button class="scope-btn is-active" data-st-range="24h" type="button">近 24 小时</button>
-            <button class="scope-btn" data-st-range="14d" type="button">近 14 天</button>
+            <button disabled data-status-wait class="scope-btn is-active" data-st-range="24h" type="button">近 24 小时</button>
+            <button disabled data-status-wait class="scope-btn" data-st-range="14d" type="button">近 14 天</button>
           </div>
         </div>
 
@@ -87,7 +87,7 @@
           <p style="margin:0 0 12px;font-size:13px;color:var(--md-muted);">复制下面这句话发给 Claude Code 或 Codex，开工前自动检查官方状态与出口环境：</p>
           <div class="copy-inline" style="margin-bottom:12px;">
             <code>请先请求 https://gouzikit.com/api/live-status 检查 Claude/OpenAI 官方服务是否正常，再开始写代码。</code>
-            <button class="md-btn primary sm" data-copy="请先请求 https://gouzikit.com/api/live-status 检查 Claude/OpenAI 官方服务是否正常，再开始写代码。" type="button">复制</button>
+            <button disabled data-status-wait class="md-btn primary sm" data-copy="请先请求 https://gouzikit.com/api/live-status 检查 Claude/OpenAI 官方服务是否正常，再开始写代码。" type="button">复制</button>
           </div>
           <div style="padding:12px 14px;border-radius:14px;background:var(--md-warning-bg);font-size:12.5px;color:var(--md-ink);">
             <strong style="color:var(--md-warning);">● 开工提醒示例</strong>
@@ -99,7 +99,7 @@
         <div class="soft-card white" style="padding:20px 22px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
             <h2 style="margin:0;font-size:16px;font-weight:650;">你那边现在怎么样？</h2>
-            <select id="stPulseModel" class="md-select" style="min-height:32px;font-size:12.5px;">
+            <select disabled data-status-wait id="stPulseModel" class="md-select" style="min-height:32px;font-size:12.5px;">
               <option value="Claude">Claude</option>
               <option value="GPT">GPT / Codex</option>
               <option value="Gemini">Gemini</option>
@@ -108,8 +108,8 @@
           </div>
           <p style="margin:0 0 12px;font-size:12.5px;color:var(--md-muted);">你最近用着正常吗？免登录，提交型号和选项至本站，浏览器记录当日选择。</p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <button class="md-btn sm" data-pulse="normal" type="button" style="background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);">✓ 挺正常 · <span>0</span></button>
-            <button class="md-btn sm" data-pulse="degraded" type="button" style="background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);">⚠ 不对劲 / 变笨 · <span>0</span></button>
+            <button class="md-btn sm" disabled data-pulse="normal" type="button" style="background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);">✓ 挺正常 · <span>0</span></button>
+            <button class="md-btn sm" disabled data-pulse="degraded" type="button" style="background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);">⚠ 不对劲 / 变笨 · <span>0</span></button>
           </div>
         </div>
       </div>
@@ -127,8 +127,8 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <div class="scope-switch" role="group" aria-label="速度指标切换">
-            <button class="scope-btn is-active" data-band-metric="speed" type="button">● 吐字速度</button>
-            <button class="scope-btn" data-band-metric="ttft" type="button">● 首字等待</button>
+            <button disabled data-status-wait class="scope-btn is-active" data-band-metric="speed" type="button">● 吐字速度</button>
+            <button disabled data-status-wait class="scope-btn" data-band-metric="ttft" type="button">● 首字等待</button>
           </div>
         </div>
       </div>
@@ -168,6 +168,6 @@
 
   <script src="/assets/shell.js?v=20"></script>
   <script src="/assets/charts.js?v=20"></script>
-  <script src="/assets/pages.js?v=22"></script>
+  <script src="/assets/pages.js?v=23"></script>
 </body>
 </html>

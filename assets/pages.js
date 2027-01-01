@@ -1805,6 +1805,7 @@
       }finally{btn.disabled=false;btn.textContent='立即实时探测';}
     });
     S.onUpdate((evt) => { if (evt === 'status') renderStatuses('Cloudflare Edge 实时探测'); });
+    document.querySelectorAll('[data-status-wait]').forEach(control=>{control.disabled=false;});
   }
 
   /* ==================== 8. CLAUDE NETWORK CHECKUP (/network-detector/) ==================== */
@@ -2030,6 +2031,7 @@
       else if (page === 'nav') initNavPortal(data);
       S.refreshLiveStatus();
     } catch (err) {
+      if(page==='status')document.getElementById('stSourceMeta').textContent='快照不可用，请刷新后再试。';
       const main = document.querySelector('main');
       if (main) main.insertAdjacentHTML('afterbegin', `<div class="md-wrap" style="padding:20px 0;color:var(--md-danger);">数据加载失败：${esc(err.message)}</div>`);
     }
