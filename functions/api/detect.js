@@ -22,13 +22,33 @@ function throttled(request){
   return ++slot.count>24;
 }
 const paths={'openai-chat':'chat/completions','openai-resp':'responses',anthropic:'messages'};
+const isPinned=async value=>{
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));
+  return pinned.has(Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join(''));
+};
+// 看图题：取出文字和图片，分别核对白名单，再由转发端重新组装，不透传其他字段。
+function split(content,proto){
+  if(typeof content==='string')return {text:content};
+  if(!Array.isArray(content)||content.length!==2)throw Error();
+  const text=content.find(p=>p?.type===(proto==='openai-resp'?'input_text':'text'))?.text;
+  const part=content.find(p=>p?.type==={anthropic:'image','openai-chat':'image_url','openai-resp':'input_image'}[proto]);
+  const head='data:image/png;base64,',url=proto==='anthropic'?head+part?.source?.data:proto==='openai-chat'?part?.image_url?.url:part?.image_url;
+  if(typeof url!=='string'||!url.startsWith(head)||url.length>120000)throw Error();
+  return {text,image:url.slice(head.length)};
+}
+function assemble({text,image},proto){
+  if(!image)return text;
+  const url='data:image/png;base64,'+image;
+  if(proto==='anthropic')return [{type:'image',source:{type:'base64',media_type:'image/png',data:image}},{type:'text',text}];
+  return proto==='openai-resp'?[{type:'input_text',text},{type:'input_image',image_url:url}]:[{type:'text',text},{type:'image_url',image_url:{url}}];
+}
 async function validatedBody(body,proto) {
   if(body===null)return null;
   if(!modelId(body?.model))throw Error();
-  const input=proto==='openai-resp'?body.input:body.messages?.[0]?.content;
-  if(typeof input!=='string'||input.length>6000)throw Error();
-  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(input));
-  if(!pinned.has(Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')))throw Error();
+  const given=proto!=='openai-resp'?body.messages?.[0]?.content:Array.isArray(body.input)?body.input[0]?.content:body.input;
+  const input=split(given,proto),content=assemble(input,proto);
+  if(typeof input.text!=='string'||input.text.length>40000||!await isPinned(input.text))throw Error();
+  if(input.image!==undefined&&!await isPinned(input.image))throw Error();
   const limit=proto==='openai-resp'?'max_output_tokens':proto==='openai-chat'&&'max_completion_tokens' in body?'max_completion_tokens':'max_tokens';
   if(![2048,4096,8192].includes(body[limit]))throw Error();
   const levels=['none','low','medium','high'],extra={};
@@ -37,7 +57,7 @@ async function validatedBody(body,proto) {
   if(proto==='anthropic'&&body.thinking?.type==='disabled')extra.thinking={type:'disabled'};
   if(proto==='anthropic'&&levels.slice(1).includes(body.output_config?.effort))extra.output_config={effort:body.output_config.effort};
   return {model:body.model,[limit]:body[limit],stream:body.stream===true,...extra,
-    ...(proto==='openai-resp'?{input}:{messages:[{role:'user',content:input}]})};
+    ...(proto==='openai-resp'?{input:input.image?[{role:'user',content}]:content}:{messages:[{role:'user',content}]})};
 }
 export async function onRequest({request}) {
   if(request.method!=='POST'){
@@ -51,7 +71,7 @@ export async function onRequest({request}) {
   if(!/^Bearer [!-~]{1,1024}$/.test(auth))return json({error:'temporary key required'},401);
   let input,body;
   try{
-    input=await readJson(request,18000);
+    input=await readJson(request,160000);
     if(!publicBase(input.target)||!Object.hasOwn(paths,input.proto))throw Error();
     const host=new URL(input.target).hostname;
     if(host===new URL(request.url).hostname || (!request.cf?.colo && !presets.has(input.target)))throw Error();

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BASE = 'https://gouzikit.com';
 const OG_IMG = `${BASE}/og-card.png?v=17`;
-const VER = '25';
+const VER = '26';
 
 const PAGE_SEO = {
   'index.html': {

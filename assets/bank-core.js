@@ -397,5 +397,5 @@
     return out.map((t) => ({ id: t.id, variant: Math.floor(random() * VARIANTS) }));
   }
   const catalog = () => T.flatMap((t) => Array.from({ length: VARIANTS }, (_, v) => task(t.id, v).prompt));
-  return { CATS, VARIANTS, SUITES, LEVELS, tasks: T.map(({ cat, id, level, title, tests }) => ({ cat, id, level, title, tests })), task, paper, catalog, shortest, cube };
+  return { CATS, VARIANTS, SUITES, LEVELS, tasks: T.map(({ cat, id, level, title, tests }) => ({ cat, id, level, title, tests })), task, paper, catalog, shortest, cube, kit: { rng, ask, object, report, final, json } };
 });

@@ -31,12 +31,19 @@
     if(proto==='anthropic')return effort==='off'?{thinking:{type:'disabled'}}:{output_config:{effort}};
     return {reasoning_effort:effort==='off'?'none':effort};
   }
-  function payload(proto, model, prompt, effort) {
-    return {...basePayload(proto,model,prompt),...thinking(proto,effort)};
+  function payload(proto, model, prompt, effort, image) {
+    return {...basePayload(proto,model,prompt,image),...thinking(proto,effort)};
   }
-  function basePayload(proto, model, prompt) {
-    if (proto === 'openai-resp') return { model, input:prompt, max_output_tokens:2048 };
-    const messages = [{role:'user',content:prompt}];
+  // image 为 PNG 的 base64。三种接口的图片写法不同。
+  function content(proto, text, image) {
+    if (!image) return text;
+    const url='data:image/png;base64,'+image;
+    if (proto === 'anthropic') return [{type:'image',source:{type:'base64',media_type:'image/png',data:image}},{type:'text',text}];
+    return proto === 'openai-resp' ? [{type:'input_text',text},{type:'input_image',image_url:url}] : [{type:'text',text},{type:'image_url',image_url:{url}}];
+  }
+  function basePayload(proto, model, prompt, image) {
+    if (proto === 'openai-resp') return { model, input:image?[{role:'user',content:content(proto,prompt,image)}]:prompt, max_output_tokens:2048 };
+    const messages = [{role:'user',content:content(proto,prompt,image)}];
     const limit = proto === 'openai-chat' && /^(?:openai\/)?(?:gpt-[5-9]|o[134])/i.test(model)
       ? 'max_completion_tokens' : 'max_tokens';
     return {model, messages, [limit]:2048};
@@ -165,9 +172,9 @@
       throw Object.assign(new Error('模型目录不可用，检查跨域限制或手动填写 ID。'),{blocked});
     } finally {clearTimeout(timer);signal?.removeEventListener('abort',stop);}
   }
-  async function call({base,key,model,proto,prompt,signal,timeout=240000,stream=false,relay=false,
+  async function call({base,key,model,proto,prompt,image,signal,timeout=240000,stream=false,relay=false,
                        onProgress=()=>{},idle=75000,limit=2048,effort}) {
-    const body=payload(proto,model,prompt,effort);
+    const body=payload(proto,model,prompt,effort,image);
     for(const k of ['max_completion_tokens','max_output_tokens','max_tokens']) if(k in body) body[k]=limit;
     if(stream) body.stream=true;
     const [url,init]=request(base,proto,key,relay,body);
@@ -277,11 +284,11 @@
     signal?.addEventListener('abort',stop,{once:true});
   });
   /** 首次成功前依次协商连接方式、思考参数和接口格式，结果写回 conf。限流时等待后只重试一次。 */
-  async function ask(conf,{key,prompt,signal,limit=8192,onProgress,onWait=()=>{}}) {
+  async function ask(conf,{key,prompt,image,signal,limit=8192,onProgress,onWait=()=>{}}) {
     let waited=false;
     for(let guard=0;guard<6;guard++){
       try{
-        const r=await call({base:conf.base,key,model:conf.model,proto:conf.proto,prompt,signal,relay:conf.relay,stream:true,limit,effort:conf.effort,onProgress});
+        const r=await call({base:conf.base,key,model:conf.model,proto:conf.proto,prompt,image,signal,relay:conf.relay,stream:true,limit,effort:conf.effort,onProgress});
         conf.settled=true;return r;
       }catch(e){
         if(signal?.aborted)throw e;

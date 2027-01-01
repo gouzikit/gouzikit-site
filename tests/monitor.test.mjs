@@ -6,6 +6,7 @@ import {DatabaseSync} from 'node:sqlite';
 import fp from '../assets/fingerprint.js';
 import probes from '../assets/probes.js';
 import taskBank from '../assets/bank-core.js';
+import plusBank from '../assets/bank-plus.js';
 import {allowed} from '../lib/probe-pins.js';
 import {ids} from '../lib/reference-ids.js';
 import {series,speeds,tail,isFull,validDetection,HOUR,MIN_WINDOW} from '../lib/monitor.js';
@@ -70,7 +71,7 @@ test('reference suggestion normalises relay spellings without guessing',()=>{
 });
 
 test('every relayable prompt is pinned, and nothing else is',()=>{
-  const hashes=new Set([...probes.catalog(lda.probes),...taskBank.catalog()].map(p=>createHash('sha256').update(p).digest('hex')));
+  const hashes=new Set([...probes.catalog(lda.probes),...taskBank.catalog(),...plusBank.catalog()].map(p=>createHash('sha256').update(p).digest('hex')));
   assert.deepEqual([...hashes].sort(),[...allowed].sort());
 });
 

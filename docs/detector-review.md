@@ -49,7 +49,7 @@ node --test tests/*.test.mjs
 
 ## 测评题库
 
-- 题目由 `assets/bank-core.js` 生成，共 40 种题型，每种 10 组随机条件，少数重复。答案由程序计算。改动题目后运行 `node scripts/pin-detector.mjs`，否则转发端会拒绝新题面。
+- 题目由 `assets/bank-core.js`（文字题 40 种）和 `assets/bank-plus.js`（看图 6 种、长文本 4 种）生成，共 50 种题型，每种 10 组随机条件，少数重复。答案由程序计算。改动题目后运行 `node scripts/pin-detector.mjs`，否则转发端会拒绝新题面。
 - 答案题只认「答案：」一行。代码题和网页作品在 `/sandbox/` 中运行，该页使用独立来源，策略禁止主动联网，仅允许从三个公共 CDN 加载脚本。Worker 超过 4 秒即终止。
 - 总分没有校准难度，只用于同一模型前后对比，不进入排行榜和降智监测。
 

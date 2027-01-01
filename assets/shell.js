@@ -437,7 +437,7 @@
                   <div class="res-list">
                     <a class="res-item" href="/questions/">
                       <strong>测评题库</strong>
-                      <small>40 种会换数字的自动判分题、20 道网页作品题</small>
+                      <small>50 种会换数字的自动判分题、20 道网页作品题</small>
                     </a>
                     <a class="res-item" href="/methodology/">
                       <strong>评测方法</strong>

@@ -1,7 +1,7 @@
 /** 测评题库页：出题、自动运行、判分、沙箱预览。成绩只保存在本机。 */
 (() => {
   'use strict';
-  const S = window.GouziShell, B = window.GouziBank, X = window.GouziBankExtra, api = window.GouziModelApi;
+  const S = window.GouziShell, B = window.GouziBankPlus, X = window.GouziBankExtra, api = window.GouziModelApi;
   if (!S || !B || document.body.dataset.page !== 'questions') return;
   const { esc } = S, el = (id) => document.getElementById(id), HIST = 'gouzikit-bank-v1';
   const store = { get() { try { const v = JSON.parse(localStorage.getItem(HIST)); return Array.isArray(v) ? v : []; } catch { return []; } }, set(v) { try { localStorage.setItem(HIST, JSON.stringify(v)); } catch { /* 隐私模式下不保存 */ } } };
@@ -32,7 +32,10 @@
 
   /* ---------- 自动测试 ---------- */
   let suite = 'quick', active = null, last = null;
-  const SUITE_NOTE = { quick: '每类 1 题，看接口今天是否正常', standard: '每类 2 题，至少 1 道困难题', hard: '只考困难题，比较强模型用这套', full: '全部题型各 1 题，耗时和费用最高' };
+  const SUITE_NOTE = { quick: '每类 1 题，看接口今天是否正常', standard: '每类 2 题，至少 1 道困难题', hard: '只考困难题，比较强模型用这套', full: '全部文字题各 1 题，耗时较长', vision: '模型需支持图片输入', long: '每题约 5 千到 2.8 万字，输入费用最高' };
+  // 长文本只显示开头，复制和发送仍用全文
+  const brief = (text) => text.length > 3000 ? `${text.slice(0, 500)}\n\n……（全文 ${text.length.toLocaleString('zh-CN')} 字，复制得到全文）……\n\n${text.slice(-400)}` : text;
+  const picture = (t) => t.image ? `<img class="qb-pic" src="data:image/png;base64,${t.image}" alt="${esc(t.title)}的题图" loading="lazy">` : '';
   function suites() {
     el('qbSuites').innerHTML = Object.entries(B.SUITES).map(([k, [name, n]]) => `<button type="button" role="radio" aria-checked="${k === suite}" tabindex="${k === suite ? 0 : -1}" data-suite="${k}"><strong>${name} · ${n} 题</strong><small>${SUITE_NOTE[k]}</small></button>`).join('');
   }
@@ -55,7 +58,7 @@
       if (signal.aborted || fatal) return;
       item.state = 'run'; draw(job);
       try {
-        const r = await api.ask(conf, { key, prompt: item.task.prompt, signal, limit: 8192, onWait: () => note('接口限流，15 秒后继续。') });
+        const r = await api.ask(conf, { key, prompt: item.task.prompt, image: item.task.image, signal, limit: 8192, onWait: () => note('接口限流，15 秒后继续。') });
         item.reply = r.text; item.ms = r.latencyMs; item.tokens = r.tokens; item.result = await grade(item.task, r.text); item.state = 'done';
       } catch (e) {
         item.state = signal.aborted ? 'wait' : 'fail'; item.error = e.message;
@@ -70,7 +73,7 @@
     await Promise.all([0, 1].map(async () => { while (queue.length && !signal.aborted && !fatal) await one(queue.shift()); }));
     const stopped = signal.aborted; active = null; lock(false);
     const done = job.items.filter((i) => i.state === 'done').length, failed = job.items.filter((i) => i.state === 'fail').length;
-    if (fatal) { note(fatal.message, true); if (!done) { el('qbReport').hidden = true; return; } } else note(stopped ? '已停止。已发出的请求仍可能计费。' : failed ? `完成，${failed} 题请求失败，未计入成绩。` : '测试完成。', stopped || failed > 0);
+    if (fatal) { note(fatal.message + (suite === 'vision' && [400, 404, 415, 422].includes(fatal.status) ? '该模型或接口也可能不支持图片。' : ''), true); if (!done) { el('qbReport').hidden = true; return; } } else note(stopped ? '已停止。已发出的请求仍可能计费。' : failed ? `完成，${failed} 题请求失败，未计入成绩。` : '测试完成。', stopped || failed > 0);
     draw(job);
     if (!stopped && done === job.items.length) { const list = store.get().filter((h) => h.at !== job.at); list.unshift({ at: job.at, model, suite, pass: passed(job), total: done }); store.set(list.slice(0, 30)); }
   }
@@ -78,14 +81,14 @@
   function lock(on) { el('qbStart').disabled = on; el('qbStop').hidden = !on; for (const id of ['qbBase', 'qbKey', 'qbModel', 'qbDirect']) el(id).disabled = on; el('qbSuites').querySelectorAll('button').forEach((b) => { b.disabled = on; }); }
   // 分难度显示，避免基础题全对时把总分看高
   const levels = (job) => Object.entries(B.LEVELS).map(([k, name]) => { const l = job.items.filter((i) => i.task.level === Number(k) && i.state === 'done'); return l.length ? `${name} ${l.filter((i) => i.result.ok).length} / ${l.length}` : ''; }).filter(Boolean).join(' · ');
-  const cats = (job) => Object.entries(B.CATS).map(([id, name]) => { const l = job.items.filter((i) => i.task.cat === id && i.state === 'done'); return { id, name, n: l.length, ok: l.filter((i) => i.result.ok).length }; });
+  const cats = (job) => Object.entries(B.CATS).map(([id, name]) => { const l = job.items.filter((i) => i.task.cat === id && i.state === 'done'); return { id, name, n: l.length, ok: l.filter((i) => i.result.ok).length }; }).filter((c) => job.items.some((i) => i.task.cat === c.id));
   function draw(job) {
     const done = job.items.filter((i) => i.state === 'done').length, open = new Set([...el('qbReport').querySelectorAll('details[open]')].map((d) => d.dataset.i)), before = store.get().filter((h) => h.model === job.model && h.suite === job.suite && h.at !== job.at);
     const icon = { wait: ['·', 'wait'], run: ['…', 'wait'], fail: ['!', 'bad'] };
     el('qbReport').innerHTML = `<div class="qb-sum"><div class="qb-total"><b>${passed(job)}<small> / ${done} 题通过</small></b><p>${esc(job.model)} · ${B.SUITES[job.suite][0]}</p><p>${levels(job)}</p>${before.length ? `<p>上次 ${before[0].pass} / ${before[0].total}（${esc(before[0].at.slice(0, 10))}），共测过 ${before.length} 次</p>` : ''}</div>
       <ul class="qb-bars">${cats(job).map((c) => `<li><span>${c.name}</span><i><b style="width:${c.n ? (c.ok / c.n) * 100 : 0}%"></b></i><span>${c.n ? `${c.ok} / ${c.n}` : '—'}</span></li>`).join('')}</ul></div>
       <ul class="qb-rows">${job.items.map((i, k) => { const [t, c] = i.state === 'done' ? (i.result.ok ? ['✓', 'ok'] : ['✗', 'bad']) : icon[i.state]; return `<li><details data-i="${k}" ${open.has(String(k)) ? 'open' : ''}><summary><b class="${c}">${t}</b><span>${esc(i.task.title)} <em>${B.LEVELS[i.task.level]}</em></span><small>${i.state === 'done' ? `${i.result.passed} / ${i.result.total} 项${i.ms ? ` · ${(i.ms / 1000).toFixed(1)} 秒` : ''}` : { wait: '等待', run: '作答中', fail: '请求失败' }[i.state]}</small></summary><div>
-        ${i.error ? `<p class="bad">${esc(i.error)}</p>` : ''}${i.result ? mark(i.result.checks) : ''}<h4>题目</h4><pre>${esc(i.task.prompt)}</pre><h4>参考答案</h4><pre>${esc(i.task.explain || i.task.answer)}</pre>${i.reply ? `<h4>模型回答</h4><pre>${esc(i.reply)}</pre>` : ''}</div></details></li>`; }).join('')}</ul>
+        ${i.error ? `<p class="bad">${esc(i.error)}</p>` : ''}${i.result ? mark(i.result.checks) : ''}<h4>题目</h4>${picture(i.task)}<pre>${esc(brief(i.task.prompt))}</pre><h4>参考答案</h4><pre>${esc(i.task.explain || i.task.answer)}</pre>${i.reply ? `<h4>模型回答</h4><pre>${esc(i.reply)}</pre>` : ''}</div></details></li>`; }).join('')}</ul>
       ${active || !done ? '' : '<div class="qb-go"><button type="button" class="md-btn primary sm" id="qbShare">分享结果</button><button type="button" class="md-btn sm" id="qbExport">导出 JSON</button><span>题量小，相差一两题属于正常波动。</span></div>'}`;
     el('qbShare')?.addEventListener('click', () => window.GouziPoster?.open({ filename: 'bank', badge: 'GouziKit 测评题库', title: `${job.model} · 通过 ${passed(job)} / ${done} 题`, subtitle: `${B.SUITES[job.suite][0]}测试，题目数字随机生成，结果仅供参考`,
       kpis: [{ label: '通过', value: `${passed(job)} / ${done}`, accent: true }, { label: '题量', value: B.SUITES[job.suite][0] }, { label: '日期', value: job.at.slice(0, 10) }],
@@ -98,15 +101,15 @@
 
   /* ---------- 题目列表 ---------- */
   const variant = new Map(B.tasks.map((t) => [t.id, Math.floor(Math.random() * B.VARIANTS)]));
-  const NOTES = { all: '点「换一组」更换数字和条件。复制题目发给模型，再把回答粘贴回来判分。', works: '让模型写出作品，粘贴到沙箱里运行，再按检查点打分。标着「可变」的题能换参数，并附标准答案。适合比较两个模型的动手能力。', classic: '这些题已公开多年，新模型可能背过答案。答错值得留意，答对不能说明什么。' };
+  const NOTES = { all: '点「换一组」更换数字和条件。复制题目发给模型，再把回答粘贴回来判分。', vision: '手动测时，把图片和题目一起发给模型。图片由程序生成，每组都不同。', long: '考长材料里的查找、汇总和更正。复制题目得到全文，输入量较大，请留意费用。', works: '让模型写出作品，粘贴到沙箱里运行，再按检查点打分。标着「可变」的题能换参数，并附标准答案。适合比较两个模型的动手能力。', classic: '这些题已公开多年，新模型可能背过答案。答错值得留意，答对不能说明什么。' };
   let cat = 'all', query = '';
   function tabs() {
     const n = (c) => B.tasks.filter((t) => t.cat === c).length;
     el('qbCats').innerHTML = [['all', '自动判分', B.tasks.length], ...Object.entries(B.CATS).map(([k, v]) => [k, v, n(k)]), ['works', '网页作品', X.WORKS.length], ['classic', '经典题', X.CLASSICS.length]].map(([k, v, c]) => `<button type="button" role="tab" class="scope-btn ${k === cat ? 'is-active' : ''}" aria-selected="${k === cat}" data-cat="${k}">${v} ${c}</button>`).join('');
     el('qbCatNote').textContent = NOTES[cat] || NOTES.all;
   }
-  const card = (meta) => { const t = B.task(meta.id, variant.get(meta.id)); return `<article class="qb-card" id="q-${t.id}" data-task="${t.id}"><header><h3>${esc(t.title)}</h3><small>${B.LEVELS[t.level]} · ${B.CATS[t.cat]}</small></header><p>${esc(t.tests)}</p><pre>${esc(t.prompt)}</pre>
-    <div class="qb-acts"><button type="button" class="md-btn primary sm" data-act="copy">复制题目</button><button type="button" class="md-btn sm" data-act="next">换一组</button></div>
+  const card = (meta) => { const t = B.task(meta.id, variant.get(meta.id)); return `<article class="qb-card" id="q-${t.id}" data-task="${t.id}"><header><h3>${esc(t.title)}</h3><small>${B.LEVELS[t.level]} · ${B.CATS[t.cat]}</small></header><p>${esc(t.tests)}</p>${picture(t)}<pre>${esc(brief(t.prompt))}</pre>
+    <div class="qb-acts"><button type="button" class="md-btn primary sm" data-act="copy">复制题目</button>${t.image ? '<button type="button" class="md-btn sm" data-act="image">下载图片</button>' : ''}<button type="button" class="md-btn sm" data-act="next">换一组</button></div>
     <details><summary>粘贴回答判分</summary><textarea aria-label="模型回答" placeholder="粘贴模型的完整回答"></textarea><button type="button" class="md-btn sm" data-act="grade">判分</button><div class="qb-out" role="status"></div></details></article>`; };
   const work = ({ id }) => { const w = X.work(id, variant.get(id) || 0); return `<article class="qb-card" id="q-${w.id}" data-work="${w.id}"><header><h3>${esc(w.title)}</h3><small>${esc(w.kind)}</small></header><pre>${esc(w.prompt)}</pre><div class="qb-acts"><button type="button" class="md-btn primary sm" data-act="copy">复制题目</button>${w.size ? '<button type="button" class="md-btn sm" data-act="next">换一组</button>' : ''}<button type="button" class="md-btn sm" data-act="stage">运行并打分</button></div>${w.source ? `<p class="qb-source">改编自 <a href="${w.source.url}" target="_blank" rel="noopener noreferrer">${esc(w.source.name)}</a></p>` : ''}</article>`; };
   const classic = (q) => `<article class="qb-card" id="q-${q.id}" data-classic="${q.id}"><header><h3>${esc(q.title)}</h3><small>${esc(q.diff)}</small></header><pre>${esc(q.prompt)}</pre><div class="qb-acts"><button type="button" class="md-btn primary sm" data-act="copy">复制题目</button></div>
@@ -122,6 +125,7 @@
     const current = task ? B.task(task, variant.get(task)) : w ? X.work(w, variant.get(w) || 0) : X.CLASSICS.find((x) => x.id === c);
     if (kind === 'copy') return copy(current.prompt, btn);
     if (kind === 'stage') return stage(current);
+    if (kind === 'image') { const a = document.createElement('a'); a.href = box.querySelector('.qb-pic').src; a.download = `gouzikit-${current.id}-${current.variant + 1}.png`; a.click(); return; }
     if (kind === 'next') { const id = task || w; variant.set(id, ((variant.get(id) || 0) + 1) % (current.size || B.VARIANTS)); const t = document.createElement('template'); t.innerHTML = (task ? card : work)({ id }); box.replaceWith(t.content.firstElementChild); el('q-' + id).querySelector('[data-act=next]').focus({ preventScroll: true }); return; }
     const out = box.querySelector('.qb-out'), reply = box.querySelector('textarea').value;
     if (!reply.trim()) { out.innerHTML = '<span class="bad">请先粘贴模型回答。</span>'; return; }
