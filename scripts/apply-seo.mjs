@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BASE = 'https://gouzikit.com';
 const OG_IMG = `${BASE}/og-card.png?v=17`;
-const VER = '26';
+const VER = '27';
 
 const PAGE_SEO = {
   'index.html': {
@@ -51,6 +51,12 @@ const PAGE_SEO = {
     route: '/token-efficiency/',
     name: 'Token 效率与含思考等效输出价',
     keywords: 'Token效率,推理模型消耗倍率,等效输出价,隐藏思考Token成本,AI API省钱,LLM Token Efficiency',
+    ldType: 'dataset',
+  },
+  'changes/index.html': {
+    route: '/changes/',
+    name: 'AI 模型价格变动与下线预警',
+    keywords: '大模型API调价,AI模型降价,模型下线时间,OpenRouter价格变化,新模型上架,API价格监控',
     ldType: 'dataset',
   },
   'status/index.html': {

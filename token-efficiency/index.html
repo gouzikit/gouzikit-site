@@ -6,7 +6,8 @@
   <title>Token 效率与等效输出价 — GouziKit</title>
   <meta name="description" content="测算推理模型隐藏思考 Token 带来的真实输出消耗倍率，对比官方输出标价与含思考等效输出价，估算月度真实账单。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
-  <link rel="stylesheet" href="/assets/design.css?v=26" />
+  <link rel="stylesheet" href="/assets/design.css?v=27" />
+  <link rel="stylesheet" href="/assets/extras.css?v=27" />
   <!-- GOUZIKIT-SEO-START -->
   <meta name="keywords" content="Token效率,推理模型消耗倍率,等效输出价,隐藏思考Token成本,AI API省钱,LLM Token Efficiency" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -104,6 +105,16 @@
       </div>
     </section>
 
+    <section class="md-section" style="padding-top:24px;" aria-labelledby="costTitle">
+      <div class="soft-card white" id="apiCost">
+        <div class="ex-bar"><h2 class="ex-title" id="costTitle">API 月费计算</h2><div id="costPresets" role="group" aria-label="常见用法"></div></div>
+        <div class="ex-fields" id="costFields"></div>
+        <div class="ex-bar"><div class="scope-switch" id="costScope" role="group" aria-label="模型范围"><button type="button" class="scope-btn is-active" aria-pressed="true" data-v="rated">有档案的</button><button type="button" class="scope-btn" aria-pressed="false" data-v="cn">国产</button><button type="button" class="scope-btn" aria-pressed="false" data-v="all">全部</button></div></div>
+        <p class="ex-note" id="costNote" role="status">正在读取价格…</p>
+        <ol class="ex-cost" id="costRows"></ol>
+      </div>
+    </section>
+
     <!-- Embedded Challenge Arena Showcase (90% Capability + 10% Token Efficiency) -->
     <section class="md-section" style="padding-top:24px;">
       <div class="soft-card white" style="padding:24px 26px;">
@@ -135,8 +146,9 @@
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=26"></script>
-  <script src="/assets/charts.js?v=26"></script>
-  <script src="/assets/pages.js?v=26"></script>
+  <script src="/assets/shell.js?v=27"></script>
+  <script src="/assets/charts.js?v=27"></script>
+  <script src="/assets/pages.js?v=27"></script>
+  <script src="/assets/cost.js?v=27"></script>
 </body>
 </html>

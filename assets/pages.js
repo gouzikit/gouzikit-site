@@ -113,6 +113,7 @@
     });
   }
 
+  let rankSpans = new Map();
   function renderLeaderboardRows(models, { board = 'overall', offset = 0, limit = 999, sortKey = null, sortDir = 'desc', fullCols = false }) {
     const key = sortKey || board;
     const allSorted = sortModels(models, key, sortDir);
@@ -173,6 +174,7 @@
                   <div class="model-sub-line">
                     <span>${esc(m.vendor)}</span>
                     <span>${esc(m.releaseDate)}</span>
+                    ${board === 'overall' && rankSpans.has(m.id) ? (([a, b]) => `<span title="调整五维权重后，在全部有档案的模型里的最好和最差名次">换权重 ${a === b ? `稳居第 ${a}` : `第 ${a}–${b}`}</span>`)(rankSpans.get(m.id)) : ''}
                   </div>
                 </div>
               </div>
@@ -500,6 +502,7 @@
 
   /* ==================== 2. FULL 325-MODEL LEADERBOARD (/leaderboard/) ==================== */
   function initLeaderboard(data) {
+    if (core?.rankSpans) rankSpans = core.rankSpans(data.models);
     const params = new URLSearchParams(window.location.search);
     let board = Object.hasOwn(BOARD_META, params.get('board')) ? params.get('board') : 'overall';
     let view = ['table', 'bars', 'pareto'].includes(params.get('view')) ? params.get('view') : 'table';
@@ -1874,12 +1877,12 @@
   /* ==================== METHODOLOGY ==================== */
   function initMethodology(data) {
     const ob = data.openBenchmarks || {};
-    const mkList = (arr, kName, kVal) =>
+    const mkList = (arr, kName, kVal, size) =>
       !arr?.length ? '<li>本次未取得快照，请查阅原表。</li>' : arr
-        .map((r) => `<li style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--md-line-soft);font-size:13.5px;"><span>${esc(r[kName])}<small style="display:block;color:var(--md-muted)">${esc(r.date || '日期待核')} · ${esc(r.agent || r.format || '配置见原表')} ${esc(r.effort || '')}</small></span><strong style="font-family:var(--mono);color:var(--md-accent);flex-shrink:0;">${Number(r[kVal]).toFixed(1)}%</strong></li>`)
+        .map((r, i) => { const top = core?.wilson(arr[0][kVal], arr[0].tasks || size), ci = core?.wilson(r[kVal], r.tasks || size), near = i && ci && top && ci[1] >= top[0]; return `<li style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--md-line-soft);font-size:13.5px;"><span>${esc(r[kName])}<small style="display:block;color:var(--md-muted)">${esc(r.date || '日期待核')} · ${esc(r.agent || r.format || '配置见原表')} ${esc(r.effort || '')}${ci ? ` · 95% 区间 ${ci[0]}–${ci[1]}%${near ? '，与第一名差距不明显' : ''}` : ''}</small></span><strong style="font-family:var(--mono);color:var(--md-accent);flex-shrink:0;">${Number(r[kVal]).toFixed(1)}%</strong></li>`; })
         .join('');
-    document.getElementById('extSweList').innerHTML = mkList(ob.sweBenchVerifiedTop, 'name', 'resolved');
-    document.getElementById('extAiderList').innerHTML = mkList(ob.aiderPolyglotTop, 'model', 'passRate');
+    document.getElementById('extSweList').innerHTML = mkList(ob.sweBenchVerifiedTop, 'name', 'resolved', 500);
+    document.getElementById('extAiderList').innerHTML = mkList(ob.aiderPolyglotTop, 'model', 'passRate', 225);
     bindCopyButtons();
   }
 

@@ -6,8 +6,9 @@
   <title>模型检测 — 核对中转站与 API 是否换了模型 — GouziKit</title>
   <meta name="description" content="用 2 到 3 次探针比对 90 款模型指纹，核对中转站或 API 是否换了模型。支持 API 自动检测和免 Key 手动检测，附能力快检，结果在浏览器本地计算。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
-  <link rel="stylesheet" href="/assets/design.css?v=26" />
-  <link rel="stylesheet" href="/assets/detector.css?v=26">
+  <link rel="stylesheet" href="/assets/design.css?v=27" />
+  <link rel="stylesheet" href="/assets/detector.css?v=27">
+  <link rel="stylesheet" href="/assets/extras.css?v=27">
   <!-- GOUZIKIT-SEO-START -->
   <meta name="keywords" content="AI模型检测,中转站掺假检测,API偷换模型检测,ChatGPT降智检测,Claude满血检测,lm-detector,分布指纹检测,鹈鹕骑车测试" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -76,6 +77,7 @@
         <section class="dx-step"><h3><b>1</b>连接 API</h3>
           <div class="dx-label">接口来源 <small>中转站保持默认即可，官方接口点选快填</small></div>
           <div class="dx-chips" id="dxProviders" role="radiogroup" aria-label="接口来源"></div>
+          <div id="dxPresets"></div>
           <div class="dx-grid2">
             <label class="dx-field"><span>API 接口地址</span><input id="dxBase" class="dx-input" type="url" inputmode="url" spellcheck="false" placeholder="https://api.example.com/v1"><small>原样粘贴服务商给的地址，只填域名时自动补 /v1。</small></label>
             <label class="dx-field"><span>API Key <em>仅用于本次</em></span><input id="dxKey" class="dx-input" type="password" autocomplete="off" spellcheck="false" placeholder="输入测试专用的临时 API Key"><small>建议用临时 Key，测完即撤销。</small></label>
@@ -148,14 +150,14 @@
       <div class="dx-result-head"><div><h2 id="dxResultTitle">检测结果</h2><p class="dx-sub" id="dxResultSub">查看指纹结论和下一步建议。</p></div><span class="dx-tag" id="dxState">等待开始</span></div>
       <div class="dx-verdict">
         <div class="dx-dial" id="dxDial"></div>
-        <div class="dx-say" id="dxSay" role="status" aria-live="polite"><h3>检测完成后，结论会显示在这里</h3><p>连接 API 自动检测，或粘贴模型的回答开始分析。表盘会逐次显示进度。</p></div>
+        <div class="dx-say" id="dxSay" role="status" aria-live="polite"><h3>检测完成后，结论会显示在这里</h3><p>连接 API 自动检测，或粘贴模型的回答开始分析。表盘会逐次显示进度。</p><p>先看看结果长什么样：<button type="button" class="dx-link" data-demo="match">一致的示例</button> <button type="button" class="dx-link" data-demo="mismatch">不一致的示例</button></p></div>
       </div>
       <div id="dxBody"></div>
       <p class="dx-legal">结果反映行为相似程度，仅供参考，不能作为接口造假的证据。部分相近型号无法区分。</p>
     </section>
 
     <section class="dx-two">
-      <div class="dx-panel sm"><div class="dx-result-head"><div><h2>本地记录</h2><p class="dx-sub">主动保存，最多 5 条，只存在这台设备。</p></div><label class="md-btn sm dx-import">导入检测 JSON<input type="file" id="dxImport" accept="application/json,.json"></label></div><div id="dxHistory"></div></div>
+      <div class="dx-panel sm"><div class="dx-result-head"><div><h2>本地记录</h2><p class="dx-sub">主动保存，最多 20 条，只存在这台设备。</p></div><label class="md-btn sm dx-import">导入检测 JSON<input type="file" id="dxImport" accept="application/json,.json"></label></div><div id="dxHistory"></div></div>
       <div class="dx-panel sm" id="dxGuide"><h2>如何理解结果</h2>
         <dl>
           <dt><i class="v-match"></i>一致</dt><dd>最接近的就是对照型号，或差距小到无法与它区分。</dd>
@@ -185,12 +187,13 @@
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=26"></script>
-  <script src="/assets/poster.js?v=26"></script>
-  <script src="/assets/relay-policy.js?v=26"></script>
-  <script src="/assets/model-api.js?v=26"></script>
-  <script src="/assets/fingerprint.js?v=26"></script>
-  <script src="/assets/probes.js?v=26"></script>
-  <script src="/assets/detector-pro.js?v=26"></script>
+  <script src="/assets/shell.js?v=27"></script>
+  <script src="/assets/poster.js?v=27"></script>
+  <script src="/assets/relay-policy.js?v=27"></script>
+  <script src="/assets/model-api.js?v=27"></script>
+  <script src="/assets/fingerprint.js?v=27"></script>
+  <script src="/assets/probes.js?v=27"></script>
+  <script src="/assets/presets.js?v=27"></script>
+  <script src="/assets/detector-pro.js?v=27"></script>
 </body>
 </html>

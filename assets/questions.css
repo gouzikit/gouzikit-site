@@ -76,3 +76,8 @@
 }
 .qb-source{margin:10px 0 0;font-size:12px;color:var(--md-faint)}
 .qb-pic{display:block;width:100%;max-width:420px;max-height:340px;object-fit:contain;margin:0 auto 12px;padding:8px;border-radius:12px;background:#fff}
+.qb-talk{margin:0;padding:0;list-style:none}
+.qb-talk b{display:block;margin:0 0 4px;font-size:12px;color:var(--md-muted)}
+.qb-round{display:block;margin:0 0 6px;font-size:12.5px;color:var(--md-muted)}
+.qb-levels{margin-top:10px}
+.qb-levels[hidden]{display:none}

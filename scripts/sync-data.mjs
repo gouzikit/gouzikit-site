@@ -5,6 +5,7 @@
  * syncs official Statuspage JSONs, SWE-bench Verified, Aider Polyglot, and GitHub ecosystem stars.
  */
 
+import { update as recordChanges } from './changes.mjs';
 import { googleSummary } from '../functions/api/live-status.js';
 import { publishSnapshot, writeGuide } from './build-scores.mjs';
 import fs from 'node:fs/promises';
@@ -228,6 +229,8 @@ export async function collectSnapshot() {
       ? null : Number((Number(raw) * 1e6).toFixed(8));
     const priceInUsd = parsePrice(item.pricing?.prompt);
     const priceOutUsd = parsePrice(item.pricing?.completion);
+    const priceCacheUsd = parsePrice(item.pricing?.input_cache_read);
+    const retireDate = /^\d{4}-\d{2}-\d{2}/.test(item.expiration_date || '') ? item.expiration_date.slice(0, 10) : null;
     const contextLength = item.context_length || 128000;
     const createdMs = item.created ? item.created * 1000 : 0;
     const releaseDate = createdMs ? new Date(createdMs).toISOString().slice(0, 10) : '2026-01-01';
@@ -265,7 +268,7 @@ export async function collectSnapshot() {
       vendor: vm.name,
       vendorColor: vm.color,
       region: vm.region,
-      openWeight: vm.open,
+      openWeight: typeof item.is_open_weight === 'boolean' ? item.is_open_weight : vm.open,
       reasoning: hasReasoning,
       isNew,
       evaluated: Boolean(prof),
@@ -277,6 +280,8 @@ export async function collectSnapshot() {
       bestFor: prof?.bestFor || `${vm.name} 在售模型（${contextLength >= 1000000 ? '1M+' : Math.round(contextLength / 1024) + 'K'} 上下文${hasReasoning ? ' · 支持深度推理' : ''}），已自动同步实时官方定价。`,
       priceInUsd,
       priceOutUsd,
+      ...(priceCacheUsd === null ? {} : { priceCacheUsd }),
+      ...(retireDate ? { retireDate } : {}),
       contextLength,
       releaseDate,
       openrouterUrl: `https://openrouter.ai/${item.id}`,
@@ -430,7 +435,11 @@ async function main() {
   const output = await collectSnapshot();
   const { models, statuses, meta: { syncedAt, vendorCount } } = output;
   await fs.mkdir(path.dirname(OUT_FILE), { recursive: true });
+  let before = [];
+  try { before = JSON.parse(await fs.readFile(OUT_FILE, 'utf8')).models || []; } catch (_) {}
   await fs.writeFile(OUT_FILE, JSON.stringify(output, null, 2) + '\n', 'utf8');
+  const log = recordChanges(before, models, syncedAt, path.resolve(path.dirname(OUT_FILE), '..'));
+  console.log(`[sync] Change log: ${log.events.length} events since ${log.since}`);
   console.log(`[sync] Wrote ${OUT_FILE}: ${models.length} total models (${output.meta.legacyCount} legacy, ${vendorCount} vendors, ${output.meta.newCount} new)`);
 
   // Append rolling 14-day real probe telemetry history (168 points @ 2h interval)
@@ -460,6 +469,7 @@ async function main() {
     ['/office/', '0.95', 'daily'],
     ['/compare/', '0.90', 'daily'],
     ['/subscriptions/', '0.90', 'daily'],
+    ['/changes/', '0.90', 'hourly'],
     ['/token-efficiency/', '0.90', 'daily'],
     ['/status/', '0.90', 'hourly'],
     ['/detector/', '0.90', 'weekly'],

@@ -386,7 +386,7 @@
     });
     el('dxMoreForm').onsubmit=e=>{e.preventDefault();if(!active)run({job,conf:job.conf});};
     el('dxShare').onclick=()=>poster(job);
-    el('dxSave').onclick=e=>{const list=store.get(HIST,[]).filter(h=>h.at!==job.at);list.unshift(portable(job));toast(e.currentTarget,store.set(HIST,list.slice(0,5))?'已保存':'浏览器禁止保存');history();};
+    el('dxSave').onclick=e=>{const list=store.get(HIST,[]).filter(h=>h.at!==job.at);list.unshift(portable(job));toast(e.currentTarget,store.set(HIST,list.slice(0,20))?'已保存':'浏览器禁止保存');history();};
     el('dxExport').onclick=()=>download(portable(job));
   }
   // 表盘：检测中按次数分段点亮，完成后指针指向接近度
@@ -437,8 +437,21 @@
       conf:proto?{proto,relay:d.conf.relay===true,effort:['off','default','low','medium','high'].includes(d.conf.effort)?d.conf.effort:'default'}:null};
   }
   function history(){
-    const list=store.get(HIST,[]);
-    el('dxHistory').innerHTML=Array.isArray(list)&&list.length?list.map((h,i)=>`<div class="dx-rec"><button type="button" data-open="${i}"><strong>${esc(h.model)}</strong><small>${esc(S.fmtTime(h.at))} · ${h.method==='api'?'API':'手动'} · 最接近 ${esc(h.top||'—')}</small></button><span class="dx-kind v-${(KIND[h.verdict]||KIND.unset)[1]}">${esc((KIND[h.verdict]||KIND.unset)[0])}</span><button type="button" class="dx-link" data-drop="${i}" aria-label="删除 ${esc(h.model)} 的记录">删除</button></div>`).join(''):'<p class="dx-empty">还没有保存的检测。结果不会自动保存。</p>';
+    const list=store.get(HIST,[]),group=new Map();
+    if(Array.isArray(list))for(const h of list)group.set(h.model,[h,...(group.get(h.model)||[])]);
+    // 同一型号保存过多次时，按时间从左到右显示结论变化
+    const trend=[...group].filter(([,l])=>l.length>1).map(([m,l])=>`<span>${esc(m)} ${l.map(h=>`<i class="${{match:'good',near:'warn',mismatch:'bad'}[h.verdict]||''}" title="${esc(S.fmtTime(h.at))} ${esc((KIND[h.verdict]||KIND.unset)[0])}"></i>`).join('')}</span>`).join('');
+    el('dxHistory').innerHTML=(trend?`<div class="ex-trend" aria-label="同型号多次检测的结论变化">${trend}</div>`:'')+(Array.isArray(list)&&list.length?list.map((h,i)=>`<div class="dx-rec"><button type="button" data-open="${i}"><strong>${esc(h.model)}</strong><small>${esc(S.fmtTime(h.at))} · ${h.method==='api'?'API':'手动'} · 最接近 ${esc(h.top||'—')}</small></button><span class="dx-kind v-${(KIND[h.verdict]||KIND.unset)[1]}">${esc((KIND[h.verdict]||KIND.unset)[0])}</span><button type="button" class="dx-link" data-drop="${i}" aria-label="删除 ${esc(h.model)} 的记录">删除</button></div>`).join(''):'<p class="dx-empty">还没有保存的检测。结果不会自动保存。</p>');
+  }
+
+  // 示例：按指纹库里的数字分布随机抽样，走和真实检测相同的分析流程，不上报统计
+  async function demo(kind){
+    if(!lda||active)return;
+    const all=(await fetch('/data/fingerprints-v1.json').then(r=>r.json())).models,pick=re=>all.find(m=>re.test(m.id)&&m.total>4000)||all[0];
+    const claim=pick(/^gpt-6/),real=kind==='match'?claim:pick(/^deepseek/);
+    const draw=n=>Array.from({length:n},()=>{let k=Math.random()*real.total,i=0;while(i<354&&(k-=real.counts[i])>=0)i++;return i+1;});
+    finish(restore({schema:'gouzikit-detection/1',method:'manual',model:'示例（模拟数据）',ref:claim.id,at:new Date().toISOString(),batches:[{label:'示例',long:false,items:[0,1,2].map(slot=>({slot,probe:'示例',expected:280,nums:draw(280),excluded:0}))}]}));
+    state('示例','');el('dxResult').scrollIntoView({behavior:'smooth'});
   }
 
   /* ---------- 事件绑定 ---------- */
@@ -471,6 +484,8 @@
       catch(e){note.textContent=e.message+' 也可以直接输入模型 ID。';}
       active=null;lock(false);if(models.length)el('dxModel').focus();
     };
+    el('dxSay').addEventListener('click',e=>{const b=e.target.closest('[data-demo]');if(b){b.disabled=true;demo(b.dataset.demo).catch(()=>{b.disabled=false;toast(b,'示例读取失败');});}});
+    window.GouziPresets?.mount(el('dxPresets'),{esc,get:()=>({base:el('dxBase').value.trim(),model:el('dxModel').value.trim(),key:el('dxKey').value.trim()}),set:x=>{if(active)return;for(const [id,v] of [['dxBase',x.base],['dxModel',x.model]]){el(id).value=v;el(id).dispatchEvent(new Event('input',{bubbles:true}));}suggest();ready();el('dxKey').focus();}});
     el('dxToManual').onclick=()=>setMode('manual',true);
     el('dxManualQuick').innerHTML=QUICK.map(id=>`<button type="button" data-quick="${id}">${S.vendorMiniSvg(familyName(id),15)}${id}</button>`).join('');
     el('dxManualQuick').onclick=e=>{const b=e.target.closest('[data-quick]');if(!b)return;el('dxRef').value=b.dataset.quick;ui.refTouched=true;suggest();};

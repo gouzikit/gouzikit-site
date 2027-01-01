@@ -419,6 +419,10 @@
                       <strong>Token 效率</strong>
                       <small>含思考 Token 实测：谁更省量、实际更省钱</small>
                     </a>
+                    <a class="res-item" href="/changes/">
+                      <strong>价格与上下线</strong>
+                      <small>模型调价、新上架和即将下线的型号</small>
+                    </a>
                     <a class="res-item" href="/arena/">
                       <strong>挑战赛</strong>
                       <small>多模型同场推箱子、图形推理与代码排雷回放</small>
@@ -437,7 +441,7 @@
                   <div class="res-list">
                     <a class="res-item" href="/questions/">
                       <strong>测评题库</strong>
-                      <small>50 种会换数字的自动判分题、20 道网页作品题</small>
+                      <small>59 种会换数字的自动判分题、20 道网页作品题</small>
                     </a>
                     <a class="res-item" href="/methodology/">
                       <strong>评测方法</strong>
@@ -566,6 +570,7 @@
                   <li><a href="/compare/">多模型同场对比</a></li>
                   <li><a href="/subscriptions/">订阅额度与用量计算</a></li>
                   <li><a href="/token-efficiency/">Token 效率与等效价</a></li>
+                  <li><a href="/changes/">价格与上下线</a></li>
                 </ul>
               </div>
               <div class="footer-col">
@@ -682,6 +687,8 @@
       { title: '模型检测', sub: '核对中转站或 API 是否换了模型，支持免 Key 手动检测', href: '/detector/', tag: '检测' },
       { title: '14 档中外订阅套餐额度实测', sub: '海外 $20/$100/$200 与国产 ¥99–¥399 API 等值与计算器', href: '/subscriptions/', tag: '额度' },
       { title: 'Token 效率与等效输出价', sub: '含思考 Token 消耗倍率与双对数成本散点图', href: '/token-efficiency/', tag: '效率' },
+      { title: '模型价格与上下线', sub: '调价、新上架与即将下线的型号，可用 RSS 订阅', href: '/changes/', tag: '价格' },
+      { title: 'API 月费计算', sub: '填调用量，算各模型每月花多少钱', href: '/token-efficiency/#apiCost', tag: '价格' },
       { title: '降智监测', sub: 'GPT / Claude / Gemini 满血率、报警记录与官方状态', href: '/status/', tag: '监测' },
       { title: '多模型深度对比工作台', sub: '2–5 模型同场切换基准看分差、价格倍率与海报导出', href: '/compare/', tag: '对比' },
       { title: 'Claude 网络环境与出口体检', sub: '实时测出口 IP、ASN、IPv6 与时区一致性', href: '/network-detector/', tag: '防封' },

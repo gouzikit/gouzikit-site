@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 模型价格变动与下线预警 — GouziKit</title>
+  <meta name="description" content="记录 AI 模型 API 调价、新上架和即将下线的型号，每 2 小时核对一次，可用 RSS 订阅。" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
+  <link rel="alternate" type="application/rss+xml" title="GouziKit 模型变动" href="/changes.xml" />
+  <link rel="stylesheet" href="/assets/design.css?v=27" />
+  <link rel="stylesheet" href="/assets/extras.css?v=27" />
+  <!-- GOUZIKIT-SEO-START -->
+  <meta name="keywords" content="大模型API调价,AI模型降价,模型下线时间,OpenRouter价格变化,新模型上架,API价格监控" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="author" content="GouziKit" />
+  <link rel="canonical" href="https://gouzikit.com/changes/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://gouzikit.com/changes/" />
+  <link rel="alternate" hreflang="x-default" href="https://gouzikit.com/changes/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GouziKit" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:url" content="https://gouzikit.com/changes/" />
+  <meta property="og:title" content="AI 模型价格变动与下线预警 — GouziKit" />
+  <meta property="og:description" content="记录 AI 模型 API 调价、新上架和即将下线的型号，每 2 小时核对一次，可用 RSS 订阅。" />
+  <meta property="og:image" content="https://gouzikit.com/og-card.png?v=17" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@gouzikit" />
+  <meta name="twitter:title" content="AI 模型价格变动与下线预警 — GouziKit" />
+  <meta name="twitter:description" content="记录 AI 模型 API 调价、新上架和即将下线的型号，每 2 小时核对一次，可用 RSS 订阅。" />
+  <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=17" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"AI 模型价格变动与下线预警","item":"https://gouzikit.com/changes/"}]},{"@type":"Dataset","name":"AI 模型价格变动与下线预警 — GouziKit","description":"记录 AI 模型 API 调价、新上架和即将下线的型号，每 2 小时核对一次，可用 RSS 订阅。","url":"https://gouzikit.com/changes/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"}}]}</script>
+  <!-- GOUZIKIT-SEO-END -->
+</head>
+<body data-page="changes">
+  <a class="skip-link" href="#chMain">跳到内容</a>
+  <div id="siteHeaderHost"></div>
+
+  <main class="md-wrap" id="chMain">
+    <section class="page-hero">
+      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>价格与上下线</span></div>
+      <h1>模型价格与上下线</h1>
+      <p>哪些模型调了价、新上架，哪些快要下线。每 2 小时核对一次。<a class="text-link" href="/changes.xml">RSS 订阅 ↗</a></p>
+    </section>
+
+    <section class="soft-card" id="chRetire" aria-labelledby="chRetireTitle" hidden>
+      <h2 class="ex-title" id="chRetireTitle">即将下线</h2>
+      <p class="ex-note">日期来自 OpenRouter 目录。用到这些型号的程序请提前换掉。</p>
+      <ul class="ex-retire" id="chRetireList"></ul>
+    </section>
+
+    <section aria-labelledby="chListTitle">
+      <div class="ex-head"><h2 class="ex-title" id="chListTitle">变动记录</h2><input id="chSearch" class="md-input" type="search" placeholder="搜索模型或厂商" aria-label="搜索模型或厂商" /></div>
+      <div class="ex-filters">
+        <div class="scope-switch" id="chType" role="group" aria-label="变动类型"></div>
+        <div class="scope-switch" id="chScope" role="group" aria-label="模型范围"></div>
+      </div>
+      <p class="ex-note" id="chNote" role="status">正在读取记录…</p>
+      <div id="chList"></div>
+      <button type="button" class="md-btn sm" id="chMore" hidden>显示更早的记录</button>
+    </section>
+
+    <section class="soft-card ex-about">
+      <h2 class="ex-title">这些数字怎么来的</h2>
+      <p class="ex-note">价格取自 OpenRouter 公开目录，单位是每百万 Token，不等于厂商官网或中转站的价格。开源模型由多家平台托管，目录价会随当前线路来回变，所以同一天的多次变化合并成一条净变化，当天变回原价的不列出。</p>
+    </section>
+  </main>
+
+  <div id="siteFooterHost"></div>
+  <script src="/assets/shell.js?v=27"></script>
+  <script src="/assets/changes.js?v=27"></script>
+</body>
+</html>

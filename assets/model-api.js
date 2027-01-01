@@ -42,6 +42,8 @@
     return proto === 'openai-resp' ? [{type:'input_text',text},{type:'input_image',image_url:url}] : [{type:'text',text},{type:'image_url',image_url:{url}}];
   }
   function basePayload(proto, model, prompt, image) {
+    // 多轮对话直接传消息列表
+    if (Array.isArray(prompt)) return {...basePayload(proto,model,''),[proto==='openai-resp'?'input':'messages']:prompt.map(({role,content})=>({role,content}))};
     if (proto === 'openai-resp') return { model, input:image?[{role:'user',content:content(proto,prompt,image)}]:prompt, max_output_tokens:2048 };
     const messages = [{role:'user',content:content(proto,prompt,image)}];
     const limit = proto === 'openai-chat' && /^(?:openai\/)?(?:gpt-[5-9]|o[134])/i.test(model)
@@ -132,13 +134,13 @@
     return endpoint(base,proto).slice(0,-routes[proto].length-1);
   }
   const relayFor = (base,proto) => !!globalThis.GouziRelayPolicy?.publicBase(root(base,proto));
-  function request(base,proto,key,relay,body) {
+  function request(base,proto,key,relay,body,session) {
     const headers={'Content-Type':'application/json'};
     const baseUrl=root(base,proto);
     if (relay) {
       if (!relayFor(base,proto)) throw new Error('请使用公网 HTTPS 域名和标准接口路径，或改用直连。');
       return ['/api/detect',{method:'POST',headers:{...headers,Authorization:'Bearer '+key,'X-GK-Relay':'once'},
-        body:JSON.stringify({target:baseUrl,proto,body})}];
+        body:JSON.stringify({target:baseUrl,proto,body,...(session?{session}:{})})}];
     }
     if (proto==='anthropic') {
       headers['x-api-key']=key;
@@ -172,12 +174,12 @@
       throw Object.assign(new Error('模型目录不可用，检查跨域限制或手动填写 ID。'),{blocked});
     } finally {clearTimeout(timer);signal?.removeEventListener('abort',stop);}
   }
-  async function call({base,key,model,proto,prompt,image,signal,timeout=240000,stream=false,relay=false,
+  async function call({base,key,model,proto,prompt,image,session,signal,timeout=240000,stream=false,relay=false,
                        onProgress=()=>{},idle=75000,limit=2048,effort}) {
     const body=payload(proto,model,prompt,effort,image);
     for(const k of ['max_completion_tokens','max_output_tokens','max_tokens']) if(k in body) body[k]=limit;
     if(stream) body.stream=true;
-    const [url,init]=request(base,proto,key,relay,body);
+    const [url,init]=request(base,proto,key,relay,body,session);
     const ctrl=new AbortController(),stop=()=>ctrl.abort();
     if(signal?.aborted) throw new Error('检测已取消。');
     signal?.addEventListener('abort',stop,{once:true});
@@ -284,11 +286,11 @@
     signal?.addEventListener('abort',stop,{once:true});
   });
   /** 首次成功前依次协商连接方式、思考参数和接口格式，结果写回 conf。限流时等待后只重试一次。 */
-  async function ask(conf,{key,prompt,image,signal,limit=8192,onProgress,onWait=()=>{}}) {
+  async function ask(conf,{key,prompt,image,session,signal,limit=8192,onProgress,onWait=()=>{}}) {
     let waited=false;
     for(let guard=0;guard<6;guard++){
       try{
-        const r=await call({base:conf.base,key,model:conf.model,proto:conf.proto,prompt,image,signal,relay:conf.relay,stream:true,limit,effort:conf.effort,onProgress});
+        const r=await call({base:conf.base,key,model:conf.model,proto:conf.proto,prompt,image,session,signal,relay:conf.relay,stream:true,limit,effort:conf.effort,onProgress});
         conf.settled=true;return r;
       }catch(e){
         if(signal?.aborted)throw e;

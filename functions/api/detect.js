@@ -1,6 +1,7 @@
 import {json,headers,sameOrigin,readJson} from '../../lib/edge.js';
 import {allowed} from '../../lib/probe-pins.js';
 
+import bank from '../../assets/bank-talk.js';
 import '../../assets/relay-policy.js';
 const {publicBase,modelId}=globalThis.GouziRelayPolicy;
 const pinned=new Set(allowed);
@@ -19,7 +20,7 @@ function throttled(request){
     slot={minute,count:0};
     bursts.set(client,slot);
   }
-  return ++slot.count>24;
+  return ++slot.count>40; // 多轮题一套约 40 次请求
 }
 const paths={'openai-chat':'chat/completions','openai-resp':'responses',anthropic:'messages'};
 const isPinned=async value=>{
@@ -42,13 +43,25 @@ function assemble({text,image},proto){
   if(proto==='anthropic')return [{type:'image',source:{type:'base64',media_type:'image/png',data:image}},{type:'text',text}];
   return proto==='openai-resp'?[{type:'input_text',text},{type:'input_image',image_url:url}]:[{type:'text',text},{type:'image_url',image_url:{url}}];
 }
-async function validatedBody(body,proto) {
+// 多轮题：只取客户端带来的模型回答，用户消息一律由题库重新算出。
+function replay(body,proto,session){
+  const list=proto==='openai-resp'?body.input:body.messages;
+  if(!Array.isArray(list)||list.length%2!==1||list.length>63)throw Error();
+  const messages=bank.transcript(session?.id,session?.variant,list.filter((_,i)=>i%2).map(m=>m?.content));
+  if(!messages||messages.length!==list.length)throw Error();
+  return messages;
+}
+async function validatedBody(body,proto,session) {
   if(body===null)return null;
   if(!modelId(body?.model))throw Error();
+  let messages=session===undefined?null:replay(body,proto,session);
+  if(!messages){
   const given=proto!=='openai-resp'?body.messages?.[0]?.content:Array.isArray(body.input)?body.input[0]?.content:body.input;
   const input=split(given,proto),content=assemble(input,proto);
   if(typeof input.text!=='string'||input.text.length>40000||!await isPinned(input.text))throw Error();
   if(input.image!==undefined&&!await isPinned(input.image))throw Error();
+  messages=proto==='openai-resp'&&!input.image?content:[{role:'user',content}];
+  }
   const limit=proto==='openai-resp'?'max_output_tokens':proto==='openai-chat'&&'max_completion_tokens' in body?'max_completion_tokens':'max_tokens';
   if(![2048,4096,8192].includes(body[limit]))throw Error();
   const levels=['none','low','medium','high'],extra={};
@@ -57,7 +70,7 @@ async function validatedBody(body,proto) {
   if(proto==='anthropic'&&body.thinking?.type==='disabled')extra.thinking={type:'disabled'};
   if(proto==='anthropic'&&levels.slice(1).includes(body.output_config?.effort))extra.output_config={effort:body.output_config.effort};
   return {model:body.model,[limit]:body[limit],stream:body.stream===true,...extra,
-    ...(proto==='openai-resp'?{input:input.image?[{role:'user',content}]:content}:{messages:[{role:'user',content}]})};
+    ...(proto==='openai-resp'?{input:messages}:{messages})};
 }
 export async function onRequest({request}) {
   if(request.method!=='POST'){
@@ -76,7 +89,7 @@ export async function onRequest({request}) {
     const host=new URL(input.target).hostname;
     if(host===new URL(request.url).hostname || (!request.cf?.colo && !presets.has(input.target)))throw Error();
     if(host==='api.anthropic.com'&&input.proto!=='anthropic')throw Error();
-    body=await validatedBody(input.body,input.proto);
+    body=await validatedBody(input.body,input.proto,input.session);
   }catch{return json({error:'unsupported settings or probe'},400);}
   if(throttled(request))return json({error:'relay rate limit'},429);
   const url=input.target+'/'+(body===null?'models':paths[input.proto]);
