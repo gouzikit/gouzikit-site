@@ -103,9 +103,9 @@
   };
 
   let contestants = [
-    { id: 'c1', label: 'Claude Opus 5.6', vendor: 'Anthropic', model: 'anthropic/claude-opus-4.6', base: '', key: '' },
-    { id: 'c2', label: 'GPT-6.3 Astra', vendor: 'OpenAI', model: 'openai/gpt-5.4', base: '', key: '' },
-    { id: 'c3', label: 'DeepSeek V4.1', vendor: 'DeepSeek', model: 'deepseek/deepseek-chat', base: '', key: '' },
+    { id: 'c1', label: 'Claude Opus 4.6', vendor: 'Anthropic', model: 'anthropic/claude-opus-4.6', base: '', key: '' },
+    { id: 'c2', label: 'GPT-5.4', vendor: 'OpenAI', model: 'openai/gpt-5.4', base: '', key: '' },
+    { id: 'c3', label: 'DeepSeek Chat', vendor: 'DeepSeek', model: 'deepseek/deepseek-chat', base: '', key: '' },
   ];
 
   let activeSuite = 'fast4';
@@ -123,33 +123,27 @@
   function loadConfigSession() {
     try {
       const saved = JSON.parse(sessionStorage.getItem('gouzikit-live-contestants') || 'null');
-      if (Array.isArray(saved) && saved.length >= 2) contestants = saved;
+      if (Array.isArray(saved) && saved.length >= 2 && saved.length <= 4 &&
+          saved.every(c => c && ['id','label','model'].every(k => typeof c[k] === 'string'))) {
+        contestants = saved.map(({id,label,model,vendor}) => ({id,label,model,vendor}));
+      }
     } catch (_) {}
   }
 
   async function streamOpenAiCall({ base, key, model, prompt, onDelta }) {
-    const cleanBase = base.replace(/\/+$/, '');
-    const endpoint = cleanBase.endsWith('/v1') ? `${cleanBase}/chat/completions` : `${cleanBase}/v1/chat/completions`;
+    const api = window.GouziModelApi;
+    const endpoint = api.endpoint(base,'openai-chat');
     const t0 = performance.now();
     let ttftMs = null;
     let fullText = '';
 
     const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model,
-        temperature: 0.2,
-        max_tokens: 700,
-        stream: true,
-        messages: [{ role: 'user', content: prompt }],
-      }),
+      method: 'POST', signal:AbortSignal.timeout(90000), redirect:'error', credentials:'omit',
+      referrerPolicy:'no-referrer', cache:'no-store',
+      headers: { 'Content-Type':'application/json', Authorization:'Bearer ' + key },
+      body: JSON.stringify({...api.payload('openai-chat',model,prompt),stream:true}),
     });
-
-    if (!res.ok) {
-      const errJson = await res.json().catch(() => ({}));
-      throw new Error(errJson.error?.message || `HTTP ${res.status}`);
-    }
+    if (!res.ok) throw new Error(api.status(res.status));
 
     const ct = res.headers.get('content-type') || '';
     if (ct.includes('text/event-stream') && res.body) {
@@ -158,8 +152,7 @@
       let buf = '';
       while (true) {
         const { done, value } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
+        buf += done ? dec.decode() + '\n' : dec.decode(value, { stream: true });
         const lines = buf.split('\n');
         buf = lines.pop() || '';
         for (const line of lines) {
@@ -169,26 +162,29 @@
           if (payload === '[DONE]') continue;
           try {
             const obj = JSON.parse(payload);
-            const delta = obj.choices?.[0]?.delta?.content || '';
+            if (obj.error || obj.choices?.[0]?.finish_reason === 'length') throw new Error('流式回复不完整');
+            const delta = api.delta(obj);
             if (delta) {
               if (ttftMs === null) ttftMs = Math.round(performance.now() - t0);
               fullText += delta;
               if (onDelta) onDelta(fullText, ttftMs);
             }
-          } catch (_) {}
+          } catch { throw new Error('流式回复解析失败或被截断。'); }
         }
+        if (done) break;
       }
     } else {
-      const json = await res.json();
+      const json = await res.json().catch(() => null);
       ttftMs = Math.round(performance.now() - t0);
-      fullText = json.choices?.[0]?.message?.content || '';
+      fullText = api.answer(json);
       if (onDelta) onDelta(fullText, ttftMs);
     }
 
+    if (!fullText.trim()) throw new Error('未收到完整模型文本，请核对地址与协议。');
     const totalMs = Math.max(1, Math.round(performance.now() - t0));
     const estTokens = Math.max(1, Math.round(fullText.length * 0.65));
     const genSec = Math.max(0.08, (totalMs - (ttftMs || 0)) / 1000);
-    const tokPerSec = Math.round((estTokens / genSec) * 10) / 10;
+    const tokPerSec = ct.includes('text/event-stream') ? Math.round((estTokens / genSec) * 10) / 10 : null;
     return { text: fullText, ttftMs: ttftMs || totalMs, totalMs, tokPerSec, estTokens };
   }
 
@@ -214,13 +210,13 @@
     host.style.gridTemplateColumns = `repeat(${Math.min(results.length, 4)}, minmax(0, 1fr))`;
 
     // Sort rank badges for leaderboard feel
-    const ranked = [...results].sort((a, b) => (b.score - a.score) || (a.avgTtft - b.avgTtft));
+    const ranked = [...results].sort((a, b) => Number(a.status === 'failed') - Number(b.status === 'failed') || (b.score - a.score) || (a.avgTtft - b.avgTtft));
     const rankMap = new Map(ranked.map((r, i) => [r.id, i + 1]));
 
     host.innerHTML = results
       .map((r) => {
         const rk = rankMap.get(r.id) || 1;
-        const isLead = rk === 1 && r.doneCount > 0;
+        const isLead = rk === 1 && r.status === 'done';
         const icon = S.vendorMiniSvg ? S.vendorMiniSvg(r.vendor || r.label, 20) : '';
         return `
           <article class="soft-card white" style="padding:18px 18px;display:flex;flex-direction:column;gap:12px;${isLead ? 'box-shadow:0 0 0 2px var(--md-accent);' : ''}">
@@ -229,13 +225,13 @@
                 ${icon}
                 <strong style="font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(r.label)}</strong>
               </div>
-              <span class="soft-chip ${isLead ? 'pareto' : ''}" style="font-family:var(--mono);font-weight:700;">#${rk} · ${r.status === 'running' ? '实测中...' : r.hasGrader ? `${r.passed}/${r.total}` : `${r.doneCount} 轮`}</span>
+              <span class="soft-chip ${isLead ? 'pareto' : ''}" style="font-family:var(--mono);font-weight:700;">${r.demo ? '演示 · ' : r.status === 'done' ? '#' + rk + ' · ' : ''}${r.status === 'failed' ? '未完成' : r.status === 'running' ? '实测中...' : r.hasGrader ? `${r.passed}/${r.total}` : `${r.doneCount} 轮`}</span>
             </div>
 
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px;border-radius:12px;background:var(--md-card);font-family:var(--mono);text-align:center;">
               <div><span style="display:block;font-size:10.5px;color:var(--md-faint);">首字 TTFT</span><strong style="font-size:14px;">${r.avgTtft ? `${r.avgTtft}ms` : '—'}</strong></div>
               <div><span style="display:block;font-size:10.5px;color:var(--md-faint);">吐字速度</span><strong style="font-size:14px;color:var(--md-accent);">${r.avgTps ? `${r.avgTps}` : '—'}</strong></div>
-              <div><span style="display:block;font-size:10.5px;color:var(--md-faint);">${r.hasGrader ? '自动得分' : '字符数'}</span><strong style="font-size:14px;color:${r.score >= 75 ? 'var(--md-positive)' : 'var(--md-ink)'};">${r.hasGrader ? `${r.score}` : r.chars}</strong></div>
+              <div><span style="display:block;font-size:10.5px;color:var(--md-faint);">${r.hasGrader ? '自动得分' : '字符数'}</span><strong style="font-size:14px;color:${r.score >= 75 ? 'var(--md-positive)' : 'var(--md-ink)'};">${r.status !== 'done' ? '—' : r.hasGrader ? r.score : r.chars}</strong></div>
             </div>
 
             <div style="display:grid;gap:8px;max-height:360px;overflow:auto;">
@@ -284,6 +280,13 @@
       ? [{ id: 'custom1', label: '弹幕现场题', prompt: customPrompt || '用 3 句话通俗解释为什么大模型会把 9.11 当成比 9.9 大？', verify: null }]
       : suite.questions;
 
+    if (!demo) {
+      try { window.GouziModelApi.endpoint(sharedBase,'openai-chat'); }
+      catch (e) { notice.textContent = e.message; return; }
+      if (contestants.some(c => !c.model.trim())) { notice.textContent = '请补全每个模型 ID。'; return; }
+      document.getElementById('liveSharedKey').value = '';
+    }
+    const roster = contestants.map(c => ({...c,model:c.model.trim()}));
     running = true;
     const runBtn = document.getElementById('liveStartRaceBtn');
     if (runBtn) { runBtn.disabled = true; runBtn.textContent = '并发实测进行中...'; }
@@ -294,7 +297,7 @@
       label: c.label,
       vendor: c.vendor || c.label,
       model: c.model,
-      status: 'running',
+      status: 'running', demo,
       passed: 0,
       total: questions.length,
       doneCount: 0,
@@ -312,7 +315,7 @@
 
     // Run all contestants concurrently!
     await Promise.all(
-      contestants.map(async (c, ci) => {
+      roster.map(async (c, ci) => {
         const resObj = results[ci];
         for (let qi = 0; qi < questions.length; qi++) {
           const q = questions[qi];
@@ -374,8 +377,8 @@
               reply = { text: full, ttftMs: baseTtft, tokPerSec: +(142 - ci * 22 + Math.random() * 14).toFixed(1) };
             } else {
               reply = await streamOpenAiCall({
-                base: c.base || sharedBase,
-                key: c.key || sharedKey,
+                base: sharedBase,
+                key: sharedKey,
                 model: c.model,
                 prompt: q.prompt,
                 onDelta: (partial) => {
@@ -388,9 +391,9 @@
             log.text = reply.text;
             resObj.chars += reply.text.length;
             resObj.ttfts.push(reply.ttftMs);
-            resObj.tpss.push(reply.tokPerSec);
+            if (reply.tokPerSec != null) resObj.tpss.push(reply.tokPerSec);
             resObj.avgTtft = Math.round(resObj.ttfts.reduce((a, b) => a + b, 0) / resObj.ttfts.length);
-            resObj.avgTps = +(resObj.tpss.reduce((a, b) => a + b, 0) / resObj.tpss.length).toFixed(1);
+            resObj.avgTps = resObj.tpss.length && +(resObj.tpss.reduce((a, b) => a + b, 0) / resObj.tpss.length).toFixed(1);
             resObj.doneCount++;
 
             if (q.verify) {
@@ -402,23 +405,30 @@
               log.verdict = 'done';
             }
           } catch (err) {
+            if (err instanceof TypeError) err = new Error('网络或跨域限制（CORS），可改用模型检测页手动分析。');
+            if (err.name === 'TimeoutError') err = new Error('请求超时，已停止该模型。');
             log.text = `调用失败：${err.message}`;
             log.verdict = 'err';
+            resObj.logs.splice(qi+1);
+            break;
           }
           renderStageCards(results);
         }
-        resObj.status = 'done';
+        resObj.status = resObj.doneCount === resObj.total ? 'done' : 'failed';
         renderStageCards(results);
       }),
     );
 
     running = false;
     if (runBtn) { runBtn.disabled = false; runBtn.textContent = '全员并发开测 ▶'; }
-    notice.innerHTML = `<strong style="color:var(--md-positive);">✓ 本场并发实测已完成！</strong> 可点击右上角「生成直播战报海报」一键出图发 B 站 / 抖音 / 社群。`;
+    const failed = results.filter(r => r.status === 'failed').length;
+    notice.textContent = demo ? '模拟演示完成，不代表真实模型表现。' : failed
+      ? failed + ' 个模型调用未完成，已停止对应后续请求。请检查错误提示。' : '本场并发实测已完成。';
   }
 
   function init() {
     loadConfigSession();
+    document.getElementById('liveSharedBase')?.addEventListener('input',()=>{document.getElementById('liveSharedKey').value = '';});
     renderRosterConfig();
 
     // Pre-populate idle stage
@@ -442,6 +452,7 @@
     // Quick API endpoint fill
     document.querySelectorAll('[data-live-base]').forEach((b) => {
       b.addEventListener('click', () => {
+        document.getElementById('liveSharedKey').value = '';
         document.getElementById('liveSharedBase').value = b.dataset.liveBase;
       });
     });
@@ -493,6 +504,10 @@
     // Poster Export!
     document.getElementById('liveExportPosterBtn')?.addEventListener('click', () => {
       if (!window.GouziPoster) return;
+      if (!lastResults.length || lastResults.some(r => r.status !== 'done' || r.demo)) {
+        document.getElementById('liveStatusNotice').textContent = '仅支持导出完整实测，演示和失败记录不生成战报。';
+        return;
+      }
       const ranked = [...lastResults].sort((a, b) => (b.score - a.score) || (a.avgTtft - b.avgTtft));
       window.GouziPoster.open({
         filename: 'live-pk',

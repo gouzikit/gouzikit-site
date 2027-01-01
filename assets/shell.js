@@ -13,7 +13,7 @@
     { key: 'detector', label: '模型检测', href: '/detector/' },
   ];
 
-  const BOARD_NAV_KEYS = new Set(['leaderboard', 'office', 'token-efficiency', 'arena']);
+  const BOARD_NAV_KEYS = new Set(['overall', 'leaderboard', 'office', 'token-efficiency', 'arena']);
   const RESOURCE_KEYS = new Set(['methodology', 'api-skill', 'about', 'network-detector', 'nav']);
 
   const store = {
@@ -33,6 +33,7 @@
   } catch (_) {}
 
   const EN_UI_MAP = {
+    '综合指数': 'Overall Index',
     '榜单': 'Leaderboard',
     '对比': 'Compare',
     '额度实测': 'Subscriptions',
@@ -377,6 +378,10 @@
                 <div id="mdBoardPop" class="hdr-popover res-popover" hidden>
                   <div class="res-group-label">能力主榜</div>
                   <div class="res-list">
+                    <a class="res-item" href="/leaderboard/overall/" ${page === 'overall' ? 'aria-current="page"' : ''}>
+                      <strong>综合指数</strong>
+                      <small>五维加权 35/25/20/15/5 · 比较得分、预计费用与耗时</small>
+                    </a>
                     <a class="res-item" href="/leaderboard/?board=overall">
                       <strong>编程能力榜</strong>
                       <small>历史档案、独立正式榜与在售模型目录</small>
@@ -522,6 +527,7 @@
           </div>
           <nav id="mdMobileDrawer" class="mobile-nav-drawer" aria-label="移动端导航" hidden>
             <a href="/" class="${page === 'home' ? 'is-current' : ''}">首页总览</a>
+            <a href="/leaderboard/overall/" class="${page === 'overall' ? 'is-current' : ''}">综合指数</a>
             <a href="/leaderboard/" class="${page === 'leaderboard' ? 'is-current' : ''}">全量榜单</a>
             <a href="/office/" class="${page === 'office' ? 'is-current' : ''}">办公交付榜</a>
             <a href="/token-efficiency/" class="${page === 'token-efficiency' ? 'is-current' : ''}">Token 效率</a>
@@ -667,6 +673,7 @@
 
     // Global Cmd+K / Ctrl+K Quick Search Palette (325 Models + 14 Tools)
     const QUICK_PAGES = [
+      { title: '综合指数', sub: '比较五维历史得分、费用与耗时估算', href: '/leaderboard/overall/', tag: '榜单' },
       { title: '全量模型榜单', sub: '多维排序、自定义五维权重与帕累托前沿', href: '/leaderboard/', tag: '榜单' },
       { title: 'AI 办公交付榜 (PPT / Excel / Word)', sub: '专为上班族打造的 5 维办公估算榜与 3 道盲测题', href: '/office/', tag: '办公榜' },
       { title: '直播并发实测打擂台 & 16 题盲测库', sub: '2–4 模型同场流式 PK、推箱子回放与权威测评站', href: '/arena/', tag: '直播/挑战' },

@@ -2045,6 +2045,7 @@
   async function boot() {
     const page = document.body.dataset.page || 'home';
     try {
+      if (page === 'detector') initDetector();
       const data = await S.loadData();
       if (core && data.meta.scoreVersion !== '2.0') throw new Error('数据版本正在切换，请刷新页面。');
       if (page === 'home') initHome(data);
@@ -2055,7 +2056,6 @@
       else if (page === 'token-efficiency') initTokenEfficiency(data);
       else if (page === 'status') initStatus(data);
       else if (page === 'network-detector') initNetworkDetector();
-      else if (page === 'detector') initDetector();
       else if (page === 'arena' || page === 'office' || page === 'methodology' || page === 'api-skill' || page === 'about') bindCopyButtons();
       else if (page === 'nav') initNavPortal(data);
       S.refreshLiveStatus();

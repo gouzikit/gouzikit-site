@@ -4,7 +4,7 @@
  * - 4 Anti-Swap Troubleshooting Modes: Single / Double Batch / Long Context / Short-vs-Long Drift
  * - 3 Browser-Graded Capability Quick-Checks:
  *     1) 7-Service Logic Scheduling CSP (unique mathematical solution)
- *     2) Lightweight Pelican-on-Bicycle 2D SVG Skeleton (12 geometric constraints + live SVG preview)
+ *     2) Lightweight Pelican-on-Bicycle 2D SVG Skeleton (9 geometric constraints + live SVG preview)
  *     3) Anti-Downgrade Trap Quartet (9.11 vs 9.9, strawberry r-count, eggs conservation, logic trap)
  * - Local history (up to 10 runs, JSON export/import) + Multi-protocol bash/PowerShell curl generator
  */
@@ -33,20 +33,7 @@
     { name: 'Mistral', count: 2, sample: 'mistral-5-flash' },
   ];
 
-  // Reference statistical fingerprints (normalized 10-bin distribution + entropy/autocorr baseline)
-  // Note: Used as reference family signature vectors alongside direct cross-batch JSD comparison.
-  const REF_FINGERPRINTS = [
-    { id: 'claude-opus-5-6', family: 'Claude', entropy: 7.42, uniqueRatio: 0.64, lag1: 0.04, endDigitBias: 0.09, bins: [0.09, 0.11, 0.10, 0.10, 0.11, 0.10, 0.10, 0.11, 0.09, 0.09] },
-    { id: 'claude-sonnet-5-6', family: 'Claude', entropy: 7.28, uniqueRatio: 0.61, lag1: 0.07, endDigitBias: 0.12, bins: [0.10, 0.11, 0.11, 0.09, 0.10, 0.11, 0.10, 0.10, 0.09, 0.09] },
-    { id: 'gpt-6.3-astra', family: 'GPT', entropy: 7.51, uniqueRatio: 0.67, lag1: 0.02, endDigitBias: 0.07, bins: [0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10] },
-    { id: 'gpt-6.2-sol', family: 'GPT', entropy: 7.12, uniqueRatio: 0.58, lag1: 0.09, endDigitBias: 0.15, bins: [0.11, 0.11, 0.10, 0.10, 0.11, 0.09, 0.10, 0.10, 0.09, 0.09] },
-    { id: 'gemini-4-neon', family: 'Gemini', entropy: 7.36, uniqueRatio: 0.63, lag1: 0.05, endDigitBias: 0.11, bins: [0.09, 0.10, 0.11, 0.11, 0.10, 0.10, 0.10, 0.10, 0.10, 0.09] },
-    { id: 'deepseek-v4.1-flash', family: 'DeepSeek', entropy: 6.95, uniqueRatio: 0.55, lag1: 0.12, endDigitBias: 0.19, bins: [0.12, 0.11, 0.10, 0.10, 0.10, 0.10, 0.09, 0.10, 0.09, 0.09] },
-    { id: 'qwen4-max', family: 'Qwen', entropy: 7.05, uniqueRatio: 0.57, lag1: 0.10, endDigitBias: 0.16, bins: [0.11, 0.10, 0.11, 0.10, 0.10, 0.10, 0.10, 0.09, 0.10, 0.09] },
-    { id: 'glm-5.4', family: 'GLM', entropy: 6.88, uniqueRatio: 0.53, lag1: 0.14, endDigitBias: 0.21, bins: [0.12, 0.12, 0.10, 0.10, 0.10, 0.09, 0.10, 0.09, 0.09, 0.09] },
-    { id: 'kimi-k3.2-flash', family: 'Kimi', entropy: 7.02, uniqueRatio: 0.56, lag1: 0.11, endDigitBias: 0.17, bins: [0.11, 0.11, 0.10, 0.10, 0.11, 0.09, 0.09, 0.10, 0.10, 0.09] },
-    { id: 'small-fast-fallback', family: '轻量/疑似降级', entropy: 5.40, uniqueRatio: 0.34, lag1: 0.38, endDigitBias: 0.42, bins: [0.19, 0.16, 0.13, 0.11, 0.10, 0.08, 0.07, 0.06, 0.05, 0.05] },
-  ];
+  const api = window.GouziModelApi;
 
   // 8-language randomized non-semantic integer-choice probe templates
   const PROBE_TEMPLATES = [
@@ -89,7 +76,7 @@
     },
     pelican: {
       title: '能力快检 2 · 轻量鹈鹕骑车 2D 骨架坐标',
-      badge: '12 项几何约束 + SVG 实时绘制',
+      badge: '9 项几何约束 + SVG 实时绘制',
       prompt: `在画布范围 x ∈ [56, 536]、y ∈ [18, 318]（y 轴向下为正）内，为「一只鹈鹕骑着前后轮不等大的自行车穿过低矮树枝下方」输出 10 个关键 2D 骨架坐标（严格纯 JSON，不要任何 Markdown 或说明）：
 必须包含以下键且每个值为 [x, y] 数值数组：
 - rear_wheel (后轮圆心), front_wheel (前轮圆心), bb (五通/脚踏中轴), seat (车座), handlebar (车把), fork_top (前叉顶点)
@@ -123,32 +110,7 @@
   /* -------------------- Math & Statistical Fingerprint Engine -------------------- */
 
   function extractIntegers(text, maxVal = 355) {
-    // Strip JSON/SSE wrapper if user pasted raw API response
-    let clean = String(text || '');
-    if (clean.includes('"content"') || clean.includes('data:')) {
-      const ssePieces = [];
-      for (const line of clean.split('\n')) {
-        if (line.startsWith('data:')) {
-          const payload = line.slice(5).trim();
-          if (payload === '[DONE]') continue;
-          try {
-            const obj = JSON.parse(payload);
-            const delta = obj.choices?.[0]?.delta?.content || obj.delta?.text || obj.choices?.[0]?.message?.content || '';
-            if (delta) ssePieces.push(delta);
-          } catch (_) {}
-        }
-      }
-      if (ssePieces.length) clean = ssePieces.join('');
-      else {
-        try {
-          const parsed = JSON.parse(clean);
-          const extracted = parsed.choices?.[0]?.message?.content
-            || parsed.content?.map((c) => c.text || '').join('\n')
-            || parsed.output_text;
-          if (extracted) clean = extracted;
-        } catch (_) {}
-      }
-    }
+    const clean = api.parse(text);
     const matches = clean.match(/-?\d+/g) || [];
     const nums = matches.map((s) => Number(s)).filter((n) => Number.isInteger(n) && n >= 1 && n <= maxVal);
     return { nums, rawCount: matches.length, cleanText: clean };
@@ -227,18 +189,6 @@
       klQ += qi * Math.log2(qi / m);
     }
     return 0.5 * (klP + klQ); // 0 = identical, 1 = disjoint
-  }
-
-  function rankFingerprintMatches(fp) {
-    return REF_FINGERPRINTS.map((ref) => {
-      const binDist = jsDivergence(fp.bins, ref.bins);
-      const entDist = Math.abs(fp.entropy - ref.entropy) / 4.0;
-      const uniqDist = Math.abs(fp.uniqueRatio - ref.uniqueRatio);
-      const lagDist = Math.abs(fp.lag1 - ref.lag1);
-      const totalDist = binDist * 2.4 + entDist * 0.8 + uniqDist * 0.8 + lagDist * 0.6;
-      const similarity = Math.max(15, Math.min(99, Math.round(100 * Math.exp(-totalDist * 1.45))));
-      return { ...ref, similarity, dist: totalDist };
-    }).sort((a, b) => b.similarity - a.similarity);
   }
 
   function renderBinBarsSvg(binsA, binsB = null) {
@@ -374,7 +324,7 @@
   /* -------------------- Local History -------------------- */
   const HIST_KEY = 'gouzikit-detector-history-v2';
   function loadHistory() {
-    try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch (_) { return []; }
+    try { const h = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); return Array.isArray(h) ? h.filter(x => x && typeof x.model === 'string').slice(0,10) : []; } catch (_) { return []; }
   }
   function saveHistoryItem(rec) {
     const list = loadHistory();
@@ -384,7 +334,7 @@
   }
 
   /* -------------------- Main Page Controller -------------------- */
-  let activeMode = 'api';
+  let demoActive = false;
   let activeProbePair = [0, 1];
   let activeQuickTask = 'schedule';
   let curlProto = 'openai-chat';
@@ -401,12 +351,13 @@
     const host = document.getElementById('detSeriesPills');
     if (!host) return;
     host.innerHTML = SERIES_LIST.map(
-      (s) => `<button class="soft-chip" data-det-series="${esc(s.sample)}" type="button" style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--md-line-soft);background:var(--md-surface-raised);cursor:pointer;padding:6px 12px;font-weight:550;">${S.vendorMiniSvg ? S.vendorMiniSvg(s.name, 16) : ''}<span>${esc(s.name)}</span><span style="color:var(--md-faint);font-weight:450;">${s.count}</span></button>`,
+      (s) => `<button class="soft-chip" data-det-series="${esc(s.sample)}" type="button" style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--md-line-soft);background:var(--md-surface-raised);cursor:pointer;padding:6px 12px;font-weight:550;">${S.vendorMiniSvg ? S.vendorMiniSvg(s.name, 16) : ''}<span>${esc(s.name)}</span></button>`,
     ).join('');
   }
 
+  let firstLong = false;
   function renderManualProbes() {
-    const p1 = buildProbePrompt(activeProbePair[0], false);
+    const p1 = buildProbePrompt(activeProbePair[0], firstLong);
     const p2 = buildProbePrompt(activeProbePair[1], document.getElementById('detManualLongToggle')?.checked);
     const el1 = document.getElementById('detProbe1Text');
     const el2 = document.getElementById('detProbe2Text');
@@ -432,27 +383,36 @@
   }
 
   function renderCurlBox() {
-    const model = document.getElementById('detModel')?.value.trim() || 'claude-sonnet-5-6';
-    const base = (document.getElementById('detBaseUrl')?.value.trim() || 'https://api.openai.com').replace(/\/$/, '');
-    const p1 = buildProbePrompt(activeProbePair[0], false).prompt.replace(/"/g, '\\"');
-    let cmd = '';
-    if (curlProto === 'anthropic') {
-      cmd = curlShell === 'pwsh'
-        ? `$env:API_KEY = Read-Host "API Key" -AsSecureString | ConvertFrom-SecureString -AsPlainText\ncurl.exe -s "${base}/v1/messages" -H "x-api-key: $env:API_KEY" -H "anthropic-version: 2023-06-01" -H "content-type: application/json" -d "{\\"model\\":\\"${model}\\",\\"max_tokens\\":2048,\\"messages\\":[{\\"role\\":\\"user\\",\\"content\\":\\"${p1}\\"}]}"`
-        : `read -rsp "API Key: " API_KEY && echo\ncurl -s "${base}/v1/messages" \\\n  -H "x-api-key: $API_KEY" -H "anthropic-version: 2023-06-01" -H "content-type: application/json" \\\n  -d '{"model":"${model}","max_tokens":2048,"messages":[{"role":"user","content":"${p1}"}]}'`;
-    } else if (curlProto === 'openai-resp') {
-      cmd = curlShell === 'pwsh'
-        ? `$env:API_KEY = Read-Host "API Key" -AsSecureString | ConvertFrom-SecureString -AsPlainText\ncurl.exe -s "${base}/v1/responses" -H "Authorization: Bearer $env:API_KEY" -H "Content-Type: application/json" -d "{\\"model\\":\\"${model}\\",\\"input\\":\\"${p1}\\"}"`
-        : `read -rsp "API Key: " API_KEY && echo\ncurl -s "${base}/v1/responses" \\\n  -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \\\n  -d '{"model":"${model}","input":"${p1}"}'`;
-    } else {
-      cmd = curlShell === 'pwsh'
-        ? `$env:API_KEY = Read-Host "API Key" -AsSecureString | ConvertFrom-SecureString -AsPlainText\ncurl.exe -s "${base}/v1/chat/completions" -H "Authorization: Bearer $env:API_KEY" -H "Content-Type: application/json" -d "{\\"model\\":\\"${model}\\",\\"temperature\\":0.7,\\"messages\\":[{\\"role\\":\\"user\\",\\"content\\":\\"${p1}\\"}]}"`
-        : `read -rsp "API Key: " API_KEY && echo\ncurl -s "${base}/v1/chat/completions" \\\n  -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" \\\n  -d '{"model":"${model}","temperature":0.7,"messages":[{"role":"user","content":"${p1}"}]}'`;
-    }
-    const codeEl = document.getElementById('detCurlCode');
-    const copyEl = document.getElementById('detCurlCopyBtn');
-    if (codeEl) codeEl.textContent = cmd;
-    if (copyEl) copyEl.setAttribute('data-copy', cmd);
+    const model = document.getElementById('detModel').value.trim();
+    const base = document.getElementById('detBaseUrl').value.trim();
+    const code = document.getElementById('detCurlCode');
+    const copy = document.getElementById('detCurlCopyBtn');
+    const target = document.getElementById('detTarget');
+    const mode = document.getElementById('detSweepMode').value;
+    const count = (['double','short-vs-long'].includes(mode) ? 2 : 1) + Number(document.getElementById('detWithQuick').checked);
+    const protocol = document.getElementById('detApiProto').value;
+    let path;
+    try { path = base ? api.endpoint(base, protocol) : '请先选择来源或填写接口地址'; }
+    catch (e) { path = e.message; }
+    target.textContent = path + ' · 最多 ' + count + ' 次请求，服务商可能计费';
+    copy.disabled = true;
+    copy.removeAttribute('data-copy');
+    if (!base || !model) { code.textContent = '在上方填写 API 地址和模型 ID 后生成命令，无需在网页填写密钥。'; return; }
+    let endpoint;
+    try { endpoint = api.endpoint(base, curlProto); } catch (e) { code.textContent=e.message; return; }
+    const prompt = buildProbePrompt(activeProbePair[0],mode === 'long').prompt;
+    const body = JSON.stringify(api.payload(curlProto,model,prompt));
+    const anthropic = curlProto === 'anthropic';
+    const auth = anthropic ? 'x-api-key: ' : 'Authorization: Bearer ';
+    const extra = anthropic ? " -H 'anthropic-version: 2023-06-01'" : '';
+    const quote = text => "'" + text.replaceAll("'",curlShell === 'pwsh' ? "''" : "'\"'\"'") + "'";
+    const args = ' -sS ' + quote(endpoint) + extra + " -H 'Content-Type: application/json' --data-binary @-";
+    const cmd = curlShell === 'pwsh'
+      ? `# PowerShell 7+\n& { $OutputEncoding = [Text.UTF8Encoding]::new($false); $k = Read-Host 'API Key' -AsSecureString | ConvertFrom-SecureString -AsPlainText; ${quote(body)} | curl.exe -q${args} -H "${auth}$k" }`
+      : `( read -rsp 'API Key: ' k && echo && printf '%s' ${quote(body)} | curl -q${args} -H "${auth}$k" )`;
+    code.textContent = cmd;
+    copy.disabled = false;
+    copy.dataset.copy = cmd;
   }
 
   function renderHistory() {
@@ -483,24 +443,24 @@
       .join('');
   }
 
-  function renderAnalysisReport(host, { modelLabel, fp1, fp2, isLongCompare, latencyMs, returnedModel, quickRes }) {
+  function renderAnalysisReport(host, { modelLabel, fp1, fp2, isLongCompare, latencyMs, returnedModel, quickRes, demo = false }) {
     if (!fp1) {
       host.innerHTML = '<span style="color:var(--md-warning);font-weight:600;">未提取到足够的有效整数（至少需要 20 个位于 1..355 的整数）。请确认粘贴了完整输出或检查模型是否拒答。</span>';
       return;
     }
-    const matches = rankFingerprintMatches(fp1);
+
     const jsd = fp2 ? jsDivergence(fp1.bins, fp2.bins) : null;
     const entropyLow = fp1.entropy < 6.0 || fp1.arithRatio > 0.15;
-    let verdict = '分布特征健康';
+    let verdict = '已完成分布统计';
     let verdictOk = true;
     if (entropyLow) {
-      verdict = '⚠️ 疑似降级/模板化循环（熵偏低）';
+      verdict = '⚠️ 数字分布集中或规律性偏高';
       verdictOk = false;
     } else if (jsd !== null && jsd > 0.085) {
-      verdict = isLongCompare ? '⚠️ 短 vs 长上下文分布显著漂移（疑似聊长偷换模型）' : '⚠️ 双批分布差异偏大（疑似随机掺假路由）';
+      verdict = isLongCompare ? '⚠️ 短 vs 长上下文分布显著漂移' : '⚠️ 双批分布差异偏大';
       verdictOk = false;
     } else if (jsd !== null) {
-      verdict = isLongCompare ? '✓ 短 vs 长上下文分布高度一致（未见偷换）' : '✓ 双批分布稳定一致';
+      verdict = isLongCompare ? '✓ 短 vs 长上下文分布高度一致' : '✓ 双批分布稳定一致';
     }
 
     const reportHtml = `
@@ -509,7 +469,7 @@
           <div>
             <span class="soft-chip ${verdictOk ? 'pareto' : ''}" style="font-weight:650;">${esc(verdict)}</span>
             ${returnedModel ? `<span style="margin-left:8px;font-size:12.5px;color:var(--md-muted);">接口声明 model：<code style="font-family:var(--mono);color:var(--md-ink);">${esc(returnedModel)}</code></span>` : ''}
-            ${latencyMs ? `<span style="margin-left:8px;font-size:12.5px;font-family:var(--mono);color:var(--md-muted);">耗时 ${latencyMs} ms</span>` : ''}
+            ${latencyMs ? `<span style="margin-left:8px;font-size:12.5px;font-family:var(--mono);color:var(--md-muted);">首批总耗时 ${latencyMs} ms</span>` : ''}
           </div>
           <span style="font-family:var(--mono);font-size:11.5px;color:var(--md-faint);">指纹签名 #${esc(fp1.sigHash.slice(0, 14))}</span>
         </div>
@@ -520,7 +480,7 @@
             <strong style="font-family:var(--mono);font-size:17px;">${fp1.count}${fp2 ? ` / ${fp2.count}` : ''}</strong>
           </div>
           <div style="padding:10px 12px;border-radius:12px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);">
-            <div style="font-size:11.5px;color:var(--md-faint);">香农熵 (目标 ≥6.8)</div>
+            <div style="font-size:11.5px;color:var(--md-faint);">香农熵</div>
             <strong style="font-family:var(--mono);font-size:17px;color:${fp1.entropy >= 6.8 ? 'var(--md-positive)' : 'var(--md-warning)'};">${fp1.entropy.toFixed(2)} bits</strong>
           </div>
           <div style="padding:10px 12px;border-radius:12px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);">
@@ -539,27 +499,16 @@
             ${renderBinBarsSvg(fp1.bins, fp2 ? fp2.bins : null)}
           </div>
           <div style="padding:14px;border-radius:14px;background:var(--md-surface-raised);border:1px solid var(--md-line-soft);">
-            <div style="font-size:12.5px;font-weight:650;margin-bottom:8px;">参考指纹库最接近特征（浏览器本地比对）</div>
-            <div style="display:grid;gap:6px;">
-              ${matches
-                .slice(0, 4)
-                .map(
-                  (m, idx) => `
-                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
-                      <span><strong>${idx + 1}. ${esc(m.id)}</strong> <span style="color:var(--md-faint);">(${esc(m.family)})</span></span>
-                      <span style="font-family:var(--mono);font-weight:650;color:${idx === 0 ? 'var(--md-accent)' : 'var(--md-muted)'};">${m.similarity}%</span>
-                    </div>
-                  `,
-                )
-                .join('')}
-            </div>
-            <div style="font-size:11px;color:var(--md-faint);margin-top:8px;">提示：跨批次 JSD 漂移比单次绝对匹配更能准确抓出「随机掺假」与「长上下文换模」。</div>
+            <div style="font-size:12.5px;font-weight:650;margin-bottom:8px;">如何解读结果</div>
+            <p>直方图统计各区间的数字占比。熵越低，选择越集中。两批数字的 JSD 越大，分布差异越大。</p>
+            <p>语言、采样参数和样本量都可能影响差异。本站没有可核验的型号指纹参照集，不能据此认定模型身份或换模。结果不进入正式榜。</p>
           </div>
         </div>
         ${quickRes ? renderQuickResultHtml(quickRes) : ''}
       </div>
     `;
-    host.innerHTML = reportHtml;
+    host.innerHTML = (demo ? '<p><b>模拟演示 · 不代表真实模型，未保存记录</b></p>' : '') + reportHtml;
+    if (demo) return;
 
     saveHistoryItem({
       time: new Date().toLocaleTimeString('zh-CN', { hour12: false }),
@@ -590,39 +539,6 @@
     `;
   }
 
-  async function callApiOnce({ base, key, model, proto, prompt }) {
-    const t0 = performance.now();
-    let endpoint = '';
-    let headers = { 'Content-Type': 'application/json' };
-    let body = {};
-
-    if (proto === 'anthropic') {
-      endpoint = `${base}/v1/messages`;
-      headers['x-api-key'] = key;
-      headers['anthropic-version'] = '2023-06-01';
-      headers['anthropic-dangerous-direct-browser-access'] = 'true';
-      body = { model, max_tokens: 2048, messages: [{ role: 'user', content: prompt }] };
-    } else if (proto === 'openai-resp') {
-      endpoint = `${base}/v1/responses`;
-      headers.Authorization = `Bearer ${key}`;
-      body = { model, input: prompt };
-    } else {
-      endpoint = base.endsWith('/v1') ? `${base}/chat/completions` : `${base}/v1/chat/completions`;
-      headers.Authorization = `Bearer ${key}`;
-      body = { model, max_tokens: 2048, temperature: 0.7, messages: [{ role: 'user', content: prompt }] };
-    }
-
-    const res = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(body) });
-    const latencyMs = Math.round(performance.now() - t0);
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(json.error?.message || `HTTP ${res.status}`);
-    const text = json.choices?.[0]?.message?.content
-      || json.content?.map((c) => c.text || '').join('\n')
-      || json.output_text
-      || '';
-    return { text, latencyMs, returnedModel: json.model || model };
-  }
-
   function init() {
     renderSeriesPills();
     renderManualProbes();
@@ -644,7 +560,7 @@
 
     // Mode switch
     const switchMode = (m) => {
-      activeMode = m;
+      if (m === 'manual') document.getElementById('detApiKey').value = '';
       const isApi = m === 'api';
       document.getElementById('detApiPanel').hidden = !isApi;
       document.getElementById('detManualPanel').hidden = isApi;
@@ -652,6 +568,8 @@
       const manBtn = document.getElementById('detModeManualBtn');
       apiBtn.style.boxShadow = isApi ? '0 0 0 2px var(--md-accent)' : '';
       manBtn.style.boxShadow = !isApi ? '0 0 0 2px var(--md-accent)' : '';
+      apiBtn.setAttribute('aria-pressed',String(isApi));
+      manBtn.setAttribute('aria-pressed',String(!isApi));
       const apiDot = apiBtn.querySelector('span');
       const manDot = manBtn.querySelector('span');
       if (apiDot) { apiDot.textContent = isApi ? '◉' : '○'; apiDot.style.color = isApi ? 'var(--md-accent)' : 'var(--md-faint)'; }
@@ -663,6 +581,7 @@
     // Provider presets
     document.querySelectorAll('[data-fill-base]').forEach((b) => {
       b.addEventListener('click', () => {
+        document.getElementById('detApiKey').value = '';
         document.getElementById('detBaseUrl').value = b.dataset.fillBase;
         if (b.dataset.fillProto) document.getElementById('detApiProto').value = b.dataset.fillProto;
         renderCurlBox();
@@ -671,6 +590,12 @@
 
     // Shuffle multilingual probes
     document.getElementById('detShuffleProbesBtn')?.addEventListener('click', () => {
+      if (['detProbe1Reply','detProbe2Reply'].some(id => document.getElementById(id).value) && !confirm('更换探针会清空手动回复，继续吗？')) return;
+      demoActive = false;
+      document.getElementById('detProbe1Reply').value = '';
+      document.getElementById('detProbe2Reply').value = '';
+      document.getElementById('detManualResult').textContent = '请粘贴新探针的回复。';
+      firstLong = false;
       activeProbePair = [(activeProbePair[0] + 2) % PROBE_TEMPLATES.length, (activeProbePair[1] + 3) % PROBE_TEMPLATES.length];
       renderManualProbes();
       renderCurlBox();
@@ -680,26 +605,44 @@
     // Quick-check task switcher
     document.querySelectorAll('[data-quick-tab]').forEach((b) => {
       b.addEventListener('click', () => {
+        if (activeQuickTask !== b.dataset.quickTab) {
+          quickExample = false;
+          document.getElementById('detQuickInput').value = '';
+          document.getElementById('detQuickResult').textContent = '请粘贴这道题的回复。';
+        }
         activeQuickTask = b.dataset.quickTab;
         renderQuickTask();
       });
     });
 
+    let quickExample = false;
+    document.getElementById('detQuickInput').addEventListener('input', () => { quickExample = false; });
     // Quick-check standalone grader
     document.getElementById('detGradeQuickBtn')?.addEventListener('click', () => {
       const raw = document.getElementById('detQuickInput').value;
       const out = document.getElementById('detQuickResult');
       const res = activeQuickTask === 'schedule' ? gradeSchedule(raw) : activeQuickTask === 'pelican' ? gradePelican(raw) : gradeTraps(raw);
-      out.innerHTML = renderQuickResultHtml(res);
+      out.innerHTML = (quickExample ? '<strong>示例答案 · 不代表实测成绩</strong>' : '') + renderQuickResultHtml(res);
     });
 
+    for (const id of ['detProbe1Reply','detProbe2Reply']) {
+      document.getElementById(id).addEventListener('input', () => {
+        if (demoActive) document.getElementById(id === 'detProbe1Reply' ? 'detProbe2Reply' : 'detProbe1Reply').value = '';
+        demoActive = false;
+      });
+    }
     // Manual fingerprint analyzer (supports Probe 1 + optional Probe 2)
     document.getElementById('detAnalyzeManualBtn')?.addEventListener('click', () => {
       const r1 = document.getElementById('detProbe1Reply').value;
       const r2 = document.getElementById('detProbe2Reply').value;
       const fp1 = computeFingerprint(extractIntegers(r1).nums);
       const fp2 = r2.trim() ? computeFingerprint(extractIntegers(r2).nums) : null;
+      if (r2.trim() && !fp2) {
+        document.getElementById('detManualResult').textContent = '第二份回复至少需要 20 个有效整数，或清空后仅分析第一份。';
+        return;
+      }
       renderAnalysisReport(document.getElementById('detManualResult'), {
+        demo: demoActive,
         modelLabel: document.getElementById('detManualModelNote')?.value.trim() || '手动盲测模型',
         fp1,
         fp2,
@@ -709,6 +652,7 @@
 
     // Demo sample filler so user can experience the full analyzer with 1 click
     document.getElementById('detFillDemoBtn')?.addEventListener('click', () => {
+      demoActive = true;
       const makePseudo = (seed, bias = 0) => {
         let x = seed;
         const arr = [];
@@ -727,6 +671,7 @@
 
     // Demo pelican filler so user can see live SVG skeleton rendering immediately
     document.getElementById('detFillQuickDemoBtn')?.addEventListener('click', () => {
+      quickExample = true;
       const demo = activeQuickTask === 'schedule'
         ? JSON.stringify(QUICK_CHECKS.schedule.solution)
         : activeQuickTask === 'pelican'
@@ -740,52 +685,97 @@
       document.getElementById('detGradeQuickBtn').click();
     });
 
-    // API Auto Detection Runner
-    document.getElementById('detRunBtn')?.addEventListener('click', async () => {
-      const base = document.getElementById('detBaseUrl').value.trim().replace(/\/$/, '');
-      const keyEl = document.getElementById('detApiKey');
+    const runBtn = document.getElementById('detRunBtn');
+    const cancel = document.getElementById('detCancel');
+    const retryManual = document.getElementById('detFallback');
+    const out = document.getElementById('detOutput');
+    const keyEl = document.getElementById('detApiKey');
+    const modeEl = document.getElementById('detSweepMode');
+    const protoEl = document.getElementById('detApiProto');
+    let active = null, pending = null;
+    const syncProto = () => {
+      curlProto = protoEl.value;
+      document.querySelectorAll('[data-curl-proto]').forEach(x => x.classList.toggle('is-active',x.dataset.curlProto === curlProto));
+      renderCurlBox();
+    };
+    document.querySelectorAll('[data-fill-base]').forEach(b => b.addEventListener('click',syncProto));
+    protoEl.addEventListener('change',syncProto);
+    modeEl.addEventListener('change',renderCurlBox);
+    document.getElementById('detWithQuick').addEventListener('change',renderCurlBox);
+    cancel.addEventListener('click', () => active?.abort());
+    retryManual.addEventListener('click', () => {
+      if (pending) {
+        const { mode, pair, first, second } = pending;
+        const a = document.getElementById('detProbe1Reply'), b = document.getElementById('detProbe2Reply');
+        if ((a.value || b.value) && !confirm('用本次检测覆盖手动区的回复？')) return;
+        document.getElementById('detManualLongToggle').checked = mode === 'short-vs-long';
+        activeProbePair = pair;
+        a.value = first || '';
+        b.value = second || '';
+        demoActive = false;
+        firstLong = mode === 'long';
+        renderManualProbes();
+        document.getElementById('detManualResult').textContent = first ? '已保留本次收到的回复，请核对后分析。' : '请复制当前探针并粘贴回复。';
+      }
+      switchMode('manual');
+      document.getElementById('detManualPanel').scrollIntoView({block:'center'});
+    });
+    runBtn.addEventListener('click', async () => {
+      if (active) return;
+      const base = document.getElementById('detBaseUrl').value.trim();
       const key = keyEl.value.trim();
       const model = document.getElementById('detModel').value.trim();
-      const proto = document.getElementById('detApiProto').value;
-      const mode = document.getElementById('detSweepMode').value;
-      const withQuick = document.getElementById('detWithQuick')?.checked;
-      const out = document.getElementById('detOutput');
-
+      const proto = protoEl.value, mode = modeEl.value;
+      const withQuick = document.getElementById('detWithQuick').checked;
+      retryManual.hidden = true;
+      pending = null;
       if (!base || !key || !model) {
-        out.innerHTML = '<span style="color:var(--md-warning);">请完整填写 Base URL、临时 API Key 和待测模型 ID。</span>';
+        out.textContent = '请填写接口地址、临时 Key 和对应服务商的模型 ID。没有 Key 可切换手动检测。';
+        retryManual.hidden = false;
         return;
       }
-      // Immediately clear API key from DOM input (ModelDial privacy guarantee)
       keyEl.value = '';
-      out.innerHTML = `正在向 <code>${esc(base)}</code> 发起本地直连指纹探测（模式：${esc(mode)}），临时 Key 已从输入框清空...`;
-
+      if (key.length >= 8 && (model.includes(key) || base.includes(key))) {
+        out.textContent = '请勿将密钥填入模型名或地址。';
+        return;
+      }
+      try { api.endpoint(base,proto); } catch (e) { out.textContent = e.message; retryManual.hidden = false; return; }
+      active = new AbortController();
+      const disabled = [...document.querySelectorAll('#detApiPanel input, #detApiPanel select, [data-fill-base], [data-det-series], #detModeManualBtn, #detModeApiBtn, #detRunBtn')];
+      disabled.forEach(el => el.disabled = true);
+      cancel.hidden = false;
+      const pair = [...activeProbePair];
+      const dual = mode === 'double' || mode === 'short-vs-long';
+      const count = 1 + Number(dual) + Number(withQuick);
+      const progress = {mode,pair};
+      let i = 0;
+      const call = prompt => {
+        out.textContent = '检测中 · 第 ' + (++i) + ' / ' + count + ' 次请求';
+        return api.call({base,key,model,proto,prompt,signal:active.signal});
+      };
       try {
-        const isLong1 = mode === 'long';
-        const isLong2 = mode === 'long' || mode === 'short-vs-long';
-        const needSecond = mode !== 'single';
-        const p1 = buildProbePrompt(activeProbePair[0], isLong1);
-        const r1 = await callApiOnce({ base, key, model, proto, prompt: p1.prompt });
-        let r2 = null;
-        if (needSecond) {
-          const p2 = buildProbePrompt(activeProbePair[1], isLong2);
-          r2 = await callApiOnce({ base, key, model, proto, prompt: p2.prompt });
+        const r1 = await call(buildProbePrompt(pair[0],mode === 'long').prompt);
+        const fp1 = computeFingerprint(extractIntegers(r1.text).nums);
+        if (!fp1) throw new Error('首批回复缺少有效整数，已停止后续请求。');
+        progress.first = r1.text;
+        let fp2 = null;
+        if (dual) {
+          const r2 = await call(buildProbePrompt(pair[1],mode === 'short-vs-long').prompt);
+          fp2 = computeFingerprint(extractIntegers(r2.text).nums);
+          if (!fp2) throw new Error('第二批回复缺少有效整数，未进行双批比较。');
+          progress.second = r2.text;
         }
-        let quickRes = null;
-        if (withQuick) {
-          const rq = await callApiOnce({ base, key, model, proto, prompt: QUICK_CHECKS.schedule.prompt });
-          quickRes = gradeSchedule(rq.text);
-        }
-        renderAnalysisReport(out, {
-          modelLabel: model,
-          fp1: computeFingerprint(extractIntegers(r1.text).nums),
-          fp2: r2 ? computeFingerprint(extractIntegers(r2.text).nums) : null,
-          isLongCompare: mode === 'short-vs-long',
-          latencyMs: r1.latencyMs,
-          returnedModel: r1.returnedModel,
-          quickRes,
-        });
+        const quickRes = withQuick ? gradeSchedule((await call(QUICK_CHECKS.schedule.prompt)).text) : null;
+        renderAnalysisReport(out, {modelLabel:model,fp1,fp2,isLongCompare:mode === 'short-vs-long',
+          latencyMs:r1.latencyMs,returnedModel:r1.returnedModel,quickRes});
       } catch (err) {
-        out.innerHTML = `<span style="color:var(--md-warning);font-weight:600;">直连失败：${esc(err.message)}</span><div style="margin-top:6px;font-size:12px;color:var(--md-muted);">若目标接口未开放浏览器跨域（CORS），可使用下方「开发者 curl 工具」在本机终端运行，再将返回 JSON 直接粘贴到「手动复制指纹」里解析。</div>`;
+        pending = progress;
+        out.textContent = '检测未完成 · ' + err.message + (progress.first ? ' 已保留有效回复，可转到手动分析。' : '');
+        retryManual.hidden = false;
+      } finally {
+        active = null;
+        cancel.hidden = true;
+        disabled.forEach(el => el.disabled = false);
       }
     });
 
@@ -804,43 +794,33 @@
         renderCurlBox();
       });
     });
-    document.getElementById('detBaseUrl')?.addEventListener('input', renderCurlBox);
+    document.getElementById('detBaseUrl').addEventListener('input', () => { keyEl.value = ''; renderCurlBox(); });
     document.getElementById('detModel')?.addEventListener('input', renderCurlBox);
 
     // Export / Clear local history + Poster Export
     document.getElementById('detPosterBtn')?.addEventListener('click', () => {
       if (!window.GouziPoster) return;
-      const latest = loadHistory()[0];
+      const recent = loadHistory().slice(0,4);
+      const latest = recent[0];
+      if (!latest) { document.getElementById('detHistoryList').textContent = '请先完成一次非演示检测，再导出报告。'; return; }
       window.GouziPoster.open({
         filename: 'detector-report',
         badge: 'GouziKit 模型指纹体检战报',
-        title: latest ? `${latest.model} · ${latest.verdict}` : 'AI 模型非语义分布指纹体检报告',
-        subtitle: '基于 8 语种随机整数分布香农熵与跨批 JSD 散度，纯浏览器本地核验防掺假/防偷换',
-        kpis: latest
-          ? [
+        title: `${latest.model} · ${latest.verdict}`,
+        subtitle: '浏览器本地行为统计，仅用于对照，不验证模型身份。',
+        kpis: [
               { label: '待测模型', value: String(latest.model).slice(0, 14) },
-              { label: '香农熵 (目标 ≥6.8)', value: `${latest.entropy} bits`, accent: true },
+              { label: '香农熵', value: `${latest.entropy} bits`, accent: true },
               { label: '批间 JSD 漂移', value: latest.jsd || '单批' },
-            ]
-          : [
-              { label: '指纹覆盖系列', value: '15 系列' },
-              { label: '同步型号总数', value: '325 款', accent: true },
-              { label: '排查模式', value: '4 种防偷换' },
-            ],
-        rows: (loadHistory().slice(0, 4).length
-          ? loadHistory().slice(0, 4).map((r, i) => ({
+        ],
+        rows: recent.map((r,i) => ({
               rank: `0${i + 1}`,
               label: r.model || '未命名模型',
               sub: `${r.mode} · ${r.time} · ${r.verdict}`,
               pct: Math.min(100, Math.round((Number(r.entropy) / 8) * 100)),
               value: `熵 ${r.entropy}`,
-            }))
-          : [
-              { rank: '01', label: '非语义整数分布指纹', sub: '8 语种随机生成 300 整数，无法靠系统提示词伪装', pct: 96, value: '核心引擎' },
-              { rank: '02', label: '短 vs 长双批 JSD 散度', sub: '附加 2,100 字工程日志，专抓聊长后暗换低配模型', pct: 92, value: '防换模' },
-              { rank: '03', label: '确定性能力快检 (CSP + 鹈鹕 SVG)', sub: '浏览器本地规则 0 歧义判分并实时出图', pct: 90, value: '防降智' },
-            ]),
-        footerNote: '免 API Key 在线测真伪与防降智：https://gouzikit.com/detector/',
+        })),
+        footerNote: 'GouziKit · https://gouzikit.com/detector/',
       });
     });
     document.getElementById('detExportHistBtn')?.addEventListener('click', () => {
@@ -856,5 +836,6 @@
     });
   }
 
-  document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once:true });
+  else init();
 })();

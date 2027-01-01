@@ -1908,3 +1908,22 @@ tr:hover .vendor-badge {
     scroll-behavior: auto !important;
   }
 }
+
+#mdBoardPop { max-height:calc(100dvh - 94px); overflow-y:auto; }
+#mdBoardPop .res-item:is([aria-current],:hover,:focus-visible) { background:color-mix(in srgb,var(--md-accent) 9%,var(--md-surface-raised)); }
+#mdBoardPop .res-item:is([aria-current],:hover,:focus-visible) strong { color:var(--md-accent); }
+
+.mobile-nav-drawer { max-height:calc(100dvh - 92px); overflow-y:auto; }
+body[data-page="detector"] main :is(label,input,textarea,select,pre,.soft-card,.bento-2>*,.bento-2) { min-width:0; max-width:100%; }
+#detApiPanel .md-select { width:100%; text-overflow:ellipsis; }
+#detOutput,#detManualResult,#detQuickResult { overflow-wrap:anywhere; }
+@media (max-width:640px) {
+  #mdLangBtn { display:none; }
+  .header-utils { gap:2px; }
+  #mdCommunityBtn { display:none; }
+  body[data-page="detector"] main .soft-card { padding:16px 12px !important; }
+  #detApiPanel>div[style*="grid-template-columns"] { grid-template-columns:minmax(0,1fr) !important; }
+  #detApiPanel .md-input, #detApiPanel .md-select { font-size:16px !important; }
+  #detRunBtn { width:100%; justify-content:center; }
+}
+@media (max-width:360px) { #mdCmdBtn { display:none; } }

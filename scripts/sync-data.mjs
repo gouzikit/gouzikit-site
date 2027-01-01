@@ -441,6 +441,7 @@ async function main() {
   const routes = [
     ['/', '1.0', 'hourly'],
     ['/leaderboard/', '0.95', 'hourly'],
+    ['/leaderboard/overall/', '0.9', 'hourly'],
     ['/office/', '0.95', 'daily'],
     ['/compare/', '0.90', 'daily'],
     ['/subscriptions/', '0.90', 'daily'],
