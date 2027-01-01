@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2027-01-01T10:43:57.836Z",
+    "syncedAt": "2027-01-01T12:47:24.619Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 489,
     "modelCount": 323,
@@ -6808,12 +6808,12 @@
       },
       "officeScores": null,
       "bestFor": "Google 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.0455,
-      "priceOutUsd": 0.221,
+      "priceInUsd": 0.032878,
+      "priceOutUsd": 0.120553,
       "contextLength": 262144,
       "releaseDate": "2026-04-03",
       "openrouterUrl": "https://openrouter.ai/google/gemma-4-26b-a4b-it",
-      "blendedUsd": 0.089375,
+      "blendedUsd": 0.05479675,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -11796,9 +11796,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 99,
+      "latencyMs": 97,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2027-01-01T10:19:26.961Z"
+      "updatedAt": "2027-01-01T11:34:27.048Z"
     },
     {
       "id": "openai",
@@ -11806,7 +11806,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 293,
+      "latencyMs": 239,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -11816,9 +11816,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 198,
+      "latencyMs": 190,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2027-01-01T10:43:51.786Z"
+      "updatedAt": "2027-01-01T12:47:18.329Z"
     },
     {
       "id": "github",
@@ -11826,9 +11826,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 92,
+      "latencyMs": 103,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2027-01-01T09:14:06.643Z"
+      "updatedAt": "2027-01-01T11:34:01.168Z"
     }
   ],
   "openBenchmarks": {
@@ -11992,7 +11992,7 @@
       "featured": true,
       "extraUrl": "https://github.com/gouzikit/loop/releases",
       "extraText": "下载安装包",
-      "stars": 113,
+      "stars": 115,
       "forks": 9,
       "pushedAt": "2026-12-29",
       "url": "https://github.com/gouzikit/loop"
@@ -12004,8 +12004,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238453,
-      "forks": 33107,
+      "stars": 238492,
+      "forks": 33113,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -12016,8 +12016,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161164,
-      "forks": 24945,
+      "stars": 161167,
+      "forks": 24947,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -12028,8 +12028,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 140922,
-      "forks": 22344,
+      "stars": 140930,
+      "forks": 22346,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -12040,7 +12040,7 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93349,
+      "stars": 93350,
       "forks": 12124,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/modelcontextprotocol/servers"
@@ -12053,7 +12053,7 @@
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
       "stars": 72482,
-      "forks": 8304,
+      "forks": 8305,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },
@@ -12064,8 +12064,8 @@
       "desc": "老牌 Git 原生终端结对编程工具，并维护 Polyglot 公开编码榜单",
       "installCmd": "pip install aider-install",
       "featured": false,
-      "stars": 50671,
-      "forks": 5230,
+      "stars": 50673,
+      "forks": 5231,
       "pushedAt": "2026-05-22",
       "url": "https://github.com/Aider-AI/aider"
     }
