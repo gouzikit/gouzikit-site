@@ -1,11 +1,11 @@
 {
   "meta": {
-    "syncedAt": "2027-01-01T20:33:10.586Z",
+    "syncedAt": "2027-01-01T22:32:16.722Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 490,
     "modelCount": 324,
     "vendorCount": 55,
-    "newCount": 9,
+    "newCount": 8,
     "scoreVersion": "2.0",
     "evaluatedCount": 42,
     "legacyCount": 42,
@@ -1393,7 +1393,7 @@
       "region": "global",
       "openWeight": true,
       "reasoning": true,
-      "isNew": true,
+      "isNew": false,
       "evaluated": true,
       "tier": "flash",
       "speedTokSec": 196,
@@ -2019,13 +2019,13 @@
       },
       "officeScores": null,
       "bestFor": "River 在售模型（1M+ 上下文），已自动同步实时官方定价。",
-      "priceInUsd": 1,
-      "priceOutUsd": 5,
-      "priceCacheUsd": 0.1,
+      "priceInUsd": 0.5,
+      "priceOutUsd": 2.5,
+      "priceCacheUsd": 0.05,
       "contextLength": 1048576,
       "releaseDate": "2027-01-01",
       "openrouterUrl": "https://openrouter.ai/river/river-1-base",
-      "blendedUsd": 2,
+      "blendedUsd": 1,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -7043,13 +7043,13 @@
       },
       "officeScores": null,
       "bestFor": "Google 在售模型（256K 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.029,
-      "priceOutUsd": 0.049,
-      "priceCacheUsd": 0.015,
+      "priceInUsd": 0.059,
+      "priceOutUsd": 0.098,
+      "priceCacheUsd": 0.029,
       "contextLength": 262144,
       "releaseDate": "2026-04-02",
       "openrouterUrl": "https://openrouter.ai/google/gemma-4-31b-it",
-      "blendedUsd": 0.034,
+      "blendedUsd": 0.06875,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -12083,9 +12083,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 130,
+      "latencyMs": 138,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2027-01-01T19:59:31.567Z"
+      "updatedAt": "2027-01-01T22:09:17.863Z"
     },
     {
       "id": "openai",
@@ -12093,7 +12093,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": null,
-      "latencyMs": 189,
+      "latencyMs": 312,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -12103,9 +12103,9 @@
       "indicator": "none",
       "description": "No active Gemini incidents",
       "activeIncidents": 0,
-      "latencyMs": 60,
+      "latencyMs": 312,
       "pageUrl": "https://status.cloud.google.com",
-      "updatedAt": "2027-01-01T20:33:11.262Z"
+      "updatedAt": "2027-01-01T22:32:18.192Z"
     },
     {
       "id": "cursor",
@@ -12113,9 +12113,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 232,
+      "latencyMs": 265,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2027-01-01T20:33:04.048Z"
+      "updatedAt": "2027-01-01T22:32:17.964Z"
     },
     {
       "id": "github",
@@ -12123,9 +12123,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 73,
+      "latencyMs": 191,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2027-01-01T19:59:12.966Z"
+      "updatedAt": "2027-01-01T22:08:59.192Z"
     }
   ],
   "cliReleases": {
@@ -12321,8 +12321,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238642,
-      "forks": 33139,
+      "stars": 238677,
+      "forks": 33142,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -12333,9 +12333,9 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161196,
-      "forks": 24953,
-      "pushedAt": "2026-12-31",
+      "stars": 161200,
+      "forks": 24954,
+      "pushedAt": "2027-01-01",
       "url": "https://github.com/anthropics/claude-code"
     },
     {
@@ -12345,8 +12345,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 140978,
-      "forks": 22350,
+      "stars": 140988,
+      "forks": 22349,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -12357,8 +12357,8 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93366,
-      "forks": 12122,
+      "stars": 93367,
+      "forks": 12123,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/modelcontextprotocol/servers"
     },
@@ -12370,7 +12370,7 @@
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
       "stars": 72483,
-      "forks": 8307,
+      "forks": 8308,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },
@@ -12381,8 +12381,8 @@
       "desc": "老牌 Git 原生终端结对编程工具，并维护 Polyglot 公开编码榜单",
       "installCmd": "pip install aider-install",
       "featured": false,
-      "stars": 50679,
-      "forks": 5233,
+      "stars": 50678,
+      "forks": 5234,
       "pushedAt": "2026-05-22",
       "url": "https://github.com/Aider-AI/aider"
     }

@@ -1,4 +1,6 @@
-{"updatedAt":"2027-01-01T20:33:10.586Z","since":"2026-12-30T02:45:30.580Z","events":[
+{"updatedAt":"2027-01-01T22:32:16.722Z","since":"2026-12-30T02:45:30.580Z","events":[
+{"t":"2027-01-01T22:32:16.722Z","id":"river-1-base","name":"River-1 Base","vendor":"River","region":"global","open":true,"type":"price","from":[1,5],"to":[0.5,2.5]},
+{"t":"2027-01-01T22:32:16.722Z","id":"gemma-4-31b-it","name":"Gemma 4 31B","vendor":"Google","region":"global","open":true,"type":"price","from":[0.029,0.049],"to":[0.059,0.098]},
 {"t":"2027-01-01T20:33:10.586Z","id":"gemma-4-31b-it","name":"Gemma 4 31B","vendor":"Google","region":"global","open":true,"type":"price","from":[0.079,0.132],"to":[0.029,0.049]},
 {"t":"2027-01-01T18:40:48.886Z","id":"mistral-5-flash","name":"Mistral 5 Flash","vendor":"Mistral","region":"global","open":true,"type":"price","from":[0.084,0.24],"to":[0.168,0.48]},
 {"t":"2027-01-01T18:40:48.886Z","id":"mistral-5-nano","name":"Mistral 5 Nano","vendor":"Mistral","region":"global","open":true,"type":"price","from":[0.042,0.12],"to":[0.084,0.24]},
