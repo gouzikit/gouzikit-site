@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2027-01-01T08:48:41.092Z",
+    "syncedAt": "2027-01-01T10:43:57.836Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 489,
     "modelCount": 323,
@@ -11533,12 +11533,12 @@
       },
       "officeScores": null,
       "bestFor": "Meta Llama 在售模型（128K 上下文），已自动同步实时官方定价。",
-      "priceInUsd": 0.05,
-      "priceOutUsd": 0.08,
+      "priceInUsd": 0.02,
+      "priceOutUsd": 0.04,
       "contextLength": 131072,
       "releaseDate": "2024-07-23",
       "openrouterUrl": "https://openrouter.ai/meta-llama/llama-3.1-8b-instruct",
-      "blendedUsd": 0.0575,
+      "blendedUsd": 0.025,
       "algo": null,
       "onPareto": false,
       "scoreStatus": "unmeasured"
@@ -11796,9 +11796,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 74,
+      "latencyMs": 99,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2027-01-01T07:34:39.624Z"
+      "updatedAt": "2027-01-01T10:19:26.961Z"
     },
     {
       "id": "openai",
@@ -11806,7 +11806,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 257,
+      "latencyMs": 293,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -11816,9 +11816,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 206,
+      "latencyMs": 198,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2027-01-01T08:48:37.255Z"
+      "updatedAt": "2027-01-01T10:43:51.786Z"
     },
     {
       "id": "github",
@@ -11828,7 +11828,7 @@
       "activeIncidents": 0,
       "latencyMs": 92,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2027-01-01T07:34:20.187Z"
+      "updatedAt": "2027-01-01T09:14:06.643Z"
     }
   ],
   "openBenchmarks": {
@@ -12004,8 +12004,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238428,
-      "forks": 33106,
+      "stars": 238453,
+      "forks": 33107,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -12016,8 +12016,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161157,
-      "forks": 24944,
+      "stars": 161164,
+      "forks": 24945,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -12028,8 +12028,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 140906,
-      "forks": 22342,
+      "stars": 140922,
+      "forks": 22344,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -12040,8 +12040,8 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93350,
-      "forks": 12123,
+      "stars": 93349,
+      "forks": 12124,
       "pushedAt": "2026-12-31",
       "url": "https://github.com/modelcontextprotocol/servers"
     },
@@ -12052,8 +12052,8 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72481,
-      "forks": 8305,
+      "stars": 72482,
+      "forks": 8304,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },
@@ -12065,7 +12065,7 @@
       "installCmd": "pip install aider-install",
       "featured": false,
       "stars": 50671,
-      "forks": 5229,
+      "forks": 5230,
       "pushedAt": "2026-05-22",
       "url": "https://github.com/Aider-AI/aider"
     }
