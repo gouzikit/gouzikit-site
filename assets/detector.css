@@ -1,5 +1,5 @@
-body[data-page=detector] main { max-width:1056px; }
-.dt-hero { padding:32px 0 22px; color:var(--md-muted); font-size:14px; line-height:1.65; }
+body[data-page=detector] main { max-width:1240px; }
+.dt-hero { padding:20px 0 18px; color:var(--md-muted); font-size:14px; line-height:1.65; }
 .dt-hero h1 { font-size:clamp(28px,4vw,40px); letter-spacing:-.04em; color:var(--md-ink); margin:10px 0 0; }
 .dt-hero a,.dt-match b,.dt-reference label { color:var(--md-accent); }
 .dt-hero p { margin:4px 0 14px; }
@@ -45,4 +45,83 @@ body[data-page=detector] main { max-width:1056px; }
   .dt-reference select { width:100%; }
   .dt-match div { grid-template-columns:minmax(0,1fr) 60px 50px; gap:6px; }
   #detModeApiBtn>div,#detModeManualBtn>div { flex-wrap:wrap; }
+}
+
+.dt-top,.dt-links,.dt-families,.dt-sources,.dt-results-head,.dt-extra,#bankFamilies {display:flex;align-items:center;gap:10px}
+.dt-top,.dt-links,.dt-sources {flex-wrap:wrap}
+.dt-top>a,.dt-summary,.dt-families button,.dt-modes em,#detState {border-radius:99px;padding:5px 12px;font-size:12px;font-weight:600}
+.dt-top>a,.dt-families {background:var(--md-card);color:var(--md-ink)}
+.dt-summary {background:var(--md-ink);color:var(--md-surface-raised);font-size:12px;gap:6px 14px}
+.dt-summary b {color:inherit;font-size:inherit}
+.dt-summary:before,.dt-safety:before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#39bb86;margin-right:1px;align-self:center}
+.dt-links {font-size:13px;gap:12px 20px;margin-bottom:18px}
+.dt-links a {color:var(--md-muted);text-decoration:underline;text-underline-offset:4px}
+.dt-links button,.dt-families button,#detResetRef {background:none;border:0;font:inherit;color:var(--md-accent);cursor:pointer;padding:0}
+.dt-links button {margin-right:auto}
+.dt-families {border-radius:16px;padding:10px 14px;font-size:13px;color:var(--md-ink)}
+.dt-families>* {flex:none}
+#bankFamilies {overflow-x:auto;flex:1;scrollbar-width:thin;gap:6px}
+#bankFamilies button {padding:6px 12px;background:var(--md-surface-raised);font-weight:600;color:var(--md-ink);font-size:12px;white-space:nowrap}
+#bankFamilies button:hover {color:var(--md-accent)}
+.dt-library:not([open]) {display:none}
+.dt-library[open] {padding:14px;background:var(--md-card);border-radius:12px}
+.dt-start {padding:30px 32px;margin-bottom:24px;scroll-margin-top:96px}
+.dt-start h2 {font-size:22px;letter-spacing:-.02em;margin:0}
+.dt-start>p {margin:7px 0 17px;font-size:13px;color:var(--md-muted)}
+.dt-modes {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dt-modes button,.dt-safety,.dt-results,.dt-advanced,.dt-route {background:var(--md-surface-raised);border-radius:15px;font-size:14px}
+.dt-modes button {display:grid;grid-template-columns:18px 1fr;gap:5px 8px;padding:15px 17px;border:1px solid var(--md-line);text-align:left;cursor:pointer;color:var(--md-ink);font:inherit;font-size:14px}
+.dt-modes button[aria-pressed=true] {box-shadow:0 0 0 1px var(--md-accent)!important;border-color:var(--md-accent);background:var(--md-accent-soft)}
+.dt-modes span {color:var(--md-accent)}
+.dt-modes em,#detState {color:var(--md-accent);font-style:normal;background:var(--md-accent-soft);font-size:12px}
+.dt-modes small {grid-column:2;line-height:1.6;color:var(--md-muted);font-size:13px}
+.dt-safety {padding:11px 14px;margin:18px 0 22px;color:var(--md-muted);font-size:12px;line-height:1.7}
+.dt-safety:before {margin-right:8px}
+.dt-stage {margin-left:15px;padding:0 0 24px 34px;border-left:2px solid var(--md-line);min-width:0}
+.dt-stage:nth-last-child(2) {border-color:transparent}
+.dt-step {position:relative;margin:0 0 16px;font-size:16px;line-height:32px}
+.dt-step span {position:absolute;left:-51px;border:1px solid var(--md-line);width:32px;height:32px;border-radius:50%;background:var(--md-surface-raised);color:var(--md-muted)}
+.dt-stage:first-of-type .dt-step span,.dt-stage:focus-within .dt-step span {color:var(--md-accent);border:2px solid}
+.dt-label,.dt-extra,.dt-reference label,.dt-fields label {color:var(--md-ink);font-size:13px;line-height:1.6}
+.dt-label small,.dt-fields small {font-size:12px;color:var(--md-muted)}
+.dt-sources {margin:8px 0 18px;gap:8px}
+#detApiPanel [data-fill-base] {border-radius:100px;background:var(--md-surface-raised);border:1px solid var(--md-line)!important;cursor:pointer;font-weight:500}
+#detApiPanel [data-fill-base][aria-pressed=true] {background:var(--md-accent-soft);border-color:transparent!important}
+.dt-start :is(.md-select,.md-input) {min-width:0;width:100%;border-radius:12px;background:var(--md-surface-raised);min-height:46px!important;font-size:14px}
+.dt-fields>* {min-width:0}
+.dt-route,.dt-advanced {margin-top:12px;padding:10px 14px;font-size:13px}
+.dt-route div {margin-bottom:0}
+.dt-reference {display:grid;grid-template-columns:1fr auto;gap:6px;background:none;margin:14px 0 0;padding:0}
+.dt-reference :is(select,small) {grid-column:1/-1;max-width:none}
+.dt-extra {margin-top:14px;cursor:pointer}
+.dt-start input[type=checkbox] {accent-color:var(--md-accent);width:16px;height:16px;vertical-align:middle}
+.dt-actions .md-btn {min-height:44px}
+.dt-results {padding:20px;overflow-wrap:anywhere;scroll-margin-top:92px}
+.dt-results-head {justify-content:space-between}
+.dt-results-head h2 {font-size:19px}
+#detProgress {width:100%;height:6px;accent-color:var(--md-accent)}
+#detMetrics:empty {display:none}
+#detMetrics {margin-top:12px;font-size:13px;display:grid;gap:10px}
+#detMetrics div {padding:12px 14px;background:var(--md-card);border-radius:12px;line-height:1.8}
+#detMetrics small {display:block;color:var(--md-muted);font-size:12px}
+#detManualPanel {margin-top:16px}
+#detManualPanel .dt-reference {margin:0 0 16px}
+@media(max-width:700px){
+ .dt-start,.dt-results {padding:16px}
+ .dt-modes {gap:8px}
+ .dt-modes button {padding:11px 8px;grid-template-columns:13px 1fr;gap:4px;font-size:13px}
+ .dt-modes small,.dt-modes em {display:none}
+ .dt-stage {padding-left:0;border:0;margin-left:0}
+ .dt-step span {position:static;width:26px;height:26px}
+ .dt-step {font-size:15px;margin-bottom:10px}
+ .dt-families {flex-wrap:wrap;justify-content:space-between}
+ #bankFamilies {order:3;flex:0 0 100%}
+ .dt-start :is(.md-select,.md-input) {font-size:16px}
+ .dt-summary {font-size:11px;gap:5px 8px}
+ .dt-links {gap:10px;font-size:12px}
+ .dt-model {grid-template-columns:minmax(0,1fr)}
+ .dt-reference {grid-template-columns:minmax(0,1fr) auto}
+ #detManualPanel {padding:12px!important}
+ #detOutput {padding:12px}
+ .dt-match {padding:10px}
 }

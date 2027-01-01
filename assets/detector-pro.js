@@ -114,9 +114,9 @@
     return matcher.extract(clean,maxVal);
   }
 
-  function computeFingerprint({nums,valid}, maxVal = 355) {
+  function computeFingerprint({nums,valid,excluded=0}, maxVal = 355) {
     const n = nums.length;
-    if (n < 20) return null;
+    if (!valid || n < 20) return null;
 
     // 1. Frequency & Shannon entropy
     const freq = new Map();
@@ -162,7 +162,7 @@
 
     return {
       count: n,
-      histogram: matcher.profile(nums),valid,
+      histogram: matcher.profile(nums),valid,excluded,
       unique: freq.size,
       uniqueRatio: freq.size / n,
       entropy,
@@ -368,6 +368,19 @@
         btn.closest('details').open=false;
         el('detReference').focus();
       });
+      const openFamily=(q='')=>{
+        el('bankSearch').closest('details').open=true;
+        el('bankSearch').value=q;
+        render();
+        el('bankSearch').focus();
+      };
+      el('bankOpen').onclick=()=>openFamily();
+      for(const family of ['Claude','GPT','Gemini','DeepSeek','Grok','Qwen','GLM','Kimi','MiniMax','MiMo','Step']){
+        if(!list.some(id=>id.toLowerCase().includes(family.toLowerCase())))continue;
+        const b=document.createElement('button');
+        b.type='button';b.textContent=family;b.onclick=()=>openFamily(family);
+        el('bankFamilies').append(b);
+      }
       render(); referenceHint();
       if(!el('detProbe1Reply').value&&!el('detProbe2Reply').value&&!el('detRunBtn').disabled && !el('detApiPanel').hidden && !el('detProbe1Text').dataset.changed){
         activeProbePair=[-1,-2];renderManualProbes();renderCurlBox();
@@ -385,9 +398,10 @@
   function comparison(fp1,fp2,expected,target) {
     if(!bank)return '<p>指纹库尚未就绪，本次仅展示分布统计。</p>';
     const rows=matcher.rank(bank,[fp1,fp2].filter(Boolean).map((fp,i)=>({counts:fp.histogram,expected:expected[i],valid:fp.valid})));
-    if(!rows.length)return '<p>未匹配 · 每批需为纯整数序列，至少 80 个有效数字且达到题目要求数量的 55%。</p>';
+    if(!rows.length)return '<p>仅显示分布统计。每批至少需要 80 个有效整数，且达到要求数量的 55%。本次最低要求为 '+expected.slice(0,fp2?2:1).map(n=>Math.max(80,Math.ceil(.55*n))).join(' / ')+' 个。</p>';
+    const removed=fp1.excluded+(fp2?.excluded||0);
     const pos=rows.findIndex(m=>m.id===target);
-    return '<section class="dt-match"><b>库内最近候选 · 仅供相对比较</b><p>'+
+    return '<section class="dt-match"><b>库内最近候选 · 仅供相对比较</b><p>'+(removed?'已剔除 '+removed+' 个越界数，结果受格式偏差影响。':'')+
       (pos>=0 ? '所选 '+esc(target)+' 排第 '+(pos+1)+' / '+rows.length+'，距离 '+rows[pos].distance.toFixed(4) : '没有精确对应的指定参照，实际型号可能不在库内。')+
       '</p>'+rows.slice(0,5).map((m,i)=>'<div><span>'+(i+1)+' · '+esc(m.id)+' <small>('+m.n+' 份)</small></span><i style="--width:'+((1-m.distance)*100).toFixed(1)+'%"></i><code>'+m.distance.toFixed(4)+'</code></div>').join('')+
       '<p>按 355 个整数的频率计算 JSD（以 2 为底），数值越小越近。条长为 1 − JSD。没有校准为身份概率，不能据此判定换模。长输入与样本渠道不同可能影响结果。</p></section>';
@@ -452,6 +466,7 @@
     const copy = document.getElementById('detCurlCopyBtn');
     const target = document.getElementById('detTarget');
     const mode = document.getElementById('detSweepMode').value;
+    el('detRunBtn').textContent=mode==='single'?'开始快速检测':mode==='double'?'开始标准检测':'开始检测';
     const count = (['double','short-vs-long'].includes(mode) ? 2 : 1) + Number(document.getElementById('detWithQuick').checked);
     const protocol = document.getElementById('detApiProto').value;
     let path;
@@ -520,10 +535,10 @@
       verdict = '⚠️ 数字分布集中或规律性偏高';
       verdictOk = false;
     } else if (jsd !== null && jsd > 0.085) {
-      verdict = isLongCompare ? '⚠️ 短 vs 长上下文分布显著漂移' : '⚠️ 双批分布差异偏大';
+      verdict = isLongCompare ? '⚠️ 长短输入分布差异偏大' : '⚠️ 双批分布差异偏大';
       verdictOk = false;
     } else if (jsd !== null) {
-      verdict = isLongCompare ? '✓ 短 vs 长上下文分布高度一致' : '✓ 双批分布稳定一致';
+      verdict = isLongCompare ? '✓ 长短输入分布差异较小' : '✓ 双批分布差异较小';
     }
 
     const reportHtml = `
@@ -625,10 +640,14 @@
       });
     });
 
+    const reference=document.querySelector('.dt-reference'),apiStep=reference.parentElement;
+    el('detResetRef').onclick=()=>{el('detReference').value='';referenceHint();};
     // Mode switch
     const switchMode = (m) => {
       if (m === 'manual') {el('detApiKey').value = '';el('detRelay').checked=false;renderCurlBox();}
       const isApi = m === 'api';
+      if(isApi)apiStep.append(reference);
+      else el('detManualPanel').prepend(reference);
       document.getElementById('detApiPanel').hidden = !isApi;
       document.getElementById('detManualPanel').hidden = isApi;
       referenceHint();
@@ -646,12 +665,17 @@
     document.getElementById('detModeApiBtn')?.addEventListener('click', () => switchMode('api'));
     document.getElementById('detModeManualBtn')?.addEventListener('click', () => switchMode('manual'));
 
+    el('detManualLink').onclick=()=>{
+      switchMode('manual');el('detStart').scrollIntoView();
+    };
+
     // Provider presets
     document.querySelectorAll('[data-fill-base]').forEach((b) => {
       b.addEventListener('click', () => {
         document.getElementById('detApiKey').value = '';
         document.getElementById('detBaseUrl').value = b.dataset.fillBase;
         if (b.dataset.fillProto) document.getElementById('detApiProto').value = b.dataset.fillProto;
+        if(!b.dataset.fillBase)el('detBaseUrl').focus();
         renderCurlBox();
       });
     });
@@ -705,10 +729,15 @@
     document.getElementById('detAnalyzeManualBtn')?.addEventListener('click', () => {
       const r1 = document.getElementById('detProbe1Reply').value;
       const r2 = document.getElementById('detProbe2Reply').value;
-      const fp1 = computeFingerprint(extractIntegers(r1));
+      const parsed=extractIntegers(r1);
+      if(!parsed.valid){
+        el('detManualResult').textContent=parsed.reason+'。请只粘贴完整回答或单独的整数数组。';
+        return;
+      }
+      const fp1 = computeFingerprint(parsed);
       const fp2 = r2.trim() ? computeFingerprint(extractIntegers(r2)) : null;
       if (r2.trim() && !fp2) {
-        document.getElementById('detManualResult').textContent = '第二份回复至少需要 20 个有效整数，或清空后仅分析第一份。';
+        document.getElementById('detManualResult').textContent = '请检查第二份回复的格式和数量，或清空后仅分析第一份。';
         return;
       }
       renderAnalysisReport(document.getElementById('detManualResult'), {
@@ -762,6 +791,31 @@
     const keyEl = document.getElementById('detApiKey');
     const modeEl = document.getElementById('detSweepMode');
     const protoEl = document.getElementById('detApiProto');
+    const state=el('detState'),meter=el('detProgress'),metrics=el('detMetrics');
+    function measure(result,index,parsed){
+      const row=document.createElement('div');
+      const n=result.tokens;
+      const rate=result.firstMs!=null && result.latencyMs>result.firstMs && n>1
+        ? ((n-1)*1000/(result.latencyMs-result.firstMs)).toFixed(1)+' Token/s' : '—';
+      const received=parsed ? (parsed.valid?'有效整数 '+parsed.nums.length+' 个，剔除越界 '+parsed.excluded+' 个':parsed.reason) : '能力快检';
+      row.textContent='请求 '+index+' · '+result.transport+' · '+received;
+      const details=document.createElement('small');
+      details.textContent='接口声明 '+(result.returnedModel||'—')+' · 耗时 '+result.latencyMs+' ms · 首段正文 '+
+        (result.firstMs==null?'—':result.firstMs+' ms')+' · 输出 '+(n??'—')+' Token · 缓存读取 '+(result.cached??'—')+' Token · 估算速度 '+rate;
+      row.append(details);
+      metrics.append(row);
+      meter.value=index;
+    }
+    function collect(result,index,progress){
+      const parsed=matcher.extract(result.text);
+      measure(result,index,parsed);
+      const slot=index===1?'first':'second';
+      progress[slot]=result.text.length<=128000&&!/<\/?(?:think|reasoning)\b/i.test(result.text)?result.text:'';
+      if(!parsed.valid || parsed.nums.length<20){
+        throw new Error('已收到正文，'+(parsed.reason||'只找到 '+parsed.nums.length+' 个整数，统计至少需要 20 个')+'。已停止后续请求。');
+      }
+      return computeFingerprint(parsed);
+    }
     let active = null, pending = null;
     const relay=el('detRelay'), listBtn=el('detLoadModels'), ref=el('detReference');
     const resetConsent=()=>{
@@ -770,11 +824,13 @@
       try{supported=api.relayFor(el('detBaseUrl').value,protoEl.value);}catch{}
       relay.disabled=!supported;
       el('detRouteHelp').textContent=supported
-        ? '浏览器直连可能受跨域限制。勾选后，本次操作的密钥与请求会经本站边缘函数发往所选服务商。本站代码不保存密钥与原始回答，建议仅用短期密钥。'
-        : '默认直连。仅支持对列出的固定来源转发，其他地址请直连或手动检测。';
+        ? '本次操作的密钥和探针将经本站边缘函数发往 '+new URL(el('detBaseUrl').value).host+'。本站代码不保存密钥和原始回复。直连遇到跨域限制时可选。'
+        : '支持自定义公网 HTTPS 域名转发。内网、IP 地址和特殊端口请使用浏览器直连或手动检测。';
       el('detModelList').replaceChildren();
       el('detListNotice').textContent='获取列表只查询目录，不运行模型。查询后需重新填写临时 Key。';
-      document.querySelectorAll('[data-fill-base]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fillBase===el('detBaseUrl').value)));
+      const sources=[...document.querySelectorAll('[data-fill-base]')];
+      const chosen=sources.find(b=>b.dataset.fillBase===el('detBaseUrl').value)||sources[0];
+      sources.forEach(b=>b.setAttribute('aria-pressed',String(b===chosen)));
       renderCurlBox();
     };
     const consumeRelay=()=>{
@@ -783,7 +839,7 @@
       return approved;
     };
     const controls=disable=>{
-      document.querySelectorAll('#detApiPanel input, #detApiPanel select, [data-fill-base], [data-det-series], #detModeManualBtn, #detModeApiBtn, #detRunBtn, #detReference, #detLoadModels, #detFallback').forEach(x=>x.disabled=disable);
+      document.querySelectorAll('#detApiPanel input, #detApiPanel select, [data-fill-base], [data-det-series], #detModeManualBtn, #detModeApiBtn, #detManualLink, #detResetRef, #detRunBtn, #detReference, #detLoadModels, #detFallback').forEach(x=>x.disabled=disable);
       if(!disable) {
         try{relay.disabled=!api.relayFor(el('detBaseUrl').value,protoEl.value);}catch{relay.disabled=true;}
         renderCurlBox();
@@ -793,7 +849,10 @@
     };
     resetConsent();
     relay.addEventListener('change',renderCurlBox);
-    el('detBaseUrl').addEventListener('input',resetConsent);
+    el('detBaseUrl').addEventListener('input',()=>{
+      protoEl.value=api.suggest(el('detBaseUrl').value)||'openai-chat';
+      resetConsent();syncProto();
+    });
     protoEl.addEventListener('change',resetConsent);
     for(const name of ['detModel','detReference','detManualModelNote'])el(name).addEventListener('input',referenceHint);
     document.querySelectorAll('[data-fill-base]').forEach(b=>b.addEventListener('click',resetConsent));
@@ -833,6 +892,7 @@
         if ((a.value || b.value) && !confirm('用本次检测覆盖手动区的回复？')) return;
         document.getElementById('detManualLongToggle').checked = mode === 'short-vs-long';
         activeProbePair = pair;
+        el('detManualModelNote').value=pending.model;
         a.value = first || '';
         b.value = second || '';
         demoActive = false;
@@ -852,13 +912,22 @@
       const withQuick = document.getElementById('detWithQuick').checked;
       retryManual.hidden = true;
       pending = null;
+      state.textContent='待检查';
+      metrics.replaceChildren();meter.hidden=true;
+      retryManual.textContent='转到手动检测 · 免 Key';
       if (!base || !key || !model) {
         out.textContent = '请填写接口地址、临时 Key 和对应服务商的模型 ID。没有 Key 可切换手动检测。';
         retryManual.hidden = false;
         return;
       }
       keyEl.value = '';
+      if(!globalThis.GouziRelayPolicy.modelId(model)){
+        out.textContent='请检查模型 ID 的长度和特殊字符。';
+        retryManual.hidden=false;
+        return;
+      }
       if (key.length >= 8 && (model.includes(key) || base.includes(key))) {
+        retryManual.hidden=false;
         out.textContent = '请勿将密钥填入模型名或地址。';
         return;
       }
@@ -869,7 +938,9 @@
       const pair = [...activeProbePair];
       const dual = mode === 'double' || mode === 'short-vs-long';
       const count = 1 + Number(dual) + Number(withQuick);
-      const progress = {mode,pair};
+      const progress = {mode,pair,model};
+      state.textContent='检测中';
+      meter.max=count;meter.value=0;meter.hidden=false;
       let i = 0;
       const call = async prompt => {
         ++i;
@@ -886,22 +957,33 @@
       };
       try {
         const r1 = await call(buildProbePrompt(pair[0],mode === 'long').prompt);
-        const fp1 = computeFingerprint(extractIntegers(r1.text));
-        if (!fp1 || !fp1.valid) throw new Error('首批回复不是有效的整数序列，已停止后续请求。');
-        progress.first = r1.text;
-        let fp2 = null;
-        if (dual) {
-          const r2 = await call(buildProbePrompt(pair[1],mode === 'short-vs-long').prompt);
-          fp2 = computeFingerprint(extractIntegers(r2.text));
-          if (!fp2 || !fp2.valid) throw new Error('第二批回复不是有效的整数序列，未进行双批比较。');
-          progress.second = r2.text;
+        const fp1=collect(r1,i,progress);
+        let fp2=null,quickRes=null;
+        if(dual){
+          const r2=await call(buildProbePrompt(pair[1],mode==='short-vs-long').prompt);
+          fp2=collect(r2,i,progress);
         }
-        const quickRes = withQuick ? gradeSchedule((await call(QUICK_CHECKS.schedule.prompt)).text) : null;
+        if(withQuick){
+          const quick=await call(QUICK_CHECKS.schedule.prompt);
+          measure(quick,i);
+          quickRes=gradeSchedule(quick.text);
+        }
+        state.textContent='检测完成';
+        if(progress.first){
+          pending=progress;
+          retryManual.hidden=false;
+          retryManual.textContent='核对已收回复 · 转手动分析';
+        }
         renderAnalysisReport(out, {modelLabel:model,fp1,fp2,isLongCompare:mode === 'short-vs-long',
           latencyMs:r1.latencyMs,returnedModel:r1.returnedModel,quickRes});
       } catch (err) {
         pending = progress;
-        out.textContent = '第 '+i+' / '+count+' 次检测未完成 · ' + err.message + (!via && api.relayFor(base,proto) ? ' 可勾选本站转发，重试前请先核对用量。' : '') + (progress.first ? ' 已保留有效回复，可转到手动分析。' : '');
+        state.textContent=active.signal.aborted?'已取消':'检测未完成';
+        const hint=!via && /跨域|连接中断/.test(err.message) && api.relayFor(base,proto)
+          ? ' 可勾选本站转发，重试前请先核对用量。' : '';
+        out.textContent='第 '+i+' / '+count+' 次检测未完成 · '+err.message+hint+
+          (progress.first?' 可转到手动检测核对已收回复，无需重新请求。':'');
+        retryManual.textContent=progress.first?'查看已收回复 · 转手动分析':'转到手动检测 · 免 Key';
         retryManual.hidden = false;
       } finally {
         active = null;

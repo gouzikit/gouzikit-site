@@ -1,6 +1,6 @@
 /* Direct by default. Explicit one-action relay only, no redirects or replay. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
+  if (typeof module === 'object' && module.exports) { require('./relay-policy.js'); module.exports = factory(); }
   else root.GouziModelApi = factory();
 })(globalThis, () => {
   'use strict';
@@ -13,7 +13,8 @@
     if (!(url.protocol === 'https:' || (local && url.protocol === 'http:')) ||
         url.username || url.password || /[?#\\\s]/.test(base.trim()))
       throw new Error('仅支持 HTTPS 或本机回环地址，请移除账号、参数和片段。');
-    let path = url.pathname.replace(/\/+$/, '');
+    let path = url.pathname.replace(/\/+$/, '').replace(/\/models$/,'');
+    if(/(?:^|\/)\.{1,2}(?:\/|$)|%/i.test(base.trim()))throw new Error('请移除路径跳转或编码字符。');
     const full = path.match(/\/(chat\/completions|responses|messages)$/);
     if (full && full[1] !== routes[proto]) throw new Error('完整路径与所选协议不一致，请切换协议或填写基础地址。');
     if (!full) {
@@ -33,61 +34,92 @@
   function blocks(content) {
     if (typeof content === 'string') return content;
     if (!Array.isArray(content)) return '';
-    return content.filter(c => ['text','output_text'].includes(c?.type) && typeof c.text === 'string')
+    if(content.length && content.every(Number.isSafeInteger))return JSON.stringify(content);
+    return content.filter(c => (!c?.type || ['text','output_text'].includes(c.type)) && typeof c?.text === 'string')
       .map(c=>c.text).join('\n');
   }
   function answer(obj) {
-    if (!obj || obj.error || obj.status === 'failed' || obj.status === 'incomplete' ||
+    if (!obj || obj.error || ['failed','cancelled','incomplete'].includes(obj.status) ||
         ['length','content_filter'].includes(obj.choices?.[0]?.finish_reason) || obj.stop_reason === 'max_tokens') return '';
-    return blocks(obj.choices?.[0]?.message?.content) || blocks(obj.content) || blocks(obj.output_text)
+    const message=obj.choices?.[0]?.message;
+    return blocks(message?.content) || blocks(obj.content) || blocks(obj.output_text) || blocks(obj.output)
       || (Array.isArray(obj.output) ? obj.output.filter(m=>m?.type === 'message' && (!m.role || m.role === 'assistant'))
         .map(m => blocks(m.content)).filter(Boolean).join('\n') : '');
   }
+  function unwrap(obj){
+    if(!obj||obj.error||['failed','incomplete','cancelled'].includes(obj.status))return obj;
+    if(obj.data && !Array.isArray(obj.data) && typeof obj.data==='object' && !obj.choices && !obj.output)return obj.data;
+    return obj;
+  }
   function delta(obj) {
     return blocks(obj?.choices?.[0]?.delta?.content) ||
-      (obj?.type === 'response.output_text.delta' ? blocks(obj.delta) : blocks(obj?.delta?.text));
+      (obj?.type === 'response.output_text.delta' ? blocks(obj.delta) :
+        (!obj?.type||obj.type==='content_block_delta') && (!obj?.delta?.type||obj.delta.type==='text_delta') ? blocks(obj?.delta?.text) : '');
+  }
+  function finalText(obj){
+    if(obj.type==='response.output_text.done')return blocks(obj.text);
+    return answer(obj.response||obj);
   }
   function parse(raw) {
     const text = String(raw || '').trim();
     if (/^data:/m.test(text)) {
-      let pieces = '', completed = '';
+      let pieces = '', completed = '', event='', ended=false;
       for (const line of text.split(/\r?\n/)) {
+        if(line.startsWith('event:')){event=line.slice(6).trim();continue;}
         if (!line.startsWith('data:')) continue;
         const part = line.slice(5).trim();
-        if (!part || part === '[DONE]') continue;
+        if (!part)continue;
+        if(part==='[DONE]'){ended=true;break;}
         let obj;
-        try { obj = JSON.parse(part); } catch { return ''; }
-        if (obj?.error || ['error','response.failed','response.incomplete'].includes(obj?.type)
-            || ['length','content_filter'].includes(obj?.choices?.[0]?.finish_reason)
-            || obj?.delta?.stop_reason === 'max_tokens') return '';
+        try { obj = unwrap(JSON.parse(part)); } catch { return ''; }
+        if(!obj||typeof obj!=='object')return '';
+        if(!obj.type&&event)obj.type=event;
+        event='';
+        if (obj.error || obj.response?.error || ['incomplete','failed','cancelled'].includes(obj.response?.status||obj.status) || ['error','response.failed','response.incomplete','response.cancelled'].includes(obj.type)
+            || ['length','content_filter'].includes(obj.choices?.[0]?.finish_reason)
+            || obj.delta?.stop_reason === 'max_tokens') return '';
         pieces += delta(obj);
-        completed = answer(obj?.response || obj) || completed;
+        completed = finalText(obj) || completed;
+        if(obj.type==='response.completed'||obj.type==='message_stop'||obj.choices?.[0]?.finish_reason==='stop')ended=true;
       }
-      return pieces || completed;
+      return ended ? completed || pieces : '';
     }
     if (text.startsWith('{')) {
-      try { return answer(JSON.parse(text)); } catch { return ''; }
+      try {
+        const obj=unwrap(JSON.parse(text));
+        if(!obj || obj.error || ['failed','incomplete','cancelled'].includes(obj.status))return '';
+        if(('choices' in obj && !obj.choices?.every?.(Number.isSafeInteger)) || 'content' in obj || 'output_text' in obj || 'response' in obj ||
+          Array.isArray(obj.output)&&obj.output.some(v=>typeof v==='object'))return finalText(obj);
+        return JSON.stringify(obj);
+      } catch { return ''; }
     }
     return text;
   }
   function status(code) {
     const hint = {
       504:'转发等待服务商响应超时，请稍后核对用量。',502:'上游未返回有效响应，未自动重试。',400:'请核对模型 ID、协议和参数支持情况。',401:'临时 Key 无效或已过期。',403:'请核对模型权限和接口访问限制。',
-      404:'请核对接口路径与模型 ID。',405:'接口不支持当前请求方式。',429:'配额不足或请求过快，请查看服务商用量。',
+      402:'请核对服务商余额，未重试。',422:'请检查协议、模型名称和输出限制。',404:'请核对接口路径与模型 ID。',405:'接口不支持当前请求方式。',429:'配额不足或请求过快，请查看服务商用量。',
     };
     return 'HTTP ' + code + ' · ' + (hint[code] || '服务商未返回成功状态。');
   }
-  const hosts = ['https://gouziapi.com/v1','https://api.openai.com/v1','https://api.anthropic.com/v1',
-                 'https://openrouter.ai/api/v1','https://api.deepseek.com/v1'];
+  function suggest(base) {
+    let u;
+    try{u=new URL(base.trim());}catch{return '';}
+    const path=u.pathname.replace(/\/+$/,'');
+    for(const [id,route] of Object.entries(routes))if(path.endsWith('/'+route))return id;
+    if(u.hostname==='api.anthropic.com'||/\/(?:anthropic|claude)(?:\/v\d+)?$/i.test(path))return 'anthropic';
+    if(u.hostname==='gouziapi.com')return 'openai-resp';
+    return 'openai-chat';
+  }
   function root(base,proto) {
     return endpoint(base,proto).slice(0,-routes[proto].length-1);
   }
-  const relayFor = (base,proto) => hosts.includes(root(base,proto));
+  const relayFor = (base,proto) => !!globalThis.GouziRelayPolicy?.publicBase(root(base,proto));
   function request(base,proto,key,relay,body) {
     const headers={'Content-Type':'application/json'};
     const baseUrl=root(base,proto);
     if (relay) {
-      if (!hosts.includes(baseUrl)) throw new Error('转发仅支持列出的固定服务商。');
+      if (!relayFor(base,proto)) throw new Error('请使用公网 HTTPS 域名和标准接口路径，或改用直连。');
       return ['/api/detect',{method:'POST',headers:{...headers,Authorization:'Bearer '+key,'X-GK-Relay':'once'},
         body:JSON.stringify({target:baseUrl,proto,body})}];
     }
@@ -110,9 +142,10 @@
       const res=await fetch(url,{...init,...safe,signal:ctrl.signal});
       if(!res.ok) throw new Error(status(res.status));
       const data=await res.json();
-      const ids=Array.isArray(data?.data)?data.data.map(m=>m?.id)
-        .filter(v=>typeof v==='string' && /^[a-zA-Z0-9_./:@+-]{1,180}$/.test(v) && !v.includes(key)):[];
-      if(!ids.length) throw new Error('未返回模型列表，请手动填写 ID。');
+      const rows=Array.isArray(data)?data:data?.data?.models??data?.data??data?.models;
+      const ids=Array.isArray(rows)?rows.map(m=>typeof m==='string'?m:m?.id??m?.name)
+        .filter(v=>globalThis.GouziRelayPolicy.modelId(v) && !v.includes(key)):[];
+      if(!ids.length || ids.length>20000) throw new Error('未返回模型列表，请手动填写 ID。');
       return [...new Set(ids)].sort();
     } catch(e){
       if(signal?.aborted) throw new Error('已取消。');
@@ -137,26 +170,33 @@
     const deadline=setTimeout(()=>expire('请求超时（总时限）'),timeout);
     const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>expire(received?'等待后续数据超时':'等待响应头超时'),Math.min(idle,timeout));};
     const progress=stage=>onProgress({stage,count,first,elapsed:Math.round(performance.now()-start)});
-    function record(id){
-      if(typeof id==='string' && /^[\w./:@+-]{1,180}$/.test(id)&&!id.includes(key))returnedModel=id;
+    let event='',tokens=null,cached=null;
+    function record(obj){
+      const id=obj?.model;
+      if(globalThis.GouziRelayPolicy?.modelId(id)&&!id.includes(key))returnedModel=id;
+      const u=obj?.usage;
+      const n=u?.output_tokens??u?.completion_tokens;
+      const c=u?.input_tokens_details?.cached_tokens??u?.prompt_tokens_details?.cached_tokens??u?.cache_read_input_tokens;
+      if(Number.isSafeInteger(n)&&n>=0)tokens=n;
+      if(Number.isSafeInteger(c)&&c>=0)cached=c;
     }
     function line(text){
+      if(text.startsWith('event:')){event=text.slice(6).trim();return;}
       if(!text.startsWith('data:'))return;
       const data=text.slice(5).trim();
       if(!data)return;
       if(data==='[DONE]'){terminal=true;return;}
       let obj;
-      try{obj=JSON.parse(data);}catch{throw new Error('流式数据格式错误。');}
-      if(!obj || obj.error || obj.response?.error || ['response.failed','error'].includes(obj.type))throw new Error('接口返回流式错误。');
-      if(obj.type==='response.incomplete'||obj.delta?.stop_reason==='max_tokens'||['length','content_filter'].includes(obj.choices?.[0]?.finish_reason))
+      try{obj=unwrap(JSON.parse(data));if(!obj.type&&event)obj.type=event;event='';}catch{throw new Error('流式数据格式错误。');}
+      if(!obj || obj.error || obj.response?.error || ['failed','cancelled'].includes(obj.status||obj.response?.status) || ['response.failed','response.cancelled','error'].includes(obj.type))throw new Error('接口返回流式错误。');
+      if(obj.type==='response.incomplete'||obj.response?.status==='incomplete'||obj.status==='incomplete'||obj.delta?.stop_reason==='max_tokens'||['length','content_filter'].includes(obj.choices?.[0]?.finish_reason))
         throw new Error('生成不完整，请检查输出上限或内容限制。');
-      record(obj.model||obj.response?.model||obj.message?.model);
-      if(obj.type==='response.output_text.done' && !pieces && typeof obj.text==='string')full=obj.text;
+      record(obj.response||obj.message||obj);
+      full=finalText(obj)||full;
       const d=delta(obj);
       if(d && first===null)first=Math.round(performance.now()-start);
       pieces+=d;
       if(obj.type==='response.completed'||obj.type==='message_stop'||obj.choices?.[0]?.finish_reason==='stop'){
-        full=answer(obj.response||obj)||full;
         terminal=true;
       }
     }
@@ -192,13 +232,18 @@
       if(sse&&!terminal)throw new Error('流式回复提前断开，未作匹配。');
       if(!sse){
         let obj;
-        try {obj=JSON.parse(raw);} catch {throw new Error('接口未返回 JSON 或 SSE，请检查 API 路径。');}
-        record(obj?.model);
-        full=answer(obj);
+        try {obj=JSON.parse(raw);} catch {
+          if(/^text\/plain/i.test(type) && /^[\s\d,;，；、]+$/u.test(raw))obj={output_text:raw};
+          else throw new Error('接口未返回 JSON 或 SSE，请检查 API 路径。');
+        }
+        obj=unwrap(obj);
+        record(obj);
+        full=obj && (finalText(obj) || (Array.isArray(obj)&&obj.every(Number.isSafeInteger)?JSON.stringify(obj):''));
+        if(!full&&obj && !obj.error && !obj.status && !obj.choices && ['numbers','values','sequence','integers','results'].some(k=>Array.isArray(obj[k])))full=JSON.stringify(obj);
       }
       const text=full||pieces;
-      if(!text.trim())throw new Error('没有完整文本，可能已截断、拒答或协议不匹配。');
-      return {text,returnedModel,latencyMs:Math.round(performance.now()-start),firstMs:first};
+      if(typeof text!=='string'||!text.trim())throw new Error('没有完整文本，可能已截断、拒答或协议不匹配。');
+      return {text:text.replaceAll(key,'[已隐藏]').replace(/^\s*<think>[\s\S]*?<\/think>/i,''),returnedModel,tokens,cached,transport:sse?'SSE':'JSON',latencyMs:Math.round(performance.now()-start),firstMs:first};
     } catch(e){
       if(signal?.aborted)throw new Error('检测已取消，已发送的请求仍可能计费。');
       if(reason)throw new Error(reason+'，未自动重发。');
@@ -210,5 +255,5 @@
       if(reader)reader.cancel().catch(()=>{});
     }
   }
-  return { endpoint,payload,answer,delta,parse,status,call,models,relayFor };
+  return { suggest,endpoint,payload,answer,delta,parse,status,call,models,relayFor };
 });

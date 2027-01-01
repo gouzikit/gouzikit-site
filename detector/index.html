@@ -31,7 +31,7 @@
   <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=17" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"模型指纹与防掺假降智检测","item":"https://gouzikit.com/detector/"}]},{"@type":"WebApplication","name":"模型检测 — 非语义分布指纹、跨批对比与能力快检 — GouziKit","description":"参考开源 lm-detector 思路：8 语种随机整数分布指纹 + 4 种防掺假/长短上下文漂移排查模式 + 7 队列逻辑排程与鹈鹕骑车 SVG 骨架坐标浏览器本地判分。","url":"https://gouzikit.com/detector/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"},"applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
   <!-- GOUZIKIT-SEO-END -->
-  <link rel="stylesheet" href="/assets/detector.css?v=1">
+  <link rel="stylesheet" href="/assets/detector.css?v=2">
 </head>
 <body data-page="detector">
   <div id="siteHeaderHost"></div>
@@ -39,50 +39,39 @@
   <main class="md-wrap">
     <!-- Hero + Coverage Pills -->
     <section class="dt-hero">
-      <div><a href="/leaderboard/overall/">综合指数</a> <span> / </span> 检测工具</div>
+      <div class="dt-top"><a href="/leaderboard/overall/">GouziKit · 模型工具</a><div class="dt-summary" id="bankStatus" role="status">正在校验公开指纹库…</div></div>
       <h1>模型检测</h1>
-      <p>比较输出指纹，检查两次回答的差异。可直接连接 API，也可以粘贴聊天窗口的回复。</p>
-      <div class="dt-summary" id="bankStatus" role="status">正在校验公开指纹库…</div>
+      <p>对照公开指纹，查看中转站或官方 API 的输出更接近哪些模型。</p>
+      <div class="dt-links"><button type="button" id="detManualLink">没有 API Key？复制探针检测 →</button><a href="/leaderboard/overall/">综合指数</a><a href="#how-it-works">了解检测原理</a></div>
+      <div class="dt-families"><strong>指纹库覆盖</strong><div id="bankFamilies"></div><button type="button" id="bankOpen">查看全部型号</button></div>
       <details class="dt-library">
-        <summary>查看指纹库与目录覆盖</summary>
+        <summary>指纹库与来源详情</summary>
         <input type="search" class="md-input" id="bankSearch" aria-label="搜索指纹库和模型目录" placeholder="搜索完整 ID，例如 gpt-6.3-astra">
         <div id="bankItems"></div>
-        <p>单批离线核查 · 558 份去重后获上游接受的留出回复，排除 54 份库外型号和 64 份格式或数量不符的回复后，440 份中有 271 份首位同名、364 份前五同名。仅适用于这批样本，无法推断任意接口的鉴别准确率。<a href="https://github.com/gouzikit/gouzikit-site/blob/main/scripts/check-fingerprints.mjs">复核脚本</a></p>
+        <p>单批离线核查 · 558 份去重后获上游接受的留出回复，排除 54 份库外型号和 19 份格式或数量不符的回复后，485 份中有 294 份首位同名、391 份前五同名。解析器调试时查看过样本格式，数据只用于回归核查。<a href="https://github.com/gouzikit/gouzikit-site/blob/main/scripts/check-fingerprints.mjs">复核脚本</a></p>
         <p>数据来自 <a href="https://github.com/Ikaleio/dubias/tree/a83878c97a1f4a99168e02ad1b4f760ea99dde1e/data" target="_blank" rel="noopener">Dubias 公开样本 ↗</a>，含不同渠道、推理档位及部分截断记录。本站仅使用汇总分布，未独立验证所有上游身份。<a href="/data/DUBIAS-LICENSE.txt">许可</a> · <a href="/data/fingerprints-v1.json">参照数据</a></p>
       </details>
     </section>
 
     <!-- Main Dual-Mode Detector Card -->
-    <section class="soft-card" style="padding:24px 26px;margin-bottom:24px;">
-      <div class="bento-2" style="margin-bottom:18px;">
-        <button id="detModeApiBtn" aria-pressed="true" class="soft-card white" type="button" style="text-align:left;padding:18px 20px;border:0;cursor:pointer;box-shadow:0 0 0 2px var(--md-accent);">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <span style="color:var(--md-accent);font-size:16px;">◉</span>
-            <strong style="font-size:15.5px;">API 自动检测</strong>
-            <span class="soft-chip">4 种检测模式</span>
-          </div>
-          <p style="margin:0;font-size:13px;color:var(--md-muted);">浏览器直连或单次授权转发，支持模型目录和流式检测。</p>
+    <section class="soft-card dt-start" id="detStart">
+      <h2>开始检测</h2>
+      <p>两种方式共用同一份指纹库，结果仅供对照。</p>
+      <div class="dt-modes">
+        <button id="detModeApiBtn" aria-pressed="true" type="button">
+          <span>◉</span><strong>API 自动检测</strong><small>填写接口地址与临时 Key，自动发起探针并记录耗时。<br>自定义中转站 · 官方 API</small>
         </button>
-
-        <button id="detModeManualBtn" aria-pressed="false" class="soft-card white" type="button" style="text-align:left;padding:18px 20px;border:0;cursor:pointer;">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-            <span style="color:var(--md-faint);font-size:16px;">○</span>
-            <strong style="font-size:15.5px;">手动复制指纹</strong>
-            <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);">免 API Key</span>
-          </div>
-          <p style="margin:0;font-size:13px;color:var(--md-muted);">复制随机多语言探针发给网页版、Claude Code 或 Codex，粘贴回答（或 curl 原始 JSON）一键分析</p>
+        <button id="detModeManualBtn" aria-pressed="false" type="button">
+          <span>○</span><strong>手动复制指纹 <em>免 API Key</em></strong><small>复制探针到 ChatGPT、Claude 或 Codex，再粘贴完整回答。<br>网页版 · 客户端 · IDE</small>
         </button>
-      </div>
-
-      <div class="dt-reference">
-        <label for="detReference">对照指纹</label>
-        <select class="md-select" id="detReference"><option value="">自动推荐 · 仅精确 ID 匹配</option></select>
-        <small id="referenceHint">可不指定，展示库内最近候选。</small>
       </div>
       <!-- Mode 1: API Auto Detection -->
-      <div id="detApiPanel" class="soft-card white" style="padding:20px 22px;">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;font-size:12.5px;color:var(--md-muted);">
-          <span>快捷填入来源：</span>
+      <div id="detApiPanel">
+        <div class="dt-safety">默认从浏览器直连，发送后清空密钥。仅在你勾选转发时，密钥才会经过 GouziKit。</div>
+        <section class="dt-stage"><h3 class="dt-step"><span>1</span>连接 API</h3>
+        <div class="dt-label">接口来源 <small>中转站可直接粘贴地址，官方接口可点选填入</small></div>
+        <div class="dt-sources">
+          <button class="soft-chip" data-fill-base="" data-fill-proto="openai-chat" type="button">自定义 / 中转站</button>
           <button class="soft-chip" data-fill-base="https://api.openai.com" data-fill-proto="openai-chat" type="button" style="border:0;cursor:pointer;">OpenAI 官方</button>
           <button class="soft-chip" data-fill-base="https://api.anthropic.com" data-fill-proto="anthropic" type="button" style="border:0;cursor:pointer;">Anthropic 官方</button>
           <button class="soft-chip" data-fill-base="https://openrouter.ai/api" data-fill-proto="openai-chat" type="button" style="border:0;cursor:pointer;">OpenRouter</button>
@@ -90,16 +79,16 @@
           <button class="soft-chip" data-fill-base="https://gouziapi.com/v1" data-fill-proto="openai-resp" type="button" style="border:0;cursor:pointer;">Gouzi API</button>
         </div>
 
-        <h3 class="dt-step"><span>1</span>连接接口</h3>
+
         <div class="dt-fields">
-          <label>API 地址<input id="detBaseUrl" type="url" class="md-input" placeholder="https://example.com/v1" autocomplete="off" spellcheck="false"></label>
-          <label>临时 API Key<input id="detApiKey" type="password" class="md-input" placeholder="仅本次使用，发送后清空" autocomplete="off"></label>
+          <label>API 地址<input id="detBaseUrl" type="url" class="md-input" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false"><small>支持 /v1、/anthropic、自定义前缀或完整接口路径。</small></label>
+          <label>临时 API Key<input id="detApiKey" type="password" class="md-input" placeholder="输入测试专用的临时 API Key" autocomplete="off"><small>请先核对域名，检测结束后撤销临时密钥。</small></label>
         </div>
         <div class="dt-route">
           <label><input type="checkbox" id="detRelay"> 本次允许经 GouziKit 转发</label>
-          <div id="detRouteHelp">默认从浏览器直连。转发仅支持快捷来源，临时密钥和请求将经过本站边缘函数到达所选服务商。本站代码不保存密钥和原始回答。</div>
+          <div id="detRouteHelp">默认从浏览器直连。临时密钥和请求将经过本站边缘函数到达所选服务商。本站代码不保存密钥和原始回答。</div>
         </div>
-        <h3 class="dt-step"><span>2</span>选择待测模型</h3>
+        </section><section class="dt-stage"><h3 class="dt-step"><span>2</span>选择待测模型</h3>
         <div class="dt-model">
           <input id="detModel" class="md-input" type="text" list="detModelList" aria-label="模型 ID" placeholder="输入模型 ID，或先查询服务商目录" autocomplete="off">
           <datalist id="detModelList"></datalist>
@@ -107,32 +96,34 @@
         </div>
         <p id="detListNotice" role="status">查询目录不调用生成接口。查询后需重新填写临时 Key。</p>
         <details><summary>从示例选择 · 请核对服务商 ID</summary><div id="detSeriesPills"></div></details>
-        <h3 class="dt-step"><span>3</span>设置探针</h3>
-        <!-- Advanced Sweep Settings (ModelDial 4 Troubleshooting Modes) -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px;padding:12px 14px;border-radius:14px;background:var(--md-card);">
-          <label style="display:grid;gap:4px;font-size:12px;color:var(--md-muted);">
-            <span>探针模式</span>
+              <div class="dt-reference">
+        <label for="detReference">对照参考 · 公开指纹库</label><button id="detResetRef" type="button">恢复建议</button>
+        <select class="md-select" id="detReference"><option value="">自动推荐 · 仅精确 ID 匹配</option></select>
+        <small id="referenceHint">可不指定，展示库内最近候选。</small>
+      </div>
+        </section><section class="dt-stage"><h3 class="dt-step"><span>3</span>选择探针次数，开始检测</h3>
+        <div class="dt-fields dt-probes">
+          <label>探针模式
             <select id="detSweepMode" class="md-select" style="min-height:36px;">
-              <option value="single" selected>常规单批（1 次指纹探针，最快）</option>
-              <option value="double">连测两批 · 分布对照（2 次）</option>
+              <option value="single" selected>快速检测 · 单批（1 次）</option>
+              <option value="double">标准检测 · 双批对照（2 次）</option>
               <option value="long">长输入测指纹 · 查输入变长换模（+2,100 字前缀）</option>
               <option value="short-vs-long">短输入与长输入对照（2 次）</option>
             </select>
           </label>
           <label style="display:grid;gap:4px;font-size:12px;color:var(--md-muted);">
-            <span>接口协议格式</span>
+            <span>接口格式 · 按地址推荐，可手动切换</span>
             <select id="detApiProto" class="md-select" style="min-height:36px;">
               <option value="openai-chat">OpenAI Chat Completions (/v1/chat/completions)</option>
               <option value="openai-resp">OpenAI Responses (/v1/responses)</option>
               <option value="anthropic">Claude Messages (/v1/messages)</option>
             </select>
           </label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--md-ink);padding-top:16px;cursor:pointer;">
+        </div>
+        <label class="dt-extra">
             <input id="detWithQuick" type="checkbox" style="accent-color:var(--md-accent);" />
             <span>附带跑 1 题「7 队列逻辑排程」能力快检</span>
-          </label>
-        </div>
-
+        </label>
         <details class="dt-advanced">
           <summary>高级设置 · 传输方式与输出上限</summary>
           <div class="dt-fields">
@@ -147,7 +138,13 @@
           <button id="detCancel" class="md-btn" type="button" hidden>取消</button>
           <button id="detFallback" class="md-btn sm" type="button">转到手动检测 · 免 Key</button>
         </div>
-        <div id="detOutput" role="status" aria-live="polite">填写服务商信息后开始，结果仅供对照。</div>
+        </section>
+        <section class="dt-results" id="detResults">
+          <div class="dt-results-head"><h2>检测结果</h2><span id="detState">等待开始</span></div>
+          <progress id="detProgress" max="1" value="0" hidden></progress>
+          <div id="detOutput" role="status" aria-live="polite">连接 API 或粘贴回复后，可查看指纹排序、分布和请求详情。</div>
+          <div id="detMetrics"></div>
+        </section>
       </div>
 
       <!-- Mode 2: Manual Fingerprint Mode (Zero API Key) -->
@@ -270,10 +267,10 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;font-size:13px;color:var(--md-muted);line-height:1.65;">
         <div>
           <strong style="color:var(--md-ink);display:block;margin-bottom:4px;">1. 非语义整数分布指纹（lm-detector 思路）</strong>
-          比较同一模型设置下的整数区间分布、重复率和熵。探针的语言与采样参数会影响结果。
+          只分析独立的整数序列，越界数占比不超过 2% 时剔除并列出数量。每批至少 80 个有效整数且达到要求数量的 55% 才参与匹配。
         </div>
         <div>
-          <strong style="color:var(--md-ink);display:block;margin-bottom:4px;">2. 短 vs 长双批 JSD 散度抓偷换</strong>
+          <strong style="color:var(--md-ink);display:block;margin-bottom:4px;">2. 长短输入的分布差异</strong>
           比较两批回复的分布差异。差异不能单独证明服务商切换了模型。
         </div>
         <div>
@@ -290,8 +287,9 @@
   <script src="/assets/poster.js?v=17"></script>
   <script src="/assets/charts.js?v=17"></script>
   <script src="/assets/pages.js?v=22"></script>
-  <script src="/assets/model-api.js?v=2"></script>
-  <script src="/assets/fingerprint.js?v=1"></script>
-  <script src="/assets/detector-pro.js?v=22"></script>
+  <script src="/assets/relay-policy.js?v=1"></script>
+  <script src="/assets/model-api.js?v=3"></script>
+  <script src="/assets/fingerprint.js?v=2"></script>
+  <script src="/assets/detector-pro.js?v=23"></script>
 </body>
 </html>

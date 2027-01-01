@@ -103,3 +103,67 @@ test('unusable status payloads stay unknown',async t=>{
   const data=await (await status({request:new Request(local)})).json();
   assert(data.statuses.every(s=>s.indicator==='unknown'&&s.activeIncidents===null));
 });
+
+test('one unambiguous numeric answer survives gateway formatting without collecting metadata',()=>{
+  const nums=Array.from({length:223},(_,i)=>(i*37%355)+1),raw=JSON.stringify(nums);
+  for(const input of [
+    '<think>123, 456</think>\nHere are 223 numbers:\n\x60\x60\x60json\n'+raw+'\n\x60\x60\x60',
+    'Here are 223 choices: '+raw+' (223 total)',
+    JSON.stringify({id:999,numbers:nums,usage:{output_tokens:200}}),
+    JSON.stringify({data:{output:[{type:'reasoning',text:'123'},{type:'message',content:[{text:raw}]}]}}),
+    nums.join('，')+'。', '答案：'+nums.join('、')
+  ]) assert.deepEqual(fp.extract(api.parse(input)),{valid:true,nums,excluded:0});
+  const one=fp.extract(JSON.stringify([...nums,356]));
+  assert.equal(one.excluded,1);assert.deepEqual(one.nums,nums);
+  for(const bad of ['{}','<think>'+raw,raw+raw,'1.5, 2, 3','-7, 2','1,2,0','[1,2','[1,2] 3,4',
+    '{"error":{"data":[1,2]}}','{"numbers":[1,2],"values":[3,4]}','{"status":"incomplete","output_text":"1,2,3"}',
+    'data: {"choices":[{"delta":{"content":"[1,2]"}}]}'])assert.equal(fp.extract(api.parse(bad)).valid,false,bad);
+});
+test('Responses event names, usage and full snapshots do not duplicate deltas',async t=>{
+  const body='event: response.output_text.delta\ndata: {"delta":"[1,"}\n\nevent: response.output_text.done\ndata: {"text":"[1,2]"}\n\nevent: response.completed\ndata: {"response":{"model":"custom/模型 A","usage":{"output_tokens":5,"input_tokens_details":{"cached_tokens":0}}}}\n\n';
+  assert.equal(api.parse(body),'[1,2]');
+  t.mock.method(globalThis,'fetch',async()=>new Response(body,{headers:{'Content-Type':'text/event-stream'}}));
+  const r=await api.call({...options,key:'fixture'});
+  assert.equal(r.text,'[1,2]');assert.equal(r.returnedModel,'custom/模型 A');
+  assert.equal(r.transport,'SSE');assert.equal(r.tokens,5);assert.equal(r.cached,0);
+});
+function edge(input){
+  const request=post(input);
+  Object.defineProperty(request,'cf',{value:{colo:'TEST'}});
+  return detect({request});
+}
+test('custom public relays preserve the chosen namespace and approved protocol only',async t=>{
+  const target='https://models.vendor.com/proxy/tenant/v1';
+  assert.equal((await detect({request:post({...envelope,target})})).status,400);
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(url,init)=>{
+    calls.push({url,init});return Response.json({data:[]});
+  });
+  for(const [proto,tail] of [['openai-chat','chat/completions'],['openai-resp','responses'],['anthropic','messages']]){
+    const full=target+'/'+tail;
+    assert.equal(api.suggest(full),proto);
+    assert(api.relayFor(full,proto));
+    const body=api.payload(proto,'[高并发] vendor/model:latest',options.prompt);
+    const res=await edge({target,proto,body:{...body,unexpected:1}});
+    assert.equal(res.status,200);await res.json();
+    const {url,init}=calls.at(-1);
+    assert.equal(url,full);assert.equal(init.redirect,'error');assert(!('unexpected' in JSON.parse(init.body)));
+    assert.equal(!!init.headers['x-api-key'],proto==='anthropic');
+    assert.equal(!!init.headers.Authorization,proto!=='anthropic');
+  }
+  await (await edge({...envelope,target,body:null})).json();
+  assert.equal(calls.at(-1).url,target+'/models');assert.equal(calls.at(-1).init.method,'GET');
+  assert.equal(calls.length,4);
+});
+test('custom relay blocks ambiguous destinations, private hosts and unsupported requests',async t=>{
+  const mock=t.mock.method(globalThis,'fetch',async()=>{throw Error('unexpected request');});
+  for(const target of ['http://models.vendor.com','https://127.1','https://2130706433','https://[::1]','https://internal',
+    'https://gouzikit.com','https://test.local','https://a.internal','https://a.example','https://x.lan','https://127.0.0.1.nip.io',
+    'https://relay.vendor.com:22','https://a@relay.vendor.com','https://relay.vendor.com/a/../b','https://relay.vendor.com?a',
+    'https://relay.vendor.com/#dev','https://relay.vendor.com/a%2fb','https://relay.vendor.com//a']){
+    assert.equal((await edge({...envelope,target})).status,400,target);
+  }
+  assert.equal((await edge({...envelope,proto:'unlisted'})).status,400);
+  assert.equal((await edge({...envelope,body:{...envelope.body,model:'bad\nid'}})).status,400);
+  assert.equal(mock.mock.callCount(),0);
+});
