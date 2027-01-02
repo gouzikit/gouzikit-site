@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>综合指数 · 模型得分、费用与耗时 — GouziKit</title>
-  <meta name="description" content="按五维权重比较模型历史档案，查看同规模请求的费用和生成耗时估算，切换开发者与均衡方案。">
+  <meta name="description" content="按五维权重比较模型参考分，查看同规模请求的费用和生成耗时估算，切换开发者与均衡方案。">
   <link rel="canonical" href="https://gouzikit.com/leaderboard/overall/">
   <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="/assets/design.css?v=25">
-  <link rel="stylesheet" href="/assets/overall.css?v=25">
+  <link rel="stylesheet" href="/assets/design.css?v=8bc37a5e">
+  <link rel="stylesheet" href="/assets/overall.css?v=372682ed">
   <link rel="preload" href="/data/live-data.json" as="fetch" crossorigin="anonymous" />
 </head>
 <body data-page="overall">
 <div id="siteHeaderHost"></div>
 <main class="md-wrap gk-index">
   <header class="page-hero">
-    <div class="breadcrumb"><a href="/leaderboard/">全部榜单</a><span>/</span>历史档案</div>
+    <div class="breadcrumb"><a href="/leaderboard/">全部榜单</a><span>/</span>综合指数</div>
     <h1>综合指数</h1>
-    <p>同一请求规模下，比较五维得分、费用与生成耗时。仅使用历史档案，不计入<a class="text-link" href="/leaderboard/?track=official">正式榜 ↗</a>。</p>
+    <p>同一请求规模下，比较五维得分、费用与生成耗时。使用参考分，不计入<a class="text-link" href="/leaderboard/?track=official">正式榜 ↗</a>。</p>
   </header>
   <section class="soft-card white ix-setup" aria-label="比较设置">
     <div>
@@ -36,19 +36,19 @@
   <div class="ix-tools">
     <input class="md-input" id="ixSearch" type="search" placeholder="搜索模型或厂商" aria-label="搜索模型或厂商">
     <select id="ixOrder" class="md-select" aria-label="排序"><option value="score">指数从高到低</option><option value="cost">费用从低到高</option><option value="time">耗时从短到长</option></select>
-    <span id="ixCount" role="status">正在载入档案…</span>
+    <span id="ixCount" role="status">正在载入分数…</span>
   </div>
   <div class="ix-grid ix-head" aria-hidden="true"><span>模型</span><span>综合指数</span><span>费用估算</span><span>耗时估算</span></div>
   <ol id="ixRows" aria-label="综合指数比较"></ol>
   <details class="ix-note"><summary>指数、费用和耗时如何计算？</summary>
-    <p>综合指数按本站工程、自主、推理、前端、抗幻觉五维历史分加权。35/25/20/15/5 为探索预设，未做实测校准。仅列五维齐全的档案，近分不代表显著差异。</p>
-    <p>费用按目录输入与输出每百万 Token 单价分别估算，不含缓存、推理及额外工具费用。耗时按档案首字延迟加剩余输出 Token 数除以生成速度估算，未校正输入长度与网络波动。超出已知上下文或缺数据时显示横线。</p>
+    <p>综合指数按本站工程、自主、推理、前端、抗幻觉五维参考分加权。35/25/20/15/5 为探索预设，未做实测校准。仅列五维齐全的模型，近分不代表显著差异。</p>
+    <p>费用按目录输入与输出每百万 Token 单价分别估算，不含缓存、推理及额外工具费用。耗时按 Artificial Analysis 实测的出字前等待（含思考）加剩余输出 Token 数除以生成速度估算，未校正输入长度与网络波动。超出已知上下文或缺数据时显示横线。</p>
     <a class="text-link" href="/methodology/">评分方法</a> · <a class="text-link" href="/data/live-data.json">查看快照</a>
   </details>
 </main>
 <div id="siteFooterHost"></div>
-<script src="/assets/shell.js?v=28"></script>
-<script src="/assets/score-core.js?v=25"></script>
-<script src="/assets/overall.js?v=28"></script>
+<script src="/assets/shell.js?v=24ac446d"></script>
+<script src="/assets/score-core.js?v=8fd0f73f"></script>
+<script src="/assets/overall.js?v=00004f36"></script>
 </body>
 </html>

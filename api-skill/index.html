@@ -6,7 +6,7 @@
   <title>开放 API 与 Agent Skill 集成 — GouziKit</title>
   <meta name="description" content="免鉴权直接调用 GouziKit 实时 325 模型 JSON 数据源、官方状态探测 Edge API 与网络出口体检接口，一键为 Claude Code / Codex 装上开工前体检 Skill。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
-  <link rel="stylesheet" href="/assets/design.css?v=27" />
+  <link rel="stylesheet" href="/assets/design.css?v=8bc37a5e" />
   <!-- GOUZIKIT-SEO-START -->
   <meta name="keywords" content="免费AI榜单API,大模型定价JSON接口,Claude Code Skill,Codex开工检查Skill,OpenRouter同步数据" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -65,7 +65,7 @@
             <span class="soft-chip pareto">GET JSON</span>
           </div>
           <code style="display:block;padding:8px 10px;border-radius:10px;background:var(--md-card);font-size:12px;margin-bottom:10px;word-break:break-all;">https://gouzikit.com/data/live-data.json</code>
-          <p style="margin:0;font-size:13px;color:var(--md-muted);">模型目录与价格每两小时同步。models[].scores 是历史档案，scoreStatus 标明来源，正式结果只读 official.rows 中 eligible 为 true 的记录。另有订阅套餐及 SWE-bench / Aider 快照。</p>
+          <p style="margin:0;font-size:13px;color:var(--md-muted);">模型目录与价格每两小时同步。models[].scores 是五维参考分：优先取参考站，缺项用历史档案补足，再按本站自测修正。正式结果只读 official.rows 中 eligible 为 true 的记录。订阅套餐在 /data/subscriptions.json。</p>
         </div>
         <div style="display:flex;gap:8px;">
           <button class="md-btn sm" data-copy="curl -s https://gouzikit.com/data/live-data.json | jq '.meta'" type="button">复制 curl</button>
@@ -122,8 +122,8 @@
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=28"></script>
-  <script src="/assets/charts.js?v=27"></script>
-  <script src="/assets/pages.js?v=28"></script>
+  <script src="/assets/shell.js?v=24ac446d"></script>
+  <script src="/assets/charts.js?v=2b2638c5"></script>
+  <script src="/assets/pages.js?v=798dddc4"></script>
 </body>
 </html>

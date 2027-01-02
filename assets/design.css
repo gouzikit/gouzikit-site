@@ -12,7 +12,7 @@
   --md-ink-hover: #33393f;
   --md-on-ink: #ffffff;
   --md-muted: #59636e;
-  --md-faint: #858b96;
+  --md-faint: #656d7a;
 
   --md-line-soft: #edf0f4;
   --md-line: #e3e7ee;
@@ -56,7 +56,7 @@
   --md-ink-hover: #d8dee6;
   --md-on-ink: #0e1116;
   --md-muted: #9aa4b2;
-  --md-faint: #6f7a88;
+  --md-faint: #8792a2;
 
   --md-line-soft: #1f2630;
   --md-line: #29313e;
@@ -640,7 +640,7 @@ textarea:focus-visible {
   align-items: center;
   justify-content: space-between;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--md-faint);
 }
 
@@ -871,7 +871,7 @@ textarea:focus-visible {
 .md-table thead th.sortable .sort-ind {
   display: inline-block;
   margin-left: 4px;
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.4;
   transition: opacity 140ms var(--ease), color 140ms var(--ease);
 }
@@ -1055,7 +1055,7 @@ tr:hover .vendor-badge {
 
 .hdr-pop-item small {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--md-muted);
 }
 
@@ -1224,7 +1224,7 @@ tr:hover .vendor-badge {
 
 .gz-cmd-input-wrap kbd {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   padding: 3px 7px;
   border-radius: 7px;
   background: var(--md-card);
@@ -1241,7 +1241,7 @@ tr:hover .vendor-badge {
 
 .gz-cmd-sec {
   padding: 8px 10px 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--md-faint);
 }
@@ -1298,7 +1298,7 @@ tr:hover .vendor-badge {
   background-color: var(--md-card);
   color: var(--md-muted);
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
 }
 
@@ -1396,7 +1396,7 @@ tr:hover .vendor-badge {
   background-color: var(--md-accent-soft);
   color: var(--md-accent);
   font-family: var(--sans);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -1477,7 +1477,7 @@ tr:hover .vendor-badge {
 
 .vendor-jump-btn span:last-child {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--md-faint);
 }
 
@@ -1969,3 +1969,6 @@ body[data-page="detector"] main :is(label,input,textarea,select,pre,.soft-card,.
 /* Skip link (all pages) */
 .skip-link { position: absolute; left: -999px; top: 8px; z-index: 200; padding: 10px 16px; border-radius: 12px; background: var(--md-ink-fill); color: var(--md-on-ink); }
 .skip-link:focus { left: 12px; }
+
+/* 浏览器默认的 small 会缩到 12px 以下 */
+:where(small){font-size:max(12px,.86em)}

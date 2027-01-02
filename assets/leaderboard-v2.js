@@ -41,8 +41,8 @@
     byId('officialBoard').innerHTML = rows.length
       ? `<h2>正式测评 · 开发者权重</h2><p>${esc(frozen.protocolId)} · ${esc(frozen.snapshotId)}</p><div class="table-scroll"><table class="md-table"><thead><tr><th>模型版本</th><th>综合</th><th>工程</th><th>自主</th><th>推理</th><th>前端</th><th>抗幻觉</th><th>σ</th><th>区间</th></tr></thead><tbody>${table}</tbody></table></div>${evidence}`
       : `<span class="soft-chip">Composite v2</span><h2>暂无符合条件的正式成绩</h2>
-         <p>正式榜要求五维的 11 个子项均有同协议记录，模型版本、原始日志、样本与参照锚点可核验。未测项留空，历史档案单独展示。</p>
-         <button type="button" class="md-btn sm" id="showArchive">浏览历史档案</button> ${evidence}`;
+         <p>正式榜要求五维的 11 个子项均有同协议记录，模型版本、原始日志、样本与参照锚点可核验。未测项留空，参考分单独展示。</p>
+         <button type="button" class="md-btn sm" id="showArchive">浏览参考榜</button> ${evidence}`;
     byId('showArchive')?.addEventListener('click', () => document.querySelector('[data-track="legacy"]').click());
   }
   function setup(data, presets, changed) {

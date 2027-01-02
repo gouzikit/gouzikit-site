@@ -57,7 +57,7 @@
 .dx-mode>i{flex:none;width:17px;height:17px;margin-top:3px;border-radius:50%;border:1.5px solid var(--md-line-strong);transition:border-width .15s}
 .dx-mode strong,.dx-mode small{display:block}
 .dx-mode strong{font-size:15px}
-.dx-mode em,.dx-rounds em{margin-left:6px;padding:2px 9px;border-radius:99px;background:var(--md-accent-soft);color:var(--md-accent);font-size:11.5px;font-weight:600}
+.dx-mode em,.dx-rounds em{margin-left:6px;padding:2px 9px;border-radius:99px;background:var(--md-accent-soft);color:var(--md-accent);font-size:12px;font-weight:600}
 .dx-faint{opacity:.85}
 .dx-mode:hover,.dx-rounds button:hover,.dx-cards button:hover{border-color:var(--md-line-strong)}
 .dx [role=radio][aria-checked=true]{border-color:var(--md-accent)!important;background:var(--md-accent-soft)}
@@ -156,7 +156,7 @@
 .dx-block h3{font-size:15.5px;margin-bottom:12px}.dx-block h3 small{margin-left:8px;font-weight:400}
 .dx-rank{list-style:none;display:grid;gap:9px}
 .dx-rank li{display:grid;grid-template-columns:minmax(130px,230px) minmax(0,1fr) 64px;align-items:center;gap:14px}
-.dx-rank span{overflow-wrap:anywhere}.dx-rank em{margin-left:8px;padding:1px 8px;border-radius:99px;background:var(--md-accent-soft);color:var(--md-accent);font-size:11.5px}
+.dx-rank span{overflow-wrap:anywhere}.dx-rank em{margin-left:8px;padding:1px 8px;border-radius:99px;background:var(--md-accent-soft);color:var(--md-accent);font-size:12px}
 .dx-rank i{height:9px;border-radius:9px;background:var(--md-card);overflow:hidden}.dx-rank b{display:block;height:100%;border-radius:9px;background:var(--md-line-strong)}
 .dx-rank li:first-child b{background:var(--md-ink-fill)}.dx-rank .is-ref b{background:var(--md-accent)!important}
 .dx-rank code{text-align:right;font:12.5px var(--mono);color:var(--md-muted)}
@@ -208,3 +208,4 @@
   .dx-go .md-btn{width:100%;justify-content:center}.dx-more{grid-template-columns:minmax(0,1fr)}.dx-tools .dx-link:first-of-type{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){.dx *,.dx-dialog *{animation:none!important;transition:none!important}}
+[data-theme="dark"] .dx-mode em,[data-theme="dark"] .dx-rounds em,[data-theme="dark"] .dx-rank em{color:var(--md-accent-hover)}

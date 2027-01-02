@@ -1,6 +1,6 @@
 # GouziKit
 
-[模型目录与历史档案](https://gouzikit.com/leaderboard/) · [正式榜](https://gouzikit.com/leaderboard/?track=official) · [评测方法](https://gouzikit.com/methodology/)
+[模型目录与参考分](https://gouzikit.com/leaderboard/) · [正式榜](https://gouzikit.com/leaderboard/?track=official) · [评测方法](https://gouzikit.com/methodology/)
 
 站点提供模型对比、价格、订阅估算、官方服务状态、编程工具和挑战题。静态页面位于各目录的 `index.html`，共享代码位于 `assets/`。`functions/api/` 由 Cloudflare Pages Functions 运行。
 
@@ -42,3 +42,21 @@ node --test tests/*.test.mjs
 ## 模型检测与降智监测
 
 算法、误差、隐私和统计口径见 [模型检测与后端复核](docs/detector-review.md)。降智监测使用 D1 数据库，绑定写在 `wrangler.toml` 中，变量名为 `GOUZIKIT_DB`。未绑定时检测照常可用，满血率、报警和投票不会累计。公开接口为 `/api/monitor`，Skill 位于 `skill/SKILL.md`。
+
+## 订阅额度
+
+- 套餐、价格、限额、来源和变化记录都在 `data/subscriptions.json`。没有来源的数字不写；官方没公布价格时 `price` 填 `null`、`basis` 填 `none`。
+- `scripts/quota-watch.mjs` 随定时同步运行，检查每个来源页面里 `expect` 列出的文字还在不在。缺了就在额度页标「待核实」，不会自动改数字。人工核对后更新 `subscriptions.json` 的内容、`expect` 和 `verifiedAt`。
+- 增删套餐时同步修改 `lib/quota.js` 的 `PLANS`，测试会检查两边一致。
+- 用户匿名提交的实测额度存在 D1 的 `quota` 表，近 30 天满 5 份才显示中位数。
+
+## 固定题复测（默认不运行）
+
+`.github/workflows/canary.yml` 每天两次用同一套 8 道困难题请求接口，和同型号、同线路过去 14 天的通过率比较，结果显示在降智监测页。在仓库 Secrets 填 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY` 中任意几个，或只填 `GOUZI_API_KEY`（三家都走作者自营的 Gouzi API 中转，页面会标明），即可生效，会产生 API 费用。两种都填时官方优先。型号可用仓库变量 `CANARY_CLAUDE_MODEL`、`CANARY_GPT_MODEL`、`CANARY_GEMINI_MODEL` 覆盖。
+
+## 改完文件以后
+
+- 改了 `assets/` 里的脚本或样式：运行 `node scripts/apply-seo.mjs`，按文件内容更新所有页面的版本号。
+- 改了题库或探针：运行 `node scripts/pin-detector.mjs`，重新生成转发白名单。
+- 支持地区名单在 `lib/regions.js`，对照三家官方页面更新。
+- 测试：`node --test tests/*.test.mjs`。

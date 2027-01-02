@@ -195,8 +195,8 @@
       .map(
         (c, idx) => `
           <div style="display:grid;grid-template-columns:150px minmax(0,1fr) 74px;gap:8px;align-items:center;">
-            <input class="md-input" data-live-field="label" data-idx="${idx}" value="${esc(c.label)}" placeholder="展示昵称" style="min-height:36px;font-size:12.5px;" />
-            <input class="md-input" data-live-field="model" data-idx="${idx}" value="${esc(c.model)}" placeholder="模型 ID（如 claude-opus-5-6）" style="min-height:36px;font-family:var(--mono);font-size:12.5px;" />
+            <input class="md-input" data-live-field="label" aria-label="展示昵称" data-idx="${idx}" value="${esc(c.label)}" placeholder="展示昵称" style="min-height:36px;font-size:12.5px;" />
+            <input class="md-input" data-live-field="model" aria-label="模型 ID" data-idx="${idx}" value="${esc(c.model)}" placeholder="模型 ID（如 claude-opus-5-6）" style="min-height:36px;font-family:var(--mono);font-size:12.5px;" />
             <button class="md-btn sm" data-live-remove="${idx}" type="button" ${contestants.length <= 2 ? 'disabled style="opacity:0.4;"' : ''}>移除</button>
           </div>
         `,
@@ -229,9 +229,9 @@
             </div>
 
             <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px;border-radius:12px;background:var(--md-card);font-family:var(--mono);text-align:center;">
-              <div><span style="display:block;font-size:10.5px;color:var(--md-faint);">首字 TTFT</span><strong style="font-size:14px;">${r.avgTtft ? `${r.avgTtft}ms` : '—'}</strong></div>
-              <div><span style="display:block;font-size:10.5px;color:var(--md-faint);">吐字速度</span><strong style="font-size:14px;color:var(--md-accent);">${r.avgTps ? `${r.avgTps}` : '—'}</strong></div>
-              <div><span style="display:block;font-size:10.5px;color:var(--md-faint);">${r.hasGrader ? '自动得分' : '字符数'}</span><strong style="font-size:14px;color:${r.score >= 75 ? 'var(--md-positive)' : 'var(--md-ink)'};">${r.status !== 'done' ? '—' : r.hasGrader ? r.score : r.chars}</strong></div>
+              <div><span style="display:block;font-size:12px;color:var(--md-faint);">首字 TTFT</span><strong style="font-size:14px;">${r.avgTtft ? `${r.avgTtft}ms` : '—'}</strong></div>
+              <div><span style="display:block;font-size:12px;color:var(--md-faint);">吐字速度</span><strong style="font-size:14px;color:var(--md-accent);">${r.avgTps ? `${r.avgTps}` : '—'}</strong></div>
+              <div><span style="display:block;font-size:12px;color:var(--md-faint);">${r.hasGrader ? '自动得分' : '字符数'}</span><strong style="font-size:14px;color:${r.score >= 75 ? 'var(--md-positive)' : 'var(--md-ink)'};">${r.status !== 'done' ? '—' : r.hasGrader ? r.score : r.chars}</strong></div>
             </div>
 
             <div style="display:grid;gap:8px;max-height:360px;overflow:auto;">

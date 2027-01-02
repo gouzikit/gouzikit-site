@@ -65,5 +65,5 @@
     S.onUpdate(draw);
     draw();
   }
-  S.loadData().then(mount).catch(() => { el('ixCount').textContent = '档案加载失败，请刷新重试。'; });
+  S.loadData().then(mount).catch(() => { el('ixCount').textContent = '分数加载失败，请刷新重试。'; });
 })();

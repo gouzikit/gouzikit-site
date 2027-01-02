@@ -8,10 +8,10 @@
 
   const NAV_ITEMS = [
     { key: 'compare', label: '对比', href: '/compare/' },
-    { key: 'subscriptions', label: '额度实测', href: '/subscriptions/' },
+    { key: 'subscriptions', label: '订阅额度', href: '/subscriptions/' },
     { key: 'status', label: '降智监测', href: '/status/' },
     { key: 'detector', label: '模型检测', href: '/detector/' },
-    { key: 'network-detector', label: 'Claude 检测', href: '/network-detector/' },
+    { key: 'network-detector', label: '环境检测', href: '/network-detector/' },
   ];
 
   const BOARD_NAV_KEYS = new Set(['overall', 'leaderboard', 'office', 'token-efficiency', 'arena']);
@@ -37,12 +37,12 @@
     '综合指数': 'Overall Index',
     '榜单': 'Leaderboard',
     '对比': 'Compare',
-    '额度实测': 'Subscriptions',
-    'Token 效率': 'Token Efficiency',
+    '订阅额度': 'Subscriptions',
+    '实际花费': 'Real Cost',
     '降智监测': 'Status',
     '模型检测': 'Detector',
     '挑战赛': 'Arena',
-    'Claude 检测': 'Claude Net',
+    '环境检测': 'Network',
     '导航': 'Directory',
     '资源': 'Resources',
     '动态': 'Live',
@@ -97,8 +97,7 @@
     '数据源与支持': 'Data & Support',
     '全量模型榜单': 'All models',
     '多模型同场对比': 'Model Compare',
-    '订阅额度与用量计算': 'Subscription Quotas',
-    'Token 效率与等效价': 'Token Efficiency',
+    '订阅额度参考': 'Subscription Quotas',
     '官方状态与降智监测': 'Status & Degradation',
     '模型指纹与防降智检测': 'Fingerprint Detector',
     '实战挑战赛与测评题库': 'Arena & Eval Bank',
@@ -110,7 +109,6 @@
     '官方状态与降智实时监测': 'Live Status & Degradation',
     '模型实战挑战赛与测评题库': 'Live Eval Arena & Question Bank',
     '多模型深度对比工作台': 'Multi-Model Compare Workbench',
-    'Token 效率与等效输出价': 'Token Efficiency & Effective Cost',
     '全量 AI 模型多维榜单': 'Full 325-Model Leaderboard',
     '评测方法与综合评分算法': 'Evaluation Methodology & Formula',
     '开放数据 API 与 Agent Skill': 'Public JSON API & Agent Skill',
@@ -185,7 +183,7 @@
   }
 
   function fmtStars(n) {
-    if (!n) return '0';
+    if (n === null || n === undefined) return '—';
     return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
   }
 
@@ -385,7 +383,7 @@
                     </a>
                     <a class="res-item" href="/leaderboard/?board=overall">
                       <strong>编程能力榜</strong>
-                      <small>历史档案、独立正式榜与在售模型目录</small>
+                      <small>参考分、正式榜与在售模型目录</small>
                     </a>
                     <a class="res-item" href="/office/">
                       <strong>办公交付榜</strong>
@@ -416,7 +414,7 @@
                   <div class="res-group-label">专题实测</div>
                   <div class="res-list">
                     <a class="res-item" href="/token-efficiency/">
-                      <strong>Token 效率</strong>
+                      <strong>实际花费</strong>
                       <small>含思考 Token 实测：谁更省量、实际更省钱</small>
                     </a>
                     <a class="res-item" href="/changes/">
@@ -441,7 +439,7 @@
                   <div class="res-list">
                     <a class="res-item" href="/questions/">
                       <strong>测评题库</strong>
-                      <small>59 种会换数字的自动判分题、20 道网页作品题</small>
+                      <small>69 种会换数字的自动判分题、20 道网页作品题</small>
                     </a>
                     <a class="res-item" href="/methodology/">
                       <strong>评测方法</strong>
@@ -456,7 +454,7 @@
                       <small>浏览在售模型与思考档位</small>
                     </a>
                     <a class="res-item" href="/network-detector/">
-                      <strong>Claude 网络体检</strong>
+                      <strong>AI 服务环境检测</strong>
                       <small>实时探测出口 IP、ASN、IPv6 与时区语言一致性</small>
                     </a>
                     <a class="res-item" href="/nav/">
@@ -535,10 +533,10 @@
             <a href="/leaderboard/overall/" class="${page === 'overall' ? 'is-current' : ''}">综合指数</a>
             <a href="/leaderboard/" class="${page === 'leaderboard' ? 'is-current' : ''}">全量榜单</a>
             <a href="/office/" class="${page === 'office' ? 'is-current' : ''}">办公交付榜</a>
-            <a href="/token-efficiency/" class="${page === 'token-efficiency' ? 'is-current' : ''}">Token 效率</a>
+            <a href="/token-efficiency/" class="${page === 'token-efficiency' ? 'is-current' : ''}">实际花费</a>
             <a href="/arena/" class="${page === 'arena' ? 'is-current' : ''}">实战挑战赛</a>
             ${navHtml}
-            <a href="/network-detector/" class="${page === 'network-detector' ? 'is-current' : ''}">Claude 网络体检</a>
+            <a href="/network-detector/" class="${page === 'network-detector' ? 'is-current' : ''}">AI 服务环境检测</a>
             <a href="/methodology/" class="${page === 'methodology' ? 'is-current' : ''}">评测方法</a>
             <a href="/api-skill/" class="${page === 'api-skill' ? 'is-current' : ''}">API 与 Skill</a>
             <a href="/nav/" class="${page === 'nav' ? 'is-current' : ''}">编程导航</a>
@@ -559,7 +557,7 @@
                   <span>gouzikit</span>
                 </a>
                 <p style="margin:0;font-size:13px;color:var(--md-muted);max-width:26em;">
-                  AI 模型历史档案与独立正式榜、订阅额度与官方状态监测，以及开源 AI 编程实战导航。每 2 小时自动同步 OpenRouter 在售模型与公开基准数据。
+                  AI 模型参考分与正式榜、订阅额度参考与降智监测，以及开源 AI 编程实战导航。每 2 小时自动同步 OpenRouter 在售模型与公开基准数据。
                 </p>
               </div>
               <div class="footer-col">
@@ -568,8 +566,8 @@
                   <li><a href="/leaderboard/">全量模型榜单</a></li>
                   <li><a href="/office/">办公交付榜 (PPT/Excel/Word)</a></li>
                   <li><a href="/compare/">多模型同场对比</a></li>
-                  <li><a href="/subscriptions/">订阅额度与用量计算</a></li>
-                  <li><a href="/token-efficiency/">Token 效率与等效价</a></li>
+                  <li><a href="/subscriptions/">订阅额度参考</a></li>
+                  <li><a href="/token-efficiency/">每题实际花费</a></li>
                   <li><a href="/changes/">价格与上下线</a></li>
                 </ul>
               </div>
@@ -579,7 +577,7 @@
                   <li><a href="/status/">官方状态与降智监测</a></li>
                   <li><a href="/detector/">模型指纹与防降智检测</a></li>
                   <li><a href="/arena/">实战挑战赛与测评题库</a></li>
-                  <li><a href="/network-detector/">Claude 网络环境体检</a></li>
+                  <li><a href="/network-detector/">AI 服务环境检测</a></li>
                   <li><a href="/nav/">AI 编程实战导航</a></li>
                 </ul>
               </div>
@@ -685,13 +683,13 @@
       { title: '测评题库', sub: '会换数字的自动判分题，接上 API 一键测一套', href: '/questions/', tag: '题库' },
       { title: '直播并发实测打擂台', sub: '2–4 模型同场流式 PK、推箱子回放与测评站导航', href: '/arena/', tag: '直播/挑战' },
       { title: '模型检测', sub: '核对中转站或 API 是否换了模型，支持免 Key 手动检测', href: '/detector/', tag: '检测' },
-      { title: '14 档中外订阅套餐额度实测', sub: '海外 $20/$100/$200 与国产 ¥99–¥399 API 等值与计算器', href: '/subscriptions/', tag: '额度' },
-      { title: 'Token 效率与等效输出价', sub: '含思考 Token 消耗倍率与双对数成本散点图', href: '/token-efficiency/', tag: '效率' },
+      { title: '订阅额度参考与变化记录', sub: '各家官方价格、限额、来源和核对日期', href: '/subscriptions/', tag: '额度' },
+      { title: '做一道题实际花多少钱', sub: '实测每题费用，思考 Token 已算在内', href: '/token-efficiency/', tag: '效率' },
       { title: '模型价格与上下线', sub: '调价、新上架与即将下线的型号，可用 RSS 订阅', href: '/changes/', tag: '价格' },
       { title: 'API 月费计算', sub: '填调用量，算各模型每月花多少钱', href: '/token-efficiency/#apiCost', tag: '价格' },
       { title: '降智监测', sub: 'GPT / Claude / Gemini 满血率、报警记录与官方状态', href: '/status/', tag: '监测' },
       { title: '多模型深度对比工作台', sub: '2–5 模型同场切换基准看分差、价格倍率与海报导出', href: '/compare/', tag: '对比' },
-      { title: 'Claude 网络环境与出口体检', sub: '实时测出口 IP、ASN、IPv6 与时区一致性', href: '/network-detector/', tag: '防封' },
+      { title: 'AI 服务网络环境检测', sub: '出口地区是否在三家官方支持名单里，时区和网络类型', href: '/network-detector/', tag: '环境' },
       { title: '开放数据 API 与 Agent Skill', sub: '免 Key 公开 JSON 数据源与开工前自动体检 Skill', href: '/api-skill/', tag: 'API' },
       { title: '评测方法与综合评分算法', sub: 'Composite v2 公开公式与证据规则', href: '/methodology/', tag: '方法' },
     ];
@@ -728,14 +726,14 @@
             <a class="gz-cmd-row" href="/model/?id=${esc(m.id)}">
               <span style="display:flex;align-items:center;gap:10px;min-width:0;">
                 ${vendorMiniSvg(m.vendor, 18)}
-                <span style="min-width:0;"><strong style="display:block;font-size:13.5px;">${esc(m.name)}</strong><small style="color:var(--md-faint);font-size:11.5px;">${esc(m.vendor)} · ${fmtCtx(m.contextLength)} · ${fmtPrice(m.blendedUsd)}/1M</small></span>
+                <span style="min-width:0;"><strong style="display:block;font-size:13.5px;">${esc(m.name)}</strong><small style="color:var(--md-faint);font-size:12px;">${esc(m.vendor)} · ${fmtCtx(m.contextLength)} · ${fmtPrice(m.blendedUsd)}/1M</small></span>
               </span>
               <span class="soft-chip" style="font-family:var(--mono);">${m.evaluated ? m.scores.overall.toFixed(1) : '目录'}</span>
             </a>
           `).join('') : ''}
           ${pages.length ? `<div class="gz-cmd-sec">站内工具与页面</div>` + pages.map((p) => `
             <a class="gz-cmd-row" href="${p.href}">
-              <span><strong style="display:block;font-size:13.5px;">${esc(p.title)}</strong><small style="color:var(--md-faint);font-size:11.5px;">${esc(p.sub)}</small></span>
+              <span><strong style="display:block;font-size:13.5px;">${esc(p.title)}</strong><small style="color:var(--md-faint);font-size:12px;">${esc(p.sub)}</small></span>
               <span class="soft-chip">${esc(p.tag)}</span>
             </a>
           `).join('') : ''}

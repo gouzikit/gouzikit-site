@@ -731,7 +731,7 @@
               .map(
                 (c, ci) => `
                   <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;">
-                    <input type="checkbox" data-rep-id="${t.id}" data-rep-ci="${ci}" ${set.has(ci) ? 'checked' : ''} style="margin-top:3px;accent-color:var(--md-accent);" />
+                    <input type="checkbox" aria-label="这一项已满足" data-rep-id="${t.id}" data-rep-ci="${ci}" ${set.has(ci) ? 'checked' : ''} style="margin-top:3px;accent-color:var(--md-accent);" />
                     <span>${esc(c)}</span>
                   </label>
                 `,

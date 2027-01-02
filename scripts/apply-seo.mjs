@@ -4,17 +4,18 @@
  * - Canonical URL, robots max-image-preview:large, targeted Chinese+English keywords
  * - Full OpenGraph + Twitter summary_large_image pointing to https://gouzikit.com/og-card.png
  * - Tailored JSON-LD @graph (WebSite, Organization, Dataset, FAQPage, BreadcrumbList, WebApplication)
- * - Unified ?v=15 cache-busting query string
+ * - ?v= 取静态文件内容的摘要，文件变了版本号才变
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BASE = 'https://gouzikit.com';
 const OG_IMG = `${BASE}/og-card.png?v=17`;
-const VER = '27';
+const stamp = (name) => createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'assets', name), 'utf8').replaceAll('\r\n', '\n')).digest('hex').slice(0, 8);
 
 const PAGE_SEO = {
   'index.html': {
@@ -26,7 +27,7 @@ const PAGE_SEO = {
   'leaderboard/index.html': {
     route: '/leaderboard/',
     name: '模型档案与正式榜',
-    keywords: 'AI模型排行榜,模型历史档案,大模型价格对比,编程大模型排行,开源大模型榜单,OpenRouter定价,帕累托前沿,LLM Leaderboard',
+    keywords: 'AI模型排行榜,模型参考分,大模型价格对比,编程大模型排行,开源大模型榜单,OpenRouter定价,帕累托前沿,LLM Leaderboard',
     ldType: 'dataset',
   },
   'office/index.html': {
@@ -43,14 +44,14 @@ const PAGE_SEO = {
   },
   'subscriptions/index.html': {
     route: '/subscriptions/',
-    name: 'AI 编程订阅套餐额度实测',
-    keywords: 'Claude Pro额度,Claude Max 5x,Claude Max 20x,ChatGPT Plus额度,OpenAI Pro 200,Google AI Ultra,国产大模型包月,AI订阅性价比,订阅用量计算器',
+    name: 'AI 订阅额度参考',
+    keywords: 'Claude Pro额度,Claude Max 5x,Claude Ultra 20x,ChatGPT Plus额度,OpenAI Pro 200,Google AI Ultra,国产大模型包月,AI订阅性价比,订阅额度变化',
     ldType: 'dataset',
   },
   'token-efficiency/index.html': {
     route: '/token-efficiency/',
-    name: 'Token 效率与含思考等效输出价',
-    keywords: 'Token效率,推理模型消耗倍率,等效输出价,隐藏思考Token成本,AI API省钱,LLM Token Efficiency',
+    name: 'AI 模型每题实际花费',
+    keywords: 'AI模型花费对比,思考Token费用,每题成本,AI API省钱,API月费计算',
     ldType: 'dataset',
   },
   'changes/index.html': {
@@ -85,8 +86,8 @@ const PAGE_SEO = {
   },
   'network-detector/index.html': {
     route: '/network-detector/',
-    name: 'Claude 网络环境与出口 IP 体检',
-    keywords: 'Claude防封检测,静态住宅IP检测,Claude网络体检,ASN机房检测,IPv6泄露检测,Claude Defender',
+    name: 'AI 服务网络环境检测',
+    keywords: 'Claude支持地区,ChatGPT支持地区,Gemini支持地区,AI网络环境检测,出口IP检测,IPv6检测',
     ldType: 'webapp',
   },
   'nav/index.html': {
@@ -143,7 +144,7 @@ function buildJsonLd(meta, title, desc) {
     graph.push({
       '@type': 'WebSite',
       '@id': `${BASE}/#website`,
-      name: 'GouziKit — AI 模型历史档案与正式榜与防降智工具',
+      name: 'GouziKit — AI 模型参考分、订阅额度与降智监测',
       url: BASE,
       publisher: { '@id': `${BASE}/#organization` },
       inLanguage: ['zh-CN', 'en'],
@@ -178,15 +179,15 @@ function buildJsonLd(meta, title, desc) {
           name: 'Claude Max、OpenAI Pro 和国产包月订阅哪个更划算？',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'GouziKit 订阅实测页（gouzikit.com/subscriptions/）按满额月度 API 等值与倍率横向对比了海外 $20/$100/$200 与国产 ¥99–¥399 共 14 档订阅方案，并内置交互式用量计算器，可根据你每日轮数与提示词缓存命中率算出真实月账单。',
+            text: 'GouziKit 订阅额度页（gouzikit.com/subscriptions/）列出各家套餐的官方价格与限额，并按同一平台内的额度倍数计算同样的钱能买多少。不同平台的额度口径不同，不能直接比较。每项数据都附来源和核对日期。',
           },
         },
         {
           '@type': 'Question',
-          name: '什么是含思考 Token 的「等效输出价」？',
+          name: '推理模型的思考 Token 会多花多少钱？',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: '推理模型在输出最终回答前会消耗大量隐藏思考 Token。等效输出价 = 官方输出标价 × 含思考消耗倍率，能真实反映同样任务下的实际账单，可在 gouzikit.com/token-efficiency/ 查看双对数散点对比。',
+            text: '思考 Token 按输出价收费，写得越多花得越多，所以单价低的模型不一定省钱。GouziKit 在 gouzikit.com/token-efficiency/ 列出 Artificial Analysis 实测的每题费用，思考 Token 已算在内。',
           },
         },
         {
@@ -233,14 +234,17 @@ function buildJsonLd(meta, title, desc) {
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
 }
 
+const versioned = (html) => html.replace(/\/assets\/([\w.-]+\.(?:js|css))(?:\?v=\w+)?(?=")/g, (_, name) => `/assets/${name}?v=${stamp(name)}`);
+// 自带页头信息的页面只更新版本号
+for (const rel of ['leaderboard/overall/index.html', 'sandbox/index.html']) fs.writeFileSync(path.join(ROOT, rel), versioned(fs.readFileSync(path.join(ROOT, rel), 'utf8')), 'utf8');
+
 for (const [rel, meta] of Object.entries(PAGE_SEO)) {
   if (process.argv.length > 2 && !process.argv.slice(2).includes(rel)) continue;
   const fullPath = path.join(ROOT, rel);
   if (!fs.existsSync(fullPath)) continue;
   let html = fs.readFileSync(fullPath, 'utf8');
 
-  // Only local scripts and styles are versioned here.
-  html = html.replace(/(\/assets\/[\w.-]+\.(?:js|css))\?v=\d+/g, `$1?v=${VER}`);
+  html = versioned(html);
 
   // Strip any previously injected SEO block so script is 100% idempotent
   html = html.replace(/\s*<!-- GOUZIKIT-SEO-START -->[\s\S]*?<!-- GOUZIKIT-SEO-END -->/g, '');
@@ -248,11 +252,13 @@ for (const [rel, meta] of Object.entries(PAGE_SEO)) {
   const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
   const descMatch = html.match(/<meta\s+name="description"\s+content="([^"]*)"/i);
   const title = (titleMatch?.[1] || 'GouziKit').trim();
-  const desc = (descMatch?.[1] || 'GouziKit AI 模型历史档案与正式榜与防降智工具').trim();
+  const desc = (descMatch?.[1] || 'GouziKit AI 模型参考分、订阅额度与降智监测').trim();
   const canonical = `${BASE}${meta.route}`;
   const jsonLd = buildJsonLd(meta, title, desc);
 
-  const preload = /\/assets\/(?:pages|office|overall|status)\.js/.test(html)
+  const preload = rel === 'subscriptions/index.html'
+    ? '\n  <link rel="preload" href="/data/subscriptions.json" as="fetch" crossorigin="anonymous" />'
+    : /\/assets\/(?:pages|office|overall|status)\.js/.test(html)
     ? '\n  <link rel="preload" href="/data/live-data.json" as="fetch" crossorigin="anonymous" />'
     : '';
 
