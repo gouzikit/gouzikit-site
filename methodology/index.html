@@ -6,7 +6,7 @@
   <title>评测方法与综合评分算法 — GouziKit</title>
   <meta name="description" content="查看 Composite v2 公式、历史档案来源、正式测评准入、候选协议、覆盖率、缺失数据与不确定性规则。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
-  <link rel="stylesheet" href="/assets/design.css?v=8bc37a5e" />
+  <link rel="stylesheet" href="/assets/design.css?v=2a72de70" />
   <link rel="stylesheet" href="/assets/score.css?v=fbaea2ce" />
   <!-- GOUZIKIT-SEO-START -->
   <meta name="keywords" content="AI评测方法,大模型评分算法,防数据污染评测,帕累托性价比公式,非语义指纹原理,GouziKit Composite" />
@@ -45,11 +45,24 @@
     <section class="gk-method soft-card">
       <span class="soft-chip">Composite v2</span>
       <h2>1. 五维加权与数据来源</h2>
-      <p><strong>参考分</strong> · 每两小时读取一次。工程、自主、前端取自 <a href="https://modeldial.com/leaderboard/coding">ModelDial</a> 公开 Radar 数据集（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a>，同一型号取总分最高的思考档位），推理取自 <a href="https://artificialanalysis.ai/">Artificial Analysis</a> 综合智能指数，前端另以较低权重参考 <a href="https://zycode.work/leaderboard">zyarena</a> 匿名盲测（场次越少权重越低，多数条目仍为暂定）。各站量纲不同，本站按共同型号的均值和离散程度换算，对方改分后，本站随下一次同步变动；只有对方更换评分协议时才重新换算。抗幻觉没有可公开同步的来源，仍用历史档案。某个来源读取失败时沿用上次数据。</p>
+      <p><strong>参考分</strong> · 每两小时读取一次。各维度的来源见下表，同一维度有多家时取加权平均，同一型号取得分最高的思考档位。各站量纲不同，本站按共同型号的均值和离散程度换算，对方改分后，本站随下一次同步变动；只有对方更换评分协议时才重新换算。来源权重合计不足 1 时，由历史档案补足。某个来源读取失败时沿用上次数据。一家外部来源都没有的型号，榜单上会标明“仅历史档案”。</p>
+      <div class="table-scroll"><table class="md-table">
+        <thead><tr><th>来源</th><th>测什么</th><th>用于</th><th>权重</th><th>授权</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://livebench.ai/">LiveBench 2.0</a></td><td>在沙箱里独立完成任务，结果可核对，题目不公开</td><td>工程、自主、推理、前端</td><td>1，推理 0.5</td><td>CC BY 4.0</td></tr>
+          <tr><td><a href="https://modeldial.com/leaderboard/coding">ModelDial</a></td><td>公开 Radar 数据集，固定工程任务</td><td>工程、自主、前端</td><td>1</td><td>CC BY 4.0</td></tr>
+          <tr><td><a href="https://arena.ai/leaderboard">Arena</a></td><td>真人使用后的任务结果和网页盲测投票，网页少于 300 票的不用</td><td>自主、前端</td><td>1</td><td>CC BY 4.0</td></tr>
+          <tr><td><a href="https://artificialanalysis.ai/">Artificial Analysis</a></td><td>综合智能指数</td><td>推理</td><td>1</td><td>免费接口，须注明来源</td></tr>
+          <tr><td><a href="https://epoch.ai/benchmarks/simpleqa-verified">Epoch AI · SimpleQA Verified</a></td><td>有标准答案的事实问答</td><td>抗幻觉</td><td>0.6</td><td>CC BY 4.0</td></tr>
+          <tr><td><a href="https://zycode.work/leaderboard">zyarena</a></td><td>匿名盲测，多数条目仍为暂定</td><td>前端</td><td>最高 0.5，随场次增加</td><td>按站方说明注明来源</td></tr>
+        </tbody>
+      </table></div>
+      <p>LiveBench 的推理分多数挤在 80 到 94 分之间，换算会放大误差，所以权重减半。SimpleQA Verified 只看事实题答对多少，不单独奖励“不知道就说不知道”，不能完全代表抗幻觉，所以只占 0.6。权重为经验设定。</p>
+      <p><strong>没有采用的来源</strong> · Arena 的事实性榜有 75% 是用户偏好，不能当作抗幻觉分；Vectara 幻觉榜与本站主力型号几乎不重合；AA-Omniscience 没有开放授权。</p>
       <p><strong>自测调整</strong> · 站长用<a href="/questions/">测评题库</a>自测后，以参考分为起点，按题目难度和对错求最可能的能力值。基础、进阶、困难、极限题分别对应 45、62、78、90 分，同一题最多按两题计，每个维度最多改动 12 分。难度刻度为经验设定，未经大样本校准。<a href="/data/evals/self.json">自测记录 ↗</a></p>
       <p><strong>速度与花费</strong> · 生成速度、首字延迟和每题花费取自 <a href="https://artificialanalysis.ai/">Artificial Analysis</a> 的实测，没有数据的型号留空。</p>
       <p><strong>订阅额度换算</strong> · 官方公布积分规则的（智谱、阶跃），直接按规则算，给出高峰到低谷的范围。官方不公布的，用 <a href="https://tokenusage.dev/method">tokenusage.dev</a>（CC BY 4.0）等公开实测，按官方倍数推到其他档，并写明来源、日期和误差。同一额度能跑多少 Token 取决于缓存命中率，所以可以手动调整。</p>
-      <p><strong>外部对照</strong> · 模型详情页列出 <a href="https://epoch.ai/eci">Epoch AI</a> 的综合能力指数和 tokenusage.dev 的每日固定题得分。两者只用来对照，不计入本站分数，避免同一份测试被重复计算。</p>
+      <p><strong>外部对照</strong> · 模型详情页列出 <a href="https://epoch.ai/eci">Epoch AI</a> 的综合能力指数和 tokenusage.dev 的每日固定题得分。两者只用来对照，不计入本站分数，避免同一份测试被重复计算（Epoch 的综合指数已包含 SimpleQA Verified）。</p>
       <p><strong>历史档案</strong> · 没有参考站数据的维度使用档案分。五维取自 <a href="https://github.com/gouzikit/gouzikit-site/blob/2b644e63dcf291ce19fc919991586ddf307f0b71/scripts/sync-data.mjs#L51-L95">原始档案表</a>。缺少可公开复核的逐题记录、样本量及测量日期，因此不提供置信区间。速度和首字延迟同样来自档案。价格和厂商不改变能力分。</p>
       <p><strong>正式榜</strong> · 独立审核模型版本、题集、提示、Agent、工具、预算、判分器与日志。任一必需项缺失、错配、未核实或重复使用同一评分事件时，保留已有分项，综合分留空，不参与正式排名。真实失败可记零，平台故障须标为无效并按协议重跑。原生 Agent 的系统成绩须分开比较。</p>
       <div class="gk-formula">综合分 = Σ（维度分 × 权重）÷ 权重总和<br>均衡 σ = 五维等权总体标准差</div>
@@ -120,6 +133,6 @@
   <script src="/assets/shell.js?v=24ac446d"></script>
   <script src="/assets/charts.js?v=2b2638c5"></script>
   <script src="/assets/score-core.js?v=8fd0f73f"></script>
-  <script src="/assets/pages.js?v=88762d77"></script>
+  <script src="/assets/pages.js?v=c3adaa0c"></script>
 </body>
 </html>

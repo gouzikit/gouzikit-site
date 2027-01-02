@@ -158,6 +158,12 @@
           `;
         }).join('');
 
+        // 这个分数背后有几家外部实测；一家都没有时明说只是历史档案
+        const evidence = (x) => {
+          if (!x.evaluated) return '';
+          const names = new Set((board === 'overall' ? Object.values(x.basis || {}) : [x.basis?.[board]]).flatMap((b) => (b?.parts || []).map((p) => p.source)));
+          return names.size ? `<span title="点进详情可看每一维的来源和原始分">${names.size} 家来源</span>` : '<span title="没有查到外部实测，分数来自历史档案，仅供参考">仅历史档案</span>';
+        };
         return `
           <tr class="${rank === 1 && m.evaluated ? 'is-rank-1' : ''}" data-href="/model/?id=${esc(m.id)}${boardView.suffix()}">
             <td class="td-rank">${m.evaluated && Number.isFinite(m.scores[board]) ? String(rank).padStart(2, '0') : '—'}</td>
@@ -174,6 +180,7 @@
                   <div class="model-sub-line">
                     <span>${esc(m.vendor)}</span>
                     <span>${esc(m.releaseDate)}</span>
+                    ${evidence(m)}
                     ${board === 'overall' && rankSpans.has(m.id) ? (([a, b]) => `<span title="调整五维权重后，在全部有评分的模型里的最好和最差名次">换权重 ${a === b ? `稳居第 ${a}` : `第 ${a}–${b}`}</span>`)(rankSpans.get(m.id)) : ''}
                   </div>
                 </div>

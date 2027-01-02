@@ -1285,12 +1285,15 @@ tr:hover .vendor-badge {
 .model-sub-line {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 2px 8px;
   margin-top: 2px;
   font-size: 12px;
   color: var(--md-faint);
   font-family: var(--mono);
 }
+.model-sub-line > span { white-space: nowrap; }
+@media (min-width: 900px) { .td-rank + td .model-sub-line { min-width: 176px; } }
 
 .soft-chip {
   padding: 1px 7px;
