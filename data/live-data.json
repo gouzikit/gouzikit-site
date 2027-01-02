@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2027-01-02T02:45:14.010Z",
+    "syncedAt": "2027-01-02T03:46:40.462Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 490,
     "modelCount": 324,
@@ -25,7 +25,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T02:45:11.504Z",
+        "fetchedAt": "2027-01-02T03:46:37.625Z",
         "publishedAt": "2026-12-30T23:50:11.351Z",
         "publication": "overall-abfa7a369e9615040d7883db"
       },
@@ -38,7 +38,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T02:45:11.504Z",
+        "fetchedAt": "2027-01-02T03:46:37.625Z",
         "publishedAt": null,
         "publication": null
       },
@@ -51,7 +51,7 @@
           "reasoning"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T02:45:11.504Z",
+        "fetchedAt": "2027-01-02T03:46:37.625Z",
         "publishedAt": null,
         "publication": null
       }
@@ -104,7 +104,7 @@
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-opus-5.6",
       "blendedUsd": 8,
       "speedTokSec": 119,
-      "ttftSec": 154.5,
+      "ttftSec": 156.3,
       "taskUsd": 11.54,
       "perfFrom": "Claude Opus 5.6 (Max, Default Fallback)",
       "basis": {
@@ -214,8 +214,8 @@
       "releaseDate": "2026-12-11",
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.3-astra",
       "blendedUsd": 16,
-      "speedTokSec": 47,
-      "ttftSec": 165.4,
+      "speedTokSec": 48,
+      "ttftSec": 164.3,
       "taskUsd": 9.33,
       "perfFrom": "GPT-6.3 Astra (Max)",
       "basis": {
@@ -429,7 +429,7 @@
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-fable-5.2",
       "blendedUsd": 16,
       "speedTokSec": 107,
-      "ttftSec": 270.9,
+      "ttftSec": 271.7,
       "taskUsd": 32.67,
       "perfFrom": "Claude Fable 5.2 (Max, Default Fallback)",
       "basis": {
@@ -540,7 +540,7 @@
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-sonnet-5.6",
       "blendedUsd": 4,
       "speedTokSec": 167,
-      "ttftSec": 132.8,
+      "ttftSec": 133.3,
       "taskUsd": 7.96,
       "perfFrom": "Claude Sonnet 5.6 (Max, Default Fallback)",
       "basis": {
@@ -718,7 +718,7 @@
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.2-sol",
       "blendedUsd": 4,
       "speedTokSec": 81,
-      "ttftSec": 71,
+      "ttftSec": 70.5,
       "taskUsd": 1.14,
       "perfFrom": "GPT-6.2 Sol (Max)",
       "basis": {
@@ -974,8 +974,8 @@
       "releaseDate": "2026-11-18",
       "openrouterUrl": "https://openrouter.ai/google/gemini-4-neon",
       "blendedUsd": 6,
-      "speedTokSec": 118,
-      "ttftSec": 52.6,
+      "speedTokSec": 121,
+      "ttftSec": 53.3,
       "taskUsd": 10.79,
       "perfFrom": "Gemini 4 Neon (Xhigh)",
       "basis": {
@@ -1085,7 +1085,7 @@
       "releaseDate": "2026-11-10",
       "openrouterUrl": "https://openrouter.ai/google/gemini-4-carbon",
       "blendedUsd": 8,
-      "speedTokSec": 79,
+      "speedTokSec": 80,
       "ttftSec": 65.5,
       "taskUsd": 8.74,
       "perfFrom": "Gemini 4 Carbon (High)",
@@ -1196,8 +1196,8 @@
       "releaseDate": "2026-12-18",
       "openrouterUrl": "https://openrouter.ai/google/gemini-helium",
       "blendedUsd": 3,
-      "speedTokSec": 228,
-      "ttftSec": 25.5,
+      "speedTokSec": 233,
+      "ttftSec": 25.6,
       "taskUsd": 3.78,
       "perfFrom": "Gemini Helium (Xhigh)",
       "basis": {
@@ -1595,7 +1595,7 @@
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6.1-terra",
       "blendedUsd": 2,
       "speedTokSec": 73,
-      "ttftSec": 166.1,
+      "ttftSec": 164.1,
       "taskUsd": 1.08,
       "perfFrom": "GPT-6.1 Terra (Max)",
       "basis": {
@@ -1706,7 +1706,7 @@
       "openrouterUrl": "https://openrouter.ai/google/gemini-4-hydrogen",
       "blendedUsd": 3,
       "speedTokSec": 201,
-      "ttftSec": 44.5,
+      "ttftSec": 44,
       "taskUsd": 3.72,
       "perfFrom": "Gemini 4 Hydrogen (Xhigh)",
       "basis": {
@@ -2281,7 +2281,7 @@
       "releaseDate": "2026-12-25",
       "openrouterUrl": "https://openrouter.ai/moonshotai/kimi-k3.2-flash",
       "blendedUsd": 0.525,
-      "speedTokSec": 157,
+      "speedTokSec": 160,
       "ttftSec": 2,
       "taskUsd": 1.13,
       "perfFrom": "Kimi K3.2 Flash (Max)",
@@ -2392,7 +2392,7 @@
       "releaseDate": "2026-12-17",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-5-flash",
       "blendedUsd": 0.246,
-      "speedTokSec": 255,
+      "speedTokSec": 259,
       "ttftSec": 1.3,
       "taskUsd": 0.97,
       "perfFrom": "Mistral 5 Flash (Max)",
@@ -2602,7 +2602,7 @@
       "releaseDate": "2026-12-14",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash-1214",
       "blendedUsd": 0.2625,
-      "speedTokSec": 231,
+      "speedTokSec": 232,
       "ttftSec": 0.7,
       "taskUsd": 1.17,
       "perfFrom": "DeepSeek V4.1 Flash 1214 (Max)",
@@ -2919,8 +2919,8 @@
       "releaseDate": "2026-12-08",
       "openrouterUrl": "https://openrouter.ai/meta/muse-ember-1.1",
       "blendedUsd": 0.14,
-      "speedTokSec": 276,
-      "ttftSec": 15.8,
+      "speedTokSec": 275,
+      "ttftSec": 16.1,
       "taskUsd": 0.0932,
       "perfFrom": "Muse Ember 1.1 (Max)",
       "basis": {
@@ -3030,7 +3030,7 @@
       "releaseDate": "2026-12-02",
       "openrouterUrl": "https://openrouter.ai/z-ai/glm-5.4",
       "blendedUsd": 2.15,
-      "speedTokSec": 112,
+      "speedTokSec": 113,
       "ttftSec": 2.3,
       "taskUsd": 9.25,
       "perfFrom": "GLM-5.4 (Max)",
@@ -3141,7 +3141,7 @@
       "releaseDate": "2026-11-16",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen4-max",
       "blendedUsd": 2.1375,
-      "speedTokSec": 90,
+      "speedTokSec": 91,
       "ttftSec": 2.6,
       "taskUsd": 2.38,
       "perfFrom": "Qwen4 Max",
@@ -3252,8 +3252,8 @@
       "releaseDate": "2026-10-12",
       "openrouterUrl": "https://openrouter.ai/meta/muse-wonder",
       "blendedUsd": 8,
-      "speedTokSec": 243,
-      "ttftSec": 11.7,
+      "speedTokSec": 244,
+      "ttftSec": 12,
       "taskUsd": 8.32,
       "perfFrom": "Muse Wonder (Max)",
       "basis": {
@@ -3461,7 +3461,7 @@
       "openrouterUrl": "https://openrouter.ai/anthropic/claude-haiku-5.5",
       "blendedUsd": 0.2,
       "speedTokSec": 252,
-      "ttftSec": 196.7,
+      "ttftSec": 195.3,
       "taskUsd": 2.28,
       "perfFrom": "Claude Haiku 5.5 (Max)",
       "basis": {
@@ -3790,7 +3790,7 @@
       "releaseDate": "2026-12-18",
       "openrouterUrl": "https://openrouter.ai/meta/muse-glimmer-1.5",
       "blendedUsd": 0.525,
-      "speedTokSec": 181,
+      "speedTokSec": 185,
       "ttftSec": 1.3,
       "taskUsd": 2.77,
       "perfFrom": "Muse Glimmer 1.5 (Xhigh)",
@@ -3967,8 +3967,8 @@
       "releaseDate": "2026-12-04",
       "openrouterUrl": "https://openrouter.ai/qwen/qwen4-35b-a3b",
       "blendedUsd": 0.0525,
-      "speedTokSec": 98,
-      "ttftSec": 2.7,
+      "speedTokSec": 99,
+      "ttftSec": 2.8,
       "taskUsd": 0.24,
       "perfFrom": "Qwen4 35B A3B (Xhigh)",
       "basis": {
@@ -4078,7 +4078,7 @@
       "releaseDate": "2026-11-10",
       "openrouterUrl": "https://openrouter.ai/baidu/ernie-5.5-flash-preview",
       "blendedUsd": 0.4925,
-      "speedTokSec": 216,
+      "speedTokSec": 218,
       "ttftSec": 4,
       "taskUsd": 0.79,
       "perfFrom": "ERNIE 5.5 Flash Preview",
@@ -4189,7 +4189,7 @@
       "releaseDate": "2026-10-15",
       "openrouterUrl": "https://openrouter.ai/nvidia/nemotron-3.5-super-vl",
       "blendedUsd": 0.23,
-      "speedTokSec": 339,
+      "speedTokSec": 334,
       "ttftSec": 0.7,
       "taskUsd": 0.7,
       "perfFrom": "Nemotron 3.5 Super VL",
@@ -4304,8 +4304,8 @@
       "releaseDate": "2026-12-21",
       "openrouterUrl": "https://openrouter.ai/subquadratic/subq-savant-1.5",
       "blendedUsd": 0.1,
-      "speedTokSec": 138,
-      "ttftSec": 62,
+      "speedTokSec": 137,
+      "ttftSec": 63.3,
       "taskUsd": 0.92,
       "perfFrom": "SubQ Savant 1.5",
       "basis": {
@@ -4429,7 +4429,7 @@
       "releaseDate": "2026-12-17",
       "openrouterUrl": "https://openrouter.ai/mistralai/mistral-5-nano",
       "blendedUsd": 0.123,
-      "speedTokSec": 347,
+      "speedTokSec": 349,
       "ttftSec": 1,
       "taskUsd": 0.57,
       "perfFrom": "Mistral 5 Nano (Max)",
@@ -4752,7 +4752,7 @@
       "openrouterUrl": "https://openrouter.ai/upstage/solar-mini-4-5",
       "blendedUsd": 0.0525,
       "speedTokSec": 140,
-      "ttftSec": 2,
+      "ttftSec": 2.1,
       "taskUsd": 1.09,
       "perfFrom": "Solar Mini 4.5",
       "basis": {
@@ -4883,7 +4883,7 @@
       "releaseDate": "2026-11-21",
       "openrouterUrl": "https://openrouter.ai/thinkingmachines/inkling-2-mini",
       "blendedUsd": 0.0433125,
-      "speedTokSec": 103,
+      "speedTokSec": 104,
       "ttftSec": 4.1,
       "taskUsd": 0.72,
       "perfFrom": "Inkling 2 Mini",
@@ -5185,7 +5185,7 @@
       "releaseDate": "2026-11-09",
       "openrouterUrl": "https://openrouter.ai/thinkingmachines/inkling-2-small",
       "blendedUsd": 0.5175,
-      "speedTokSec": 121,
+      "speedTokSec": 120,
       "ttftSec": 0.9,
       "taskUsd": 1.39,
       "perfFrom": "Inkling 2 Small",
@@ -6534,8 +6534,8 @@
       "releaseDate": "2026-09-22",
       "openrouterUrl": "https://openrouter.ai/cohere/command-a-plus",
       "blendedUsd": 0.6,
-      "speedTokSec": 185,
-      "ttftSec": 0.9,
+      "speedTokSec": 188,
+      "ttftSec": 1,
       "taskUsd": null,
       "perfFrom": "Command A+",
       "basis": {
@@ -6587,7 +6587,7 @@
       "openrouterUrl": "https://openrouter.ai/openai/gpt-6-luna",
       "blendedUsd": 0.2,
       "speedTokSec": 142,
-      "ttftSec": 54.5,
+      "ttftSec": 54.1,
       "taskUsd": 0.27,
       "perfFrom": "GPT-6 Luna (Max)",
       "basis": {
@@ -7419,7 +7419,7 @@
       "releaseDate": "2026-09-10",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash",
       "blendedUsd": 0.0975,
-      "speedTokSec": 231,
+      "speedTokSec": 232,
       "ttftSec": 0.7,
       "taskUsd": 1.17,
       "perfFrom": "DeepSeek V4.1 Flash 1214 (Max)",
@@ -15331,8 +15331,8 @@
       "releaseDate": "2025-03-13",
       "openrouterUrl": "https://openrouter.ai/cohere/command-a",
       "blendedUsd": 4.375,
-      "speedTokSec": 185,
-      "ttftSec": 0.9,
+      "speedTokSec": 188,
+      "ttftSec": 1,
       "taskUsd": null,
       "perfFrom": "Command A+",
       "basis": {
@@ -16814,12 +16814,12 @@
     {
       "id": "claude",
       "name": "Claude / Anthropic",
-      "indicator": "none",
-      "description": "All Systems Operational",
-      "activeIncidents": 0,
-      "latencyMs": 1109,
+      "indicator": "unknown",
+      "description": "暂时无法连接官方状态源",
+      "activeIncidents": null,
+      "latencyMs": null,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2027-01-02T00:53:08.608Z"
+      "updatedAt": "2027-01-02T03:46:40.462Z"
     },
     {
       "id": "openai",
@@ -16827,7 +16827,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": null,
-      "latencyMs": 1251,
+      "latencyMs": 1582,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -16837,9 +16837,9 @@
       "indicator": "none",
       "description": "No active Gemini incidents",
       "activeIncidents": 0,
-      "latencyMs": 1422,
+      "latencyMs": 3465,
       "pageUrl": "https://status.cloud.google.com",
-      "updatedAt": "2027-01-02T02:45:21.059Z"
+      "updatedAt": "2027-01-02T03:46:54.634Z"
     },
     {
       "id": "cursor",
@@ -16847,9 +16847,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 1351,
+      "latencyMs": 2040,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2027-01-02T02:45:16.565Z"
+      "updatedAt": "2027-01-02T03:46:53.151Z"
     },
     {
       "id": "github",
@@ -16857,9 +16857,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 1269,
+      "latencyMs": 2059,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2027-01-02T00:52:42.167Z"
+      "updatedAt": "2027-01-02T03:29:08.390Z"
     }
   ],
   "cliReleases": {
@@ -17055,8 +17055,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238725,
-      "forks": 33150,
+      "stars": 238732,
+      "forks": 33153,
       "pushedAt": "2027-01-02",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -17067,8 +17067,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161210,
-      "forks": 24955,
+      "stars": 161211,
+      "forks": 24956,
       "pushedAt": "2027-01-02",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -17079,8 +17079,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 141007,
-      "forks": 22358,
+      "stars": 141012,
+      "forks": 22359,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -17091,8 +17091,8 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93371,
-      "forks": 12122,
+      "stars": 93373,
+      "forks": 12123,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/modelcontextprotocol/servers"
     },
@@ -17104,7 +17104,7 @@
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
       "stars": 72491,
-      "forks": 8307,
+      "forks": 8308,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },
