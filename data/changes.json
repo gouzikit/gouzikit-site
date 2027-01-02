@@ -1,4 +1,6 @@
-{"updatedAt":"2027-01-02T04:50:14.438Z","since":"2026-12-30T02:45:30.580Z","events":[
+{"updatedAt":"2027-01-02T06:48:12.408Z","since":"2026-12-30T02:45:30.580Z","events":[
+{"t":"2027-01-02T06:48:12.408Z","id":"solar-mini4","name":"Solar Mini 4","vendor":"Upstage","region":"global","open":false,"type":"new","to":[0.05,0.2]},
+{"t":"2027-01-02T06:48:12.408Z","id":"deepseek-v4-1-flash","name":"DeepSeek V4.1 Flash","vendor":"DeepSeek","region":"cn","open":true,"type":"price","from":[0.05,0.24],"to":[0.13,0.59]},
 {"t":"2027-01-02T04:50:14.438Z","id":"claude-opus-5-6","name":"Claude Opus 5.6","vendor":"Anthropic","region":"global","open":false,"type":"score","from":[86.2],"to":[85.8],"axes":{"reasoning":[87,85.7]},"why":["src"]},
 {"t":"2027-01-02T04:50:14.438Z","id":"gpt-6-3-astra","name":"GPT-6.3 Astra","vendor":"OpenAI","region":"global","open":false,"type":"score","from":[85.4],"to":[85.1],"axes":{"agent":[84.4,85.9],"reasoning":[85.4,83.9],"webdev":[83.4,84.7],"antiHallucination":[85.2,82.6]},"why":["src"]},
 {"t":"2027-01-02T04:50:14.438Z","id":"claude-fable-5-2","name":"Claude Fable 5.2","vendor":"Anthropic","region":"global","open":false,"type":"score","from":[84.4],"to":[84.3],"axes":{"agent":[86.1,87.4],"reasoning":[85.8,83.6]},"why":["src"]},

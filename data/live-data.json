@@ -1,9 +1,9 @@
 {
   "meta": {
-    "syncedAt": "2027-01-02T04:43:17.981Z",
+    "syncedAt": "2027-01-02T06:48:12.408Z",
     "fxUsdToCny": 7.2,
-    "openrouterTotal": 490,
-    "modelCount": 324,
+    "openrouterTotal": 491,
+    "modelCount": 325,
     "vendorCount": 55,
     "newCount": 7,
     "scoreVersion": "2.0",
@@ -25,7 +25,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T04:46:48.983Z",
+        "fetchedAt": "2027-01-02T06:48:10.563Z",
         "publishedAt": "2026-12-30T23:50:11.351Z",
         "publication": "overall-abfa7a369e9615040d7883db"
       },
@@ -38,7 +38,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T04:46:48.983Z",
+        "fetchedAt": "2027-01-02T06:48:10.563Z",
         "publishedAt": null,
         "publication": null
       },
@@ -51,7 +51,7 @@
           "reasoning"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T04:46:48.983Z",
+        "fetchedAt": "2027-01-02T06:48:10.563Z",
         "publishedAt": null,
         "publication": null
       },
@@ -67,7 +67,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T04:46:48.983Z",
+        "fetchedAt": "2027-01-02T06:48:10.563Z",
         "publishedAt": "2026-12-16",
         "publication": "20261216"
       },
@@ -81,7 +81,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T04:46:48.983Z",
+        "fetchedAt": "2027-01-02T06:48:10.563Z",
         "publishedAt": "2026-12-29",
         "publication": "2026-12-29"
       },
@@ -94,7 +94,7 @@
           "antiHallucination"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T04:46:48.983Z",
+        "fetchedAt": "2027-01-02T06:48:10.563Z",
         "publishedAt": "2026-12-29",
         "publication": "2026-12-29"
       }
@@ -529,7 +529,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 1070,
+              "raw": 1069,
               "value": 78,
               "weight": 0.13
             },
@@ -1017,7 +1017,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 1128,
+              "raw": 1127,
               "value": 81.3,
               "weight": 0.26
             },
@@ -1628,8 +1628,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1152,
-              "value": 82.7,
+              "raw": 1151,
+              "value": 82.6,
               "weight": 0.22
             },
             {
@@ -3950,8 +3950,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1023,
-              "value": 75.4,
+              "raw": 1022,
+              "value": 75.3,
               "weight": 0.07
             },
             {
@@ -4246,8 +4246,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1107,
-              "value": 80.1,
+              "raw": 1113,
+              "value": 80.5,
               "weight": 0.1
             },
             {
@@ -4395,8 +4395,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 982,
-              "value": 73.1,
+              "raw": 981,
+              "value": 73,
               "weight": 0.14
             },
             {
@@ -4834,8 +4834,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1087,
-              "value": 79,
+              "raw": 1082,
+              "value": 78.7,
               "weight": 0.24
             },
             {
@@ -5486,7 +5486,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 850,
+              "raw": 851,
               "value": 65.6,
               "weight": 0.22
             },
@@ -8326,6 +8326,46 @@
       "officeScores": null
     },
     {
+      "id": "solar-mini4",
+      "openrouterId": "upstage/solar-mini4",
+      "name": "Solar Mini 4",
+      "vendor": "Upstage",
+      "vendorColor": "#7c3aed",
+      "region": "global",
+      "openWeight": false,
+      "reasoning": true,
+      "isNew": false,
+      "evaluated": false,
+      "archive": null,
+      "tier": "reasoning",
+      "scores": {
+        "overall": null,
+        "coding": null,
+        "agent": null,
+        "reasoning": null,
+        "webdev": null,
+        "antiHallucination": null,
+        "value": null
+      },
+      "bestFor": "Upstage 在售模型（512K 上下文 · 支持深度推理），已自动同步实时官方定价。",
+      "priceInUsd": 0.05,
+      "priceOutUsd": 0.2,
+      "priceCacheUsd": 0.005,
+      "contextLength": 524288,
+      "releaseDate": "2026-09-23",
+      "openrouterUrl": "https://openrouter.ai/upstage/solar-mini4",
+      "blendedUsd": 0.0875,
+      "speedTokSec": null,
+      "ttftSec": null,
+      "taskUsd": null,
+      "perfFrom": null,
+      "basis": {},
+      "algo": null,
+      "onPareto": false,
+      "scoreStatus": "unmeasured",
+      "officeScores": null
+    },
+    {
       "id": "command-a-plus",
       "openrouterId": "cohere/command-a-plus",
       "name": "Command A+",
@@ -8491,9 +8531,9 @@
             },
             {
               "source": "zyarena",
-              "raw": 945,
-              "value": 71,
-              "weight": 0.18
+              "raw": 952,
+              "value": 71.4,
+              "weight": 0.19
             },
             {
               "source": "arena",
@@ -8755,8 +8795,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 987,
-              "value": 73.3,
+              "raw": 988,
+              "value": 73.4,
               "weight": 0.17
             },
             {
@@ -9122,13 +9162,13 @@
         "value": null
       },
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.05,
-      "priceOutUsd": 0.24,
-      "priceCacheUsd": 0.024,
+      "priceInUsd": 0.13,
+      "priceOutUsd": 0.59,
+      "priceCacheUsd": 0.002,
       "contextLength": 1048576,
       "releaseDate": "2026-09-10",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash",
-      "blendedUsd": 0.0975,
+      "blendedUsd": 0.245,
       "speedTokSec": 232,
       "ttftSec": 0.7,
       "taskUsd": 1.17,
@@ -9431,8 +9471,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1050,
-              "value": 76.9,
+              "raw": 1051,
+              "value": 77,
               "weight": 0.21
             },
             {
@@ -10489,7 +10529,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 1007,
+              "raw": 1008,
               "value": 74.5,
               "weight": 0.08
             },
@@ -10998,8 +11038,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 948,
-              "value": 71.1,
+              "raw": 949,
+              "value": 71.2,
               "weight": 0.12
             },
             {
@@ -11588,7 +11628,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 1007,
+              "raw": 1008,
               "value": 74.5,
               "weight": 0.11
             },
@@ -20134,7 +20174,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 79,
+      "latencyMs": 60,
       "pageUrl": "https://status.claude.com",
       "updatedAt": "2027-01-02T03:29:27.300Z"
     },
@@ -20144,7 +20184,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": null,
-      "latencyMs": 267,
+      "latencyMs": 272,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -20154,9 +20194,9 @@
       "indicator": "none",
       "description": "No active Gemini incidents",
       "activeIncidents": 0,
-      "latencyMs": 89,
+      "latencyMs": 54,
       "pageUrl": "https://status.cloud.google.com",
-      "updatedAt": "2027-01-02T04:43:18.784Z"
+      "updatedAt": "2027-01-02T06:48:13.025Z"
     },
     {
       "id": "cursor",
@@ -20164,9 +20204,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 228,
+      "latencyMs": 153,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2027-01-02T04:43:17.848Z"
+      "updatedAt": "2027-01-02T06:48:09.172Z"
     },
     {
       "id": "github",
@@ -20174,7 +20214,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 153,
+      "latencyMs": 38,
       "pageUrl": "https://www.githubstatus.com",
       "updatedAt": "2027-01-02T03:29:08.390Z"
     }
@@ -20372,8 +20412,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238742,
-      "forks": 33154,
+      "stars": 238775,
+      "forks": 33158,
       "pushedAt": "2027-01-02",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -20384,8 +20424,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161212,
-      "forks": 24956,
+      "stars": 161218,
+      "forks": 24957,
       "pushedAt": "2027-01-02",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -20396,8 +20436,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 141014,
-      "forks": 22360,
+      "stars": 141033,
+      "forks": 22359,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -20408,7 +20448,7 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93374,
+      "stars": 93375,
       "forks": 12123,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/modelcontextprotocol/servers"
@@ -20420,8 +20460,8 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72491,
-      "forks": 8309,
+      "stars": 72493,
+      "forks": 8310,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },

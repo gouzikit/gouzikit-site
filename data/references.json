@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-02T04:46:48.983Z",
+ "updatedAt": "2027-01-02T06:48:10.563Z",
  "sources": {
   "modeldial": {
    "name": "ModelDial",
@@ -11,8 +11,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T04:46:48.983Z",
-   "fetchedAt": "2027-01-02T04:46:48.983Z",
+   "checkedAt": "2027-01-02T06:48:10.563Z",
+   "fetchedAt": "2027-01-02T06:48:10.563Z",
    "publication": "overall-abfa7a369e9615040d7883db",
    "publishedAt": "2026-12-30T23:50:11.351Z",
    "protocol": "modeldial-scoring-20261119-v9",
@@ -893,8 +893,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T04:46:48.983Z",
-   "fetchedAt": "2027-01-02T04:46:48.983Z",
+   "checkedAt": "2027-01-02T06:48:10.563Z",
+   "fetchedAt": "2027-01-02T06:48:10.563Z",
    "publication": null,
    "publishedAt": null,
    "protocol": "davidson-bt-1000",
@@ -931,7 +931,7 @@
      "provisional": true,
      "weight": 0.22,
      "raw": {
-      "webdev": 1152
+      "webdev": 1151
      }
     },
     "gemini-4-hydrogen": {
@@ -943,15 +943,6 @@
       "webdev": 1147
      }
     },
-    "claude-opus-5-5": {
-     "label": "Claude Opus 5.5",
-     "games": 110,
-     "provisional": true,
-     "weight": 0.26,
-     "raw": {
-      "webdev": 1128
-     }
-    },
     "claude-sonnet-5-5": {
      "label": "Claude Sonnet 5.5",
      "games": 36,
@@ -959,6 +950,24 @@
      "weight": 0.13,
      "raw": {
       "webdev": 1128
+     }
+    },
+    "claude-opus-5-5": {
+     "label": "Claude Opus 5.5",
+     "games": 110,
+     "provisional": true,
+     "weight": 0.26,
+     "raw": {
+      "webdev": 1127
+     }
+    },
+    "glm-5-4": {
+     "label": "GLM-5.4",
+     "games": 26,
+     "provisional": true,
+     "weight": 0.1,
+     "raw": {
+      "webdev": 1113
      }
     },
     "gpt-6-1-terra": {
@@ -979,15 +988,6 @@
       "webdev": 1109
      }
     },
-    "glm-5-4": {
-     "label": "GLM-5.4",
-     "games": 25,
-     "provisional": true,
-     "weight": 0.1,
-     "raw": {
-      "webdev": 1107
-     }
-    },
     "kalmia": {
      "label": "kalmia",
      "games": 10,
@@ -999,11 +999,11 @@
     },
     "claude-haiku-5-5": {
      "label": "Claude Haiku 5.5",
-     "games": 90,
+     "games": 91,
      "provisional": true,
      "weight": 0.24,
      "raw": {
-      "webdev": 1087
+      "webdev": 1082
      }
     },
     "deepseek-v4-1-flash-1017": {
@@ -1021,7 +1021,7 @@
      "provisional": true,
      "weight": 0.13,
      "raw": {
-      "webdev": 1070
+      "webdev": 1069
      }
     },
     "gpt-6-1-sol": {
@@ -1066,7 +1066,7 @@
      "provisional": true,
      "weight": 0.21,
      "raw": {
-      "webdev": 1050
+      "webdev": 1051
      }
     },
     "qwen4-max": {
@@ -1147,7 +1147,7 @@
      "provisional": true,
      "weight": 0.07,
      "raw": {
-      "webdev": 1023
+      "webdev": 1022
      }
     },
     "minimax-m3-1-flash-preview": {
@@ -1186,22 +1186,13 @@
       "webdev": 1012
      }
     },
-    "atria-dawn-preview": {
-     "label": "Atria Dawn Preview",
-     "games": 10,
-     "provisional": true,
-     "weight": 0.05,
-     "raw": {
-      "webdev": 1007
-     }
-    },
     "gpt-5-6-sol": {
      "label": "GPT-5.6 Sol",
      "games": 28,
      "provisional": true,
      "weight": 0.11,
      "raw": {
-      "webdev": 1007
+      "webdev": 1008
      }
     },
     "grok-4-6": {
@@ -1209,6 +1200,15 @@
      "games": 18,
      "provisional": true,
      "weight": 0.08,
+     "raw": {
+      "webdev": 1008
+     }
+    },
+    "atria-dawn-preview": {
+     "label": "Atria Dawn Preview",
+     "games": 10,
+     "provisional": true,
+     "weight": 0.05,
      "raw": {
       "webdev": 1007
      }
@@ -1312,20 +1312,20 @@
       "webdev": 988
      }
     },
-    "claude-sonnet-4-6": {
-     "label": "Claude Sonnet 4.6",
-     "games": 13,
-     "provisional": true,
-     "weight": 0.06,
-     "raw": {
-      "webdev": 987
-     }
-    },
     "mimo-v2-6-pro": {
      "label": "MiMo-V2.6-Pro",
      "games": 50,
      "provisional": true,
      "weight": 0.17,
+     "raw": {
+      "webdev": 988
+     }
+    },
+    "claude-sonnet-4-6": {
+     "label": "Claude Sonnet 4.6",
+     "games": 13,
+     "provisional": true,
+     "weight": 0.06,
      "raw": {
       "webdev": 987
      }
@@ -1372,7 +1372,7 @@
      "provisional": true,
      "weight": 0.14,
      "raw": {
-      "webdev": 982
+      "webdev": 981
      }
     },
     "kimi-k2-8-preview": {
@@ -1390,7 +1390,7 @@
      "provisional": true,
      "weight": 0.1,
      "raw": {
-      "webdev": 980
+      "webdev": 981
      }
     },
     "nemotron-3-ultra-550b-a55b": {
@@ -1465,22 +1465,22 @@
       "webdev": 968
      }
     },
+    "muse-ember": {
+     "label": "Muse Ember",
+     "games": 39,
+     "provisional": true,
+     "weight": 0.14,
+     "raw": {
+      "webdev": 968
+     }
+    },
     "space-bunny": {
      "label": "Space Bunny",
      "games": 28,
      "provisional": true,
      "weight": 0.11,
      "raw": {
-      "webdev": 963
-     }
-    },
-    "muse-ember": {
-     "label": "Muse Ember",
-     "games": 38,
-     "provisional": true,
-     "weight": 0.14,
-     "raw": {
-      "webdev": 957
+      "webdev": 964
      }
     },
     "muse-wonder": {
@@ -1492,22 +1492,22 @@
       "webdev": 954
      }
     },
+    "gpt-6-sol": {
+     "label": "GPT-6 Sol",
+     "games": 59,
+     "provisional": true,
+     "weight": 0.19,
+     "raw": {
+      "webdev": 952
+     }
+    },
     "claude-opus-5": {
      "label": "Claude Opus 5",
      "games": 33,
      "provisional": true,
      "weight": 0.12,
      "raw": {
-      "webdev": 948
-     }
-    },
-    "gpt-6-sol": {
-     "label": "GPT-6 Sol",
-     "games": 58,
-     "provisional": true,
-     "weight": 0.18,
-     "raw": {
-      "webdev": 945
+      "webdev": 949
      }
     },
     "inkling": {
@@ -1588,7 +1588,7 @@
      "provisional": true,
      "weight": 0.22,
      "raw": {
-      "webdev": 850
+      "webdev": 851
      }
     },
     "kimi-k3": {
@@ -1628,8 +1628,8 @@
     "reasoning"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T04:46:48.983Z",
-   "fetchedAt": "2027-01-02T04:46:48.983Z",
+   "checkedAt": "2027-01-02T06:48:10.563Z",
+   "fetchedAt": "2027-01-02T06:48:10.563Z",
    "publication": null,
    "publishedAt": null,
    "protocol": "intelligence-index-5.1",
@@ -3074,8 +3074,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T04:46:48.983Z",
-   "fetchedAt": "2027-01-02T04:46:48.983Z",
+   "checkedAt": "2027-01-02T06:48:10.563Z",
+   "fetchedAt": "2027-01-02T06:48:10.563Z",
    "publication": "20261216",
    "publishedAt": "2026-12-16",
    "protocol": "livebench-20261216",
@@ -3573,8 +3573,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T04:46:48.983Z",
-   "fetchedAt": "2027-01-02T04:46:48.983Z",
+   "checkedAt": "2027-01-02T06:48:10.563Z",
+   "fetchedAt": "2027-01-02T06:48:10.563Z",
    "publication": "2026-12-29",
    "publishedAt": "2026-12-29",
    "protocol": "arena-ips-bt-1",
@@ -4635,8 +4635,8 @@
     "antiHallucination"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T04:46:48.983Z",
-   "fetchedAt": "2027-01-02T04:46:48.983Z",
+   "checkedAt": "2027-01-02T06:48:10.563Z",
+   "fetchedAt": "2027-01-02T06:48:10.563Z",
    "publication": "2026-12-29",
    "publishedAt": "2026-12-29",
    "protocol": "simpleqa-verified",
