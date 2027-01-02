@@ -9,7 +9,7 @@
   // 题库分类对应的维度。看图题不属于五维中的任何一维，不计入。
   const AXIS_OF = Object.freeze({ code: 'coding', agent: 'agent', tools: 'agent', chat: 'agent', instruct: 'agent', safety: 'agent', logic: 'reasoning', math: 'reasoning', long: 'reasoning', honest: 'antiHallucination', works: 'webdev' });
   // 难度换算到五维分的刻度：能力等于该分数的模型，答对概率为一半。均为经验设定。
-  const LEVEL = Object.freeze({ 1: 45, 2: 62, 3: 78 }), SLOPE = 10;
+  const LEVEL = Object.freeze({ 1: 45, 2: 62, 3: 78, 4: 90 }), SLOPE = 10;
   // spread：对参考分的信任范围；limit：自测最多改动的分数；solo：没有参考分时至少要有的有效题数
   const RULE = Object.freeze({ spread: 6, limit: 12, solo: 6, soloMean: 72, soloSpread: 12, attempts: 5, repeat: 2 });
   const finite = Number.isFinite, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), round = (x, n = 1) => Math.round(x * 10 ** n) / 10 ** n;

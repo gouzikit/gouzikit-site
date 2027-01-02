@@ -241,7 +241,7 @@
         if(done){if(sse)line((buf+dec.decode()).trim());else raw+=dec.decode();break;}
         arm();
         count+=value.byteLength;
-        if(count>4194304)throw new Error('响应过大，已停止读取。');
+        if(count>16777216)throw new Error('响应过大，已停止读取。');
         const chunk=dec.decode(value,{stream:true});
         if(!sse){
           raw+=chunk;
@@ -286,11 +286,11 @@
     signal?.addEventListener('abort',stop,{once:true});
   });
   /** 首次成功前依次协商连接方式、思考参数和接口格式，结果写回 conf。限流时等待后只重试一次。 */
-  async function ask(conf,{key,prompt,image,session,signal,limit=8192,onProgress,onWait=()=>{}}) {
+  async function ask(conf,{key,prompt,image,session,signal,limit=8192,timeout,idle,onProgress,onWait=()=>{}}) {
     let waited=false;
     for(let guard=0;guard<6;guard++){
       try{
-        const r=await call({base:conf.base,key,model:conf.model,proto:conf.proto,prompt,image,session,signal,relay:conf.relay,stream:true,limit,effort:conf.effort,onProgress});
+        const r=await call({base:conf.base,key,model:conf.model,proto:conf.proto,prompt,image,session,signal,relay:conf.relay,stream:true,limit,timeout,idle,effort:conf.effort,onProgress});
         conf.settled=true;return r;
       }catch(e){
         if(signal?.aborted)throw e;

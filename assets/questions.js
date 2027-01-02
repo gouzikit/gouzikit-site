@@ -1,7 +1,7 @@
 /** 测评题库页：出题、自动运行、判分、沙箱预览。成绩只保存在本机。 */
 (() => {
   'use strict';
-  const S = window.GouziShell, B = window.GouziBankTalk, X = window.GouziBankExtra, api = window.GouziModelApi;
+  const S = window.GouziShell, B = window.GouziBankMax, X = window.GouziBankExtra, api = window.GouziModelApi;
   if (!S || !B || document.body.dataset.page !== 'questions') return;
   const { esc } = S, el = (id) => document.getElementById(id), HIST = 'gouzikit-bank-v1';
   const store = { get() { try { const v = JSON.parse(localStorage.getItem(HIST)); return Array.isArray(v) ? v : []; } catch { return []; } }, set(v) { try { localStorage.setItem(HIST, JSON.stringify(v)); } catch { /* 隐私模式下不保存 */ } } };
@@ -32,7 +32,7 @@
 
   /* ---------- 自动测试 ---------- */
   let suite = 'quick', active = null, last = null;
-  const SUITE_NOTE = { quick: '每类 1 题，看接口今天是否正常', standard: '每类 2 题，至少 1 道困难题', hard: '只考困难题，比较强模型用这套', full: '全部文字题各 1 题，耗时较长', vision: '模型需支持图片输入', long: '每题约 5 千到 2.8 万字，输入费用最高', chat: '每题连续聊 5 到 11 轮，约 44 次请求', tools: '每题最多操作 16 次，约 40 次请求' };
+  const SUITE_NOTE = { quick: '每类 1 题，看接口今天是否正常', standard: '每类 2 题，至少 1 道困难题', hard: '只考困难题，比较强模型用这套', max: '步骤最长的 10 题，给最强的模型用', full: '全部文字题各 1 题，耗时较长', vision: '模型需支持图片输入', long: '每题约 5 千到 2.8 万字，输入费用最高', chat: '每题连续聊 5 到 11 轮，约 44 次请求', tools: '每题最多操作 16 次，约 40 次请求' };
   // 长文本只显示开头，复制和发送仍用全文
   const brief = (text) => text.length > 3000 ? `${text.slice(0, 500)}\n\n……（全文 ${text.length.toLocaleString('zh-CN')} 字，复制得到全文）……\n\n${text.slice(-400)}` : text;
   const picture = (t) => t.image ? `<img class="qb-pic" src="data:image/png;base64,${t.image}" alt="${esc(t.title)}的题图" loading="lazy">` : '';
@@ -58,7 +58,7 @@
       if (signal.aborted || fatal) return;
       item.state = 'run'; draw(job);
       try {
-        const send = (prompt, session) => api.ask(conf, { key, prompt, session, image: item.task.image, signal, limit: 8192, onWait: () => note('接口限流，15 秒后继续。') });
+        const send = (prompt, session) => api.ask(conf, { key, prompt, session, image: item.task.image, signal, ...(item.task.level === 4 ? { limit: 32768, timeout: 900000, idle: 240000 } : {}), onWait: () => note('接口限流，15 秒后继续。') });
         if (item.task.session) await converse(item, send, () => draw(job));
         else { const r = await send(item.task.prompt); item.reply = r.text; item.ms = r.latencyMs; item.tokens = r.tokens; item.result = await grade(item.task, r.text); }
         item.state = 'done';
