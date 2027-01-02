@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-02T03:46:37.625Z",
+ "updatedAt": "2027-01-02T04:43:16.783Z",
  "sources": {
   "modeldial": {
    "name": "ModelDial",
@@ -11,8 +11,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T03:46:37.625Z",
-   "fetchedAt": "2027-01-02T03:46:37.625Z",
+   "checkedAt": "2027-01-02T04:43:16.783Z",
+   "fetchedAt": "2027-01-02T04:43:16.783Z",
    "publication": "overall-abfa7a369e9615040d7883db",
    "publishedAt": "2026-12-30T23:50:11.351Z",
    "protocol": "modeldial-scoring-20261119-v9",
@@ -893,8 +893,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T03:46:37.625Z",
-   "fetchedAt": "2027-01-02T03:46:37.625Z",
+   "checkedAt": "2027-01-02T04:43:16.783Z",
+   "fetchedAt": "2027-01-02T04:43:16.783Z",
    "publication": null,
    "publishedAt": null,
    "protocol": "davidson-bt-1000",
@@ -1628,8 +1628,8 @@
     "reasoning"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T03:46:37.625Z",
-   "fetchedAt": "2027-01-02T03:46:37.625Z",
+   "checkedAt": "2027-01-02T04:43:16.783Z",
+   "fetchedAt": "2027-01-02T04:43:16.783Z",
    "publication": null,
    "publishedAt": null,
    "protocol": "intelligence-index-5.1",

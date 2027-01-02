@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2027-01-02T03:46:40.462Z",
+    "syncedAt": "2027-01-02T04:43:17.981Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 490,
     "modelCount": 324,
@@ -25,7 +25,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T03:46:37.625Z",
+        "fetchedAt": "2027-01-02T04:43:16.783Z",
         "publishedAt": "2026-12-30T23:50:11.351Z",
         "publication": "overall-abfa7a369e9615040d7883db"
       },
@@ -38,7 +38,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T03:46:37.625Z",
+        "fetchedAt": "2027-01-02T04:43:16.783Z",
         "publishedAt": null,
         "publication": null
       },
@@ -51,7 +51,7 @@
           "reasoning"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T03:46:37.625Z",
+        "fetchedAt": "2027-01-02T04:43:16.783Z",
         "publishedAt": null,
         "publication": null
       }
@@ -16814,12 +16814,12 @@
     {
       "id": "claude",
       "name": "Claude / Anthropic",
-      "indicator": "unknown",
-      "description": "暂时无法连接官方状态源",
-      "activeIncidents": null,
-      "latencyMs": null,
+      "indicator": "none",
+      "description": "All Systems Operational",
+      "activeIncidents": 0,
+      "latencyMs": 79,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2027-01-02T03:46:40.462Z"
+      "updatedAt": "2027-01-02T03:29:27.300Z"
     },
     {
       "id": "openai",
@@ -16827,7 +16827,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": null,
-      "latencyMs": 1582,
+      "latencyMs": 267,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -16837,9 +16837,9 @@
       "indicator": "none",
       "description": "No active Gemini incidents",
       "activeIncidents": 0,
-      "latencyMs": 3465,
+      "latencyMs": 89,
       "pageUrl": "https://status.cloud.google.com",
-      "updatedAt": "2027-01-02T03:46:54.634Z"
+      "updatedAt": "2027-01-02T04:43:18.784Z"
     },
     {
       "id": "cursor",
@@ -16847,9 +16847,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 2040,
+      "latencyMs": 228,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2027-01-02T03:46:53.151Z"
+      "updatedAt": "2027-01-02T04:43:17.848Z"
     },
     {
       "id": "github",
@@ -16857,7 +16857,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 2059,
+      "latencyMs": 153,
       "pageUrl": "https://www.githubstatus.com",
       "updatedAt": "2027-01-02T03:29:08.390Z"
     }
@@ -17055,8 +17055,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238732,
-      "forks": 33153,
+      "stars": 238742,
+      "forks": 33154,
       "pushedAt": "2027-01-02",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -17067,7 +17067,7 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161211,
+      "stars": 161212,
       "forks": 24956,
       "pushedAt": "2027-01-02",
       "url": "https://github.com/anthropics/claude-code"
@@ -17079,8 +17079,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 141012,
-      "forks": 22359,
+      "stars": 141014,
+      "forks": 22360,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -17091,7 +17091,7 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93373,
+      "stars": 93374,
       "forks": 12123,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/modelcontextprotocol/servers"
@@ -17104,7 +17104,7 @@
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
       "stars": 72491,
-      "forks": 8308,
+      "forks": 8309,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },
