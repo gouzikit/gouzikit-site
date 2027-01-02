@@ -1,9 +1,9 @@
 {
   "meta": {
-    "syncedAt": "2027-01-02T12:39:17.305Z",
+    "syncedAt": "2027-01-02T14:31:23.660Z",
     "fxUsdToCny": 7.2,
-    "openrouterTotal": 491,
-    "modelCount": 325,
+    "openrouterTotal": 490,
+    "modelCount": 324,
     "vendorCount": 55,
     "newCount": 7,
     "scoreVersion": "2.0",
@@ -25,7 +25,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T12:39:15.657Z",
+        "fetchedAt": "2027-01-02T14:31:22.148Z",
         "publishedAt": "2026-12-30T23:50:11.351Z",
         "publication": "overall-abfa7a369e9615040d7883db"
       },
@@ -38,7 +38,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T12:39:15.657Z",
+        "fetchedAt": "2027-01-02T14:31:22.148Z",
         "publishedAt": null,
         "publication": null
       },
@@ -51,7 +51,7 @@
           "reasoning"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T12:39:15.657Z",
+        "fetchedAt": "2027-01-02T14:31:22.148Z",
         "publishedAt": null,
         "publication": null
       },
@@ -67,7 +67,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T12:39:15.657Z",
+        "fetchedAt": "2027-01-02T14:31:22.148Z",
         "publishedAt": "2026-12-16",
         "publication": "20261216"
       },
@@ -81,7 +81,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T12:39:15.657Z",
+        "fetchedAt": "2027-01-02T14:31:22.148Z",
         "publishedAt": "2026-12-29",
         "publication": "2026-12-29"
       },
@@ -94,7 +94,7 @@
           "antiHallucination"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T12:39:15.657Z",
+        "fetchedAt": "2027-01-02T14:31:22.148Z",
         "publishedAt": "2026-12-29",
         "publication": "2026-12-29"
       }
@@ -6531,45 +6531,6 @@
       "officeScores": null
     },
     {
-      "id": "toolcall-fast",
-      "openrouterId": "scaledown/toolcall-fast",
-      "name": "Toolcall Fast",
-      "vendor": "Scaledown",
-      "vendorColor": "#64748b",
-      "region": "global",
-      "openWeight": false,
-      "reasoning": false,
-      "isNew": false,
-      "evaluated": false,
-      "archive": null,
-      "tier": "standard",
-      "scores": {
-        "overall": null,
-        "coding": null,
-        "agent": null,
-        "reasoning": null,
-        "webdev": null,
-        "antiHallucination": null,
-        "value": null
-      },
-      "bestFor": "Scaledown 在售模型（98K 上下文），已自动同步实时官方定价。",
-      "priceInUsd": 0.04,
-      "priceOutUsd": 0,
-      "contextLength": 100000,
-      "releaseDate": "2026-12-15",
-      "openrouterUrl": "https://openrouter.ai/scaledown/toolcall-fast",
-      "blendedUsd": 0.03,
-      "speedTokSec": null,
-      "ttftSec": null,
-      "taskUsd": null,
-      "perfFrom": null,
-      "basis": {},
-      "algo": null,
-      "onPareto": false,
-      "scoreStatus": "unmeasured",
-      "officeScores": null
-    },
-    {
       "id": "gemini-nano-banana-3",
       "openrouterId": "google/gemini-nano-banana-3",
       "name": "Nano Banana 3",
@@ -9168,13 +9129,13 @@
         "value": null
       },
       "bestFor": "DeepSeek 在售模型（1M+ 上下文 · 支持深度推理），已自动同步实时官方定价。",
-      "priceInUsd": 0.13,
-      "priceOutUsd": 0.59,
-      "priceCacheUsd": 0.002,
+      "priceInUsd": 0.05,
+      "priceOutUsd": 0.24,
+      "priceCacheUsd": 0.024,
       "contextLength": 1048576,
       "releaseDate": "2026-09-10",
       "openrouterUrl": "https://openrouter.ai/deepseek/deepseek-v4.1-flash",
-      "blendedUsd": 0.245,
+      "blendedUsd": 0.0975,
       "speedTokSec": 231,
       "ttftSec": 0.7,
       "taskUsd": 1.17,
@@ -20180,9 +20141,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 47,
+      "latencyMs": 105,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2027-01-02T11:04:39.495Z"
+      "updatedAt": "2027-01-02T13:04:39.633Z"
     },
     {
       "id": "openai",
@@ -20190,7 +20151,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": null,
-      "latencyMs": 209,
+      "latencyMs": 226,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -20200,9 +20161,9 @@
       "indicator": "none",
       "description": "No active Gemini incidents",
       "activeIncidents": 0,
-      "latencyMs": 95,
+      "latencyMs": 119,
       "pageUrl": "https://status.cloud.google.com",
-      "updatedAt": "2027-01-02T12:39:17.884Z"
+      "updatedAt": "2027-01-02T14:31:24.810Z"
     },
     {
       "id": "cursor",
@@ -20210,9 +20171,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 253,
+      "latencyMs": 207,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2027-01-02T12:39:17.120Z"
+      "updatedAt": "2027-01-02T14:31:19.225Z"
     },
     {
       "id": "github",
@@ -20220,9 +20181,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 96,
+      "latencyMs": 132,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2027-01-02T11:04:10.130Z"
+      "updatedAt": "2027-01-02T13:04:17.236Z"
     }
   ],
   "cliReleases": {
@@ -20406,7 +20367,7 @@
       "featured": true,
       "extraUrl": "https://github.com/gouzikit/loop/releases",
       "extraText": "下载安装包",
-      "stars": 118,
+      "stars": 120,
       "forks": 9,
       "pushedAt": "2026-12-29",
       "url": "https://github.com/gouzikit/loop"
@@ -20418,8 +20379,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238859,
-      "forks": 33178,
+      "stars": 238890,
+      "forks": 33189,
       "pushedAt": "2027-01-02",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -20430,8 +20391,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161249,
-      "forks": 24960,
+      "stars": 161253,
+      "forks": 24959,
       "pushedAt": "2027-01-02",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -20442,8 +20403,8 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 141073,
-      "forks": 22359,
+      "stars": 141091,
+      "forks": 22361,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
     },
@@ -20454,8 +20415,8 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93384,
-      "forks": 12125,
+      "stars": 93387,
+      "forks": 12126,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/modelcontextprotocol/servers"
     },
@@ -20466,7 +20427,7 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72496,
+      "stars": 72497,
       "forks": 8316,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
@@ -20478,7 +20439,7 @@
       "desc": "老牌 Git 原生终端结对编程工具，并维护 Polyglot 公开编码榜单",
       "installCmd": "pip install aider-install",
       "featured": false,
-      "stars": 50677,
+      "stars": 50678,
       "forks": 5233,
       "pushedAt": "2026-05-22",
       "url": "https://github.com/Aider-AI/aider"
