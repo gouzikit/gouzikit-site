@@ -4,7 +4,8 @@
  * geolocation, timezone, edge colo, and IPv6 flag for the client's Claude network checkup.
  */
 
-const RESTRICTED_COUNTRIES = new Set(['CN', 'HK', 'MO', 'RU', 'BY', 'IR', 'KP', 'SY', 'CU']);
+import { support, CHECKED } from '../../lib/regions.js';
+
 const DATACENTER_HINTS = /(amazon|aws|google|microsoft|azure|digitalocean|linode|akamai|vultr|hetzner|ovh|choopa|oracle|alibaba|tencent|cloudflare|hosthatch|racknerd|contabo|leaseweb|m247|datacamp)/i;
 
 function maskIp(ip) {
@@ -30,7 +31,7 @@ export async function onRequest({request}) {
   const org = cf.asOrganization || 'Unknown ISP';
   const colo = cf.colo || '';
   const isIpv6 = ip.includes(':');
-  const restricted = RESTRICTED_COUNTRIES.has(country);
+  const services = support(country);
   const datacenterHint = DATACENTER_HINTS.test(org);
 
   return new Response(
@@ -48,8 +49,10 @@ export async function onRequest({request}) {
       colo,
       httpProtocol: cf.httpProtocol || '',
       tlsVersion: cf.tlsVersion || '',
+      services,
+      regionsCheckedAt: CHECKED,
       flags: {
-        restrictedRegion: restricted,
+        restrictedRegion: services.claude === false,
         datacenterHint,
       },
     }),
