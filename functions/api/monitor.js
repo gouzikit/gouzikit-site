@@ -1,9 +1,9 @@
 // GET /api/monitor：降智监测公开只读接口。样本不足时明确返回 collecting，不估算。
-import {headers,json} from '../../lib/edge.js';
-import {database,series,speeds,isFull,PROVIDERS,SYMPTOMS,HOUR,MIN_WINDOW,MIN_BASE} from '../../lib/monitor.js';
+import {headers,json,cached} from '../../lib/edge.js';
+import {database,series,speeds,ballots,FULL_SQL,PROVIDERS,SYMPTOMS,HOUR,MIN_WINDOW,MIN_BASE} from '../../lib/monitor.js';
 const note='满血率来自本站匿名检测汇总，仅反映群体表现，不代表厂商官方结论。';
-export async function onRequest({request,env}){
-  if(request.method!=='GET')return json({ok:false},405);
+export const onRequest=({request,env,waitUntil})=>request.method==='GET'?cached(request,waitUntil,()=>report(env)):json({ok:false},405);
+async function report(env){
   const now=Math.floor(Date.now()/1000),hour=Math.floor(now/HOUR);
   const empty=()=>({state:'collecting',current:null,day:null,samples24h:0,points:[],alarms:[]});
   const body={ok:true,enabled:false,generatedAt:new Date(now*1000).toISOString(),minimum:{window:MIN_WINDOW,baseline:MIN_BASE},note,
@@ -13,18 +13,12 @@ export async function onRequest({request,env}){
     if(db){
       body.enabled=true;
       const [rows,votes,api]=(await db.batch([
-        db.prepare("SELECT family,hour,verdict,ability,COUNT(*) n FROM detections WHERE hour>? AND family IN ('gpt','claude','gemini') AND verdict!='unset' GROUP BY family,hour,verdict,ability").bind(hour-720-15*24),
+        db.prepare(`SELECT family,hour,SUM(${FULL_SQL}) AS good,COUNT(*) n FROM detections WHERE hour>? AND family IN ('gpt','claude','gemini') AND verdict!='unset' GROUP BY family,hour,visitor`).bind(hour-720-15*24),
         db.prepare('SELECT provider,kind,symptom,COUNT(*) n FROM votes WHERE t>? GROUP BY provider,kind,symptom').bind(now-86400),
         db.prepare("SELECT ref,hour,tps,ttft,ability FROM detections WHERE method='api' AND verdict IN ('match','near') AND hour>? ORDER BY t DESC LIMIT 20000").bind(hour-14*24),
       ])).map(r=>r.results);
       for(const p of PROVIDERS){
-        const grouped=new Map();
-        for(const r of rows){
-          if(r.family!==p)continue;
-          const g=grouped.get(r.hour)||{hour:r.hour,full:0,n:0};
-          g.n+=r.n;if(isFull(r))g.full+=r.n;grouped.set(r.hour,g);
-        }
-        const list=[...grouped.values()],{points,alarms}=series(list,hour),last=points.at(-1);
+        const list=ballots(rows.filter(r=>r.family===p)),{points,alarms}=series(list,hour),last=points.at(-1);
         const day=list.filter(r=>r.hour>hour-24).reduce((a,r)=>({full:a.full+r.full,n:a.n+r.n}),{full:0,n:0});
         body.providers[p]={state:last.rate===null||last.base===null?'collecting':last.state,current:last.rate===null?null:last,
           day:day.n>=MIN_WINDOW?day.full/day.n:null,samples24h:day.n,

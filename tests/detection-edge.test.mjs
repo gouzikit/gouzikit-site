@@ -88,6 +88,9 @@ test('net check masks by default and does not expose full address cross-site',as
   assert.equal(result.ipMasked,'192.0.*.*');assert(!('ipFull' in result));
   assert.equal((await net({request:req('?full=1','cross-site')})).status,403);
   assert.equal((await (await net({request:req('?full=1')})).json()).ipFull,'192.0.2.4');
+  const from=async country=>{const r=req();Object.defineProperty(r,'cf',{value:{country,asOrganization:'X'}});return (await (await net({request:r})).json());};
+  assert.deepEqual((await from('US')).services,{claude:true,chatgpt:true,gemini:true});assert.deepEqual((await from('YE')).services,{claude:false,chatgpt:true,gemini:true});
+  assert.deepEqual((await from('XX')).services,{claude:null,chatgpt:null,gemini:null});assert.equal((await from('CN')).flags.restrictedRegion,true);
 });
 test('vote has no seeds, rejects unknown input and reports persistence failures',async()=>{
   const req=m=>new Request(local+'/api/vote?model='+m);

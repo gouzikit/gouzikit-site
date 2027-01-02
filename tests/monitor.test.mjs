@@ -7,9 +7,10 @@ import fp from '../assets/fingerprint.js';
 import probes from '../assets/probes.js';
 import taskBank from '../assets/bank-core.js';
 import plusBank from '../assets/bank-plus.js';
+import maxBank from '../assets/bank-max.js';
 import {allowed} from '../lib/probe-pins.js';
 import {ids} from '../lib/reference-ids.js';
-import {series,speeds,tail,isFull,validDetection,HOUR,MIN_WINDOW} from '../lib/monitor.js';
+import {series,speeds,tail,isFull,ballots,FULL_SQL,validDetection,HOUR,MIN_WINDOW} from '../lib/monitor.js';
 import {onRequest as detections} from '../functions/api/detections.js';
 import {onRequest as monitor} from '../functions/api/monitor.js';
 import {onRequest as vote} from '../functions/api/vote.js';
@@ -71,7 +72,7 @@ test('reference suggestion normalises relay spellings without guessing',()=>{
 });
 
 test('every relayable prompt is pinned, and nothing else is',()=>{
-  const hashes=new Set([...probes.catalog(lda.probes),...taskBank.catalog(),...plusBank.catalog()].map(p=>createHash('sha256').update(p).digest('hex')));
+  const hashes=new Set([...probes.catalog(lda.probes),...taskBank.catalog(),...plusBank.catalog(),...maxBank.catalog()].map(p=>createHash('sha256').update(p).digest('hex')));
   assert.deepEqual([...hashes].sort(),[...allowed].sort());
 });
 
@@ -167,6 +168,25 @@ test('monitor reports collecting until evidence exists, then a rate',async()=>{
   assert.equal(on.providers.claude.state,'alarm');assert.equal(on.providers.claude.current.rate,.1);
   assert.equal(on.providers.claude.alarms.length,1);assert.equal(on.providers.gpt.state,'collecting');
   assert.equal(on.speeds[0].ref,'claude-opus-5.5');
+});
+
+test('one source cannot trigger or hide an alarm by testing many models',async()=>{
+  const get=async env=>(await monitor({request:new Request(site+'/api/monitor'),env})).json();
+  const env=d1();await get(env);
+  const hour=Math.floor(Date.now()/1000/HOUR),ins=env.sql.prepare('INSERT INTO detections VALUES(?,?,?,?,?,?,?,?,?,?,?,?)');let k=0;
+  for(let h=hour-100;h<hour-3;h++)for(let i=0;i<4;i++)ins.run(h*HOUR,h,'api','claude-opus-5.5','claude',i?'match':'mismatch','claude-opus-5.5',null,50,900,null,'v'+k++);
+  for(let i=0;i<30;i++)ins.run(hour*HOUR,hour,'api','m'+i,'claude','mismatch','claude-opus-5.5',null,50,900,null,'flood');
+  let p=(await get(env)).providers.claude;
+  assert.equal(p.state,'collecting');assert.equal(p.alarms.length,0);assert.equal(p.points.at(-1).n,1);
+  for(let i=0;i<14;i++)ins.run(hour*HOUR,hour,'api','claude-opus-5.5','claude','match','claude-opus-5.5',null,50,900,null,'real'+i);
+  p=(await get(env)).providers.claude;assert.equal(p.state,'ok');assert.equal(p.current.n,15);
+  assert.deepEqual(ballots([{hour:1,good:3,n:4},{hour:1,good:1,n:2},{hour:2,good:1,n:1}]),[{hour:1,full:1,n:2},{hour:2,full:1,n:1}]);
+});
+
+test('the SQL and JS definitions of full strength agree',()=>{
+  const env=d1();
+  for(const verdict of ['match','near','mismatch'])for(const ability of [null,0,49,50,69,70,100])
+    assert.equal(!!env.sql.prepare('SELECT '+FULL_SQL+' AS ok FROM (SELECT ? AS verdict,? AS ability)').get(verdict,ability).ok,isFull({verdict,ability}),verdict+ability);
 });
 
 test('votes accept one report per source in 90 minutes',async()=>{

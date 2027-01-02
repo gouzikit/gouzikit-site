@@ -63,7 +63,7 @@ async function validatedBody(body,proto,session) {
   messages=proto==='openai-resp'&&!input.image?content:[{role:'user',content}];
   }
   const limit=proto==='openai-resp'?'max_output_tokens':proto==='openai-chat'&&'max_completion_tokens' in body?'max_completion_tokens':'max_tokens';
-  if(![2048,4096,8192].includes(body[limit]))throw Error();
+  if(![2048,4096,8192,32768].includes(body[limit]))throw Error();
   const levels=['none','low','medium','high'],extra={};
   if(proto==='openai-chat'&&levels.includes(body.reasoning_effort))extra.reasoning_effort=body.reasoning_effort;
   if(proto==='openai-resp'&&levels.includes(body.reasoning?.effort))extra.reasoning={effort:body.reasoning.effort};
@@ -120,7 +120,7 @@ export async function onRequest({request}) {
         const {value,done}=await reader.read();
         if(done)return controller.close();
         length+=value.byteLength;
-        if(length>4194304){
+        if(length>16777216){
           controller.error(new Error('Response too large'));
           return reader.cancel();
         }

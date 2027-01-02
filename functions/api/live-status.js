@@ -4,6 +4,8 @@
  * with 60s edge caching so visitors see live service health without CORS issues.
  */
 
+import { cached } from '../../lib/edge.js';
+
 const SOURCES = [
   { id: 'claude', name: 'Claude / Anthropic', url: 'https://status.claude.com/api/v2/summary.json', pageUrl: 'https://status.claude.com' },
   { id: 'openai', name: 'OpenAI / Codex', url: 'https://status.openai.com/api/v2/summary.json', pageUrl: 'https://status.openai.com' },
@@ -77,8 +79,8 @@ async function fetchOne(src) {
   }
 }
 
-export async function onRequest({request}) {
-  if(request.method!=='GET')return new Response(null,{status:405});
+export const onRequest = ({ request, waitUntil }) => request.method === 'GET' ? cached(request, waitUntil, report) : new Response(null, { status: 405 });
+async function report() {
   const statuses = await Promise.all(SOURCES.map(fetchOne));
   return new Response(
     JSON.stringify({
@@ -89,7 +91,7 @@ export async function onRequest({request}) {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, max-age=30, s-maxage=60',
+        'Cache-Control': 'public, max-age=60',
         'Access-Control-Allow-Origin': '*',
       },
     },
