@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>订阅套餐怎么选？真实额度与用量计算 — GouziKit</title>
-  <meta name="description" content="分档柱状图直观对比 $20 / $100 / $200 与国产订阅套餐 API 等值倍率，支持选套餐预算筛选、按平台矩阵、按模型排行与交互式用量计算。" />
+  <title>Claude、ChatGPT、Gemini 与国产订阅额度参考 — GouziKit</title>
+  <meta name="description" content="各家 AI 订阅的官方价格与限额，附来源和核对日期。记录额度变化，定时检查官网文字，并汇总用户提交的实测额度。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
-  <link rel="stylesheet" href="/assets/design.css?v=27" />
+  <link rel="stylesheet" href="/assets/design.css?v=8bc37a5e" />
+  <link rel="stylesheet" href="/assets/subscriptions.css?v=a24c4e26" />
   <!-- GOUZIKIT-SEO-START -->
-  <meta name="keywords" content="Claude Pro额度,Claude Max 5x,Claude Max 20x,ChatGPT Plus额度,OpenAI Pro 200,Google AI Ultra,国产大模型包月,AI订阅性价比,订阅用量计算器" />
+  <meta name="keywords" content="Claude Pro额度,Claude Max 5x,Claude Ultra 20x,ChatGPT Plus额度,OpenAI Pro 200,Google AI Ultra,国产大模型包月,AI订阅性价比,订阅额度变化" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <meta name="author" content="GouziKit" />
   <link rel="canonical" href="https://gouzikit.com/subscriptions/" />
@@ -18,172 +19,92 @@
   <meta property="og:site_name" content="GouziKit" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:url" content="https://gouzikit.com/subscriptions/" />
-  <meta property="og:title" content="订阅套餐怎么选？真实额度与用量计算 — GouziKit" />
-  <meta property="og:description" content="分档柱状图直观对比 $20 / $100 / $200 与国产订阅套餐 API 等值倍率，支持选套餐预算筛选、按平台矩阵、按模型排行与交互式用量计算。" />
+  <meta property="og:title" content="Claude、ChatGPT、Gemini 与国产订阅额度参考 — GouziKit" />
+  <meta property="og:description" content="各家 AI 订阅的官方价格与限额，附来源和核对日期。记录额度变化，定时检查官网文字，并汇总用户提交的实测额度。" />
   <meta property="og:image" content="https://gouzikit.com/og-card.png?v=17" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@gouzikit" />
-  <meta name="twitter:title" content="订阅套餐怎么选？真实额度与用量计算 — GouziKit" />
-  <meta name="twitter:description" content="分档柱状图直观对比 $20 / $100 / $200 与国产订阅套餐 API 等值倍率，支持选套餐预算筛选、按平台矩阵、按模型排行与交互式用量计算。" />
+  <meta name="twitter:title" content="Claude、ChatGPT、Gemini 与国产订阅额度参考 — GouziKit" />
+  <meta name="twitter:description" content="各家 AI 订阅的官方价格与限额，附来源和核对日期。记录额度变化，定时检查官网文字，并汇总用户提交的实测额度。" />
   <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=17" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"AI 编程订阅套餐额度实测","item":"https://gouzikit.com/subscriptions/"}]},{"@type":"Dataset","name":"订阅套餐怎么选？真实额度与用量计算 — GouziKit","description":"分档柱状图直观对比 $20 / $100 / $200 与国产订阅套餐 API 等值倍率，支持选套餐预算筛选、按平台矩阵、按模型排行与交互式用量计算。","url":"https://gouzikit.com/subscriptions/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"}}]}</script>
-  <link rel="preload" href="/data/live-data.json" as="fetch" crossorigin="anonymous" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"AI 订阅额度参考","item":"https://gouzikit.com/subscriptions/"}]},{"@type":"Dataset","name":"Claude、ChatGPT、Gemini 与国产订阅额度参考 — GouziKit","description":"各家 AI 订阅的官方价格与限额，附来源和核对日期。记录额度变化，定时检查官网文字，并汇总用户提交的实测额度。","url":"https://gouzikit.com/subscriptions/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"}}]}</script>
+  <link rel="preload" href="/data/subscriptions.json" as="fetch" crossorigin="anonymous" />
   <!-- GOUZIKIT-SEO-END -->
 </head>
 <body data-page="subscriptions">
   <div id="siteHeaderHost"></div>
 
   <main class="md-wrap">
-    <section class="page-hero" style="border-bottom:0;padding-bottom:14px;margin-bottom:14px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-        <h1 style="margin:0;">订阅套餐怎么选？</h1>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span id="subUpdatedChip" style="font-size:12.5px;color:var(--md-faint);">实时同步</span>
-          <button id="subPosterBtn" class="md-btn sm" type="button">生成分享海报</button>
-          <a class="md-btn sm" href="/status/">降智监测 ↗</a>
-          <a class="md-btn sm" href="/token-efficiency/">Token 效率 ↗</a>
-        </div>
-      </div>
-
-      <!-- Recent Changes Strip (Screenshot 1) -->
-      <div class="soft-card white" style="margin-top:16px;padding:12px 16px;border-radius:16px;display:flex;align-items:center;gap:10px;overflow-x:auto;scrollbar-width:none;">
-        <span style="font-size:12.5px;color:var(--md-faint);white-space:nowrap;flex-shrink:0;">近期变动</span>
-        <span class="soft-chip" style="white-space:nowrap;"><b style="color:var(--md-accent);">12-25</b> Kimi · K3.2 Flash（1M 上下文）新增同步</span>
-        <span class="soft-chip" style="white-space:nowrap;"><b style="color:var(--md-accent);">12-21</b> Claude · Opus 5.6 / Sonnet 5.6 额度测算更新</span>
-        <span class="soft-chip" style="white-space:nowrap;"><b style="color:var(--md-accent);">12-18</b> Google · Gemini Helium 1M 上下文接入</span>
+    <section class="page-hero sb-hero">
+      <h1>订阅额度参考</h1>
+      <p>各家订阅每月多少钱、限额怎么算、最近改了什么。价格和限额都附来源，官方没公布的地方直接写明，不做推算。</p>
+      <div class="sb-meta">
+        <span id="sbVerified">正在读取核对日期</span>
+        <button id="sbPoster" class="md-btn sm" type="button">生成分享海报</button>
       </div>
     </section>
 
-    <!-- 4 Top Tool Tabs (Screenshot 1) -->
-    <div class="lb-pill-bar" style="margin-bottom:18px;">
-      <div class="axis-pill-track" role="tablist" aria-label="额度视图切换">
-        <button class="axis-pill-btn is-active" data-sub-tab="plans" type="button">选套餐</button>
-        <button class="axis-pill-btn" data-sub-tab="platform" type="button">按平台</button>
-        <button class="axis-pill-btn" data-sub-tab="by-model" type="button">按模型</button>
-        <button class="axis-pill-btn" data-sub-tab="calculator" type="button">用量计算</button>
+    <div class="sb-tools">
+      <div class="scope-switch" role="group" aria-label="平台范围">
+        <button class="scope-btn is-active" data-region="all" aria-pressed="true" type="button">全部</button>
+        <button class="scope-btn" data-region="global" aria-pressed="false" type="button">海外</button>
+        <button class="scope-btn" data-region="cn" aria-pressed="false" type="button">国产</button>
       </div>
-      <span style="font-size:12.5px;color:var(--md-muted);">顶部栏可随时切换 USD $ / CNY ¥ 实时换算</span>
+      <label>月预算不超过 $ <input id="sbMax" class="md-input" type="number" inputmode="decimal" min="0" placeholder="不限" /></label>
+      <output id="sbCount"></output>
     </div>
+    <div id="sbPlans"><p class="sb-empty">正在读取套餐…</p></div>
 
-    <!-- Tab 1: 选套餐 (Grouped Vertical Bar Chart + Budget Filter + Rich Table — Screenshots 1 & 2) -->
-    <div id="subTabPlans">
-      <div class="soft-card white" style="padding:24px 26px;margin-bottom:22px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
-          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
-            <h2 style="margin:0;font-size:17px;font-weight:650;">各价位主力模型月度 API 等值（满额用完）</h2>
-            <div class="scope-switch" role="group" aria-label="套餐阵营">
-              <button class="scope-btn is-active" data-tier-group="global" type="button">海外主力 $20/$100/$200</button>
-              <button class="scope-btn" data-tier-group="cn" type="button">国产主力 ¥99–¥399</button>
-            </div>
-          </div>
-          <div class="scope-switch" role="group" aria-label="纵轴指标">
-            <button class="scope-btn is-active" data-sub-metric="usd" type="button">API 等值</button>
-            <button class="scope-btn" data-sub-metric="tokens" type="button">月 Token</button>
-          </div>
+    <section class="sb-sec" aria-labelledby="sbLogTitle">
+      <h2 id="sbLogTitle">额度变化记录</h2>
+      <p>本站每 2 小时检查一次官方页面上的关键文字。文字不见了就先标成待核实，人工看过之后再改价格和限额。</p>
+      <ol class="sb-log" id="sbChanges"></ol>
+    </section>
+
+    <section class="sb-sec sb-real" aria-label="实测额度">
+      <div>
+        <h2>实测额度走势</h2>
+        <p class="sb-lead">多数厂商不公布具体额度。这里汇总用户提交的用量，折算成 API 价格后取中位数，用来观察额度有没有变少。</p>
+        <div class="sb-pick">
+          <select id="sbTrendPlan" class="md-select" aria-label="套餐"></select>
+          <select id="sbTrendWin" class="md-select" aria-label="限额周期"><option value="week">每周</option><option value="5h">每 5 小时</option><option value="month">每月</option></select>
         </div>
-
-        <div id="subGroupedChart" style="padding:10px 0 4px;"></div>
-        <p style="margin:12px 0 0;font-size:12px;color:var(--md-faint);text-align:right;">基于常规高缓存编码负载（缓存读取约 85%–95%）与 5 小时重置窗口合理利用估算，实际受高峰限流策略影响。</p>
+        <div id="sbTrend"></div>
       </div>
-
-      <!-- Budget Filter + Search + Plan Table (Screenshot 2) -->
-      <div class="board-sub-row">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:13px;color:var(--md-muted);">月预算</span>
-          <div class="scope-switch" role="group" aria-label="按月费预算筛选">
-            <button class="scope-btn is-active" data-budget="all" type="button">不限</button>
-            <button class="scope-btn" data-budget="15" type="button">≤ $15</button>
-            <button class="scope-btn" data-budget="30" type="button">≤ $30</button>
-            <button class="scope-btn" data-budget="105" type="button">≤ $105</button>
-            <button class="scope-btn" data-budget="210" type="button">≤ $210</button>
-          </div>
-          <input id="subCustomBudget" class="md-input" type="number" min="1" placeholder="自定 $" style="width:94px;min-height:34px;" aria-label="自定义预算美元" />
-        </div>
-        <input id="subPlanSearch" class="md-input" type="search" placeholder="搜索模型或平台..." style="min-width:210px;min-height:36px;" aria-label="搜索套餐" />
+      <div>
+        <h2>提交你的用量</h2>
+        <ol class="sb-how">
+          <li>记下现在的用量百分比，Claude Code 里输入 <code>/usage</code> 可以看到。</li>
+          <li>正常使用，直到百分比至少涨 10 个点。</li>
+          <li>填这段时间折合的 API 费用，可以用 <code>npx ccusage</code> 查。</li>
+        </ol>
+        <form class="sb-form" id="sbForm">
+          <label>套餐<select id="sbPlan" class="md-select"></select></label>
+          <label>限额周期<select id="sbWin" class="md-select"><option value="week">每周</option><option value="5h">每 5 小时</option><option value="month">每月</option></select></label>
+          <label>开始时用了 %<input id="sbFrom" class="md-input" type="number" inputmode="decimal" min="0" max="100" step="any" required /></label>
+          <label>结束时用了 %<input id="sbTo" class="md-input" type="number" inputmode="decimal" min="0" max="100" step="any" required /></label>
+          <label class="is-wide">这段时间折合 API 费用（美元）<input id="sbUsd" class="md-input" type="number" inputmode="decimal" min="0.1" max="20000" step="any" required /></label>
+          <p class="is-wide" id="sbGuess" aria-live="polite"></p>
+          <button class="md-btn primary is-wide" id="sbSend" type="submit">匿名提交</button>
+          <p class="is-wide" id="sbMsg" role="status"></p>
+          <p class="is-wide">只保存提交时间、套餐、周期和推算出的总额度。同一来源每天每个套餐只计一份，用来去重的标识每天更换，不保存 IP。</p>
+        </form>
       </div>
+    </section>
 
-      <div class="table-scroll">
-        <table class="md-table">
-          <thead>
-            <tr>
-              <th>套餐与主力模型</th>
-              <th class="sortable" data-sub-sort="priceUsd">实付月费</th>
-              <th class="sortable is-sorted" data-sub-sort="estApiValueUsd">满额月 API 等值 / 额度机制</th>
-              <th class="sortable" data-sub-sort="mult" style="text-align:right;">API / 月费</th>
-              <th class="td-act">测算</th>
-            </tr>
-          </thead>
-          <tbody id="subTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Tab 2: 按平台矩阵 -->
-    <div id="subTabPlatform" hidden>
-      <div class="lb-pill-bar">
-        <div id="subPlatPills" class="scope-switch"></div>
-        <div class="scope-switch" role="group" aria-label="额度窗口周期">
-          <button class="scope-btn" data-sub-win="5h" type="button">五小时窗口</button>
-          <button class="scope-btn" data-sub-win="week" type="button">每周窗口</button>
-          <button class="scope-btn is-active" data-sub-win="month" type="button">平均月度</button>
-        </div>
-      </div>
-      <div id="subPlatformMatrix"></div>
-    </div>
-
-    <!-- Tab 3: 按模型找最值方案 -->
-    <div id="subTabByModel" hidden>
-      <div class="board-sub-row">
-        <label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;">
-          <span>选择目标模型：</span>
-          <select id="subByModelSel" class="md-select"></select>
-        </label>
-        <span id="subByModelHint" style="font-size:13px;color:var(--md-muted);"></span>
-      </div>
-      <div id="subByModelResult"></div>
-    </div>
-
-    <!-- Tab 4: 交互式用量计算器 -->
-    <div id="subTabCalculator" hidden>
-      <div class="bento-2">
-        <div class="soft-card">
-          <h2 style="margin:0 0 16px;font-size:18px;font-weight:650;">自定义用量与缓存参数</h2>
-          <div style="display:grid;gap:16px;">
-            <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
-              <span>主力模型</span>
-              <select id="subModelSel" class="md-select"></select>
-            </label>
-            <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
-              <span style="display:flex;justify-content:space-between;"><span>日均重度编程轮次（26 天/月）</span><strong id="subTurnsVal" style="color:var(--md-ink);font-family:var(--mono);">40 轮 / 天</strong></span>
-              <input id="subTurns" type="range" min="5" max="150" step="5" value="40" style="accent-color:var(--md-ink);" />
-            </label>
-            <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
-              <span style="display:flex;justify-content:space-between;"><span>提示词缓存命中率（透传缓存省费）</span><strong id="subCacheVal" style="color:var(--md-ink);font-family:var(--mono);">70%</strong></span>
-              <input id="subCache" type="range" min="0" max="90" step="10" value="70" style="accent-color:var(--md-ink);" />
-            </label>
-            <label style="display:grid;gap:6px;font-size:13px;color:var(--md-muted);">
-              <span style="display:flex;justify-content:space-between;"><span>当前周期剩余额度估算</span><strong id="subRemainVal" style="color:var(--md-ink);font-family:var(--mono);">100%</strong></span>
-              <input id="subRemain" type="range" min="10" max="100" step="10" value="100" style="accent-color:var(--md-ink);" />
-            </label>
-            <div id="subCalcResult" style="padding:16px 18px;border-radius:16px;background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);font-size:14px;"></div>
-          </div>
-        </div>
-
-        <div class="soft-card white">
-          <h2 style="margin:0 0 14px;font-size:17px;font-weight:650;">各方案够不够用（实时覆盖率）</h2>
-          <div id="subCoverageCards" style="display:grid;gap:10px;"></div>
-        </div>
-      </div>
-    </div>
+    <section class="sb-sec" aria-labelledby="sbApiTitle">
+      <h2 id="sbApiTitle">不想包月，按量付费要多少</h2>
+      <p>填每天的请求数和 Token 数，就能算出各个模型一个月的 API 费用。</p>
+      <a class="md-btn" href="/token-efficiency/#costTitle">打开 API 月费计算</a>
+    </section>
   </main>
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=28"></script>
-  <script src="/assets/poster.js?v=27"></script>
-  <script src="/assets/charts.js?v=27"></script>
-  <script src="/assets/pages.js?v=28"></script>
+  <script src="/assets/shell.js?v=24ac446d"></script>
+  <script src="/assets/poster.js?v=7ccaa2a2"></script>
+  <script src="/assets/subscriptions.js?v=7af7be88"></script>
 </body>
 </html>

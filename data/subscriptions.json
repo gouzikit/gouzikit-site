@@ -1,0 +1,53 @@
+{
+  "schema": "gouzikit-plans/1",
+  "verifiedAt": "2027-01-02",
+  "note": "价格与限额抄自来源页面。basis 为 official 表示来自官方页面，thirdparty 表示官方页面没有写明、取自第三方核实，none 表示没有查到可靠价格。units 是同一平台内的额度倍数，不同平台之间不可比较。",
+  "platforms": [
+    { "id": "anthropic", "name": "Claude", "vendor": "Anthropic", "region": "global", "unit": "按每周用量算，Pro 为 1 倍" },
+    { "id": "openai", "name": "ChatGPT / Codex", "vendor": "OpenAI", "region": "global", "unit": null },
+    { "id": "google", "name": "Google AI", "vendor": "Google", "region": "global", "unit": "按 Gemini 用量算，Pro 为 1 倍" },
+    { "id": "zai", "name": "GLM Coding Plan 国际版", "vendor": "Z.ai", "region": "cn", "unit": "按每周积分算，Lite 为 1 倍" },
+    { "id": "stepfun", "name": "Step Plan", "vendor": "StepFun", "region": "cn", "unit": "按每月积分算，Plus 为 1 倍" },
+    { "id": "minimax", "name": "MiniMax Token Plan", "vendor": "MiniMax", "region": "cn", "unit": "按官方用量倍数算，Go 为 1 倍" },
+    { "id": "kimi", "name": "Kimi 会员", "vendor": "Moonshot", "region": "cn", "unit": null }
+  ],
+  "plans": [
+    { "id": "claude-pro", "platform": "anthropic", "name": "Claude Pro", "price": 20, "currency": "USD", "basis": "official", "units": 1, "window": "5 小时 + 每周", "limit": "官方未公布具体数值", "source": "claude" },
+    { "id": "claude-max-5x", "platform": "anthropic", "name": "Claude Max 5x", "price": 100, "currency": "USD", "basis": "official", "units": 5, "window": "5 小时 + 每周", "limit": "两个窗口都是 Pro 的 5 倍", "source": "claude" },
+    { "id": "claude-ultra-20x", "platform": "anthropic", "name": "Claude Ultra 20x", "price": 200, "currency": "USD", "basis": "official", "units": 10, "window": "仅每周", "limit": "每周用量是 Pro 的 10 倍，已核验账号没有 5 小时限额", "source": "claude" },
+    { "id": "chatgpt-plus", "platform": "openai", "name": "ChatGPT Plus", "price": 20, "currency": "USD", "basis": "official", "units": null, "window": "5 小时，可能另有每周", "limit": "每 5 小时约 17–180 条 GPT-6.2 Sol，或 18–150 条 GPT-6.3 Astra（官方估算）", "source": "openai" },
+    { "id": "chatgpt-pro-100", "platform": "openai", "name": "ChatGPT Pro 100", "price": 100, "currency": "USD", "basis": "official", "units": null, "window": "目前没有 5 小时限额", "limit": "官方价格页未写各档倍数", "source": "openai" },
+    { "id": "chatgpt-pro-200", "platform": "openai", "name": "ChatGPT Pro 200", "price": 200, "currency": "USD", "basis": "official", "units": null, "window": "目前没有 5 小时限额", "limit": "官方价格页未写各档倍数", "source": "openai" },
+    { "id": "chatgpt-pro-500", "platform": "openai", "name": "ChatGPT Pro 500", "price": 500, "currency": "USD", "basis": "official", "units": null, "window": "目前没有 5 小时限额", "limit": "官方价格页未写各档倍数", "source": "openai" },
+    { "id": "google-pro", "platform": "google", "name": "Google AI Pro", "price": 19.99, "currency": "USD", "basis": "official", "units": 1, "window": "5 小时 + 每周", "limit": "免费版的 4 倍", "source": "google" },
+    { "id": "google-ultra-5x", "platform": "google", "name": "Google AI Ultra 5x", "price": 99.99, "currency": "USD", "basis": "official", "units": 5, "window": "5 小时 + 每周", "limit": "Pro 的 5 倍", "source": "google" },
+    { "id": "google-ultra-20x", "platform": "google", "name": "Google AI Ultra 20x", "price": 199.99, "currency": "USD", "basis": "thirdparty", "units": 20, "window": "5 小时 + 每周", "limit": "Pro 的 20 倍", "source": "google", "priceSource": "https://www.zemith.com/en/learn/google-ai-ultra-pricing" },
+    { "id": "glm-lite", "platform": "zai", "name": "GLM Lite", "price": 18, "currency": "USD", "basis": "official", "units": 1, "window": "5 小时 + 每周", "limit": "每 5 小时 2,000 积分，每周 10,000 积分", "source": "zai" },
+    { "id": "glm-pro", "platform": "zai", "name": "GLM Pro", "price": 80, "currency": "USD", "basis": "thirdparty", "units": 6, "window": "5 小时 + 每周", "limit": "每 5 小时 12,000 积分，每周 60,000 积分", "source": "zai", "priceSource": "https://codingplan.org/en/plans/glm" },
+    { "id": "glm-max", "platform": "zai", "name": "GLM Max", "price": 168, "currency": "USD", "basis": "thirdparty", "units": 14, "window": "5 小时 + 每周", "limit": "每 5 小时 28,000 积分，每周 140,000 积分", "source": "zai", "priceSource": "https://codingplan.org/en/plans/glm" },
+    { "id": "step-plus", "platform": "stepfun", "name": "Step Plus", "price": 99, "currency": "CNY", "basis": "official", "units": 1, "window": "每月", "limit": "每月 1,600M 积分，不结转", "source": "stepfun" },
+    { "id": "step-pro", "platform": "stepfun", "name": "Step Pro", "price": 199, "currency": "CNY", "basis": "official", "units": 5, "window": "每月", "limit": "每月 8,000M 积分，不结转", "source": "stepfun" },
+    { "id": "step-max", "platform": "stepfun", "name": "Step Max", "price": 399, "currency": "CNY", "basis": "official", "units": 12.5, "window": "每月", "limit": "每月 20,000M 积分，不结转", "source": "stepfun" },
+    { "id": "minimax-go", "platform": "minimax", "name": "MiniMax Go", "price": null, "currency": "CNY", "basis": "none", "units": 1, "window": "部分模型仅每周", "limit": "M4 只计每周额度，其他模型另计 5 小时额度", "source": "minimax" },
+    { "id": "minimax-explore", "platform": "minimax", "name": "MiniMax Explore", "price": null, "currency": "CNY", "basis": "none", "units": 3, "window": "部分模型仅每周", "limit": "Go 的 3 倍", "source": "minimax" },
+    { "id": "minimax-build", "platform": "minimax", "name": "MiniMax Build", "price": null, "currency": "CNY", "basis": "none", "units": 7.5, "window": "部分模型仅每周", "limit": "Go 的 7.5 倍", "source": "minimax" },
+    { "id": "minimax-scale", "platform": "minimax", "name": "MiniMax Scale", "price": null, "currency": "CNY", "basis": "none", "units": 11.5, "window": "仅每周", "limit": "Go 的 11.5 倍，没有 5 小时限额", "source": "minimax" },
+    { "id": "kimi-new", "platform": "kimi", "name": "Kimi Go / Plus / Pro", "price": null, "currency": "CNY", "basis": "none", "units": null, "window": "5 小时 + 每月", "limit": "Plus 起可用 Kimi Code。Moderato、Allegretto 等是旧套餐", "source": "kimi" }
+  ],
+  "sources": {
+    "claude": { "name": "Claude 官方价格页", "url": "https://claude.com/pricing", "expect": ["5x Pro usage", "10x Pro usage", "No 5-hour limit"] },
+    "openai": { "name": "ChatGPT / Codex 官方价格页", "url": "https://learn.chatgpt.com/docs/pricing", "expect": ["$100, $200, or $500", "no five-hour limit"] },
+    "google": { "name": "Google AI 官方套餐页", "url": "https://one.google.com/about/google-ai-plans/", "expect": ["99.99", "19.99"] },
+    "zai": { "name": "Z.ai 官方说明", "url": "https://docs.z.ai/devpack/overview", "expect": ["10,000", "60,000", "140,000"] },
+    "stepfun": { "name": "阶跃星辰官方价格页", "url": "https://platform.stepfun.com/docs/zh/step-plan/pricing.md", "expect": ["1,600M", "8,000M", "20,000M", "399"] },
+    "minimax": { "name": "MiniMax 官方说明", "url": "https://platform.minimax.io/docs/guides/pricing-token-plan", "expect": ["Explore", "Scale", "11.5"] },
+    "kimi": { "name": "Kimi 官方帮助页", "url": "https://www.kimi.com/en/help/membership/membership-pricing", "expect": ["Kimi Code"] }
+  },
+  "changes": [
+    { "date": "2027-03-01", "platform": "openai", "text": "ChatGPT Pro 用积分支付 GPT-6.2 Astra 和 Sol 的 Ultrafast 超额用量，扣费从标准的 3 倍升到 6 倍。", "source": "openai" },
+    { "date": "2026-11-20", "platform": "stepfun", "text": "Step Plan 停售 Mini，旧版 Max（¥699，40,000M 积分）不再新售，老用户保留到当期结束。", "source": "stepfun" },
+    { "date": "2027-01-02", "found": true, "platform": "anthropic", "text": "200 美元档现名 Ultra 20x，已核验账号取消 5 小时限额，每周用量写明是 Pro 的 10 倍。本站此前仍写作 Max 20x。", "source": "claude" },
+    { "date": "2027-01-02", "found": true, "platform": "kimi", "text": "Moderato、Allegretto 等已归为旧套餐，新套餐改为 Go、Plus、Pro。本站此前列出的 ¥199 档已下线。", "source": "kimi" },
+    { "date": "2027-01-02", "found": true, "platform": "minimax", "text": "套餐改为 Go、Explore、Build、Scale 四档。本站此前列出的 ¥99 档已下线。", "source": "minimax" }
+  ]
+}
