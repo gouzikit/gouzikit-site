@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2027-01-02T06:48:12.408Z",
+    "syncedAt": "2027-01-02T08:39:39.792Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 491,
     "modelCount": 325,
@@ -25,7 +25,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T06:48:10.563Z",
+        "fetchedAt": "2027-01-02T08:39:38.184Z",
         "publishedAt": "2026-12-30T23:50:11.351Z",
         "publication": "overall-abfa7a369e9615040d7883db"
       },
@@ -38,7 +38,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T06:48:10.563Z",
+        "fetchedAt": "2027-01-02T08:39:38.184Z",
         "publishedAt": null,
         "publication": null
       },
@@ -51,7 +51,7 @@
           "reasoning"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T06:48:10.563Z",
+        "fetchedAt": "2027-01-02T08:39:38.184Z",
         "publishedAt": null,
         "publication": null
       },
@@ -67,7 +67,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T06:48:10.563Z",
+        "fetchedAt": "2027-01-02T08:39:38.184Z",
         "publishedAt": "2026-12-16",
         "publication": "20261216"
       },
@@ -81,7 +81,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T06:48:10.563Z",
+        "fetchedAt": "2027-01-02T08:39:38.184Z",
         "publishedAt": "2026-12-29",
         "publication": "2026-12-29"
       },
@@ -94,7 +94,7 @@
           "antiHallucination"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T06:48:10.563Z",
+        "fetchedAt": "2027-01-02T08:39:38.184Z",
         "publishedAt": "2026-12-29",
         "publication": "2026-12-29"
       }
@@ -1245,8 +1245,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1039,
-              "value": 76.3,
+              "raw": 1038,
+              "value": 76.2,
               "weight": 0.13
             },
             {
@@ -2289,7 +2289,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 1112,
+              "raw": 1111,
               "value": 80.4,
               "weight": 0.07
             },
@@ -2573,7 +2573,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 1162,
+              "raw": 1161,
               "value": 83.2,
               "weight": 0.19
             },
@@ -4687,7 +4687,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 954,
+              "raw": 955,
               "value": 71.5,
               "weight": 0.05
             },
@@ -9689,8 +9689,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1062,
-              "value": 77.6,
+              "raw": 1061,
+              "value": 77.5,
               "weight": 0.1
             },
             {
@@ -20174,7 +20174,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 60,
+      "latencyMs": 121,
       "pageUrl": "https://status.claude.com",
       "updatedAt": "2027-01-02T03:29:27.300Z"
     },
@@ -20184,7 +20184,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": null,
-      "latencyMs": 272,
+      "latencyMs": 275,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -20194,9 +20194,9 @@
       "indicator": "none",
       "description": "No active Gemini incidents",
       "activeIncidents": 0,
-      "latencyMs": 54,
+      "latencyMs": 149,
       "pageUrl": "https://status.cloud.google.com",
-      "updatedAt": "2027-01-02T06:48:13.025Z"
+      "updatedAt": "2027-01-02T08:39:41.439Z"
     },
     {
       "id": "cursor",
@@ -20204,9 +20204,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 153,
+      "latencyMs": 237,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2027-01-02T06:48:09.172Z"
+      "updatedAt": "2027-01-02T08:39:39.975Z"
     },
     {
       "id": "github",
@@ -20214,7 +20214,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 38,
+      "latencyMs": 91,
       "pageUrl": "https://www.githubstatus.com",
       "updatedAt": "2027-01-02T03:29:08.390Z"
     }
@@ -20412,8 +20412,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238775,
-      "forks": 33158,
+      "stars": 238802,
+      "forks": 33161,
       "pushedAt": "2027-01-02",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -20424,8 +20424,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161218,
-      "forks": 24957,
+      "stars": 161231,
+      "forks": 24959,
       "pushedAt": "2027-01-02",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -20436,7 +20436,7 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 141033,
+      "stars": 141043,
       "forks": 22359,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
@@ -20448,8 +20448,8 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93375,
-      "forks": 12123,
+      "stars": 93377,
+      "forks": 12124,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/modelcontextprotocol/servers"
     },
@@ -20460,8 +20460,8 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72493,
-      "forks": 8310,
+      "stars": 72492,
+      "forks": 8311,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },
@@ -20472,7 +20472,7 @@
       "desc": "老牌 Git 原生终端结对编程工具，并维护 Polyglot 公开编码榜单",
       "installCmd": "pip install aider-install",
       "featured": false,
-      "stars": 50679,
+      "stars": 50678,
       "forks": 5233,
       "pushedAt": "2026-05-22",
       "url": "https://github.com/Aider-AI/aider"

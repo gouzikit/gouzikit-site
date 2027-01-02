@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-02T06:48:10.563Z",
+ "updatedAt": "2027-01-02T08:39:38.184Z",
  "sources": {
   "modeldial": {
    "name": "ModelDial",
@@ -11,8 +11,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T06:48:10.563Z",
-   "fetchedAt": "2027-01-02T06:48:10.563Z",
+   "checkedAt": "2027-01-02T08:39:38.184Z",
+   "fetchedAt": "2027-01-02T08:39:38.184Z",
    "publication": "overall-abfa7a369e9615040d7883db",
    "publishedAt": "2026-12-30T23:50:11.351Z",
    "protocol": "modeldial-scoring-20261119-v9",
@@ -893,8 +893,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T06:48:10.563Z",
-   "fetchedAt": "2027-01-02T06:48:10.563Z",
+   "checkedAt": "2027-01-02T08:39:38.184Z",
+   "fetchedAt": "2027-01-02T08:39:38.184Z",
    "publication": null,
    "publishedAt": null,
    "protocol": "davidson-bt-1000",
@@ -922,7 +922,7 @@
      "provisional": true,
      "weight": 0.19,
      "raw": {
-      "webdev": 1162
+      "webdev": 1161
      }
     },
     "gemini-4-carbon": {
@@ -976,7 +976,7 @@
      "provisional": true,
      "weight": 0.07,
      "raw": {
-      "webdev": 1112
+      "webdev": 1111
      }
     },
     "kimi-k3-2-flash": {
@@ -1039,7 +1039,7 @@
      "provisional": true,
      "weight": 0.1,
      "raw": {
-      "webdev": 1062
+      "webdev": 1061
      }
     },
     "gpt-6-astra": {
@@ -1093,7 +1093,7 @@
      "provisional": true,
      "weight": 0.13,
      "raw": {
-      "webdev": 1039
+      "webdev": 1038
      }
     },
     "claude-opus-5-6": {
@@ -1129,7 +1129,7 @@
      "provisional": true,
      "weight": 0.09,
      "raw": {
-      "webdev": 1033
+      "webdev": 1034
      }
     },
     "kimi-k3-1-pro": {
@@ -1390,7 +1390,7 @@
      "provisional": true,
      "weight": 0.1,
      "raw": {
-      "webdev": 981
+      "webdev": 980
      }
     },
     "nemotron-3-ultra-550b-a55b": {
@@ -1465,15 +1465,6 @@
       "webdev": 968
      }
     },
-    "muse-ember": {
-     "label": "Muse Ember",
-     "games": 39,
-     "provisional": true,
-     "weight": 0.14,
-     "raw": {
-      "webdev": 968
-     }
-    },
     "space-bunny": {
      "label": "Space Bunny",
      "games": 28,
@@ -1483,13 +1474,22 @@
       "webdev": 964
      }
     },
+    "muse-ember": {
+     "label": "Muse Ember",
+     "games": 40,
+     "provisional": true,
+     "weight": 0.14,
+     "raw": {
+      "webdev": 963
+     }
+    },
     "muse-wonder": {
      "label": "Muse Wonder",
      "games": 10,
      "provisional": true,
      "weight": 0.05,
      "raw": {
-      "webdev": 954
+      "webdev": 955
      }
     },
     "gpt-6-sol": {
@@ -1628,8 +1628,8 @@
     "reasoning"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T06:48:10.563Z",
-   "fetchedAt": "2027-01-02T06:48:10.563Z",
+   "checkedAt": "2027-01-02T08:39:38.184Z",
+   "fetchedAt": "2027-01-02T08:39:38.184Z",
    "publication": null,
    "publishedAt": null,
    "protocol": "intelligence-index-5.1",
@@ -3074,8 +3074,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T06:48:10.563Z",
-   "fetchedAt": "2027-01-02T06:48:10.563Z",
+   "checkedAt": "2027-01-02T08:39:38.184Z",
+   "fetchedAt": "2027-01-02T08:39:38.184Z",
    "publication": "20261216",
    "publishedAt": "2026-12-16",
    "protocol": "livebench-20261216",
@@ -3573,8 +3573,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T06:48:10.563Z",
-   "fetchedAt": "2027-01-02T06:48:10.563Z",
+   "checkedAt": "2027-01-02T08:39:38.184Z",
+   "fetchedAt": "2027-01-02T08:39:38.184Z",
    "publication": "2026-12-29",
    "publishedAt": "2026-12-29",
    "protocol": "arena-ips-bt-1",
@@ -4635,8 +4635,8 @@
     "antiHallucination"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T06:48:10.563Z",
-   "fetchedAt": "2027-01-02T06:48:10.563Z",
+   "checkedAt": "2027-01-02T08:39:38.184Z",
+   "fetchedAt": "2027-01-02T08:39:38.184Z",
    "publication": "2026-12-29",
    "publishedAt": "2026-12-29",
    "protocol": "simpleqa-verified",
