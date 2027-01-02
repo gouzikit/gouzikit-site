@@ -140,6 +140,13 @@
       return `<li><div><strong>${NAMES[k]}</strong><small>${esc(s?.model||list.at(-1).model)} · ${list.at(-1).via==='gouzi'?'Gouzi API 中转':'官方接口'}</small></div><b class="${s?.state||'collecting'}">${word[s?.state||'collecting']}</b><span>近 24 小时 ${rate(s?.near)}<small>平时 ${s?.state==='collecting'?'积累中':rate(s?.base)}</small></span><i aria-hidden="true">${list.map(p=>`<u style="height:${Math.max(6,Math.round(p.pass/p.total*100))}%" title="${p.t.slice(5,16).replace('T',' ')} 通过 ${p.pass}/${p.total}"></u>`).join('')}</i></li>`;}).join('');
   }
 
+  /* ---------- 外部每日固定题 ---------- */
+  function renderNerf(d){
+    const rank={Anthropic:0,OpenAI:1,Google:2},flag={ok:'正常',watch:'低于平时',noisy:'波动大',collecting:'积累中'},rows=[...d.models].sort((a,b)=>(a.state!=='watch')-(b.state!=='watch')||(rank[a.provider]??9)-(rank[b.provider]??9)||b.score-a.score);
+    el('stNerf').hidden=!rows.length;
+    el('stNerfRows').innerHTML=rows.map(m=>`<li><div><strong>${esc(m.name)}</strong><small>${esc(m.provider)} · ${esc(m.day.slice(5))}</small></div><b class="${m.state}">${flag[m.state]}</b><span>${m.score.toFixed(1)} 分<small>平时 ${m.usual===null?'积累中':m.usual.toFixed(1)}</small></span><i aria-hidden="true">${m.days.map(([t,v])=>`<u style="height:${Math.max(6,Math.round(v))}%" title="${esc(t)}：${v} 分"></u>`).join('')}</i></li>`).join('');
+  }
+
   /* ---------- 加载 ---------- */
   function stamp(){const d=new Date();el('stUpdated').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+' 更新';}
   const all=()=>{renderTrend();renderAlarms();renderSpeed();renderVote();};
@@ -169,6 +176,7 @@
   renderOfficial();all();refresh();
   setInterval(()=>{if(!document.hidden)refresh();},300000);
   json('/data/canary.json').then(renderCanary,()=>{});
+  json('/data/nerfwatch.json').then(renderNerf).catch(()=>{});
   json('/data/status-history.json').then(h=>{history=h.points||[];},()=>{}).then(renderHistory);
   S.loadData().then(d=>{cli=d.cliReleases||{};renderOfficial();}).catch(()=>{});
 })();

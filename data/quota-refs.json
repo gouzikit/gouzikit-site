@@ -1,0 +1,161 @@
+{
+ "updatedAt": "2027-01-02T03:41:17.669Z",
+ "source": {
+  "name": "tokenusage.dev",
+  "url": "https://tokenusage.dev/method",
+  "license": "CC BY 4.0"
+ },
+ "rows": [
+  {
+   "source": "tokenusage",
+   "plan": "claude-ultra-20x",
+   "model": "claude-fable-5-1",
+   "usd": 529,
+   "tokens": 84000000,
+   "share": {
+    "in": 0,
+    "cached": 0.7777,
+    "write": 0.1641,
+    "out": 0.0581
+   },
+   "err": 0.1,
+   "date": "2026-10-15"
+  },
+  {
+   "source": "tokenusage",
+   "plan": "claude-pro",
+   "model": "claude-haiku-5-5",
+   "usd": 69,
+   "tokens": 1000000000,
+   "share": {
+    "in": 0,
+    "cached": 0.7886,
+    "write": 0.1606,
+    "out": 0.0508
+   },
+   "err": 0.5,
+   "atLeast": true,
+   "date": "2026-10-16"
+  },
+  {
+   "source": "tokenusage",
+   "plan": "claude-pro",
+   "model": "claude-opus-5-5",
+   "usd": 227.7,
+   "tokens": 74000000,
+   "share": {
+    "in": 0,
+    "cached": 0.7542,
+    "write": 0.1675,
+    "out": 0.0783
+   },
+   "err": 0.2,
+   "date": "2026-10-12"
+  },
+  {
+   "source": "tokenusage",
+   "plan": "claude-pro",
+   "model": "claude-sonnet-5-5",
+   "usd": 165.6,
+   "tokens": 110000000,
+   "share": {
+    "in": 0,
+    "cached": 0.7515,
+    "write": 0.1674,
+    "out": 0.0811
+   },
+   "err": 0.2,
+   "date": "2026-10-14"
+  },
+  {
+   "source": "tokenusage",
+   "plan": "chatgpt-plus",
+   "model": "gpt-6-astra",
+   "usd": 71.3,
+   "tokens": 18000000,
+   "share": {
+    "in": 0.1596,
+    "cached": 0.8101,
+    "write": 0,
+    "out": 0.0303
+   },
+   "err": 0.17,
+   "date": "2026-10-14"
+  },
+  {
+   "source": "tokenusage",
+   "plan": "chatgpt-plus",
+   "model": "gpt-6-luna",
+   "usd": 36.8,
+   "tokens": 770000000,
+   "share": {
+    "in": 0.157,
+    "cached": 0.7956,
+    "write": 0,
+    "out": 0.0474
+   },
+   "err": 0.2,
+   "date": "2026-10-15"
+  },
+  {
+   "source": "tokenusage",
+   "plan": "chatgpt-plus",
+   "model": "gpt-6-1-sol",
+   "usd": 46,
+   "tokens": 52000000,
+   "share": {
+    "in": 0.1578,
+    "cached": 0.7926,
+    "write": 0,
+    "out": 0.0496
+   },
+   "err": 0.17,
+   "date": "2026-10-12"
+  },
+  {
+   "source": "tokenusage",
+   "plan": "google-ultra-20x",
+   "model": "gemini-4-carbon",
+   "usd": 1609.9,
+   "tokens": 540000000,
+   "share": {
+    "in": 0.2202,
+    "cached": 0.6838,
+    "write": 0,
+    "out": 0.096
+   },
+   "err": 0,
+   "date": "2026-11-25"
+  },
+  {
+   "source": "tokenusage",
+   "plan": "google-ultra-20x",
+   "model": "gemini-4-hydrogen",
+   "usd": 2299.8,
+   "tokens": 2800000000,
+   "share": {
+    "in": 0.2359,
+    "cached": 0.703,
+    "write": 0,
+    "out": 0.0611
+   },
+   "err": 0,
+   "date": "2026-11-25"
+  },
+  {
+   "source": "tokenusage",
+   "plan": "google-ultra-20x",
+   "model": "gemini-4-neon",
+   "usd": 2299.8,
+   "tokens": 1400000000,
+   "share": {
+    "in": 0.2134,
+    "cached": 0.7236,
+    "write": 0,
+    "out": 0.063
+   },
+   "err": 0,
+   "date": "2026-11-25"
+  }
+ ]
+}

@@ -10,6 +10,7 @@ import { googleSummary } from '../functions/api/live-status.js';
 import { publishSnapshot, writeGuide } from './build-scores.mjs';
 import { updateReferences } from './references.mjs';
 import { watchQuota } from './quota-watch.mjs';
+import { syncOutside } from './outside.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -404,7 +405,7 @@ export async function collectSnapshot() {
 }
 
 async function main() {
-  await watchQuota().catch((e) => console.warn('[quota]', e.message));
+  await Promise.all([watchQuota().catch((e) => console.warn('[quota]', e.message)), syncOutside()]);
   await updateReferences(Object.fromEntries(Object.entries(BENCHMARK_PROFILES).map(([id, p]) => [id, p.scores])));
   const output = await collectSnapshot();
   const { models, statuses, meta: { syncedAt, vendorCount } } = output;

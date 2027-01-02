@@ -757,6 +757,13 @@
           if (sum < 1 && model.archive) from.push('历史档案');
           return `<li>${esc(ax.label)}：${b.ref === null ? '无参考分' : `参考 ${b.ref.toFixed(1)}（${from.join('，')}）`}${b.self ? `，本站自测 ${b.self.n} 题通过 ${Math.round(b.self.pass * 100)}%${b.self.shift === null ? '' : `，调整 ${b.self.shift > 0 ? '+' : ''}${b.self.shift}`}` : ''}</li>`;
         }).join('')}</ul>` : '';
+        // 外部对照只展示，不计入本站分数
+        const key = model.id.toLowerCase().replace(/\./g, '-'), read = (f) => fetch('/data/' + f).then((r) => r.json()).catch(() => null);
+        Promise.all([read('epoch-eci.json'), read('nerfwatch.json')]).then(([epoch, nerf]) => {
+          const e = epoch?.models?.[key], n = nerf?.models?.find((x) => x.model === key); if (!e && !n || algoBar.querySelector('.md-outside')) return;
+          algoBar.hidden = false;
+          algoBar.insertAdjacentHTML('beforeend', `<p class="md-outside" style="margin:10px 0 0;">外部对照，不计入本站分数：${[e && `<a href="https://epoch.ai/eci" target="_blank" rel="noopener">Epoch 综合能力指数</a> ${e.eci}（误差区间 ${e.low}–${e.high}）`, n && `<a href="/status/#stNerf">每日固定题</a> ${n.score.toFixed(1)} 分${n.usual === null ? '' : `，平时 ${n.usual.toFixed(1)}`}`].filter(Boolean).join('；')}</p>`);
+        });
       }
 
       // Cross-board rank strip
