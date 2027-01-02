@@ -1,0 +1,38 @@
+/* 实际花费页 */
+.ef-tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:10px}
+.ef-note{margin:0 0 18px;max-width:58em;font-size:13.5px;line-height:1.75;color:var(--md-muted)}
+.ef-scroll{overflow-x:auto}
+#efTable table{width:100%;min-width:760px;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+#efTable thead th{padding:8px 14px 8px 0;text-align:left;font-size:13px;font-weight:500;color:var(--md-muted);border-bottom:1px solid var(--md-line)}
+#efTable thead button{display:inline-flex;gap:5px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+#efTable thead button:hover,#efTable [aria-sort=ascending] button,#efTable [aria-sort=descending] button{color:var(--md-ink)}
+#efTable thead i{font-style:normal}
+#efTable tbody th,#efTable tbody td{padding:12px 14px 12px 0;text-align:left;border-bottom:1px solid var(--md-line-soft)}
+#efTable tbody th{width:32%;font-weight:600}
+#efTable tbody th a{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+#efTable tbody th a:hover span{text-decoration:underline;text-underline-offset:3px}
+#efTable small{display:block;margin-top:1px;font-size:12.5px;font-weight:400;color:var(--md-muted)}
+#efTable em{font-style:normal;color:var(--md-positive)}
+.ef-bar{display:block;width:min(150px,100%);height:5px;margin-top:7px;border-radius:3px;background:var(--md-card-strong);overflow:hidden}
+.ef-bar i{display:block;height:100%;border-radius:3px;background:var(--md-accent)}
+.ef-more{margin-top:16px}
+#efPlot{overflow-x:auto}
+#efPlot svg{display:block;width:100%;min-width:680px;height:auto}
+#efPlot text{font-size:12.5px;fill:var(--md-muted)}
+#efPlot .nm{fill:var(--md-ink);font-weight:600;font-size:12px}
+#efPlot .gd{stroke:var(--md-line-soft)}
+#efPlot .fr{fill:none;stroke:var(--md-accent);stroke-width:1.5;stroke-dasharray:4 4}
+#efPlot circle{fill:var(--md-line-strong);stroke:var(--md-page);stroke-width:1.5}
+#efPlot circle.on{fill:var(--md-accent)}
+#efPlot a:hover circle,#efPlot a:focus-visible circle{stroke:var(--md-ink);stroke-width:2.5}
+.ef-none{padding:30px 0;color:var(--md-muted)}
+.ef-pair{margin-top:44px;padding:26px 28px;border-radius:var(--md-radius-card);background:var(--md-card)}
+.ef-pair h2{margin:0 0 14px;font-size:19px;font-weight:650}
+.ef-fields{display:grid;grid-template-columns:1fr 1fr 180px;gap:12px}
+.ef-fields label{display:grid;gap:6px;font-size:13px;color:var(--md-muted);min-width:0}
+.ef-fields .md-select,.ef-fields .md-input{width:100%;min-height:44px}
+#efOut{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:20px}
+#efOut p{margin:0;font-size:13.5px;color:var(--md-muted)}
+#efOut strong{display:block;font-size:26px;font-weight:680;color:var(--md-ink);font-variant-numeric:tabular-nums}
+#efOut .ef-say{grid-column:1/-1;margin-top:10px;font-size:14px;color:var(--md-ink)}
+@media(max-width:720px){.ef-fields{grid-template-columns:minmax(0,1fr)}.ef-pair{padding:20px 18px}#efTable tbody th{width:auto;min-width:200px}}

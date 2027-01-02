@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Token 效率与等效输出价 — GouziKit</title>
-  <meta name="description" content="测算推理模型隐藏思考 Token 带来的真实输出消耗倍率，对比官方输出标价与含思考等效输出价，估算月度真实账单。" />
+  <title>AI 模型做一道题实际花多少钱 — GouziKit</title>
+  <meta name="description" content="用实测的每题费用比较 AI 模型，思考 Token 已算在内。查看花费与能力的关系，并计算每月 API 费用。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
-  <link rel="stylesheet" href="/assets/design.css?v=27" />
-  <link rel="stylesheet" href="/assets/extras.css?v=27" />
+  <link rel="stylesheet" href="/assets/design.css?v=8bc37a5e" />
+  <link rel="stylesheet" href="/assets/efficiency.css?v=5624ad65" />
+  <link rel="stylesheet" href="/assets/extras.css?v=6e77c366" />
   <!-- GOUZIKIT-SEO-START -->
-  <meta name="keywords" content="Token效率,推理模型消耗倍率,等效输出价,隐藏思考Token成本,AI API省钱,LLM Token Efficiency" />
+  <meta name="keywords" content="AI模型花费对比,思考Token费用,每题成本,AI API省钱,API月费计算" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <meta name="author" content="GouziKit" />
   <link rel="canonical" href="https://gouzikit.com/token-efficiency/" />
@@ -19,18 +20,17 @@
   <meta property="og:site_name" content="GouziKit" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:url" content="https://gouzikit.com/token-efficiency/" />
-  <meta property="og:title" content="Token 效率与等效输出价 — GouziKit" />
-  <meta property="og:description" content="测算推理模型隐藏思考 Token 带来的真实输出消耗倍率，对比官方输出标价与含思考等效输出价，估算月度真实账单。" />
+  <meta property="og:title" content="AI 模型做一道题实际花多少钱 — GouziKit" />
+  <meta property="og:description" content="用实测的每题费用比较 AI 模型，思考 Token 已算在内。查看花费与能力的关系，并计算每月 API 费用。" />
   <meta property="og:image" content="https://gouzikit.com/og-card.png?v=17" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@gouzikit" />
-  <meta name="twitter:title" content="Token 效率与等效输出价 — GouziKit" />
-  <meta name="twitter:description" content="测算推理模型隐藏思考 Token 带来的真实输出消耗倍率，对比官方输出标价与含思考等效输出价，估算月度真实账单。" />
+  <meta name="twitter:title" content="AI 模型做一道题实际花多少钱 — GouziKit" />
+  <meta name="twitter:description" content="用实测的每题费用比较 AI 模型，思考 Token 已算在内。查看花费与能力的关系，并计算每月 API 费用。" />
   <meta name="twitter:image" content="https://gouzikit.com/og-card.png?v=17" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"Token 效率与含思考等效输出价","item":"https://gouzikit.com/token-efficiency/"}]},{"@type":"Dataset","name":"Token 效率与等效输出价 — GouziKit","description":"测算推理模型隐藏思考 Token 带来的真实输出消耗倍率，对比官方输出标价与含思考等效输出价，估算月度真实账单。","url":"https://gouzikit.com/token-efficiency/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"}}]}</script>
-  <link rel="preload" href="/data/live-data.json" as="fetch" crossorigin="anonymous" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://gouzikit.com/#organization","name":"GouziKit","url":"https://gouzikit.com","logo":{"@type":"ImageObject","url":"https://gouzikit.com/favicon.svg"},"sameAs":["https://space.bilibili.com/3769064868548107","https://www.douyin.com/user/MS4wLjABAAAA2LTBSZUqVlfQkFCNIkUf2-WPvkEzt7ULNCw7-4FopEsxEuk8f1f1b0dpuRsdkT2c","https://github.com/gouzikit","https://x.com/gouzikit","https://t.me/dogclass01"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://gouzikit.com/"},{"@type":"ListItem","position":2,"name":"AI 模型每题实际花费","item":"https://gouzikit.com/token-efficiency/"}]},{"@type":"Dataset","name":"AI 模型做一道题实际花多少钱 — GouziKit","description":"用实测的每题费用比较 AI 模型，思考 Token 已算在内。查看花费与能力的关系，并计算每月 API 费用。","url":"https://gouzikit.com/token-efficiency/","inLanguage":"zh-CN","publisher":{"@id":"https://gouzikit.com/#organization"}}]}</script>
   <!-- GOUZIKIT-SEO-END -->
 </head>
 <body data-page="token-efficiency">
@@ -38,117 +38,43 @@
 
   <main class="md-wrap">
     <section class="page-hero">
-      <div class="breadcrumb"><a href="/">首页</a><span>/</span><span>Token 效率</span></div>
-      <h1>Token 效率与等效输出价</h1>
-      <p>推理模型往往在输出最终答案前消耗大量思考 Token：等效输出价 = 官方输出标价 × 含思考消耗倍率，帮你看清标价背后的真实账单。</p>
+      <h1>做一道题，实际花多少钱</h1>
+      <p>单价低不等于花得少。有的模型会先写很长的思考过程，这些 Token 同样收费。这里直接比较每道题实测的总花费。</p>
     </section>
 
-    <div id="effInsights" class="scorecard-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));"></div>
-
-    <div class="lb-pill-bar">
-      <div class="scope-switch">
-        <button class="scope-btn is-active" data-eff-sort="effOutUsd" type="button">按等效输出价</button>
-        <button class="scope-btn" data-eff-sort="mult" type="button">按消耗倍率</button>
-        <button class="scope-btn" data-eff-sort="priceOutUsd" type="button">按官方标价</button>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <div class="scope-switch">
-          <button class="scope-btn is-active" data-eff-scope="all" type="button">全部</button>
-          <button class="scope-btn" data-eff-scope="open" type="button">开源</button>
-          <button class="scope-btn" data-eff-scope="cn" type="button">国产</button>
-          <button class="scope-btn" data-eff-scope="global" type="button">海外</button>
-        </div>
-        <div class="scope-switch">
-          <button class="scope-btn is-active" data-eff-view="table" type="button">排行表</button>
-          <button class="scope-btn" data-eff-view="scatter" type="button">标价 → 等效价</button>
-        </div>
-      </div>
+    <div class="ef-tools">
+      <div class="scope-switch" role="group" aria-label="模型范围"><button class="scope-btn is-active" aria-pressed="true" data-scope="all" type="button">全部</button><button class="scope-btn" aria-pressed="false" data-scope="global" type="button">海外</button><button class="scope-btn" aria-pressed="false" data-scope="cn" type="button">国产</button><button class="scope-btn" aria-pressed="false" data-scope="open" type="button">开源</button></div>
+      <div class="scope-switch" role="group" aria-label="显示方式"><button class="scope-btn is-active" aria-pressed="true" data-view="table" type="button">表格</button><button class="scope-btn" aria-pressed="false" data-view="plot" type="button">花费与能力图</button></div>
     </div>
+    <p class="ef-note" id="efNote" role="status">正在读取实测花费…</p>
 
-    <div id="effTableWrap" class="table-scroll">
-      <table id="effTable" class="md-table">
-        <thead>
-          <tr>
-            <th>排名</th>
-            <th>模型</th>
-            <th class="sortable" data-eff-col="mult">消耗倍率（含思考）<span class="sort-ind">↕</span></th>
-            <th class="sortable" data-eff-col="priceOutUsd">官方输出价 / 1M<span class="sort-ind">↕</span></th>
-            <th class="sortable is-sorted" data-eff-col="effOutUsd">等效输出价 / 1M<span class="sort-ind">↑</span></th>
-            <th class="sortable" data-eff-col="overall">综合分<span class="sort-ind">↕</span></th>
-            <th class="td-act">估算</th>
-          </tr>
-        </thead>
-        <tbody id="effTableBody"></tbody>
-      </table>
-      <div class="table-footer-bar">
-        <span id="effSummary">当前显示前 15 款</span>
-        <button id="effExpandBtn" class="md-btn sm" type="button">展开全部</button>
-      </div>
-    </div>
+    <div id="efTable"><div class="ef-scroll"><table>
+      <thead><tr><th scope="col">模型</th><th scope="col"><button type="button" data-sort="taskUsd">每题花费<i aria-hidden="true">↕</i></button></th><th scope="col"><button type="button" data-sort="out">输出价 / 百万 Token<i aria-hidden="true">↕</i></button></th><th scope="col"><button type="button" data-sort="score">综合分<i aria-hidden="true">↕</i></button></th><th scope="col"><button type="button" data-sort="speed">生成速度<i aria-hidden="true">↕</i></button></th><th scope="col"><button type="button" data-sort="ttft">出字前等待<i aria-hidden="true">↕</i></button></th></tr></thead>
+      <tbody id="efRows"></tbody>
+    </table></div><button id="efMore" class="md-btn sm ef-more" type="button" hidden>展开全部</button></div>
+    <div id="efPlot" hidden></div>
 
-    <div id="effScatterWrap" hidden></div>
-
-    <section class="md-section" style="padding-top:40px;">
-      <div class="soft-card">
-        <h2 style="margin:0 0 14px;font-size:18px;font-weight:650;">月度输出成本估算器</h2>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;">
-          <select id="effSelA" class="md-select" aria-label="模型 A"></select>
-          <span style="color:var(--md-faint);font-weight:600;">VS</span>
-          <select id="effSelB" class="md-select" aria-label="模型 B"></select>
-          <div class="scope-switch" style="margin-left:auto;">
-            <button class="scope-btn" data-eff-vol="10" type="button">10M / 月</button>
-            <button class="scope-btn is-active" data-eff-vol="50" type="button">50M / 月</button>
-            <button class="scope-btn" data-eff-vol="200" type="button">200M / 月</button>
-          </div>
-        </div>
-        <div id="effEstResult" style="padding:16px 18px;border-radius:14px;background:var(--md-surface-raised);box-shadow:0 0 0 1px var(--md-line);font-size:14.5px;"></div>
-      </div>
+    <section class="ef-pair" aria-labelledby="efPairTitle">
+      <h2 id="efPairTitle">两个模型花费对比</h2>
+      <div class="ef-fields"><label>模型 A<select id="efA" class="md-select"></select></label><label>模型 B<select id="efB" class="md-select"></select></label><label>每月做多少题<input id="efN" class="md-input" type="number" inputmode="numeric" min="0" max="10000000" value="1000" /></label></div>
+      <div id="efOut" aria-live="polite"></div>
     </section>
 
     <section class="md-section" style="padding-top:24px;" aria-labelledby="costTitle">
       <div class="soft-card white" id="apiCost">
         <div class="ex-bar"><h2 class="ex-title" id="costTitle">API 月费计算</h2><div id="costPresets" role="group" aria-label="常见用法"></div></div>
         <div class="ex-fields" id="costFields"></div>
-        <div class="ex-bar"><div class="scope-switch" id="costScope" role="group" aria-label="模型范围"><button type="button" class="scope-btn is-active" aria-pressed="true" data-v="rated">有档案的</button><button type="button" class="scope-btn" aria-pressed="false" data-v="cn">国产</button><button type="button" class="scope-btn" aria-pressed="false" data-v="all">全部</button></div></div>
+        <div class="ex-bar"><div class="scope-switch" id="costScope" role="group" aria-label="模型范围"><button type="button" class="scope-btn is-active" aria-pressed="true" data-v="rated">有评分的</button><button type="button" class="scope-btn" aria-pressed="false" data-v="cn">国产</button><button type="button" class="scope-btn" aria-pressed="false" data-v="all">全部</button></div></div>
         <p class="ex-note" id="costNote" role="status">正在读取价格…</p>
         <ol class="ex-cost" id="costRows"></ol>
-      </div>
-    </section>
-
-    <!-- Embedded Challenge Arena Showcase (90% Capability + 10% Token Efficiency) -->
-    <section class="md-section" style="padding-top:24px;">
-      <div class="soft-card white" style="padding:24px 26px;">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
-          <div>
-            <span class="soft-chip" style="background:var(--md-accent-soft);color:var(--md-accent);margin-bottom:8px;">● Token 效率实战挑战赛 · 90% 能力 + 10% 对数效率分</span>
-            <h2 style="margin:0 0 4px;font-size:19px;font-weight:700;">别只看标价：下场实测你的模型省不省 Token</h2>
-            <p style="margin:0;font-size:13px;color:var(--md-muted);">参考 ModelDial Arena 机制，内置免 Key 人机对战、AI 步序动画回放、16 道高区分度经典盲测题库与 10 大全球权威测评方法论。</p>
-          </div>
-          <a class="md-btn primary sm" href="/arena/">进入完整挑战赛与题库 →</a>
-        </div>
-        <div class="dir-grid-3">
-          <a class="dir-tile" href="/arena/#sokoban">
-            <div style="display:flex;justify-content:space-between;align-items:center;"><strong>推箱子智能体 (SOKOBAN)</strong><span class="soft-chip pareto">可在线玩</span></div>
-            <p>3 关 BFS 校验可解地图：键盘人机对战，或一键复制题目给 AI 后粘贴步序现场动画回放并按 90%+10% 打分。</p>
-          </a>
-          <a class="dir-tile" href="/arena/#pattern">
-            <div style="display:flex;justify-content:space-between;align-items:center;"><strong>图形规律推理 (PATTERN)</strong><span class="soft-chip">6 道矢量题</span></div>
-            <p>覆盖顺时针旋转、九宫格 XOR、封闭面递推、一笔画奇点数与边点守恒，即时判分与解析。</p>
-          </a>
-          <a class="dir-tile" href="/arena/#bank">
-            <div style="display:flex;justify-content:space-between;align-items:center;"><strong>16 题盲测库 &amp; 10 大权威站</strong><span class="soft-chip">一键复制</span></div>
-            <p>集成 SimpleBench / IFEval / SWE / 防讨好幻觉 / 鹈鹕 SVG 经典题与 LMArena、LiveBench 等防污染方法论。</p>
-          </a>
-        </div>
       </div>
     </section>
   </main>
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=28"></script>
-  <script src="/assets/charts.js?v=27"></script>
-  <script src="/assets/pages.js?v=28"></script>
-  <script src="/assets/cost.js?v=27"></script>
+  <script src="/assets/shell.js?v=24ac446d"></script>
+  <script src="/assets/efficiency.js?v=74512b80"></script>
+  <script src="/assets/cost.js?v=fe4b8eba"></script>
 </body>
 </html>

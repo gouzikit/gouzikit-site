@@ -15,8 +15,23 @@ export function applyBlend(models, sources, runs) {
   return models.map(m => {
     const archive = m.archive !== undefined ? m.archive : m.evaluated ? Object.fromEntries(core.keys.map(k => [k, m.scores[k]])) : null;
     const { scores, basis, complete } = blend.model(m.openrouterId, archive, sources, mine.get(m.openrouterId));
-    return { ...m, archive, basis, evaluated: complete, scores: { overall: null, ...(complete ? scores : Object.fromEntries(core.keys.map(k => [k, null]))), value: null } };
+    const row = sources.aa?.rows?.[blend.slug(m.openrouterId)], perf = row?.perf;
+    return { ...m, speedTokSec: perf?.speed ?? null, ttftSec: perf?.ttft ?? null, taskUsd: perf?.taskUsd ?? null, perfFrom: perf ? row.label : null, archive, basis, evaluated: complete, scores: { overall: null, ...(complete ? scores : Object.fromEntries(core.keys.map(k => [k, null]))), value: null } };
   });
+}
+const OFFICE = {
+  ppt: { webdev: .62, agent: .38 },
+  excel: { coding: .54, reasoning: .46 },
+  word: { antiHallucination: .48, reasoning: .3, agent: .22 },
+  visual: { webdev: .78, coding: .22 },
+  reliable: { antiHallucination: .58, agent: .42 },
+};
+const OFFICE_WEIGHT = { ppt: .22, excel: .25, word: .2, visual: .15, reliable: .18 };
+/** 办公分只由当前五维分按固定比例折算，所有厂商同一套公式。 */
+export function office(scores) {
+  const round = v => Math.round(v * 10) / 10;
+  const raw = Object.fromEntries(Object.entries(OFFICE).map(([k, mix]) => [k, Object.entries(mix).reduce((a, [axis, w]) => a + scores[axis] * w, 0)]));
+  return { overall: round(Object.entries(OFFICE_WEIGHT).reduce((a, [k, w]) => a + raw[k] * w, 0)), ...Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, round(v)])) };
 }
 export async function publishSnapshot(data) {
   const protocol = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'data/evals/v2.json'), 'utf8'));
@@ -32,7 +47,7 @@ export async function publishSnapshot(data) {
   const models = core.recalculate(applyBlend(catalog, sources, self.runs));
   for (const m of models) {
     m.scoreStatus = m.evaluated ? 'legacy' : 'unmeasured';
-    if (!m.evaluated) m.officeScores = null;
+    m.officeScores = m.evaluated ? office(m.scores) : null;
   }
   models.sort((a,b) => Number(b.evaluated) - Number(a.evaluated) || (a.evaluated
     ? b.algo.weightedBase - a.algo.weightedBase || a.id.localeCompare(b.id)
@@ -40,6 +55,7 @@ export async function publishSnapshot(data) {
   const legacy = models.filter(m => m.evaluated);
   if (!legacy.length) throw new Error('No complete legacy profiles. Check input before replacing the catalog.');
   data.models = models;
+  delete data.subscriptions;
   data.recentDrops = [...legacy].sort((a,b) => b.releaseDate.localeCompare(a.releaseDate)).slice(0,8)
     .map(m => ({ id:m.id, name:m.name, vendor:m.vendor, score:m.scores.overall, releaseDate:m.releaseDate,
       contextLabel:m.contextLength >= 1000000 ? '1M 上下文' : Math.round(m.contextLength / 1024) + 'K' }));
@@ -68,23 +84,23 @@ export async function writeGuide(data) {
   const llmsTxt = [
     '# GouziKit (https://gouzikit.com)',
     '',
-    '> Open-source AI model catalog with historical profiles, pricing tracker, subscription API-value calculator, degradation monitor, non-semantic model fingerprint detector, and live multi-model arena. Catalog sync every 2 hours is not a benchmark run. SWE-bench and Aider are references only.',
+    '> Open-source AI model catalog with historical profiles, pricing tracker, sourced subscription limits, degradation monitor, non-semantic model fingerprint detector, and live multi-model arena. Catalog sync every 2 hours is not a benchmark run. SWE-bench and Aider are references only.',
     '',
     `Last synced: ${syncedAt} | Models tracked: ${models.length} across ${vendorCount} vendors (${evaluatedCount} legacy profiles, ${data.official.eligibleCount} officially eligible)`,
     '',
     '## Core Pages',
     '- [Homepage & Top 10 Coding Leaderboard](https://gouzikit.com/): Split precision dial, live official status ticker, Top 10 coding & reasoning rankings, Pareto frontier.',
     '- [Historical profiles & model catalog](https://gouzikit.com/leaderboard/): Filterable & sortable table of all listed OpenRouter models with custom 5-axis weight sliders.',
-    '- [AI Office Delivery Leaderboard (PPT / Excel / Word)](https://gouzikit.com/office/): 5-axis estimates derived from legacy profiles comparing PPT slides, Excel formulas/data cleaning, Word reports, visual polish, and format reliability.',
+    '- [AI Office Delivery Leaderboard (PPT / Excel / Word)](https://gouzikit.com/office/): Estimates derived from the five capability scores with one formula for every vendor, covering PPT slides, Excel formulas/data cleaning, Word reports, visual polish, and format reliability.',
     '- [Multi-Model Comparison Workbench](https://gouzikit.com/compare/): Side-by-side 2-5 model comparison with delta scores, cost ratios, and radar overlay.',
-    '- [AI Subscription Quota & Value Tracker](https://gouzikit.com/subscriptions/): Real API-equivalent value and multipliers for 14 global ($20/$100/$200) and China (¥99-¥399) plans.',
-    '- [Token Efficiency & Effective Output Price](https://gouzikit.com/token-efficiency/): Reasoning-token consumption multipliers and true effective output price per 1M tokens.',
+    '- [AI Subscription Quota & Value Tracker](https://gouzikit.com/subscriptions/): Official prices and limits for Claude, ChatGPT, Google AI, GLM, Step, MiniMax and Kimi plans with sources and check dates, a quota change log, and medians of user-submitted usage once samples suffice. Data: https://gouzikit.com/data/subscriptions.json',
+    '- [Real Cost per Task](https://gouzikit.com/token-efficiency/): Measured cost per task including reasoning tokens (Artificial Analysis), plotted against capability scores, plus an API monthly cost calculator.',
     '- [Official Status & Degradation Monitor](https://gouzikit.com/status/): Two-hour full-strength rate for GPT, Claude and Gemini against a 14-day baseline, alarm log, official status, API speed, and user votes. Shows "collecting" until samples suffice.',
     '- [Model Fingerprint & Anti-Downgrade Detector](https://gouzikit.com/detector/): Compares 2-3 integer probes with reference fingerprints of 90 models in the browser, with published error rates, no-key manual mode, and optional capability checks.',
-    '- [Evaluation Question Bank](https://gouzikit.com/questions/): 59 auto-graded task types in three difficulty levels (including image, long-context, multi-turn and multi-step tool tasks) with randomized values, BYOK one-click runs, sandboxed code tests, and 20 web-build prompts.',
+    '- [Evaluation Question Bank](https://gouzikit.com/questions/): 69 auto-graded task types in four difficulty levels (including image, long-context, multi-turn and multi-step tool tasks) with randomized values, BYOK one-click runs, sandboxed code tests, and 20 web-build prompts.',
     '- [Model Price & Retirement Log](https://gouzikit.com/changes/): API price changes, new listings and announced retirement dates from the OpenRouter catalogue, checked every 2 hours. JSON at `/data/changes.json`, RSS at `/changes.xml`.',
     '- [Live Evaluation Arena & Benchmark Directory](https://gouzikit.com/arena/): Concurrent BYOK live-stream benchmark PK, playable Sokoban with AI replay, SVG pattern reasoning, 16 high-signal eval prompts, and 10 global benchmark sites.',
-    '- [Claude Network & Exit IP Checkup](https://gouzikit.com/network-detector/): Live Cloudflare Edge exit IP, ASN, datacenter/IPv6 detection, and timezone/language alignment check.',
+    '- [AI Service Network Check](https://gouzikit.com/network-detector/): Checks the visitor exit region against the official supported-region lists of Claude, ChatGPT and Gemini, plus timezone, ISP type and IPv6. Reports facts per item, no composite score.',
     '- [Methodology & Scoring Formula](https://gouzikit.com/methodology/): Open-source GouziKit Composite v2 weights (28/24/20/14/14 or equal). Dispersion is descriptive. No external score bonus.',
     '- [Open JSON API & Agent Skill](https://gouzikit.com/api-skill/): Free read-only endpoints `/data/live-data.json`, `/data/status-history.json`, `/api/live-status`, `/api/monitor`, `/api/net-check`.',
     '',

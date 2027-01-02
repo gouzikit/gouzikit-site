@@ -9,6 +9,7 @@ import { update as recordChanges } from './changes.mjs';
 import { googleSummary } from '../functions/api/live-status.js';
 import { publishSnapshot, writeGuide } from './build-scores.mjs';
 import { updateReferences } from './references.mjs';
+import { watchQuota } from './quota-watch.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,48 +55,48 @@ const VENDOR_META = {
 
 // Legacy profile estimates keyed by exact OpenRouter model ID
 const BENCHMARK_PROFILES = {
-  'anthropic/claude-opus-5.6': { tier: 'max', speed: 146, ttft: 1.4, scores: { coding: 89.2, agent: 91.5, reasoning: 87.8, webdev: 83.4, antiHallucination: 84.1 }, bestFor: '超复杂多文件架构重构、长链路 Agent 交付与高要求代码审阅' },
-  'openai/gpt-6.3-astra': { tier: 'xhigh', speed: 118, ttft: 1.8, scores: { coding: 87.6, agent: 88.9, reasoning: 90.4, webdev: 79.8, antiHallucination: 85.2 }, bestFor: '安全红队审计、严密逻辑推导、大仓库静态排查与自动化修复' },
-  'anthropic/claude-sonnet-5.6': { tier: 'high', speed: 169, ttft: 0.9, scores: { coding: 85.4, agent: 86.2, reasoning: 81.9, webdev: 84.6, antiHallucination: 81.5 }, bestFor: 'Claude Code 日常主力编码、前端组件一次成型与高频迭代' },
-  'anthropic/claude-fable-5.2': { tier: 'max', speed: 97, ttft: 1.7, scores: { coding: 83.5, agent: 84.0, reasoning: 84.2, webdev: 82.9, antiHallucination: 83.8 }, bestFor: '深度技术写作、长文档一致性控制与复杂需求拆解' },
-  'google/gemini-4-neon': { tier: 'high', speed: 158, ttft: 1.1, scores: { coding: 81.8, agent: 82.4, reasoning: 84.9, webdev: 86.1, antiHallucination: 79.6 }, bestFor: '百万上下文全仓通读、前端视觉审美、多模态截图走查' },
-  'openai/gpt-6.2-astra-pro': { tier: 'pro', speed: 92, ttft: 2.1, scores: { coding: 84.1, agent: 85.0, reasoning: 87.3, webdev: 77.5, antiHallucination: 83.0 }, bestFor: '高难度数学逻辑、重度架构审计与高置信度推理' },
-  'openai/gpt-6.2-astra': { tier: 'high', speed: 132, ttft: 1.5, scores: { coding: 83.8, agent: 84.6, reasoning: 86.1, webdev: 77.2, antiHallucination: 82.4 }, bestFor: 'Codex CLI 批量脚本执行、后端算法优化与自动化测试生成' },
-  'anthropic/claude-mythos-5.2': { tier: 'max', speed: 90, ttft: 1.8, scores: { coding: 82.4, agent: 82.8, reasoning: 83.5, webdev: 81.2, antiHallucination: 82.0 }, bestFor: '长上下文叙事、系统设计方案与多轮深度问答' },
-  'google/gemini-4-carbon': { tier: 'high', speed: 124, ttft: 1.3, scores: { coding: 82.1, agent: 81.7, reasoning: 83.8, webdev: 83.0, antiHallucination: 80.2 }, bestFor: '跨文件检索分析、长文档总结与工程规划' },
-  'openai/gpt-6.2-cyber': { tier: 'cyber', speed: 84, ttft: 2.2, scores: { coding: 83.2, agent: 84.5, reasoning: 85.6, webdev: 74.1, antiHallucination: 83.4 }, bestFor: '网络安全审计、漏洞分析与高权限红队排查专精' },
-  'z-ai/glm-5.4': { tier: 'flagship', speed: 142, ttft: 0.8, scores: { coding: 81.6, agent: 82.1, reasoning: 80.4, webdev: 78.5, antiHallucination: 78.2 }, bestFor: '国产主力开源旗舰：中文工程文档、工具调用与高性价比代理编码' },
-  'openai/gpt-6.2-sol-pro': { tier: 'pro', speed: 156, ttft: 0.9, scores: { coding: 81.2, agent: 81.6, reasoning: 81.4, webdev: 77.2, antiHallucination: 79.8 }, bestFor: '平衡速度与推理强度的日常工程主力' },
-  'openai/gpt-6.2-sol': { tier: 'medium', speed: 175, ttft: 0.7, scores: { coding: 80.9, agent: 81.2, reasoning: 81.0, webdev: 76.8, antiHallucination: 79.4 }, bestFor: '高吞吐中档主力：成本只有 Astra 四分之一，适合日常 CI 与脚本' },
-  'qwen/qwen4-max': { tier: 'max', speed: 136, ttft: 0.9, scores: { coding: 80.4, agent: 79.8, reasoning: 81.7, webdev: 77.9, antiHallucination: 78.0 }, bestFor: '中文全栈开发、数学逻辑推理与企业知识库检索' },
-  'google/gemini-helium': { tier: 'high', speed: 192, ttft: 0.6, scores: { coding: 79.5, agent: 80.3, reasoning: 79.8, webdev: 82.4, antiHallucination: 77.1 }, bestFor: '高速低价新秀：1M 上下文 + 极快前端原型与浏览器自动化' },
-  'google/gemini-4-hydrogen': { tier: 'standard', speed: 185, ttft: 0.65, scores: { coding: 79.2, agent: 79.8, reasoning: 79.5, webdev: 81.6, antiHallucination: 76.8 }, bestFor: '均衡低价百万上下文日常开发与多模态解析' },
-  'moonshotai/kimi-k3.1-pro': { tier: 'pro', speed: 128, ttft: 0.9, scores: { coding: 79.9, agent: 81.4, reasoning: 78.6, webdev: 76.2, antiHallucination: 77.5 }, bestFor: '超低输入单价（$0.30/1M）+ 强 Agent 工具链与长上下文阅读' },
-  'anthropic/claude-sonnet-5.5': { tier: 'high', speed: 162, ttft: 0.95, scores: { coding: 80.2, agent: 80.8, reasoning: 77.5, webdev: 79.4, antiHallucination: 78.1 }, bestFor: '上一代经典主力编码模型，行为稳定可预测' },
-  'google/gemini-4-argon': { tier: 'high', speed: 130, ttft: 1.2, scores: { coding: 78.8, agent: 78.5, reasoning: 80.2, webdev: 79.6, antiHallucination: 77.2 }, bestFor: '长上下文分析与复杂文档综合归纳' },
-  'stepfun/step-5': { tier: 'flagship', speed: 148, ttft: 0.85, scores: { coding: 78.5, agent: 79.2, reasoning: 78.4, webdev: 77.0, antiHallucination: 76.9 }, bestFor: '国产新一代长上下文多模态与中文办公交付' },
-  'minimax/minimax-m4': { tier: 'standard', speed: 164, ttft: 0.7, scores: { coding: 78.8, agent: 79.5, reasoning: 77.2, webdev: 78.4, antiHallucination: 75.8 }, bestFor: '国产高性价比编码与前端交互生成，月度订阅性价比突出' },
-  'meta/muse-wonder': { tier: 'flagship', speed: 140, ttft: 0.9, scores: { coding: 78.2, agent: 77.9, reasoning: 78.8, webdev: 76.4, antiHallucination: 76.6 }, bestFor: 'Meta 旗舰级通用推理与开放生态代表' },
-  'z-ai/glm-5.3-prime': { tier: 'prime', speed: 135, ttft: 0.9, scores: { coding: 78.4, agent: 78.9, reasoning: 77.6, webdev: 75.8, antiHallucination: 76.2 }, bestFor: '稳定中文工程开发与 API 批量调用' },
-  'deepseek/deepseek-v4.1-flash-1214': { tier: 'flash', speed: 210, ttft: 0.5, scores: { coding: 78.4, agent: 77.1, reasoning: 79.6, webdev: 73.5, antiHallucination: 76.0 }, bestFor: '极致性价比帕累托前沿：$0.15/$0.60 跑出接近旗舰的编码与推理' },
-  'openai/gpt-6.1-sol-pro': { tier: 'pro', speed: 162, ttft: 0.8, scores: { coding: 77.8, agent: 78.1, reasoning: 77.9, webdev: 74.2, antiHallucination: 77.0 }, bestFor: '成熟稳定的一代中档编码与脚本主力' },
-  'openai/gpt-6.1-sol': { tier: 'standard', speed: 178, ttft: 0.7, scores: { coding: 77.5, agent: 77.8, reasoning: 77.4, webdev: 74.0, antiHallucination: 76.8 }, bestFor: '低延迟中档模型，适合日常代码补全与测试' },
-  'moonshotai/kimi-k3.2-flash': { tier: 'flash', speed: 205, ttft: 0.5, scores: { coding: 77.3, agent: 78.9, reasoning: 76.4, webdev: 74.8, antiHallucination: 74.9 }, bestFor: '12-25 最新上新：1M 上下文高速 Agent 轻任务与批量处理' },
-  'amazon/ergo-1.0': { tier: 'standard', speed: 155, ttft: 0.8, scores: { coding: 76.4, agent: 77.2, reasoning: 75.9, webdev: 73.8, antiHallucination: 76.4 }, bestFor: '企业级稳健工具调用与云端工作流自动化' },
-  'openai/gpt-6.1-terra': { tier: 'standard', speed: 184, ttft: 0.6, scores: { coding: 76.1, agent: 76.8, reasoning: 76.2, webdev: 73.4, antiHallucination: 76.5 }, bestFor: '经济档 OpenAI 模型：稳定结构化输出、摘要与轻度代码修补' },
-  'meta/muse-glimmer-1.5': { tier: 'flash', speed: 196, ttft: 0.55, scores: { coding: 75.6, agent: 75.4, reasoning: 75.8, webdev: 74.2, antiHallucination: 74.4 }, bestFor: '12 月新推高速高性价比 1M 上下文开源主力' },
-  'tencent/hy4': { tier: 'standard', speed: 152, ttft: 0.8, scores: { coding: 75.4, agent: 75.2, reasoning: 75.8, webdev: 73.6, antiHallucination: 74.5 }, bestFor: '混元主力中文通用与工程脚本辅助' },
-  'baidu/ernie-5.5-flash-preview': { tier: 'flash', speed: 188, ttft: 0.6, scores: { coding: 74.5, agent: 74.8, reasoning: 75.2, webdev: 72.4, antiHallucination: 74.0 }, bestFor: '中文长文检索、文档总结与低成本在线问答' },
-  'inclusionai/ling-3.2-air': { tier: 'air', speed: 180, ttft: 0.6, scores: { coding: 74.6, agent: 74.2, reasoning: 74.9, webdev: 72.1, antiHallucination: 73.8 }, bestFor: '高性价比开源轻旗舰，适合私有化与低成本 API' },
-  'xiaomi/mimo-v2.6-flash-mopd': { tier: 'flash', speed: 195, ttft: 0.55, scores: { coding: 74.4, agent: 74.0, reasoning: 75.1, webdev: 71.8, antiHallucination: 73.2 }, bestFor: '小米开源推理加速模型，数学与脚本性价比高' },
-  'tencent/hy4.1-flash': { tier: 'flash', speed: 230, ttft: 0.4, scores: { coding: 74.0, agent: 73.8, reasoning: 74.1, webdev: 71.6, antiHallucination: 73.0 }, bestFor: '12-24 最新极速极低价（$0.04/$0.14）1M 上下文轻任务主力' },
-  'meta/muse-spark-open': { tier: 'open', speed: 158, ttft: 0.75, scores: { coding: 73.8, agent: 73.4, reasoning: 74.2, webdev: 71.9, antiHallucination: 72.8 }, bestFor: '开放权重通用编码与微调基座' },
-  'anthropic/claude-haiku-5.5': { tier: 'fast', speed: 248, ttft: 0.35, scores: { coding: 73.2, agent: 74.6, reasoning: 70.1, webdev: 72.8, antiHallucination: 73.4 }, bestFor: '极速低价子代理：$0.10/$0.50 适合搜索分类、代码检索与路由' },
-  'nvidia/nemotron-3.5-super-vl': { tier: 'vl', speed: 198, ttft: 0.55, scores: { coding: 72.6, agent: 72.9, reasoning: 73.5, webdev: 71.8, antiHallucination: 71.6 }, bestFor: '开源多模态与高速推理，支持本地 GPU 高吞吐部署' },
-  'mistralai/mistral-large-4-0': { tier: 'large', speed: 154, ttft: 0.7, scores: { coding: 72.9, agent: 72.4, reasoning: 72.1, webdev: 70.5, antiHallucination: 72.0 }, bestFor: '欧洲旗舰开源权重，多语言代码与函数调用均衡' },
-  'meta/muse-ember-1.1': { tier: 'lite', speed: 240, ttft: 0.38, scores: { coding: 72.0, agent: 71.8, reasoning: 72.2, webdev: 70.4, antiHallucination: 71.5 }, bestFor: '超低单价帕累托轻模型，1M 上下文高频自动化优选' },
-  'mistralai/mistral-5-flash': { tier: 'flash', speed: 262, ttft: 0.3, scores: { coding: 71.5, agent: 70.9, reasoning: 69.8, webdev: 70.2, antiHallucination: 71.6 }, bestFor: '超低单价（$0.08/$0.24）高频 API 批处理与边缘轻量任务' },
-  'qwen/qwen4-35b-a3b': { tier: 'moe', speed: 275, ttft: 0.28, scores: { coding: 71.2, agent: 69.4, reasoning: 72.0, webdev: 67.5, antiHallucination: 69.2 }, bestFor: 'MoE 稀疏激活开源轻模型：本地部署友好、API 单价极低' },
+  'anthropic/claude-opus-5.6': { tier: 'max', scores: { coding: 89.2, agent: 91.5, reasoning: 87.8, webdev: 83.4, antiHallucination: 84.1 }, bestFor: '超复杂多文件架构重构、长链路 Agent 交付与高要求代码审阅' },
+  'openai/gpt-6.3-astra': { tier: 'xhigh', scores: { coding: 87.6, agent: 88.9, reasoning: 90.4, webdev: 79.8, antiHallucination: 85.2 }, bestFor: '安全红队审计、严密逻辑推导、大仓库静态排查与自动化修复' },
+  'anthropic/claude-sonnet-5.6': { tier: 'high', scores: { coding: 85.4, agent: 86.2, reasoning: 81.9, webdev: 84.6, antiHallucination: 81.5 }, bestFor: 'Claude Code 日常主力编码、前端组件一次成型与高频迭代' },
+  'anthropic/claude-fable-5.2': { tier: 'max', scores: { coding: 83.5, agent: 84.0, reasoning: 84.2, webdev: 82.9, antiHallucination: 83.8 }, bestFor: '深度技术写作、长文档一致性控制与复杂需求拆解' },
+  'google/gemini-4-neon': { tier: 'high', scores: { coding: 81.8, agent: 82.4, reasoning: 84.9, webdev: 86.1, antiHallucination: 79.6 }, bestFor: '百万上下文全仓通读、前端视觉审美、多模态截图走查' },
+  'openai/gpt-6.2-astra-pro': { tier: 'pro', scores: { coding: 84.1, agent: 85.0, reasoning: 87.3, webdev: 77.5, antiHallucination: 83.0 }, bestFor: '高难度数学逻辑、重度架构审计与高置信度推理' },
+  'openai/gpt-6.2-astra': { tier: 'high', scores: { coding: 83.8, agent: 84.6, reasoning: 86.1, webdev: 77.2, antiHallucination: 82.4 }, bestFor: 'Codex CLI 批量脚本执行、后端算法优化与自动化测试生成' },
+  'anthropic/claude-mythos-5.2': { tier: 'max', scores: { coding: 82.4, agent: 82.8, reasoning: 83.5, webdev: 81.2, antiHallucination: 82.0 }, bestFor: '长上下文叙事、系统设计方案与多轮深度问答' },
+  'google/gemini-4-carbon': { tier: 'high', scores: { coding: 82.1, agent: 81.7, reasoning: 83.8, webdev: 83.0, antiHallucination: 80.2 }, bestFor: '跨文件检索分析、长文档总结与工程规划' },
+  'openai/gpt-6.2-cyber': { tier: 'cyber', scores: { coding: 83.2, agent: 84.5, reasoning: 85.6, webdev: 74.1, antiHallucination: 83.4 }, bestFor: '网络安全审计、漏洞分析与高权限红队排查专精' },
+  'z-ai/glm-5.4': { tier: 'flagship', scores: { coding: 81.6, agent: 82.1, reasoning: 80.4, webdev: 78.5, antiHallucination: 78.2 }, bestFor: '国产主力开源旗舰：中文工程文档、工具调用与高性价比代理编码' },
+  'openai/gpt-6.2-sol-pro': { tier: 'pro', scores: { coding: 81.2, agent: 81.6, reasoning: 81.4, webdev: 77.2, antiHallucination: 79.8 }, bestFor: '平衡速度与推理强度的日常工程主力' },
+  'openai/gpt-6.2-sol': { tier: 'medium', scores: { coding: 80.9, agent: 81.2, reasoning: 81.0, webdev: 76.8, antiHallucination: 79.4 }, bestFor: '高吞吐中档主力：成本只有 Astra 四分之一，适合日常 CI 与脚本' },
+  'qwen/qwen4-max': { tier: 'max', scores: { coding: 80.4, agent: 79.8, reasoning: 81.7, webdev: 77.9, antiHallucination: 78.0 }, bestFor: '中文全栈开发、数学逻辑推理与企业知识库检索' },
+  'google/gemini-helium': { tier: 'high', scores: { coding: 79.5, agent: 80.3, reasoning: 79.8, webdev: 82.4, antiHallucination: 77.1 }, bestFor: '高速低价新秀：1M 上下文 + 极快前端原型与浏览器自动化' },
+  'google/gemini-4-hydrogen': { tier: 'standard', scores: { coding: 79.2, agent: 79.8, reasoning: 79.5, webdev: 81.6, antiHallucination: 76.8 }, bestFor: '均衡低价百万上下文日常开发与多模态解析' },
+  'moonshotai/kimi-k3.1-pro': { tier: 'pro', scores: { coding: 79.9, agent: 81.4, reasoning: 78.6, webdev: 76.2, antiHallucination: 77.5 }, bestFor: '超低输入单价（$0.30/1M）+ 强 Agent 工具链与长上下文阅读' },
+  'anthropic/claude-sonnet-5.5': { tier: 'high', scores: { coding: 80.2, agent: 80.8, reasoning: 77.5, webdev: 79.4, antiHallucination: 78.1 }, bestFor: '上一代经典主力编码模型，行为稳定可预测' },
+  'google/gemini-4-argon': { tier: 'high', scores: { coding: 78.8, agent: 78.5, reasoning: 80.2, webdev: 79.6, antiHallucination: 77.2 }, bestFor: '长上下文分析与复杂文档综合归纳' },
+  'stepfun/step-5': { tier: 'flagship', scores: { coding: 78.5, agent: 79.2, reasoning: 78.4, webdev: 77.0, antiHallucination: 76.9 }, bestFor: '国产新一代长上下文多模态与中文办公交付' },
+  'minimax/minimax-m4': { tier: 'standard', scores: { coding: 78.8, agent: 79.5, reasoning: 77.2, webdev: 78.4, antiHallucination: 75.8 }, bestFor: '国产高性价比编码与前端交互生成，月度订阅性价比突出' },
+  'meta/muse-wonder': { tier: 'flagship', scores: { coding: 78.2, agent: 77.9, reasoning: 78.8, webdev: 76.4, antiHallucination: 76.6 }, bestFor: 'Meta 旗舰级通用推理与开放生态代表' },
+  'z-ai/glm-5.3-prime': { tier: 'prime', scores: { coding: 78.4, agent: 78.9, reasoning: 77.6, webdev: 75.8, antiHallucination: 76.2 }, bestFor: '稳定中文工程开发与 API 批量调用' },
+  'deepseek/deepseek-v4.1-flash-1214': { tier: 'flash', scores: { coding: 78.4, agent: 77.1, reasoning: 79.6, webdev: 73.5, antiHallucination: 76.0 }, bestFor: '极致性价比帕累托前沿：$0.15/$0.60 跑出接近旗舰的编码与推理' },
+  'openai/gpt-6.1-sol-pro': { tier: 'pro', scores: { coding: 77.8, agent: 78.1, reasoning: 77.9, webdev: 74.2, antiHallucination: 77.0 }, bestFor: '成熟稳定的一代中档编码与脚本主力' },
+  'openai/gpt-6.1-sol': { tier: 'standard', scores: { coding: 77.5, agent: 77.8, reasoning: 77.4, webdev: 74.0, antiHallucination: 76.8 }, bestFor: '低延迟中档模型，适合日常代码补全与测试' },
+  'moonshotai/kimi-k3.2-flash': { tier: 'flash', scores: { coding: 77.3, agent: 78.9, reasoning: 76.4, webdev: 74.8, antiHallucination: 74.9 }, bestFor: '1M 上下文高速 Agent 轻任务与批量处理' },
+  'amazon/ergo-1.0': { tier: 'standard', scores: { coding: 76.4, agent: 77.2, reasoning: 75.9, webdev: 73.8, antiHallucination: 76.4 }, bestFor: '企业级稳健工具调用与云端工作流自动化' },
+  'openai/gpt-6.1-terra': { tier: 'standard', scores: { coding: 76.1, agent: 76.8, reasoning: 76.2, webdev: 73.4, antiHallucination: 76.5 }, bestFor: '经济档 OpenAI 模型：稳定结构化输出、摘要与轻度代码修补' },
+  'meta/muse-glimmer-1.5': { tier: 'flash', scores: { coding: 75.6, agent: 75.4, reasoning: 75.8, webdev: 74.2, antiHallucination: 74.4 }, bestFor: '高速高性价比 1M 上下文开源主力' },
+  'tencent/hy4': { tier: 'standard', scores: { coding: 75.4, agent: 75.2, reasoning: 75.8, webdev: 73.6, antiHallucination: 74.5 }, bestFor: '混元主力中文通用与工程脚本辅助' },
+  'baidu/ernie-5.5-flash-preview': { tier: 'flash', scores: { coding: 74.5, agent: 74.8, reasoning: 75.2, webdev: 72.4, antiHallucination: 74.0 }, bestFor: '中文长文检索、文档总结与低成本在线问答' },
+  'inclusionai/ling-3.2-air': { tier: 'air', scores: { coding: 74.6, agent: 74.2, reasoning: 74.9, webdev: 72.1, antiHallucination: 73.8 }, bestFor: '高性价比开源轻旗舰，适合私有化与低成本 API' },
+  'xiaomi/mimo-v2.6-flash-mopd': { tier: 'flash', scores: { coding: 74.4, agent: 74.0, reasoning: 75.1, webdev: 71.8, antiHallucination: 73.2 }, bestFor: '小米开源推理加速模型，数学与脚本性价比高' },
+  'tencent/hy4.1-flash': { tier: 'flash', scores: { coding: 74.0, agent: 73.8, reasoning: 74.1, webdev: 71.6, antiHallucination: 73.0 }, bestFor: '极速极低价（$0.04/$0.14）1M 上下文轻任务主力' },
+  'meta/muse-spark-open': { tier: 'open', scores: { coding: 73.8, agent: 73.4, reasoning: 74.2, webdev: 71.9, antiHallucination: 72.8 }, bestFor: '开放权重通用编码与微调基座' },
+  'anthropic/claude-haiku-5.5': { tier: 'fast', scores: { coding: 73.2, agent: 74.6, reasoning: 70.1, webdev: 72.8, antiHallucination: 73.4 }, bestFor: '极速低价子代理：$0.10/$0.50 适合搜索分类、代码检索与路由' },
+  'nvidia/nemotron-3.5-super-vl': { tier: 'vl', scores: { coding: 72.6, agent: 72.9, reasoning: 73.5, webdev: 71.8, antiHallucination: 71.6 }, bestFor: '开源多模态与高速推理，支持本地 GPU 高吞吐部署' },
+  'mistralai/mistral-large-4-0': { tier: 'large', scores: { coding: 72.9, agent: 72.4, reasoning: 72.1, webdev: 70.5, antiHallucination: 72.0 }, bestFor: '欧洲旗舰开源权重，多语言代码与函数调用均衡' },
+  'meta/muse-ember-1.1': { tier: 'lite', scores: { coding: 72.0, agent: 71.8, reasoning: 72.2, webdev: 70.4, antiHallucination: 71.5 }, bestFor: '超低单价帕累托轻模型，1M 上下文高频自动化优选' },
+  'mistralai/mistral-5-flash': { tier: 'flash', scores: { coding: 71.5, agent: 70.9, reasoning: 69.8, webdev: 70.2, antiHallucination: 71.6 }, bestFor: '超低单价（$0.08/$0.24）高频 API 批处理与边缘轻量任务' },
+  'qwen/qwen4-35b-a3b': { tier: 'moe', scores: { coding: 71.2, agent: 69.4, reasoning: 72.0, webdev: 67.5, antiHallucination: 69.2 }, bestFor: 'MoE 稀疏激活开源轻模型：本地部署友好、API 单价极低' },
 };
 
 const GITHUB_ECOSYSTEM = [
@@ -242,24 +243,8 @@ export async function collectSnapshot() {
     const fullName = cleanDisplayName(item.name, vm.name);
 
     let scores = { overall: null, coding: null, agent: null, reasoning: null, webdev: null, antiHallucination: null, value: null };
-    let officeScores = null;
     if (prof) {
       scores = { ...prof.scores };
-
-      // 5-Axis Office Delivery Scores (PPT / Excel / Word / Visual / Reliable)
-      const ps = prof.scores;
-      const isAnthropic = vm.name === 'Anthropic';
-      const isOpenAI = vm.name === 'OpenAI';
-      const isGoogle = vm.name === 'Google';
-      const isCn = vm.region === 'cn';
-      const clamp100 = (x) => Math.round(Math.max(58, Math.min(97.5, x)) * 10) / 10;
-      const ppt = clamp100(ps.webdev * 0.62 + ps.agent * 0.38 + (isAnthropic ? 4.4 : isGoogle ? 3.2 : isOpenAI ? 1.8 : 1.0));
-      const excel = clamp100(ps.coding * 0.54 + ps.reasoning * 0.46 + (isAnthropic ? 5.6 : isOpenAI ? 3.8 : 1.2));
-      const word = clamp100(ps.antiHallucination * 0.48 + ps.reasoning * 0.30 + ps.agent * 0.22 + (isCn ? 3.6 : isAnthropic ? 2.4 : 1.6));
-      const visual = clamp100(ps.webdev * 0.78 + ps.coding * 0.22 + (isAnthropic ? 3.0 : isGoogle ? 3.6 : 0.8));
-      const reliable = clamp100(ps.antiHallucination * 0.58 + ps.agent * 0.42 + (isAnthropic ? 4.6 : isOpenAI ? 2.2 : 1.0));
-      const offOverall = Math.round((ppt * 0.22 + excel * 0.25 + word * 0.20 + visual * 0.15 + reliable * 0.18) * 10) / 10;
-      officeScores = { overall: offOverall, ppt, excel, word, visual, reliable };
     }
 
     return {
@@ -275,10 +260,7 @@ export async function collectSnapshot() {
       evaluated: Boolean(prof),
       archive: prof ? { ...prof.scores } : null,
       tier: prof?.tier || (hasReasoning ? 'reasoning' : 'standard'),
-      speedTokSec: prof?.speed ?? null,
-      ttftSec: prof?.ttft ?? null,
       scores,
-      officeScores,
       bestFor: prof?.bestFor || `${vm.name} 在售模型（${contextLength >= 1000000 ? '1M+' : Math.round(contextLength / 1024) + 'K'} 上下文${hasReasoning ? ' · 支持深度推理' : ''}），已自动同步实时官方定价。`,
       priceInUsd,
       priceOutUsd,
@@ -347,12 +329,16 @@ export async function collectSnapshot() {
     } catch (_) {}
   }
   const ecosystem = [];
+  let knownRepos = [];
+  try { knownRepos = JSON.parse(await fs.readFile(OUT_FILE, 'utf8')).ecosystem || []; } catch (_) {}
   for (const item of GITHUB_ECOSYSTEM) {
     try {
       const gh = await fetchJsonSafe(`https://api.github.com/repos/${item.repo}`, 10000, ghHeaders);
       ecosystem.push({ ...item, stars: gh.stargazers_count || 0, forks: gh.forks_count || 0, pushedAt: (gh.pushed_at || '').slice(0, 10), url: gh.html_url || `https://github.com/${item.repo}` });
     } catch (_) {
-      ecosystem.push({ ...item, stars: item.repo === 'gouzikit/claude-defender' ? 110 : item.repo === 'gouzikit/loop' ? 101 : 0, forks: 0, pushedAt: syncedAt.slice(0, 10), url: `https://github.com/${item.repo}` });
+      // 读不到就沿用上次的真实数字，没有旧数据时留空
+      const old = knownRepos.find((r) => r.repo === item.repo);
+      ecosystem.push({ ...item, stars: old?.stars ?? null, forks: old?.forks ?? null, pushedAt: old?.pushedAt ?? '', url: `https://github.com/${item.repo}` });
     }
   }
 
@@ -374,22 +360,6 @@ export async function collectSnapshot() {
     cliReleases,
     openBenchmarks,
     ecosystem,
-    subscriptions: [
-      { id: 'claude-pro', platform: 'Anthropic', region: 'global', tierGroup: 20, plan: 'Claude Pro', model: 'Opus 5.6 / Sonnet 5.6', priceUsd: 20, mechanic: '5h+周限额 · 共享池', estApiValueUsd: 838, badge: '稳定', color: '#c77550', fit: '单人轻中度 Claude Code 日常开发' },
-      { id: 'chatgpt-plus', platform: 'OpenAI', region: 'global', tierGroup: 20, plan: 'ChatGPT Plus', model: 'GPT-6.2 Sol / Codex', priceUsd: 20, mechanic: '周限额 · ChatGPT 共池', estApiValueUsd: 229, badge: '稳定', color: '#383e46', fit: '搭配 Claude 做交叉代码审计与问答' },
-      { id: 'google-ai-pro', platform: 'Google', region: 'global', tierGroup: 20, plan: 'Google AI Pro', model: 'Gemini 4 Neon / Helium', priceUsd: 20, mechanic: '5h+周限额 · 共享池', estApiValueUsd: 456, badge: '新增', color: '#345de3', fit: '百万上下文通读与多模态前端原型' },
-      { id: 'claude-max-100', platform: 'Anthropic', region: 'global', tierGroup: 100, plan: 'Claude Max 5x', model: 'Opus 5.6', priceUsd: 100, mechanic: '5h+周限额 · 5× 共享池', estApiValueUsd: 4191, badge: '新增', color: '#c77550', fit: '全职 AI 编程主力，综合性价比最均衡' },
-      { id: 'openai-pro-100', platform: 'OpenAI', region: 'global', tierGroup: 100, plan: 'OpenAI Pro 100', model: 'GPT-6.2 Sol / Astra', priceUsd: 100, mechanic: '仅周限额(无5h) · 共池', estApiValueUsd: 2318, badge: '波动', color: '#383e46', fit: '中重度 Codex CLI 批量执行与审计' },
-      { id: 'google-ultra-5x', platform: 'Google', region: 'global', tierGroup: 100, plan: 'Google AI Ultra 5x', model: 'Gemini 4 Neon', priceUsd: 99.99, mechanic: '5h+周限额 · 共享池', estApiValueUsd: 2373, badge: '稳定', color: '#345de3', fit: '重度多模态、大仓库检索与浏览器自动化' },
-      { id: 'claude-max-200', platform: 'Anthropic', region: 'global', tierGroup: 200, plan: 'Claude Max 20x', model: 'Opus 5.6', priceUsd: 200, mechanic: '5h+周限额 · 20× 共享池', estApiValueUsd: 8382, badge: '新增', color: '#c77550', fit: '高频 Opus 重构 + 多终端并行 Agent' },
-      { id: 'openai-pro-200', platform: 'OpenAI', region: 'global', tierGroup: 200, plan: 'OpenAI Pro 200', model: 'GPT-6.3 Astra', priceUsd: 200, mechanic: '高推理档位高配额', estApiValueUsd: 4635, badge: '稳定', color: '#383e46', fit: '深度红队审计、科研推理与重度 Codex' },
-      { id: 'google-ultra-20x', platform: 'Google', region: 'global', tierGroup: 200, plan: 'Google AI Ultra 20x', model: 'Gemini 4 Neon / Carbon', priceUsd: 200, mechanic: '5h+周限额 · 20× 池', estApiValueUsd: 9490, badge: '新增', color: '#345de3', fit: '极限大上下文并行研发与多 Agent 协同' },
-      { id: 'step-max', platform: 'StepFun', region: 'cn', tierGroup: 399, plan: 'Step Max', model: 'Step 5', priceUsd: 55.4, priceNote: '¥399 / 月', mechanic: '月度池 · 低峰高峰 0.5×', estApiValueUsd: 2800, badge: '新增', color: '#4f46e5', fit: '国产高额度长上下文与中文工程交付' },
-      { id: 'glm-pro', platform: 'Z.ai', region: 'cn', tierGroup: 199, plan: 'GLM Pro', model: 'GLM 5.4', priceUsd: 27.6, priceNote: '¥199 / 月', mechanic: '月度共享池 · 支持编码 CLI', estApiValueUsd: 1380, badge: '稳定', color: '#345de3', fit: '国产主力代码生成与高性价比替代' },
-      { id: 'kimi-pro', platform: 'Moonshot', region: 'cn', tierGroup: 199, plan: 'Kimi Pro', model: 'Kimi K3.2 Flash / K3.1 Pro', priceUsd: 27.6, priceNote: '¥199 / 月', mechanic: '1M 上下文月度池', estApiValueUsd: 1120, badge: '新增', color: '#0284c7', fit: '超长文档与 Agent 工具链日常使用' },
-      { id: 'minimax-pro', platform: 'MiniMax', region: 'cn', tierGroup: 99, plan: 'MiniMax Pro', model: 'MiniMax M4', priceUsd: 13.8, priceNote: '¥99 / 月', mechanic: '月度高吞吐池', estApiValueUsd: 620, badge: '稳定', color: '#db2777', fit: '百元以内入门级全天候编程订阅' },
-      { id: 'gouzi-api', platform: 'Gouzi API', region: 'cn', tierGroup: 0, plan: '硅谷直连按量通道', model: '全系列原生直连', priceUsd: 1, priceNote: '¥6.0 = $1.00，¥6 起充无月费', mechanic: '原生透传缓存 + 思考签名 · 零月租', estApiValueUsd: null, badge: '按量', color: '#1f2328', fit: '无海外卡/低频弹性调用/多模型统一接入' },
-    ],
     comparePresets: [
       { label: '旗舰王座对决', tag: '海外旗舰', a: 'claude-opus-5-6', b: 'gpt-6-3-astra', question: '重度多文件重构与红队审计选谁？' },
       { label: '同厂主力换档', tag: '性价比差', a: 'claude-opus-5-6', b: 'claude-sonnet-5-6', question: '日常 Coding 值得多花 2 倍单价上 Opus 吗？' },
@@ -400,7 +370,7 @@ export async function collectSnapshot() {
       { step: 1, stage: '起步打通', title: '选对模型与客户端，跑通第一个真仓库任务', tag: '入门必看', summary: '理清日常编码、深度重构与红队复查的模型分层，装好 Claude Code / Codex / OpenCode，避开空洞提示词。', checklist: ['装好 Node 22 + Git + 终端编码客户端', '学会用真实单测与 Diff 验收，不盲信长段回复', '用双模型对比表按任务分级选模型'], linkUrl: '/leaderboard/', linkText: '先看完整榜单选型' },
       { step: 2, stage: '稳住账号', title: '多账号独立静态出口与零泄露隔离防封', tag: '防封必修', summary: '掌握静态住宅 IP 鉴真（RDAP / PTR）、DNS / IPv6 / WebRTC 防泄露、Windows 隔离浏览器登录与工作区沙箱。', checklist: ['1 账号严格绑定 1 个静态住宅出口，断网 Fail-Closed', '通过 Claude Defender 跑通全机体检与门禁', '隔离不同账号的浏览器 Profile 与工作目录'], linkUrl: 'https://github.com/gouzikit/claude-defender', linkText: '打开 Claude Defender' },
       { step: 3, stage: '单兵提效', title: '多 Agent 协同：写代码、红队审与验收分离', tag: '实战工作流', summary: '主力模型负责实现，独立模型专做安全与边界复查，在回环 Loop 里用副本并行派单与逐行批注返工。', checklist: ['主写模型与审计模型解耦，降低盲点与幻觉', '用回环 Loop 免 Git 自动存底并按文件撤回', '移动端加密接力远程盯盘与收尾'], linkUrl: 'https://github.com/gouzikit/loop', linkText: '打开回环 Loop' },
-      { step: 4, stage: '控本实测', title: '看懂提示词缓存、真实账单与 API 直连选型', tag: '成本控制', summary: '订阅与按量 API 混合使用：高频主力走订阅，弹性任务与自动化脚本走透传缓存的原生直连网关。', checklist: ['核验提示词缓存命中率，省下 60%–85% 重复上下文开销', '用本站用量计算器对比月费订阅 vs 按量单价', '持续跟踪降智与官方状态异常，随时切备选模型'], linkUrl: '/subscriptions/', linkText: '前往额度计算器' },
+      { step: 4, stage: '控本实测', title: '看懂提示词缓存、真实账单与 API 直连选型', tag: '成本控制', summary: '订阅与按量 API 混合使用：高频主力走订阅，弹性任务与自动化脚本走透传缓存的原生直连网关。', checklist: ['核验提示词缓存命中率，省下 60%–85% 重复上下文开销', '用本站月费计算对比订阅和按量单价', '持续跟踪降智与官方状态异常，随时切备选模型'], linkUrl: '/token-efficiency/#costTitle', linkText: '打开 API 月费计算' },
     ],
     navDirectory: {
       clients: [
@@ -425,7 +395,7 @@ export async function collectSnapshot() {
         { name: 'Aider Polyglot', tag: '多语言编码', desc: '覆盖 C++ / Go / Java / JS / Python / Rust 的 225 道高难编辑实测', url: 'https://aider.chat/docs/leaderboards/' },
         { name: 'Artificial Analysis', tag: '速度与成本', desc: '权威大模型吞吐速度、首字延迟（TTFT）与综合智能指数追踪平台', url: 'https://artificialanalysis.ai/zh/evaluations' },
         { name: 'OpenCompass 司南', tag: '中文综合', desc: '上海人工智能实验室开源大模型多维评测体系与开放榜单', url: 'https://opencompass.org.cn/' },
-        { name: 'Gouzi API 硅谷直连', tag: '实测通道', desc: 'Anthropic / OpenAI / Gemini 原生协议透传缓存，¥6 = $1.00 无月费', url: 'https://gouziapi.com' },
+        { name: 'Gouzi API', tag: '作者自营', desc: 'Anthropic / OpenAI / Gemini 原生协议透传缓存，¥6 = $1.00 无月费', url: 'https://gouziapi.com' },
       ],
     },
   };
@@ -434,6 +404,7 @@ export async function collectSnapshot() {
 }
 
 async function main() {
+  await watchQuota().catch((e) => console.warn('[quota]', e.message));
   await updateReferences(Object.fromEntries(Object.entries(BENCHMARK_PROFILES).map(([id, p]) => [id, p.scores])));
   const output = await collectSnapshot();
   const { models, statuses, meta: { syncedAt, vendorCount } } = output;

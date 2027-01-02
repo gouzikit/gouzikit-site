@@ -174,7 +174,7 @@
                   <div class="model-sub-line">
                     <span>${esc(m.vendor)}</span>
                     <span>${esc(m.releaseDate)}</span>
-                    ${board === 'overall' && rankSpans.has(m.id) ? (([a, b]) => `<span title="调整五维权重后，在全部有档案的模型里的最好和最差名次">换权重 ${a === b ? `稳居第 ${a}` : `第 ${a}–${b}`}</span>`)(rankSpans.get(m.id)) : ''}
+                    ${board === 'overall' && rankSpans.has(m.id) ? (([a, b]) => `<span title="调整五维权重后，在全部有评分的模型里的最好和最差名次">换权重 ${a === b ? `稳居第 ${a}` : `第 ${a}–${b}`}</span>`)(rankSpans.get(m.id)) : ''}
                   </div>
                 </div>
               </div>
@@ -614,14 +614,14 @@
                 `,
               )
               .join('')
-          : '<p style="color:var(--md-faint);padding:24px 0;">当前筛选条件下暂无有档案的模型，切回「榜单」查看全部目录模型。</p>';
+          : '<p style="color:var(--md-faint);padding:24px 0;">当前筛选条件下没有已评分的模型，切回「榜单」查看全部目录模型。</p>';
       } else {
         pagerHost.innerHTML = '';
         const pList = list.filter((m) => m.evaluated && m.blendedUsd > 0);
         if (!pList.some((m) => m.id === paretoSelId)) paretoSelId = pList[0]?.id || data.models[0].id;
         paretoHost.innerHTML = pList.length
           ? `<div class="soft-card white">${C.renderPareto({ models: pList, boardKey: board, selectedId: paretoSelId, currency: S.store.currency, fxRate: S.store.fx })}</div>`
-          : '<p style="color:var(--md-faint);padding:24px 0;">当前筛选没有可绘制的档案数据。</p>';
+          : '<p style="color:var(--md-faint);padding:24px 0;">当前筛选没有可绘制的分数。</p>';
       }
     };
 
@@ -685,25 +685,6 @@
       render();
       window.scrollTo({ top: 180, behavior: 'smooth' });
     });
-    document.getElementById('subPosterBtn')?.addEventListener('click', () => {
-      if (!window.GouziPoster) return;
-      const topPlans = data.subscriptions.filter((s) => s.estApiValueUsd).sort((a, b) => b.estApiValueUsd - a.estApiValueUsd).slice(0, 6);
-      const maxV = Math.max(...topPlans.map((p) => p.estApiValueUsd), 1);
-      window.GouziPoster.open({
-        filename: 'subscriptions',
-        badge: 'GouziKit 订阅额度实测',
-        title: 'AI 编程订阅套餐满额月 API 等值榜',
-        subtitle: '覆盖海外 $20/$100/$200 与国产 ¥99–¥399 共 14 档主流订阅方案实测对比',
-        rows: topPlans.map((s, i) => ({
-          rank: `0${i + 1}`,
-          label: `${s.plan} (${s.priceNote || '$' + s.priceUsd})`,
-          sub: `${s.model} · ${s.mechanic}`,
-          pct: Math.round((s.estApiValueUsd / maxV) * 100),
-          value: `≈$${s.estApiValueUsd.toLocaleString()} (${Math.round(s.estApiValueUsd / s.priceUsd)}×)`,
-        })),
-        footerNote: '完整 14 档套餐与月度用量计算器：https://gouzikit.com/subscriptions/',
-      });
-    });
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
@@ -726,13 +707,13 @@
 
       document.getElementById('modelTopActions').innerHTML = `
         <a class="md-btn primary sm" href="/compare/?a=${esc(model.id)}&b=${esc(evalModels[0].id === model.id ? evalModels[1]?.id : evalModels[0].id)}${boardView.suffix()}">加入多模型对比</a>
-        <a class="md-btn sm" href="/token-efficiency/">Token 效率</a>
+        <a class="md-btn sm" href="/token-efficiency/">实际花费</a>
         <a class="md-btn sm" href="${esc(model.openrouterUrl)}" target="_blank" rel="noopener">OpenRouter 实时规格</a>
       `;
 
       document.getElementById('modelScorecards').innerHTML = `
         <div class="scorecard">
-          <span>档案排名</span>
+          <span>参考分排名</span>
           <strong>${rank ? `#${rank} / ${evalModels.length}` : '目录已同步'}</strong>
           <small>${model.evaluated ? `综合指数 ${model.scores.overall.toFixed(1)}` : '目录已同步 · 能力未测'}</small>
         </div>
@@ -744,7 +725,7 @@
         <div class="scorecard">
           <span>吞吐与推理支持</span>
           <strong>${model.speedTokSec ? `${model.speedTokSec} tok/s` : (model.reasoning ? '支持推理' : '标准生成')}</strong>
-          <small>${model.ttftSec ? `首字延迟 ${model.ttftSec}s · 档位 ${model.tier}` : `档位标识 ${model.tier}`}</small>
+          <small>${model.ttftSec ? `最高思考档实测，出字前等 ${model.ttftSec} 秒` : `档位标识 ${model.tier}`}</small>
         </div>
         <div class="scorecard">
           <span>上下文与帕累托</span>
@@ -859,25 +840,6 @@
     };
 
     render();
-    document.getElementById('subPosterBtn')?.addEventListener('click', () => {
-      if (!window.GouziPoster) return;
-      const topPlans = data.subscriptions.filter((s) => s.estApiValueUsd).sort((a, b) => b.estApiValueUsd - a.estApiValueUsd).slice(0, 6);
-      const maxV = Math.max(...topPlans.map((p) => p.estApiValueUsd), 1);
-      window.GouziPoster.open({
-        filename: 'subscriptions',
-        badge: 'GouziKit 订阅额度实测',
-        title: 'AI 编程订阅套餐满额月 API 等值榜',
-        subtitle: '覆盖海外 $20/$100/$200 与国产 ¥99–¥399 共 14 档主流订阅方案实测对比',
-        rows: topPlans.map((s, i) => ({
-          rank: `0${i + 1}`,
-          label: `${s.plan} (${s.priceNote || '$' + s.priceUsd})`,
-          sub: `${s.model} · ${s.mechanic}`,
-          pct: Math.round((s.estApiValueUsd / maxV) * 100),
-          value: `≈$${s.estApiValueUsd.toLocaleString()} (${Math.round(s.estApiValueUsd / s.priceUsd)}×)`,
-        })),
-        footerNote: '完整 14 档套餐与月度用量计算器：https://gouzikit.com/subscriptions/',
-      });
-    });
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
   }
 
@@ -930,7 +892,7 @@
               <span style="width:9px;height:9px;border-radius:50%;background:${color};flex-shrink:0;"></span>
               <div>
                 <a href="/model/?id=${esc(m.id)}${boardView.suffix()}" style="font-weight:650;font-size:13.5px;">${esc(m.name)}</a>
-                <div style="font-size:11.5px;color:var(--md-faint);font-family:var(--mono);">${m.evaluated ? m.scores.overall.toFixed(1) : '目录'} · ${fmtPrice(m.blendedUsd)}/1M</div>
+                <div style="font-size:12px;color:var(--md-faint);font-family:var(--mono);">${m.evaluated ? m.scores.overall.toFixed(1) : '目录'} · ${fmtPrice(m.blendedUsd)}/1M</div>
               </div>
               <button class="soft-chip" data-set-base="${esc(m.id)}" type="button" style="border:0;cursor:pointer;${isBase ? 'background:var(--md-ink-fill);color:var(--md-on-ink);' : ''}">${isBase ? '当前基准' : '设为基准'}</button>
               ${picked.length > 2 ? `<button class="plus-btn" data-rem-cmp="${esc(m.id)}" type="button" title="移除" style="width:26px;height:26px;font-size:15px;">×</button>` : ''}
@@ -1010,7 +972,7 @@
                   <div style="margin-bottom:14px;">
                     <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;font-variant-numeric:tabular-nums;">
                       <strong>${esc(m.name)}</strong>
-                      <span style="font-family:var(--mono);">${m.speedTokSec ? `${m.speedTokSec} tok/s · 首字 ${m.ttftSec}s` : '目录待测'}</span>
+                      <span style="font-family:var(--mono);">${m.speedTokSec ? `${m.speedTokSec} tok/s · 出字前等 ${m.ttftSec} 秒` : '目录待测'}</span>
                     </div>
                     <div style="height:8px;border-radius:4px;background:var(--md-card-strong);overflow:hidden;">
                       <div style="width:${m.speedTokSec ? ((m.speedTokSec / maxSpd) * 100).toFixed(1) : 0}%;height:100%;background:${palette[idx % palette.length]};border-radius:4px;"></div>
@@ -1059,7 +1021,8 @@
           ['1M 输入 / 输出', (m) => `${fmtPrice(m.priceInUsd)} / ${fmtPrice(m.priceOutUsd)}`],
           ['1M 综合单价 (3:1)', (m) => fmtPrice(m.blendedUsd)],
           ['上下文窗口', (m) => fmtCtx(m.contextLength)],
-          ['吞吐 / 首字', (m) => (m.speedTokSec ? `${m.speedTokSec} / ${m.ttftSec}s` : '—')],
+          ['生成速度 / 出字前等待', (m) => (m.speedTokSec ? `${m.speedTokSec} tok/s / ${m.ttftSec} 秒` : '—')],
+          ['每题实测花费', (m) => (m.taskUsd ? fmtPrice(m.taskUsd) : '—')],
           ['权重开放', (m) => (m.openWeight ? '开源权重' : '专有 API')],
           ['发布日期', (m) => m.releaseDate],
         ];
@@ -1114,9 +1077,9 @@
       const sorted = [...picked].sort((a, b) => (b.evaluated ? b.scores.overall : 0) - (a.evaluated ? a.scores.overall : 0));
       window.GouziPoster.open({
         filename: 'compare',
-        badge: 'GouziKit 历史档案对比',
+        badge: 'GouziKit 模型对比',
         title: picked.map((m) => m.name).join(' vs '),
-        subtitle: `五维档案估值与 1M 综合单价对比`,
+        subtitle: `五维参考分与 1M 综合单价对比`,
         kpis: [
           { label: '综合最高', value: sorted[0]?.evaluated ? `${sorted[0].scores.overall.toFixed(1)}` : '—', accent: true },
           { label: '单价最低', value: fmtPrice(Math.min(...picked.map((m) => m.blendedUsd || 999))) },
@@ -1139,660 +1102,7 @@
       baselineId = ids[0];
       render();
     });
-    document.getElementById('subPosterBtn')?.addEventListener('click', () => {
-      if (!window.GouziPoster) return;
-      const topPlans = data.subscriptions.filter((s) => s.estApiValueUsd).sort((a, b) => b.estApiValueUsd - a.estApiValueUsd).slice(0, 6);
-      const maxV = Math.max(...topPlans.map((p) => p.estApiValueUsd), 1);
-      window.GouziPoster.open({
-        filename: 'subscriptions',
-        badge: 'GouziKit 订阅额度实测',
-        title: 'AI 编程订阅套餐满额月 API 等值榜',
-        subtitle: '覆盖海外 $20/$100/$200 与国产 ¥99–¥399 共 14 档主流订阅方案实测对比',
-        rows: topPlans.map((s, i) => ({
-          rank: `0${i + 1}`,
-          label: `${s.plan} (${s.priceNote || '$' + s.priceUsd})`,
-          sub: `${s.model} · ${s.mechanic}`,
-          pct: Math.round((s.estApiValueUsd / maxV) * 100),
-          value: `≈$${s.estApiValueUsd.toLocaleString()} (${Math.round(s.estApiValueUsd / s.priceUsd)}×)`,
-        })),
-        footerNote: '完整 14 档套餐与月度用量计算器：https://gouzikit.com/subscriptions/',
-      });
-    });
     S.onUpdate((evt) => { if (evt === 'currency') render(); });
-  }
-
-  /* ==================== 5. SUBSCRIPTIONS 4-TAB PAGE (Screenshots 1 & 2) ==================== */
-  function initSubscriptions(data) {
-    let activeTab = 'plans';
-    let tierGroup = 'global';
-    let subMetric = 'usd';
-    let budgetMax = Infinity;
-    let planQuery = '';
-    let subSort = 'estApiValueUsd';
-    let subSortDir = 'desc';
-    let activePlat = 'all';
-    let activeWin = 'month';
-
-    const upd = document.getElementById('subUpdatedChip');
-    if (upd) upd.textContent = `更新 ${data.meta.syncedAt.slice(0, 10)}`;
-
-    const evalModels = data.models.filter((m) => m.evaluated);
-    const sel = document.getElementById('subModelSel');
-    const byModelSel = document.getElementById('subByModelSel');
-    const optHtml = evalModels.map((m) => `<option value="${esc(m.id)}">${esc(m.name)} (${esc(m.vendor)})</option>`).join('');
-    sel.innerHTML = optHtml;
-    byModelSel.innerHTML = optHtml;
-    sel.value = 'claude-sonnet-5-6';
-    byModelSel.value = 'claude-sonnet-5-6';
-
-    const turnsEl = document.getElementById('subTurns');
-    const cacheEl = document.getElementById('subCache');
-    const remainEl = document.getElementById('subRemain');
-
-    const platforms = ['all', ...Array.from(new Set(data.subscriptions.map((s) => s.platform)))];
-    document.getElementById('subPlatPills').innerHTML = platforms
-      .map((p) => `<button class="scope-btn ${p === 'all' ? 'is-active' : ''}" data-sub-plat="${esc(p)}" type="button">${p === 'all' ? '全部平台' : esc(p)}</button>`)
-      .join('');
-
-    const fmtWholeMoney = (usd) => {
-      if (usd === null || usd === undefined || Number.isNaN(Number(usd))) return '—';
-      const isCny = S.store.currency === 'CNY';
-      const val = isCny ? Number(usd) * S.store.fx : Number(usd);
-      const sym = isCny ? '¥' : '$';
-      return `${sym}${Math.round(val).toLocaleString('en-US')}`;
-    };
-
-    const renderGroupedVerticalChart = () => {
-      const host = document.getElementById('subGroupedChart');
-      if (!host) return;
-      const groups = tierGroup === 'global'
-        ? [
-            { title: '$20 档', cny: `约 ¥${Math.round(20 * S.store.fx)} / 月`, ids: ['claude-pro', 'chatgpt-plus', 'google-ai-pro'] },
-            { title: '$100 档', cny: `约 ¥${Math.round(100 * S.store.fx)} / 月`, ids: ['claude-max-100', 'openai-pro-100', 'google-ultra-5x'] },
-            { title: '$200 档', cny: `约 ¥${Math.round(200 * S.store.fx)} / 月`, ids: ['claude-max-200', 'openai-pro-200', 'google-ultra-20x'] },
-          ]
-        : [
-            { title: '¥99 档', cny: '约 $13.8 / 月', ids: ['minimax-pro'] },
-            { title: '¥199 档', cny: '约 $27.6 / 月', ids: ['glm-pro', 'kimi-pro'] },
-            { title: '¥399 档', cny: '约 $55.4 / 月', ids: ['step-max'] },
-          ];
-
-      const allItems = groups.flatMap((g) => g.ids.map((id) => data.subscriptions.find((s) => s.id === id)).filter(Boolean));
-      const maxVal = Math.max(...allItems.map((s) => s.estApiValueUsd || 0), 1);
-
-      host.innerHTML = `
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:end;">
-          ${groups
-            .map((g, gi) => {
-              const items = g.ids.map((id) => data.subscriptions.find((s) => s.id === id)).filter(Boolean);
-              return `
-                <div style="${gi > 0 ? 'border-left:1px solid var(--md-line-soft);padding-left:18px;' : ''}">
-                  <div style="display:flex;align-items:flex-end;justify-content:space-around;gap:10px;height:184px;padding-bottom:10px;border-bottom:1px solid var(--md-line);">
-                    ${items
-                      .map((s) => {
-                        const h = Math.max(14, Math.round(((s.estApiValueUsd || 0) / maxVal) * 124));
-                        const mult = Math.round((s.estApiValueUsd || 0) / Math.max(s.priceUsd, 1));
-                        const topVal = subMetric === 'tokens'
-                          ? `${Math.round((s.estApiValueUsd || 0) / 4)}M`
-                          : fmtWholeMoney(s.estApiValueUsd);
-                        return `
-                          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0;">
-                            <span style="font-size:11px;color:var(--md-faint);white-space:nowrap;">${mult}× 月费</span>
-                            <strong style="font-family:var(--mono);font-size:13.5px;white-space:nowrap;">${esc(topVal)}</strong>
-                            <div style="width:min(46px,82%);height:${h}px;border-radius:7px 7px 2px 2px;background:${esc(s.color || 'var(--md-accent)')};"></div>
-                          </div>
-                        `;
-                      })
-                      .join('')}
-                  </div>
-                  <div style="display:flex;justify-content:space-around;gap:6px;padding-top:8px;font-size:11.5px;color:var(--md-muted);text-align:center;">
-                    ${items.map((s) => `<span style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;" title="${esc(s.plan)}">${vendorMiniSvg(s.platform, 16)}<span style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(s.plan.replace(/^(Claude|ChatGPT|OpenAI|Google AI)\s+/i, ''))}</span></span>`).join('')}
-                  </div>
-                  <div style="text-align:center;margin-top:8px;">
-                    <strong style="font-size:13.5px;">${esc(g.title)}</strong>
-                    <div style="font-size:11.5px;color:var(--md-faint);">${esc(g.cny)}</div>
-                  </div>
-                </div>
-              `;
-            })
-            .join('')}
-        </div>
-      `;
-    };
-
-    const render = () => {
-      document.querySelectorAll('[data-sub-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.subTab === activeTab));
-      document.getElementById('subTabPlans').hidden = activeTab !== 'plans';
-      document.getElementById('subTabPlatform').hidden = activeTab !== 'platform';
-      document.getElementById('subTabByModel').hidden = activeTab !== 'by-model';
-      document.getElementById('subTabCalculator').hidden = activeTab !== 'calculator';
-
-      renderGroupedVerticalChart();
-
-      // Tab 1: Budget + Search + Sortable Table (Screenshot 2)
-      const q = planQuery.trim().toLowerCase();
-      let filteredPlans = data.subscriptions.filter((s) => {
-        if (s.priceUsd > budgetMax) return false;
-        if (q && !`${s.plan} ${s.platform} ${s.model || ''} ${s.fit}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-      const dir = subSortDir === 'asc' ? 1 : -1;
-      filteredPlans.sort((a, b) => {
-        const val = (x) => (subSort === 'mult' ? (x.estApiValueUsd ? x.estApiValueUsd / x.priceUsd : 0) : (x[subSort] ?? -1));
-        return (val(a) - val(b)) * dir;
-      });
-      const maxApi = Math.max(...filteredPlans.map((s) => s.estApiValueUsd || 0), 1);
-
-      document.getElementById('subTableBody').innerHTML = filteredPlans
-        .map((s) => {
-          const mult = s.estApiValueUsd ? `${Math.round(s.estApiValueUsd / s.priceUsd)}×` : '按量';
-          const pct = s.estApiValueUsd ? Math.max(8, Math.round((s.estApiValueUsd / maxApi) * 100)) : 0;
-          const priceTxt = s.priceNote ? s.priceNote : fmtWholeMoney(s.priceUsd);
-          const badgeCls = s.badge === '新增' || s.badge === '按量' ? 'pareto' : '';
-          return `
-            <tr>
-              <td>
-                <div class="model-cell-flex">
-                  ${vendorIconHtml(s.platform, 34)}
-                  <div>
-                    <strong>${esc(s.plan)}</strong>
-                    <div style="font-size:12px;color:var(--md-muted);">${esc(s.model || s.platform)}</div>
-                  </div>
-                </div>
-              </td>
-              <td class="td-price" style="font-weight:650;color:var(--md-ink);">${esc(priceTxt)}</td>
-              <td style="min-width:250px;">
-                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;">
-                  <strong style="font-family:var(--mono);font-size:16px;">${s.estApiValueUsd ? `≈ ${fmtWholeMoney(s.estApiValueUsd)}` : '按实际调用计费'}</strong>
-                  <span class="soft-chip ${badgeCls}">${esc(s.badge || '稳定')}</span>
-                </div>
-                ${s.estApiValueUsd ? `<div style="height:4px;border-radius:2px;background:var(--md-card-strong);overflow:hidden;margin-bottom:5px;"><div style="width:${pct}%;height:100%;background:var(--md-accent);"></div></div>` : ''}
-                <div style="font-size:12px;color:var(--md-faint);">${esc(s.mechanic)} · ${esc(s.fit)}</div>
-              </td>
-              <td style="text-align:right;font-family:var(--mono);font-size:15px;font-weight:700;color:${s.estApiValueUsd ? 'var(--md-ink)' : 'var(--md-positive)'};">${esc(mult)}</td>
-              <td class="td-act"><button class="plus-btn" data-jump-subtab="calculator" type="button" title="带入用量计算器">›</button></td>
-            </tr>
-          `;
-        })
-        .join('');
-
-      // Tab 2: By Platform Matrix
-      const winFactor = activeWin === '5h' ? 1 / 48 : activeWin === 'week' ? 1 / 4.3 : 1;
-      const winLabel = activeWin === '5h' ? '单 5 小时窗口估算' : activeWin === 'week' ? '单周估算' : '月均估算';
-      const platPlans = data.subscriptions.filter((s) => activePlat === 'all' || s.platform === activePlat);
-      document.getElementById('subPlatformMatrix').innerHTML = `
-        <div class="dir-grid-3" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
-          ${platPlans
-            .map((s) => {
-              const estWin = s.estApiValueUsd ? fmtPrice(s.estApiValueUsd * winFactor) : '按实际调用计费';
-              return `
-                <article class="soft-card" style="padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
-                  <div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                      <strong style="font-size:16px;">${esc(s.plan)}</strong>
-                      <span class="soft-chip">${esc(s.platform)}</span>
-                    </div>
-                    <div style="font-family:var(--mono);font-size:20px;font-weight:700;margin:6px 0;">${s.priceNote ? s.priceNote : `${fmtPrice(s.priceUsd)} / 月`}</div>
-                    <div style="font-size:13px;color:var(--md-accent);font-weight:600;margin-bottom:8px;">${esc(winLabel)}等值：${esc(estWin)}</div>
-                    <p style="margin:0;font-size:13px;color:var(--md-muted);">${esc(s.mechanic)} · ${esc(s.fit)}</p>
-                  </div>
-                  <button class="md-btn sm" data-jump-subtab="calculator" type="button">带入用量计算器</button>
-                </article>
-              `;
-            })
-            .join('')}
-        </div>
-      `;
-
-      // Tab 3: By Model
-      const bm = evalModels.find((x) => x.id === byModelSel.value) || evalModels[0];
-      document.getElementById('subByModelHint').textContent = `当前参考：${bm.name} 官方 1M 综合单价 ${fmtPrice(bm.blendedUsd)}（输入 ${fmtPrice(bm.priceInUsd)} / 输出 ${fmtPrice(bm.priceOutUsd)}）`;
-      const relevant = data.subscriptions.filter((s) => s.platform === 'Gouzi API' || (bm.vendor === 'Anthropic' ? s.platform === 'Anthropic' : bm.vendor === 'OpenAI' ? s.platform === 'OpenAI' : bm.vendor === 'Google' ? s.platform === 'Google' : true));
-      document.getElementById('subByModelResult').innerHTML = `
-        <div class="table-scroll">
-          <table class="md-table">
-            <thead><tr><th>可用方案</th><th>月费</th><th>约合该模型 1M Token 吞吐量</th><th>每 $1 可得等值</th><th>说明</th></tr></thead>
-            <tbody>
-              ${relevant
-                .map((s) => {
-                  const estM = s.estApiValueUsd && bm.blendedUsd > 0 ? `${Math.round(s.estApiValueUsd / bm.blendedUsd)}M Tokens` : '无上限（按量）';
-                  const perDollar = s.estApiValueUsd ? `${fmtPrice(s.estApiValueUsd / s.priceUsd)} 等值` : '¥6 = $1 直充';
-                  return `<tr><td><strong>${esc(s.plan)}</strong> <span class="soft-chip">${esc(s.platform)}</span></td><td class="td-price">${s.priceNote || fmtPrice(s.priceUsd)}</td><td style="font-family:var(--mono);font-weight:650;color:var(--md-accent);">${esc(estM)}</td><td class="td-price">${esc(perDollar)}</td><td style="color:var(--md-muted);">${esc(s.fit)}</td></tr>`;
-                })
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-
-      // Tab 4: Interactive Calculator + Coverage
-      const m = evalModels.find((x) => x.id === sel.value) || evalModels[0];
-      const turns = Number(turnsEl.value);
-      const cache = Number(cacheEl.value);
-      const remain = Number(remainEl.value);
-      document.getElementById('subTurnsVal').textContent = `${turns} 轮 / 天`;
-      document.getElementById('subCacheVal').textContent = `${cache}%`;
-      document.getElementById('subRemainVal').textContent = `${remain}%`;
-
-      const inM = (turns * 18000 * 26) / 1e6;
-      const outM = (turns * 2200 * 26) / 1e6;
-      const effIn = (1 - cache / 100) + (cache / 100) * 0.1;
-      const monthlyUsd = inM * effIn * m.priceInUsd + outM * m.priceOutUsd;
-
-      document.getElementById('subCalcResult').innerHTML = `
-        按 <strong>${esc(m.name)}</strong> 每天 <strong>${turns} 轮</strong>（缓存命中 ${cache}%）：直连官方 API 约 <strong style="color:var(--md-accent);font-size:18px;">${fmtPrice(monthlyUsd)} / 月</strong>；走 Gouzi API 按量透传约 <strong>¥${(monthlyUsd * 6).toFixed(0)} / 月</strong>。
-      `;
-
-      document.getElementById('subCoverageCards').innerHTML = data.subscriptions
-        .slice(0, 9)
-        .map((s) => {
-          if (!s.estApiValueUsd) {
-            return `<div style="padding:12px 14px;border-radius:14px;background:var(--md-card);display:flex;justify-content:space-between;align-items:center;"><div><strong>${esc(s.plan)}</strong><div style="font-size:12px;color:var(--md-muted);">无月费不限额 · 约 ¥${(monthlyUsd * 6).toFixed(0)} / 月</div></div><span class="soft-chip pareto">随时弹性</span></div>`;
-          }
-          const avail = s.estApiValueUsd * (remain / 100);
-          const pctUsed = Math.round((monthlyUsd / Math.max(avail, 1)) * 100);
-          const ok = pctUsed <= 100;
-          return `
-            <div style="padding:12px 14px;border-radius:14px;background:var(--md-card);">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <strong>${esc(s.plan)} (${s.priceNote || fmtPrice(s.priceUsd)})</strong>
-                <span class="soft-chip ${ok ? 'pareto' : ''}" style="${ok ? '' : 'background:var(--md-danger-bg);color:var(--md-danger);'}">${ok ? `够用 · 占 ${pctUsed}%` : `超额 ${pctUsed - 100}% · 建议升档`}</span>
-              </div>
-              <div style="height:6px;border-radius:3px;background:var(--md-card-strong);overflow:hidden;">
-                <div style="width:${Math.min(100, pctUsed)}%;height:100%;background:${ok ? 'var(--md-positive)' : 'var(--md-danger)'};border-radius:3px;"></div>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    };
-
-    render();
-    document.querySelectorAll('[data-sub-tab]').forEach((b) => b.addEventListener('click', () => { activeTab = b.dataset.subTab; render(); }));
-    document.querySelectorAll('[data-tier-group]').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('[data-tier-group]').forEach((x) => x.classList.remove('is-active'));
-        b.classList.add('is-active');
-        tierGroup = b.dataset.tierGroup;
-        render();
-      });
-    });
-    document.querySelectorAll('[data-sub-metric]').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('[data-sub-metric]').forEach((x) => x.classList.remove('is-active'));
-        b.classList.add('is-active');
-        subMetric = b.dataset.subMetric;
-        render();
-      });
-    });
-    document.addEventListener('click', (e) => {
-      const jt = e.target.closest('[data-jump-subtab]');
-      if (jt) { activeTab = jt.dataset.jumpSubtab; render(); window.scrollTo({ top: 120, behavior: 'smooth' }); }
-    });
-    document.querySelectorAll('[data-budget]').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('[data-budget]').forEach((x) => x.classList.remove('is-active'));
-        b.classList.add('is-active');
-        document.getElementById('subCustomBudget').value = '';
-        budgetMax = b.dataset.budget === 'all' ? Infinity : Number(b.dataset.budget);
-        render();
-      });
-    });
-    document.getElementById('subCustomBudget')?.addEventListener('input', (e) => {
-      const v = Number(e.target.value);
-      budgetMax = v > 0 ? v : Infinity;
-      document.querySelectorAll('[data-budget]').forEach((x) => x.classList.remove('is-active'));
-      render();
-    });
-    document.getElementById('subPlanSearch')?.addEventListener('input', (e) => { planQuery = e.target.value; render(); });
-    document.querySelectorAll('[data-sub-sort]').forEach((th) => {
-      th.addEventListener('click', () => {
-        const k = th.dataset.subSort;
-        if (subSort === k) subSortDir = subSortDir === 'desc' ? 'asc' : 'desc';
-        else { subSort = k; subSortDir = k === 'priceUsd' ? 'asc' : 'desc'; }
-        render();
-      });
-    });
-    document.getElementById('subPlatPills').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-sub-plat]');
-      if (!b) return;
-      document.querySelectorAll('[data-sub-plat]').forEach((x) => x.classList.remove('is-active'));
-      b.classList.add('is-active');
-      activePlat = b.dataset.subPlat;
-      render();
-    });
-    document.querySelectorAll('[data-sub-win]').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('[data-sub-win]').forEach((x) => x.classList.remove('is-active'));
-        b.classList.add('is-active');
-        activeWin = b.dataset.subWin;
-        render();
-      });
-    });
-    sel.addEventListener('change', render);
-    byModelSel.addEventListener('change', render);
-    turnsEl.addEventListener('input', render);
-    cacheEl.addEventListener('input', render);
-    remainEl.addEventListener('input', render);
-    document.getElementById('subPosterBtn')?.addEventListener('click', () => {
-      if (!window.GouziPoster) return;
-      const topPlans = data.subscriptions.filter((s) => s.estApiValueUsd).sort((a, b) => b.estApiValueUsd - a.estApiValueUsd).slice(0, 6);
-      const maxV = Math.max(...topPlans.map((p) => p.estApiValueUsd), 1);
-      window.GouziPoster.open({
-        filename: 'subscriptions',
-        badge: 'GouziKit 订阅额度实测',
-        title: 'AI 编程订阅套餐满额月 API 等值榜',
-        subtitle: '覆盖海外 $20/$100/$200 与国产 ¥99–¥399 共 14 档主流订阅方案实测对比',
-        rows: topPlans.map((s, i) => ({
-          rank: `0${i + 1}`,
-          label: `${s.plan} (${s.priceNote || '$' + s.priceUsd})`,
-          sub: `${s.model} · ${s.mechanic}`,
-          pct: Math.round((s.estApiValueUsd / maxV) * 100),
-          value: `≈$${s.estApiValueUsd.toLocaleString()} (${Math.round(s.estApiValueUsd / s.priceUsd)}×)`,
-        })),
-        footerNote: '完整 14 档套餐与月度用量计算器：https://gouzikit.com/subscriptions/',
-      });
-    });
-    S.onUpdate((evt) => { if (evt === 'currency') render(); });
-  }
-
-  /* ==================== 6. TOKEN EFFICIENCY PAGE (/token-efficiency/) ==================== */
-  function initTokenEfficiency(data) {
-    // Derive realistic reasoning output-token multiplier for evaluated models with positive output pricing
-    const rows = data.models
-      .filter((m) => m.evaluated && m.priceOutUsd > 0)
-      .map((m) => {
-        // Reasoning-heavy high-effort models emit more hidden reasoning tokens; fast/non-reasoning emit ~1.1x–1.5x
-        const baseMult = m.tier === 'xhigh' || m.tier === 'pro' ? 3.1 : m.tier === 'max' ? 2.4 : m.tier === 'high' ? 1.9 : m.tier === 'flash' || m.tier === 'fast' ? 1.35 : 1.7;
-        const mult = Math.round(baseMult * 100) / 100;
-        const effOutUsd = Math.round(m.priceOutUsd * mult * 100) / 100;
-        return { ...m, mult, effOutUsd };
-      });
-
-    let scope = 'all';
-    let sortBy = 'effOutUsd';
-    let sortDir = 'asc';
-    let view = 'table';
-    let effExpanded = false;
-    let selA = rows[0].id;
-    let selB = rows[2]?.id || rows[1].id;
-    let volM = 50;
-
-    const estSelA = document.getElementById('effSelA');
-    const estSelB = document.getElementById('effSelB');
-    const optHtml = rows.map((r) => `<option value="${esc(r.id)}">${esc(r.name)} (${esc(r.vendor)})</option>`).join('');
-    estSelA.innerHTML = optHtml;
-    estSelB.innerHTML = optHtml;
-
-    const render = () => {
-      let list = rows.filter((r) => {
-        if (scope === 'open') return r.openWeight;
-        if (scope === 'cn') return r.region === 'cn';
-        if (scope === 'global') return r.region === 'global';
-        return true;
-      });
-      const effVal = (r, k) => (k === 'overall' ? r.scores.overall : r[k]);
-      list.sort((a, b) => (effVal(a, sortBy) - effVal(b, sortBy)) * (sortDir === 'asc' ? 1 : -1));
-      document.querySelectorAll('#effTable th.sortable').forEach((th) => {
-        const active = th.dataset.effCol === sortBy;
-        th.classList.toggle('is-sorted', active);
-        const ind = th.querySelector('.sort-ind');
-        if (ind) ind.textContent = active ? (sortDir === 'asc' ? '↑' : '↓') : '↕';
-      });
-      const visible = effExpanded ? list : list.slice(0, 15);
-
-      document.getElementById('effTableWrap').hidden = view !== 'table';
-      document.getElementById('effScatterWrap').hidden = view !== 'scatter';
-
-      if (view === 'table') {
-        const maxMult = Math.max(...list.map((r) => r.mult), 1);
-        document.getElementById('effSummary').textContent = `当前显示 ${visible.length} / ${list.length} 款`;
-        const expBtn = document.getElementById('effExpandBtn');
-        if (expBtn) {
-          expBtn.hidden = list.length <= 15;
-          expBtn.textContent = effExpanded ? '收起为前 15 款' : `展开全部 ${list.length} 款`;
-        }
-        document.getElementById('effTableBody').innerHTML = visible
-          .map(
-            (r, i) => `
-              <tr data-href="/model/?id=${esc(r.id)}">
-                <td class="td-rank">${String(i + 1).padStart(2, '0')}</td>
-                <td>
-                  <div class="model-cell-flex">
-                    ${vendorIconHtml(r.vendor, 32)}
-                    <div><strong>${esc(r.name)}</strong><div style="font-size:12px;color:var(--md-faint);">${esc(r.vendor)} · ${esc(r.tier)}</div></div>
-                  </div>
-                </td>
-                <td>
-                  <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);">
-                    <strong style="min-width:44px;">${r.mult.toFixed(2)}×</strong>
-                    <div style="width:96px;height:6px;border-radius:3px;background:var(--md-card-strong);overflow:hidden;">
-                      <div style="width:${((r.mult / maxMult) * 100).toFixed(0)}%;height:100%;background:var(--md-accent);"></div>
-                    </div>
-                  </div>
-                </td>
-                <td class="td-price">${fmtPrice(r.priceOutUsd)}</td>
-                <td class="td-price" style="color:var(--md-ink);font-weight:650;">${fmtPrice(r.effOutUsd)}</td>
-                <td class="td-price">${r.scores.overall.toFixed(1)}</td>
-                <td class="td-act"><button class="plus-btn" data-eff-pick="${esc(r.id)}" type="button" onclick="event.stopPropagation()">+</button></td>
-              </tr>
-            `,
-          )
-          .join('');
-      } else {
-        document.getElementById('effScatterWrap').innerHTML = `<div class="soft-card white">${C.renderTokenEfficiencyScatter({ rows: list, selectedId: selA, currency: S.store.currency, fxRate: S.store.fx })}</div>`;
-      }
-
-      // Insights
-      const cheapest = [...rows].sort((a, b) => a.effOutUsd - b.effOutUsd)[0];
-      const leanest = [...rows].sort((a, b) => a.mult - b.mult)[0];
-      const flagship = rows.find((r) => r.id === 'claude-sonnet-5-6') || rows[0];
-      document.getElementById('effInsights').innerHTML = `
-        <div class="scorecard"><span>最低等效输出价</span><strong>${fmtPrice(cheapest.effOutUsd)}</strong><small>${esc(cheapest.name)} · 标价 ${fmtPrice(cheapest.priceOutUsd)}</small></div>
-        <div class="scorecard"><span>最克制输出倍率</span><strong>${leanest.mult.toFixed(2)}×</strong><small>${esc(leanest.name)} · 较少冗余思考消耗</small></div>
-        <div class="scorecard"><span>主力编码参考</span><strong>${fmtPrice(flagship.effOutUsd)}</strong><small>${esc(flagship.name)} · 综合 ${flagship.scores.overall.toFixed(1)}</small></div>
-      `;
-
-      // Cost estimator
-      estSelA.value = selA;
-      estSelB.value = selB;
-      const a = rows.find((r) => r.id === selA) || rows[0];
-      const b = rows.find((r) => r.id === selB) || rows[1];
-      const billA = a.effOutUsd * volM;
-      const billB = b.effOutUsd * volM;
-      const save = Math.abs(billA - billB);
-      const cheaper = billA <= billB ? a.name : b.name;
-      document.getElementById('effEstResult').innerHTML = `
-        按每月输出 <strong>${volM}M Tokens</strong>（含思考消耗倍率）：<strong>${esc(a.name)}</strong> 约 <strong>${fmtPrice(billA)}</strong>，<strong>${esc(b.name)}</strong> 约 <strong>${fmtPrice(billB)}</strong>；选用 <strong>${esc(cheaper)}</strong> 每月可省约 <strong style="color:var(--md-positive);">${fmtPrice(save)}</strong>。
-      `;
-    };
-
-    render();
-    document.querySelectorAll('[data-eff-sort]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const k = b.dataset.effSort;
-        if (sortBy === k) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-        else { sortBy = k; sortDir = 'asc'; }
-        document.querySelectorAll('[data-eff-sort]').forEach((x) => x.classList.toggle('is-active', x.dataset.effSort === sortBy));
-        render();
-      });
-    });
-    document.querySelectorAll('#effTable th.sortable').forEach((th) => {
-      th.addEventListener('click', () => {
-        const k = th.dataset.effCol;
-        if (sortBy === k) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-        else { sortBy = k; sortDir = k === 'overall' ? 'desc' : 'asc'; }
-        document.querySelectorAll('[data-eff-sort]').forEach((x) => x.classList.toggle('is-active', x.dataset.effSort === sortBy));
-        render();
-      });
-    });
-    document.querySelectorAll('[data-eff-scope]').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('[data-eff-scope]').forEach((x) => x.classList.remove('is-active'));
-        b.classList.add('is-active');
-        scope = b.dataset.effScope;
-        render();
-      });
-    });
-    document.querySelectorAll('[data-eff-view]').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('[data-eff-view]').forEach((x) => x.classList.remove('is-active'));
-        b.classList.add('is-active');
-        view = b.dataset.effView;
-        render();
-      });
-    });
-    document.querySelectorAll('[data-eff-vol]').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('[data-eff-vol]').forEach((x) => x.classList.remove('is-active'));
-        b.classList.add('is-active');
-        volM = Number(b.dataset.effVol);
-        render();
-      });
-    });
-    estSelA.addEventListener('change', (e) => { selA = e.target.value; render(); });
-    estSelB.addEventListener('change', (e) => { selB = e.target.value; render(); });
-    document.getElementById('effExpandBtn')?.addEventListener('click', () => { effExpanded = !effExpanded; render(); });
-    document.getElementById('effTableBody').addEventListener('click', (e) => {
-      const pick = e.target.closest('[data-eff-pick]');
-      if (pick) { selB = pick.dataset.effPick; render(); return; }
-      const row = e.target.closest('tr[data-href]');
-      if (row) window.location.href = row.dataset.href;
-    });
-    document.getElementById('subPosterBtn')?.addEventListener('click', () => {
-      if (!window.GouziPoster) return;
-      const topPlans = data.subscriptions.filter((s) => s.estApiValueUsd).sort((a, b) => b.estApiValueUsd - a.estApiValueUsd).slice(0, 6);
-      const maxV = Math.max(...topPlans.map((p) => p.estApiValueUsd), 1);
-      window.GouziPoster.open({
-        filename: 'subscriptions',
-        badge: 'GouziKit 订阅额度实测',
-        title: 'AI 编程订阅套餐满额月 API 等值榜',
-        subtitle: '覆盖海外 $20/$100/$200 与国产 ¥99–¥399 共 14 档主流订阅方案实测对比',
-        rows: topPlans.map((s, i) => ({
-          rank: `0${i + 1}`,
-          label: `${s.plan} (${s.priceNote || '$' + s.priceUsd})`,
-          sub: `${s.model} · ${s.mechanic}`,
-          pct: Math.round((s.estApiValueUsd / maxV) * 100),
-          value: `≈$${s.estApiValueUsd.toLocaleString()} (${Math.round(s.estApiValueUsd / s.priceUsd)}×)`,
-        })),
-        footerNote: '完整 14 档套餐与月度用量计算器：https://gouzikit.com/subscriptions/',
-      });
-    });
-    S.onUpdate((evt) => { if (evt === 'currency') render(); });
-  }
-
-  /* ==================== 8. CLAUDE NETWORK CHECKUP (/network-detector/) ==================== */
-  function initNetworkDetector() {
-    bindCopyButtons();
-    let showFullIp = false;
-    let lastProbe = null;
-
-    const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown';
-    const browserLang = navigator.language || 'Unknown';
-
-    const renderReport = (p) => {
-      lastProbe = p;
-      const ipDisplay = showFullIp ? (p.ipFull || p.ipMasked) : p.ipMasked;
-      const tzMatch = p.timezone && browserTz && p.timezone === browserTz;
-      const regionOk = !p.flags?.restrictedRegion;
-      const ispClean = !p.flags?.datacenterHint;
-      const ipv4Only = !p.isIpv6;
-
-      // Compute 0-100 score across 5 real checks
-      const sRegion = regionOk ? 100 : 20;
-      const sIsp = ispClean ? 95 : 55;
-      const sIpv4 = ipv4Only ? 100 : 60;
-      const sTz = tzMatch ? 100 : 50;
-      const sLang = browserLang.toLowerCase().startsWith('en') ? 100 : 75;
-      const total = Math.round(sRegion * 0.3 + sIsp * 0.25 + sIpv4 * 0.2 + sTz * 0.15 + sLang * 0.1);
-      const grade = total >= 90 ? 'S' : total >= 80 ? 'A' : total >= 65 ? 'B' : total >= 50 ? 'C' : 'F';
-
-      document.getElementById('netRingHost').innerHTML = C.renderScoreRing(total, grade);
-      document.getElementById('netSubBars').innerHTML = [
-        ['地区合规（非受限区）', sRegion, regionOk ? `${p.country} 合规` : `${p.country} 受限`],
-        ['IP 归属类型', sIsp, ispClean ? '非典型机房段' : '疑似云/机房段'],
-        ['IPv4-Only 协议栈', sIpv4, ipv4Only ? 'IPv4 出口' : '检测到 IPv6 出口'],
-        ['时区与出口对齐', sTz, tzMatch ? '一致' : `本机 ${browserTz} ≠ 出口 ${p.timezone || '未知'}`],
-        ['浏览器语言环境', sLang, browserLang],
-      ]
-        .map(
-          ([lbl, sc, note]) => `
-            <div style="margin-bottom:11px;">
-              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
-                <span>${esc(lbl)}</span>
-                <span style="color:var(--md-muted);font-family:var(--mono);">${esc(note)}</span>
-              </div>
-              <div style="height:6px;border-radius:3px;background:var(--md-card-strong);overflow:hidden;">
-                <div style="width:${sc}%;height:100%;background:${sc >= 85 ? 'var(--md-positive)' : sc >= 60 ? 'var(--md-accent)' : 'var(--md-warning)'};border-radius:3px;"></div>
-              </div>
-            </div>
-          `,
-        )
-        .join('');
-
-      document.getElementById('netProbeCards').innerHTML = `
-        <div class="soft-card" style="padding:18px 20px;">
-          <h3 style="margin:0 0 10px;font-size:15px;">出口 IP 与归属</h3>
-          <div style="font-size:13px;display:grid;gap:6px;color:var(--md-muted);">
-            <div>出口 IP：<strong style="color:var(--md-ink);font-family:var(--mono);">${esc(ipDisplay)}</strong></div>
-            <div>国家 / 地区：<strong style="color:var(--md-ink);">${esc(p.country)} ${esc(p.region)} ${esc(p.city)}</strong></div>
-            <div>运营商 / ASN：<strong style="color:var(--md-ink);">${esc(p.org)} ${p.asn ? `(AS${p.asn})` : ''}</strong></div>
-          </div>
-        </div>
-        <div class="soft-card" style="padding:18px 20px;">
-          <h3 style="margin:0 0 10px;font-size:15px;">协议与节点特征</h3>
-          <div style="font-size:13px;display:grid;gap:6px;color:var(--md-muted);">
-            <div>边缘 POP 节点：<strong style="color:var(--md-ink);font-family:var(--mono);">${esc(p.colo || '-')}</strong></div>
-            <div>IP 协议族：<strong style="color:var(--md-ink);">${p.isIpv6 ? 'IPv6（建议防封切 IPv4-Only）' : 'IPv4'}</strong></div>
-            <div>传输安全：<strong style="color:var(--md-ink);">${esc(p.httpProtocol || 'HTTP/2')} · ${esc(p.tlsVersion || 'TLSv1.3')}</strong></div>
-          </div>
-        </div>
-        <div class="soft-card" style="padding:18px 20px;">
-          <h3 style="margin:0 0 10px;font-size:15px;">浏览器本地一致性</h3>
-          <div style="font-size:13px;display:grid;gap:6px;color:var(--md-muted);">
-            <div>本机系统时区：<strong style="color:var(--md-ink);font-family:var(--mono);">${esc(browserTz)}</strong></div>
-            <div>出口所在时区：<strong style="color:var(--md-ink);font-family:var(--mono);">${esc(p.timezone || '未知')}</strong></div>
-            <div>首选语言：<strong style="color:var(--md-ink);font-family:var(--mono);">${esc(browserLang)}</strong></div>
-          </div>
-        </div>
-      `;
-
-      const fixPrompt = `请使用 claude-defender 帮我排查当前 Claude 网络环境：出口=${p.ipMasked} (${p.country}, ${p.org}, AS${p.asn || '?'}), 出口时区=${p.timezone || '?'}, 本机时区=${browserTz}, IPv6=${p.isIpv6}, 综合评分=${total}(${grade})。请给出最小化防泄露与静态住宅出口修复步骤。`;
-      const copyBtn = document.getElementById('netCopyPromptBtn');
-      if (copyBtn) copyBtn.dataset.copy = fixPrompt;
-    };
-
-    let probeSeq=0;
-    const runProbe = async () => {
-      const seq=++probeSeq;
-      const btn = document.getElementById('netRunBtn');
-      if (btn) btn.textContent = '实时探测中...';
-      try {
-        const res=await fetch('/api/net-check'+(showFullIp?'?full=1':''),{cache:'no-store'});
-        if(!res.ok)throw Error();
-        const data=await res.json();
-        if(!data.ipMasked || data.ipMasked==='-' || !data.flags)throw Error();
-        if(seq===probeSeq)renderReport(data);
-      } catch {
-        if(seq!==probeSeq)return;
-        lastProbe=null;
-        document.getElementById('netRingHost').replaceChildren();
-        document.getElementById('netSubBars').replaceChildren();
-        document.getElementById('netProbeCards').textContent='未获取到有效出口信息，本次不评分。';
-        document.getElementById('netCopyPromptBtn')?.removeAttribute('data-copy');
-      } finally {
-        if (btn) btn.textContent = '重新探测';
-      }
-    };
-
-    document.getElementById('netRunBtn')?.addEventListener('click', runProbe);
-    document.getElementById('netMaskBtn')?.addEventListener('click', (e) => {
-      showFullIp = !showFullIp;
-      e.currentTarget.textContent = showFullIp ? '隐藏完整 IP' : '显示完整 IP';
-      if(!showFullIp && lastProbe){delete lastProbe.ipFull;renderReport(lastProbe);}
-      runProbe();
-    });
-    runProbe();
   }
 
   /* ==================== 9. MODEL DETECTOR (Handled by detector-pro.js) ==================== */
@@ -1903,9 +1213,6 @@
       else if (page === 'leaderboard') initLeaderboard({ ...data });
       else if (page === 'model') initModelDetail(boardView.companion(data));
       else if (page === 'compare') initCompare(boardView.companion(data));
-      else if (page === 'subscriptions') initSubscriptions(data);
-      else if (page === 'token-efficiency') initTokenEfficiency(data);
-      else if (page === 'network-detector') initNetworkDetector();
       else if (page === 'arena' || page === 'office' || page === 'api-skill' || page === 'about') bindCopyButtons();
       else if (page === 'methodology') initMethodology(data);
       else if (page === 'nav') initNavPortal(data);

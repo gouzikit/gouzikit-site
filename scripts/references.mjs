@@ -52,13 +52,18 @@ export function parseZyarena(html) {
 }
 
 /** 免费接口只提供综合智能指数，用于推理维度。 */
+/** 实测速度、首字延迟（秒）和每题花费（美元，含思考 Token）。没测的留空。 */
+function perfOf(m) {
+  const num = (...l) => l.find((v) => typeof v === 'number' && Number.isFinite(v) && v > 0) ?? null, fix = (v, d) => v === null ? null : Number(v.toFixed(d)), a = m.performance_v3 || {}, b = m.performance || {};
+  return { speed: fix(num(a.mean_output_tokens_per_second, b.median_output_tokens_per_second), 0), ttft: fix(num(a.mean_time_to_first_token_seconds, b.median_time_to_first_token_seconds), 1), taskUsd: fix(num(m.artificial_analysis_intelligence_index_cost?.cost_per_task?.total_cost), 4) };
+}
 export function parseArtificialAnalysis(pages) {
   const best = new Map();
   for (const m of pages.flatMap((p) => p.data || [])) {
     const v = m.evaluations?.artificial_analysis_intelligence_index;
     if (!ok(v)) continue;
     const label = String(m.name || m.slug).replace(/\s*\([^)]*\)\s*$/, '');
-    for (const key of new Set([slug(label), slug(m.slug || label)])) if (!(best.get(key)?.raw.reasoning >= v)) best.set(key, { label: m.name || m.slug, raw: { reasoning: v } });
+    for (const key of new Set([slug(label), slug(m.slug || label)])) if (!(best.get(key)?.raw.reasoning >= v)) best.set(key, { label: m.name || m.slug, raw: { reasoning: v }, perf: perfOf(m) });
   }
   if (!best.size) throw new Error('接口没有返回分数');
   return { publication: null, publishedAt: null, protocol: 'intelligence-index-' + pages[0].intelligence_index_version, rows: Object.fromEntries(best) };

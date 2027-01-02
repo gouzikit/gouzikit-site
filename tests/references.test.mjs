@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import blend from '../assets/blend.js';
 import { parseModelDial, parseZyarena, parseArtificialAnalysis, settle, SOURCES } from '../scripts/references.mjs';
+import efficiency from '../assets/efficiency.js';
 import { applyBlend } from '../scripts/build-scores.mjs';
 import { check, merge, serialize, CATS } from '../lib/self-runs.js';
 import { onRequest } from '../functions/api/self-eval.js';
@@ -119,4 +120,16 @@ test('分数变化写入变更记录；首次启用参考分不刷屏', () => {
   assert.equal(e.type, 'score'); assert.deepEqual([e.from, e.to, e.axes, e.why], [[70], [72], { coding: [70, 72] }, ['ref']]);
   assert.match(rss({ events: [e] }), /综合 70 分 → 72 分/);
   assert.deepEqual(diff([m(70)], [m(70.3)], T), []); assert.deepEqual(diff([m(70, { basis: undefined })], [m(75)], T), []);
+});
+
+test('速度和每题花费只取实测值，没有就留空', () => {
+  const m = (slug, v, x) => ({ name: slug, slug, evaluations: { artificial_analysis_intelligence_index: v }, ...x });
+  const { rows } = parseArtificialAnalysis([{ intelligence_index_version: 5, data: [m('a', 50, { performance_v3: { mean_output_tokens_per_second: 115.4, mean_time_to_first_token_seconds: 9.37 }, artificial_analysis_intelligence_index_cost: { cost_per_task: { total_cost: 1.62 } } }), m('b', 40, { performance: { median_output_tokens_per_second: 0 } })] }]);
+  assert.deepEqual(rows.a.perf, { speed: 115, ttft: 9.4, taskUsd: 1.62 }); assert.deepEqual(rows.b.perf, { speed: null, ttft: null, taskUsd: null });
+  const [x, y] = applyBlend([{ openrouterId: 'v/a', speedTokSec: 999, archive: null }, { openrouterId: 'v/none', speedTokSec: 999, ttftSec: 1, archive: null }], { aa: { rows, calibration: {}, axes: ['reasoning'] } }, []);
+  assert.equal(x.speedTokSec, 115); assert.equal(x.taskUsd, 1.62); assert.equal(x.perfFrom, 'a'); assert.equal(y.speedTokSec, null); assert.equal(y.ttftSec, null);
+});
+test('花费前沿：更贵且分数不更高的模型不算', () => {
+  const r = (id, taskUsd, score) => ({ id, taskUsd, score }); assert.deepEqual(efficiency.frontier([r('c', 3, 60), r('a', 1, 50), r('b', 2, 50), r('d', 4, 70), r('e', 1, 40)]), ['a', 'c', 'd']);
+  assert.deepEqual(efficiency.rowsOf([{ id: 'x', taskUsd: null, scores: { overall: 5 } }, { id: 'y', taskUsd: 1, scores: { overall: null } }]), []);
 });
