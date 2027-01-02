@@ -26,7 +26,7 @@
     let all = [], ids = new Map(), type = 'all', scope = 'all', query = '', shown = 60;
     const TYPES = [['all', '全部'], ['price', '调价'], ['score', '分数'], ['new', '上架'], ['gone', '移除']], SCOPES = [['all', '全部模型'], ['closed', '闭源'], ['open', '开源'], ['cn', '国产']];
     const switches = () => { for (const [host, list, now] of [['chType', TYPES, type], ['chScope', SCOPES, scope]]) el(host).innerHTML = list.map(([k, n]) => `<button type="button" class="scope-btn ${k === now ? 'is-active' : ''}" aria-pressed="${k === now}" data-v="${k}">${n}</button>`).join(''); };
-    const AXES = { coding: '工程', agent: '自主', reasoning: '推理', webdev: '前端', antiHallucination: '抗幻觉' }, WHY = { ref: '参考站更新', self: '本站自测' }, pt = (v) => v === null ? '未评分' : v.toFixed(1);
+    const AXES = { coding: '工程', agent: '自主', reasoning: '推理', webdev: '前端', antiHallucination: '抗幻觉' }, WHY = { ref: '参考站更新', src: '参考来源增减', self: '本站自测' }, pt = (v) => v === null ? '未评分' : v.toFixed(1);
     function row(e) {
       const name = ids.has(e.id) ? link(e) : `<span>${esc(e.name)}</span>`, pair = (p) => `${fmtPrice(p[0])} / ${fmtPrice(p[1])}`;
       if (e.type === 'score') {

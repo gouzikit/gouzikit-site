@@ -16,8 +16,8 @@ export function scoreChange(o,m){
   const from=a('overall'),to=b('overall');
   if(from===to&&!Object.keys(axes).length)return null;
   if(from!==null&&to!==null&&Math.abs(from-to)<0.5&&!Object.keys(axes).length)return null;
-  const self=x=>JSON.stringify(AXES.map(k=>x.basis[k]?.self??null)),ref=x=>JSON.stringify(AXES.map(k=>x.basis[k]?.ref??null));
-  const why=[...(ref(o)!==ref(m)?['ref']:[]),...(self(o)!==self(m)?['self']:[])];
+  const self=x=>JSON.stringify(AXES.map(k=>x.basis[k]?.self??null)),ref=x=>JSON.stringify(AXES.map(k=>x.basis[k]?.ref??null)),src=x=>JSON.stringify(AXES.map(k=>(x.basis[k]?.parts||[]).map(p=>p.source).sort()));
+  const why=[...(src(o)!==src(m)?['src']:ref(o)!==ref(m)?['ref']:[]),...(self(o)!==self(m)?['self']:[])];
   return {from:[from],to:[to],axes,why};
 }
 export function diff(before,after,t){

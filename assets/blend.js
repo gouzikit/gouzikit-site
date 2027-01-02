@@ -66,7 +66,7 @@
       const old = finite(archive?.[axis]) ? archive[axis] : null, parts = [];
       for (const [name, src] of Object.entries(sources)) {
         const row = src.rows?.[key], c = src.calibration?.[axis], raw = row?.raw?.[axis];
-        if (c && finite(raw)) parts.push({ source: name, raw, value: round(convert(raw, c)), weight: row.weight ?? 1 });
+        if (c && finite(raw)) parts.push({ source: name, raw, value: round(convert(raw, c)), weight: row.weights?.[axis] ?? row.weight ?? 1 });
       }
       const base = reference(old, parts), self = adjust(base, seen[axis]), v = self ? self.value : base;
       scores[axis] = v === null ? null : round(v);

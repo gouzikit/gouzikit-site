@@ -13,7 +13,7 @@
 
 ## 参考分与自测
 
-- `scripts/references.mjs` 每次同步时读取参考站：ModelDial（CC BY 4.0，工程、自主、前端）、Artificial Analysis 免费接口（推理，密钥放在 Actions 密钥 `AA_API_KEY`）、zyarena 公开天梯（前端，低权重）。结果存入 `data/references.json`，失败或型号骤减时沿用上次数据。页面须保留来源署名。
+- `scripts/references.mjs` 每次同步时读取参考站：LiveBench 2.0（CC BY 4.0，工程、自主、推理、前端）、ModelDial（CC BY 4.0，工程、自主、前端）、Arena 官方数据集（CC BY 4.0，自主、前端）、Epoch AI 自测的 SimpleQA Verified（CC BY 4.0，抗幻觉）、Artificial Analysis 免费接口（推理，密钥放在 Actions 密钥 `AA_API_KEY`）、zyarena 公开天梯（前端，低权重）。结果存入 `data/references.json`，失败或型号骤减时沿用上次数据。页面须保留来源署名。
 - `assets/blend.js` 负责换算、融合和自测修正，构建端与浏览器共用。`models[].archive` 是档案原始分，`models[].basis` 是每一维的来源。
 - 自测成绩存于 `data/evals/self.json`。站长在 `/questions/#admin` 输入管理口令后，可用「同步到全站」提交，随后 `self-eval.yml` 重算分数。也可以在本地执行 `node scripts/self-eval.mjs <导出的 JSON>`。
 - 同步按钮需要在 Cloudflare Pages 的正式环境配置两个加密变量：`SELF_EVAL_KEY`（管理口令，至少 20 个字符）和 `SELF_EVAL_GITHUB_TOKEN`（细粒度令牌，只选本仓库，只给 Contents 读写）。

@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import blend from '../assets/blend.js';
-import { parseModelDial, parseZyarena, parseArtificialAnalysis, settle, SOURCES } from '../scripts/references.mjs';
+import zlib from 'node:zlib';
+import { parseModelDial, parseZyarena, parseArtificialAnalysis, parseLiveBench, liveBenchRelease, parseArena, parseSimpleQA, unzip, settle, SOURCES } from '../scripts/references.mjs';
 import efficiency from '../assets/efficiency.js';
 import { applyBlend } from '../scripts/build-scores.mjs';
 import { check, merge, serialize, CATS } from '../lib/self-runs.js';
@@ -56,6 +57,35 @@ test('AA 接口取同型号最高分，忽略空值', () => {
   const m = (name, slug, v) => ({ name, slug, evaluations: { artificial_analysis_intelligence_index: v } });
   const r = parseArtificialAnalysis([{ intelligence_index_version: 5.1, data: [m('GLM-5.4 (Max)', 'glm-5-4', 40), m('GLM-5.4 (Low)', 'glm-5-4-low', 30), m('X', 'x', null)] }]);
   assert.equal(r.rows['glm-5-4'].raw.reasoning, 40); assert.equal(r.rows.x, undefined); assert.equal(r.protocol, 'intelligence-index-5.1');
+});
+
+const many = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+test('LiveBench：取最新一期，长任务权重加倍，推理权重减半，缺项不当 0 分', () => {
+  assert.equal(liveBenchRelease('x=["2026-06-25"],y=["20261014","20261216"],z=1'), '20261216'); assert.throws(() => liveBenchRelease('none'));
+  const head = 'model,long_agentic,reasoning,coding,browser,data_analysis,research,design\n', r = parseLiveBench(head + many(9, (i) => `m-${i},60,80,70,90,1,1,50`).join('\n') + '\nmuse-wonder-1.0,,80,,90,1,1,50', '20261216');
+  assert.deepEqual(r.rows['m-0'].raw, { coding: 70, agent: 70, reasoning: 80, webdev: 50 }); assert.equal(r.publishedAt, '2026-12-16');
+  assert.deepEqual(r.rows['muse-wonder'].raw, { reasoning: 80, webdev: 50 });
+  const c = { from: 80, to: 80, slope: 1, n: 9 }, m = blend.model('v/m-0', { coding: 60, agent: 60, reasoning: 60, webdev: 60, antiHallucination: 60 }, { livebench: { rows: r.rows, calibration: { reasoning: c } } });
+  assert.equal(m.scores.reasoning, 70); assert.equal(m.scores.antiHallucination, 60);
+  assert.throws(() => parseLiveBench('<!doctype html>', '20261216'));
+});
+test('Arena：取最高思考档位，票数太少的网页成绩不用，缺一个榜就整体放弃', () => {
+  const row = (n, f, v, more = {}) => ({ model_name: n, category: 'overall', vote_count: 900, leaderboard_publish_date: '2026-12-29', [f]: v, ...more });
+  const agent = [...many(8, (i) => row('M ' + i + ' (High)', 'score', 0.1)), row('M 0 (Max)', 'score', 0.3), row('M 1 (Max)', 'score', 0.9, { category: 'chat' })], webdev = [...many(8, (i) => row('M ' + i, 'rating', 1500)), row('New', 'rating', 1900, { vote_count: 20 })];
+  const r = parseArena({ agent, webdev }); assert.equal(r.rows['m-0'].raw.agent, 0.3); assert.equal(r.rows['m-1'].raw.agent, 0.1); assert.equal(r.rows.new, undefined); assert.equal(r.publishedAt, '2026-12-29');
+  assert.throws(() => parseArena({ agent, webdev: [] }));
+});
+test('SimpleQA：从压缩包取出，去掉档位和日期后缀，取最高分', () => {
+  const text = 'Model version,mean_score,Started at\n' + many(8, (i) => `a-${i}_max,0.5,2026-12-20T00:00:00Z`).join('\n') + '\nclaude-haiku-4-5-20251001_16K,0.2,2026-12-29T00:00:00Z\na-0_high,0.7,\nbad,,\n';
+  const name = Buffer.from('benchmarks/simpleqa_verified.csv'), body = zlib.deflateRawSync(text), local = Buffer.alloc(30), central = Buffer.alloc(46), end = Buffer.alloc(22);
+  local.writeUInt16LE(name.length, 26); central.writeUInt16LE(8, 10); central.writeUInt32LE(body.length, 20); central.writeUInt16LE(name.length, 28); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 10); end.writeUInt32LE(30 + name.length + body.length, 16);
+  const zip = Buffer.concat([local, name, body, central, name, end]); assert.equal(unzip(zip, 'simpleqa_verified.csv'), text); assert.throws(() => unzip(zip, 'other.csv')); assert.throws(() => unzip(Buffer.from('<html>'), 'x'));
+  const r = parseSimpleQA(text); assert.equal(r.rows['a-0'].raw.antiHallucination, 70); assert.equal(r.rows['claude-haiku-4-5'].raw.antiHallucination, 20); assert.equal(r.rows.bad, undefined); assert.equal(r.publishedAt, '2026-12-29');
+});
+test('对方换新一期题目、淘汰旧型号时照常更新，同一期骤减才视为异常', () => {
+  const rows = (n) => Object.fromEntries(many(n, (i) => ['m-' + i, { label: 'x', raw: { coding: 40 + i } }])), m = SOURCES.livebench, got = (protocol, n) => ({ publication: protocol, publishedAt: null, protocol, rows: rows(n) });
+  const a = settle(m, null, got('p1', 20), archive, T); assert.equal(a.status, 'ok');
+  assert.equal(settle(m, a, got('p1', 10), archive, T).status, 'stale'); assert.equal(settle(m, a, got('p2', 10), archive, T).status, 'ok'); assert.equal(settle(m, a, got('p2', 5), archive, T).status, 'stale');
 });
 
 const items = (cat, level, oks) => oks.map((ok, i) => ({ id: `${cat}-${level}-${i}`, cat, level, ok }));
@@ -119,6 +149,7 @@ test('分数变化写入变更记录；首次启用参考分不刷屏', () => {
   const [e] = diff([m(70)], [m(72)], T);
   assert.equal(e.type, 'score'); assert.deepEqual([e.from, e.to, e.axes, e.why], [[70], [72], { coding: [70, 72] }, ['ref']]);
   assert.match(rss({ events: [e] }), /综合 70 分 → 72 分/);
+  assert.deepEqual(diff([m(70)], [m(72, { basis: { coding: { ref: 72, parts: [{ source: 'arena' }] } } })], T)[0].why, ['src']);
   assert.deepEqual(diff([m(70)], [m(70.3)], T), []); assert.deepEqual(diff([m(70, { basis: undefined })], [m(75)], T), []);
 });
 
