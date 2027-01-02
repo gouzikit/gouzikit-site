@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>GouziKit 模型变动</title><link>https://gouzikit.com/changes/</link><description>模型价格变化、新上架与移除</description><language>zh-CN</language>
+<rss version="2.0"><channel><title>GouziKit 模型变动</title><link>https://gouzikit.com/changes/</link><description>模型价格变化、分数变化、新上架与移除</description><language>zh-CN</language>
 <item><title>DeepSeek V4.1 Flash 调价</title><link>https://gouzikit.com/changes/</link><guid isPermaLink="false">price:deepseek-v4-1-flash:2027-01-02T00:48:17.798Z</guid><pubDate>Sat, 02 Jan 2027 00:48:17 GMT</pubDate><description>DeepSeek · 输入 $0.13 / 输出 $0.59（每百万 Token） → 输入 $0.05 / 输出 $0.24（每百万 Token）</description></item>
 <item><title>GLM 5.1 调价</title><link>https://gouzikit.com/changes/</link><guid isPermaLink="false">price:glm-5-1:2027-01-02T00:48:17.798Z</guid><pubDate>Sat, 02 Jan 2027 00:48:17 GMT</pubDate><description>Z.ai · 输入 $1.95 / 输出 $6.2（每百万 Token） → 输入 $1.19 / 输出 $3.74（每百万 Token）</description></item>
 <item><title>Gemma 4 26B A4B 调价</title><link>https://gouzikit.com/changes/</link><guid isPermaLink="false">price:gemma-4-26b-a4b-it:2027-01-02T00:48:17.798Z</guid><pubDate>Sat, 02 Jan 2027 00:48:17 GMT</pubDate><description>Google · 输入 $0.0455 / 输出 $0.221（每百万 Token） → 输入 $0.024 / 输出 $0.086（每百万 Token）</description></item>

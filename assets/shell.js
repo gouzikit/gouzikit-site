@@ -780,7 +780,7 @@
     store.fx = store.data?.meta?.fxUsdToCny || 7.2;
     store.statuses = store.data?.statuses || [];
     const fMeta = document.getElementById('footerSyncMeta');
-    if (fMeta) fMeta.textContent = `最近自动同步：${fmtTime(store.data.meta.syncedAt)}`;
+    if (fMeta) fMeta.innerHTML = `最近自动同步：${esc(fmtTime(store.data.meta.syncedAt))}${(store.data.meta.references || []).length ? ` · 能力参考分来自 ${store.data.meta.references.map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>${/^CC/.test(r.license) ? `（${esc(r.license)}）` : ''}`).join('、')}，经本站换算` : ''}`;
     return store.data;
   }
 

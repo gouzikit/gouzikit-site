@@ -81,3 +81,17 @@
 .qb-round{display:block;margin:0 0 6px;font-size:12.5px;color:var(--md-muted)}
 .qb-levels{margin-top:10px}
 .qb-levels[hidden]{display:none}
+
+/* 我的自测 */
+.qb-self-pick{display:grid;gap:6px;max-width:420px;margin-bottom:14px;font-size:13px;font-weight:600}
+.qb-self-pick input{width:100%;min-height:44px;font-weight:400}
+.qb-self-scroll{overflow-x:auto}
+.qb-self-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.qb-self-table th,.qb-self-table td{padding:10px 12px 10px 0;text-align:left;border-bottom:1px solid var(--md-line-soft);white-space:nowrap}
+.qb-self-table thead th{font-size:12.5px;font-weight:600;color:var(--md-muted)}
+.qb-self-table tbody th{font-weight:500}
+.qb-self-table em{font-style:normal;font-size:12.5px;margin-left:4px}
+.qb-self-table .ok{color:var(--md-positive)}.qb-self-table .bad{color:var(--md-danger)}
+.qb-admin{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:12px}
+.qb-admin[hidden]{display:none}
+.qb-admin label{display:grid;gap:6px;font-size:13px;font-weight:600}

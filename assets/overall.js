@@ -45,7 +45,7 @@
         .map(m => ({ m, score:m.algo.weightedBase, ...estimate(m,+input.value,+output.value) }));
       const by = order.value;
       rows.sort((a,b) => (by === 'score' ? 0 : (a[by] ?? Infinity) - (b[by] ?? Infinity)) || b.score - a.score);
-      el('ixCount').textContent = rows.length ? rows.length + ' 份档案 · 目录 ' + data.meta.syncedAt.slice(0,10) : '没有匹配项，请换个关键词';
+      el('ixCount').textContent = rows.length ? rows.length + ' 款已评分 · 目录 ' + data.meta.syncedAt.slice(0,10) : '没有匹配项，请换个关键词';
       el('ixRows').innerHTML = rows.map(({m,score,cost,time},i) => `
         <li><a class="ix-grid" href="/model/?id=${encodeURIComponent(m.id)}&amp;w=${core.keys.map(k=>w[k]).join(',')}">
           <div class="ix-name"><span>${String(i+1).padStart(2,'0')}</span>${S.vendorIconHtml(m.vendor,36)}

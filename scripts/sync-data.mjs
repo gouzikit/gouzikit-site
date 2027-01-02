@@ -8,6 +8,7 @@
 import { update as recordChanges } from './changes.mjs';
 import { googleSummary } from '../functions/api/live-status.js';
 import { publishSnapshot, writeGuide } from './build-scores.mjs';
+import { updateReferences } from './references.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -272,6 +273,7 @@ export async function collectSnapshot() {
       reasoning: hasReasoning,
       isNew,
       evaluated: Boolean(prof),
+      archive: prof ? { ...prof.scores } : null,
       tier: prof?.tier || (hasReasoning ? 'reasoning' : 'standard'),
       speedTokSec: prof?.speed ?? null,
       ttftSec: prof?.ttft ?? null,
@@ -432,6 +434,7 @@ export async function collectSnapshot() {
 }
 
 async function main() {
+  await updateReferences(Object.fromEntries(Object.entries(BENCHMARK_PROFILES).map(([id, p]) => [id, p.scores])));
   const output = await collectSnapshot();
   const { models, statuses, meta: { syncedAt, vendorCount } } = output;
   await fs.mkdir(path.dirname(OUT_FILE), { recursive: true });

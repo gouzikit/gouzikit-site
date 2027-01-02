@@ -21,7 +21,7 @@
   }
 
   const BOARD_META = {
-    overall: { title: '综合能力榜', desc: '历史档案按工程 28%、自主 24%、推理 20%、前端 14%、抗幻觉 14% 加权，公开榜单仅作参考。' },
+    overall: { title: '综合能力榜', desc: '参考分按工程 28%、自主 24%、推理 20%、前端 14%、抗幻觉 14% 加权，公开榜单仅作参考。' },
     value: { title: '性价比指数榜', desc: '结合综合得分与对数刻度 1M 综合单价计算，发掘高能力低消耗的真甜点模型。' },
     coding: { title: '工程编码榜', desc: '聚焦跨文件重构、测试编写、报错修复与代码可维护性。' },
     agent: { title: '自主交付榜', desc: '衡量工具链调用、多步长链路交付与异常自修复稳定性。' },
@@ -347,7 +347,7 @@
 
     const renderTable = () => {
       const list = filterModels(data.models, { scope: homeScope, board: homeBoard, onlyEvaluated: true });
-      document.getElementById('homeBoardDesc').textContent = `${BOARD_META[homeBoard].desc} 全站同步 ${data.meta.modelCount} 个在售模型（${data.meta.evaluatedCount} 个历史档案）。`;
+      document.getElementById('homeBoardDesc').textContent = `${BOARD_META[homeBoard].desc} 全站同步 ${data.meta.modelCount} 个在售模型（其中 ${data.meta.evaluatedCount} 个已评分）。`;
       syncHomeSortHeaders();
       document.getElementById('homeTableBody').innerHTML = renderLeaderboardRows(list, { board: homeBoard, limit: homeLimit, sortKey: homeSortKey, sortDir: homeSortDir });
       const allLink = document.getElementById('homeAllModelsLink');
@@ -560,7 +560,7 @@
       const offset = (page - 1) * pageSize;
       const showEnd = Math.min(list.length, offset + pageSize);
 
-      document.getElementById('lbMetaLine').textContent = `全库 ${data.meta.modelCount} 个模型 · ${data.meta.vendorCount} 家厂商 · ${data.meta.evaluatedCount} 个历史档案`;
+      document.getElementById('lbMetaLine').textContent = `全库 ${data.meta.modelCount} 个模型 · ${data.meta.vendorCount} 家厂商 · ${data.meta.evaluatedCount} 个已评分`;
       document.getElementById('lbSummary').textContent = list.length
         ? `当前显示第 ${offset + 1}–${showEnd} 条 / 共 ${list.length} 个匹配模型（点击任意行进入详情页）`
         : '暂无匹配模型';
@@ -760,15 +760,22 @@
           const a = model.algo;
           algoBar.hidden = false;
           algoBar.innerHTML = `
-            <strong style="color:var(--md-ink);margin-right:10px;">Composite v2 · 历史档案</strong>
-            五维档案加权分 <b style="color:var(--md-ink);font-family:var(--mono);">${a.weightedBase}</b>
+            <strong style="color:var(--md-ink);margin-right:10px;">Composite v2 · 参考分</strong>
+            五维加权分 <b style="color:var(--md-ink);font-family:var(--mono);">${a.weightedBase}</b>
             · 等权标准差 σ=${a.stdDev.toFixed(2)}（单列，不扣分）
             · 性价比指数 ${model.scores.value?.toFixed(1) ?? (model.blendedUsd === 0 ? '免费' : '缺价')}
             · <a href="/methodology/">数据来源与局限</a>
           `;
         } else {
-          algoBar.hidden = true;
+          algoBar.hidden = !Object.keys(model.basis || {}).length; algoBar.innerHTML = '五维还没有凑齐，暂不计算综合分和排名。';
         }
+        // 每一维的分数从哪来：参考站、历史档案、本站自测
+        const names = Object.fromEntries((data.meta.references || []).map((r) => [r.id, r]));
+        algoBar.innerHTML += Object.keys(model.basis || {}).length ? `<ul style="margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px;">${C.AXES.filter((ax) => model.basis[ax.key]).map((ax) => {
+          const b = model.basis[ax.key], from = (b.parts || []).map((p) => `<a href="${esc(names[p.source]?.url || '/methodology/')}" target="_blank" rel="noopener">${esc(names[p.source]?.name || p.source)}</a> 原始分 ${p.raw}`), sum = (b.parts || []).reduce((s, p) => s + p.weight, 0);
+          if (sum < 1 && model.archive) from.push('历史档案');
+          return `<li>${esc(ax.label)}：${b.ref === null ? '无参考分' : `参考 ${b.ref.toFixed(1)}（${from.join('，')}）`}${b.self ? `，本站自测 ${b.self.n} 题通过 ${Math.round(b.self.pass * 100)}%${b.self.shift === null ? '' : `，调整 ${b.self.shift > 0 ? '+' : ''}${b.self.shift}`}` : ''}</li>`;
+        }).join('')}</ul>` : '';
       }
 
       // Cross-board rank strip

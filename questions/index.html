@@ -7,7 +7,7 @@
   <meta name="description" content="59 种自动判分题型，每次更换数字和条件，避免模型背答案。接上 API 一键测一套，也可以复制题目手动测。另有 20 道网页作品题和公开经典题。" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/assets/design.css?v=27" />
-  <link rel="stylesheet" href="/assets/questions.css?v=27" />
+  <link rel="stylesheet" href="/assets/questions.css?v=28" />
   <link rel="stylesheet" href="/assets/extras.css?v=27" />
   <!-- GOUZIKIT-SEO-START -->
   <meta name="keywords" content="大模型测评题库,AI降智测试题,大模型测试题目,AI编程测试题,提示词测试,模型能力测试,防刷题测评" />
@@ -61,6 +61,15 @@
       <div id="qbReport" hidden></div>
     </section>
 
+    <section class="soft-card qb-run" id="qbSelf" aria-labelledby="qbSelfTitle">
+      <header><h2 id="qbSelfTitle">我的自测对分数的影响</h2><p>以参考分为起点，按你测出的对错和题目难度调整。答对难题加分，答错简单题扣分。</p></header>
+      <label class="qb-self-pick"><span>成绩记给哪个模型</span><input id="qbTarget" class="md-input" list="qbTargets" type="text" spellcheck="false" autocomplete="off" placeholder="输入型号，从列表里选" /><datalist id="qbTargets"></datalist></label>
+      <div id="qbSelfBody"><p class="qb-catnote">正在读取模型目录…</p></div>
+      <div class="qb-go" id="qbSelfTools" hidden><button type="button" class="md-btn primary sm" id="qbPublish" hidden>同步到全站</button><button type="button" class="md-btn sm" id="qbSelfExport">导出自测成绩</button><button type="button" class="md-btn sm" id="qbSelfClear">删除这个模型的成绩</button></div>
+      <p class="qb-catnote" id="qbSelfNote" role="status"></p>
+      <form id="qbAdmin" class="qb-admin" hidden><label><span>站长管理口令</span><input id="qbAdminKey" class="md-input" type="password" autocomplete="current-password" /></label><button type="submit" class="md-btn sm">在这台电脑上启用同步</button><button type="button" class="md-btn sm" id="qbAdminOff">停用并删除口令</button></form>
+    </section>
+
     <section aria-labelledby="qbListTitle" id="list">
       <div class="qb-head"><h2 id="qbListTitle">全部题目</h2><input id="qbSearch" class="md-input" type="search" placeholder="搜索题目或考察点" aria-label="搜索题目" /></div>
       <div class="scope-switch" id="qbCats" role="tablist" aria-label="题目类别"></div>
@@ -75,8 +84,8 @@
       <details><summary>怎样才算通过？</summary><p>一道题的所有检查点都满足才算通过。答案题只认「答案：」后面的内容。代码题在隔离沙箱里运行隐藏用例，超过 4 秒按未通过计。请求失败的题单独列出，不算答错。</p></details>
       <details><summary>总分很高，说明模型很强吗？</summary><p>不一定。基础题主要用来发现接口异常，正常的主流模型应该全对。比较强模型请选「困难」，并看困难题那一栏的通过数。</p></details>
       <details><summary>题目会不会被模型背下来？</summary><p>每种题型有多组数字和条件，直接背答案没有用。但题型是公开的，模型仍可能针对题型训练。「经典题」流传更久，只适合快速试探。</p></details>
-      <details><summary>这个分数能和排行榜比吗？</summary><p>不能。题量小，难度分级由人工按步骤多少和规则复杂程度判断，还没有用真实模型校准。它适合检查你手里的接口今天是否正常，或同一模型前后有没有明显变化。怀疑换了模型，请用<a href="/detector/">模型检测</a>。</p></details>
-      <details><summary>我的回答和密钥会上传吗？</summary><p>判分在浏览器里完成，成绩只保存在本机，不进入本站统计。经由转发时，密钥和题目会经过 GouziKit 的边缘函数，不写入数据库、缓存或日志。</p></details>
+      <details><summary>这个分数能和排行榜比吗？</summary><p>通过率不能直接比。上面的「我的自测」会按难度换算后，在参考分上做小幅调整。难度分级由人工判断，还没有用真实模型校准，调整结果只作参考。怀疑换了模型，请用<a href="/detector/">模型检测</a>。</p></details>
+      <details><summary>我的回答和密钥会上传吗？</summary><p>判分在浏览器里完成，成绩只保存在本机，不进入本站统计，也不会改变公开榜单。公开榜单只采用站长自己的自测。经由转发时，密钥和题目会经过 GouziKit 的边缘函数，不写入数据库、缓存或日志。</p></details>
     </section>
   </main>
 
@@ -86,10 +95,11 @@
     <div class="qb-go"><button type="button" class="md-btn primary sm" id="qbStageRun">运行</button><span>在隔离沙箱里运行，不能访问接口，也读不到本站数据。</span></div>
     <div id="qbStageFrame" class="qb-frame"></div>
     <fieldset id="qbStageChecks"></fieldset>
+    <div class="qb-go"><button type="button" class="md-btn sm" id="qbStageSave">记入自测成绩</button><span id="qbStageNote" role="status">勾完检查点再记。</span></div>
   </dialog>
 
   <div id="siteFooterHost"></div>
-  <script src="/assets/shell.js?v=27"></script>
+  <script src="/assets/shell.js?v=28"></script>
   <script src="/assets/relay-policy.js?v=27"></script>
   <script src="/assets/model-api.js?v=27"></script>
   <script src="/assets/bank-core.js?v=27"></script>
@@ -98,6 +108,9 @@
   <script src="/assets/bank-talk.js?v=27"></script>
   <script src="/assets/poster.js?v=27"></script>
   <script src="/assets/presets.js?v=27"></script>
-  <script src="/assets/questions.js?v=27"></script>
+  <script src="/assets/score-core.js?v=28"></script>
+  <script src="/assets/blend.js?v=28"></script>
+  <script src="/assets/self-eval.js?v=28"></script>
+  <script src="/assets/questions.js?v=28"></script>
 </body>
 </html>

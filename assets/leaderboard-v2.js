@@ -30,10 +30,10 @@
     document.querySelectorAll('[data-track]').forEach(b => {
       b.setAttribute('aria-pressed', String((b.dataset.track === 'official') === official));
     });
-    byId('scoreSource').textContent = official ? '统一协议 · 仅收录审核通过的完整结果' : '五维来自历史档案，缺少逐题记录与置信区间';
+    byId('scoreSource').textContent = official ? '统一协议 · 仅收录审核通过的完整结果' : `五维取自 ${(data.meta.references || []).map(r => r.name).join('、') || '历史档案'}，缺项用历史档案补足，再按本站自测调整`;
     byId('scoreCoverage').textContent = official
       ? (frozen?.targetCount ? `合格 ${rows.length} / ${frozen.targetCount} · ${frozen.protocolId}` : '候选协议待验证，尚未锁定参评清单')
-      : `档案覆盖 ${data.meta.legacyCount} / ${data.models.length} · 目录同步 ${data.meta.syncedAt.slice(0,10)} UTC`;
+      : `已评分 ${data.meta.legacyCount} / ${data.models.length}，其中 ${data.meta.referencedCount ?? 0} 款有参考站数据 · 目录同步 ${data.meta.syncedAt.slice(0,10)} UTC`;
     if (!official) return;
     const evidence = '<a class="text-link sm" href="/data/evals/v2.json">查看协议与证据 ↗</a>';
     const table = rows.sort((a,b) => b.algo.weightedBase - a.algo.weightedBase).map(r =>
@@ -109,7 +109,7 @@
     models.sort((a,b) => (core.metric(b,'overall') ?? -1) - (core.metric(a,'overall') ?? -1));
     const banner = document.createElement('div');
     banner.className = 'gk-weight-line';
-    banner.innerHTML = `<span>历史档案 · ${summary(w)} · 无逐题置信区间</span><a class="text-link sm" href="/methodology/">评分说明 ↗</a>`;
+    banner.innerHTML = `<span>参考分 · ${summary(w)} · 无逐题置信区间</span><a class="text-link sm" href="/methodology/">评分说明 ↗</a>`;
     document.querySelector('main .page-hero, main .breadcrumb')?.after(banner);
     return { ...data, models };
   }

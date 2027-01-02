@@ -24,10 +24,15 @@
     const el = (id) => document.getElementById(id); if (!S || !el('chList')) return;
     const { esc, fmtPrice } = S, link = (e) => `<a href="/model/?id=${encodeURIComponent(e.id)}">${esc(e.name)}</a>`;
     let all = [], ids = new Map(), type = 'all', scope = 'all', query = '', shown = 60;
-    const TYPES = [['all', '全部'], ['price', '调价'], ['new', '上架'], ['gone', '移除']], SCOPES = [['all', '全部模型'], ['closed', '闭源'], ['open', '开源'], ['cn', '国产']];
+    const TYPES = [['all', '全部'], ['price', '调价'], ['score', '分数'], ['new', '上架'], ['gone', '移除']], SCOPES = [['all', '全部模型'], ['closed', '闭源'], ['open', '开源'], ['cn', '国产']];
     const switches = () => { for (const [host, list, now] of [['chType', TYPES, type], ['chScope', SCOPES, scope]]) el(host).innerHTML = list.map(([k, n]) => `<button type="button" class="scope-btn ${k === now ? 'is-active' : ''}" aria-pressed="${k === now}" data-v="${k}">${n}</button>`).join(''); };
+    const AXES = { coding: '工程', agent: '自主', reasoning: '推理', webdev: '前端', antiHallucination: '抗幻觉' }, WHY = { ref: '参考站更新', self: '本站自测' }, pt = (v) => v === null ? '未评分' : v.toFixed(1);
     function row(e) {
       const name = ids.has(e.id) ? link(e) : `<span>${esc(e.name)}</span>`, pair = (p) => `${fmtPrice(p[0])} / ${fmtPrice(p[1])}`;
+      if (e.type === 'score') {
+        const [a] = e.from, [b] = e.to, d = a === null || b === null ? null : Math.round((b - a) * 10) / 10, parts = Object.entries(e.axes || {}).map(([k, v]) => `${AXES[k]} ${pt(v[0])} → ${pt(v[1])}`);
+        return `<li><b class="ex-tag">分数</b><div><strong>${ids.has(e.id) ? link(e) : esc(e.name)}</strong><small>${esc([...(e.why || []).map((w) => WHY[w]), ...parts].join(' · '))}</small></div><span class="ex-price"><del>${pt(a)}</del> ${pt(b)}${d ? ` <em class="${d > 0 ? 'down' : 'up'}">${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}</em>` : ''}</span></li>`;
+      }
       if (e.type !== 'price') return `<li><b class="ex-tag ${e.type}">${e.type === 'new' ? '上架' : '移除'}</b><div><strong>${name}</strong><small>${esc(e.vendor)}</small></div><span class="ex-price">${e.to?.every(Number.isFinite) ? pair(e.to) : '—'}</span></li>`;
       const r = rate(e), up = r === null ? blend(e.to) > 0 : r > 0;
       return `<li><b class="ex-tag ${up ? 'up' : 'down'}">${up ? '涨价' : '降价'}</b><div><strong>${name}</strong><small>${esc(e.vendor)}${e.times > 1 ? ` · 当天变动 ${e.times} 次` : ''}</small></div><span class="ex-price"><del>${pair(e.from)}</del> ${pair(e.to)}${r === null ? '' : ` <em class="${up ? 'up' : 'down'}">${r > 0 ? '+' : '−'}${Math.abs(r * 100).toFixed(0)}%</em>`}</span></li>`;

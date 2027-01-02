@@ -1,0 +1,44 @@
+name: Apply Self Evaluation
+
+# 网页上点「同步到全站」后，后端提交 self.json，由这里重算分数并提交。
+on:
+  push:
+    branches: [main]
+    paths: ['data/evals/self.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# 与定时同步排队执行，避免同时改同一批数据文件
+concurrency:
+  group: live-data
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Rebuild scores
+        run: node scripts/self-eval.mjs
+
+      - name: Commit and push
+        run: |
+          git config user.name "gouzikit-bot"
+          git config user.email "gouzikit@users.noreply.github.com"
+          git add data/live-data.json data/changes.json changes.xml llms.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "按自测成绩更新分数"
+            git pull --rebase origin main
+            git push
+          else
+            echo "No data changes."
+          fi

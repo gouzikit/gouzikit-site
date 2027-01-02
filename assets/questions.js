@@ -77,6 +77,9 @@
     const done = job.items.filter((i) => i.state === 'done').length, failed = job.items.filter((i) => i.state === 'fail').length;
     if (fatal) { note(fatal.message + (suite === 'vision' && [400, 404, 415, 422].includes(fatal.status) ? '该模型或接口也可能不支持图片。' : ''), true); if (!done) { el('qbReport').hidden = true; return; } } else note(stopped ? '已停止。已发出的请求仍可能计费。' : failed ? `完成，${failed} 题请求失败，未计入成绩。` : '测试完成。', stopped || failed > 0);
     draw(job);
+    const kept = done && window.GouziSelf?.record(job.items.filter((i) => i.state === 'done').map((i) => ({ id: i.id, cat: i.task.cat, level: i.task.level, ok: i.result.ok ? 1 : 0 })), { at: job.at, model });
+    if (kept) el('qbSelfNote').textContent = `这次的 ${done} 题已记到 ${kept.name}。`;
+    else if (done && window.GouziSelf) el('qbSelfNote').textContent = '这次成绩没有计入：请先在上面选好对应的模型，再测一次。';
     if (!stopped && done === job.items.length) { const list = store.get().filter((h) => h.at !== job.at); list.unshift({ at: job.at, model, suite, pass: passed(job), total: done }); store.set(list.slice(0, 30)); }
   }
   /** 逐轮对话：模型每答一次，由题目决定下一句，直到结束。 */
@@ -144,12 +147,14 @@
   el('qbLevels').addEventListener('click', (e) => { const b = e.target.closest('[data-level]'); if (!b) return; level = Number(b.dataset.level); list(); el('qbLevels').querySelector('.is-active').focus(); });
   window.GouziPresets?.mount(el('qbPresets'), { esc, get: () => ({ base: el('qbBase').value.trim(), model: el('qbModel').value.trim(), key: el('qbKey').value.trim() }), set: (x) => { if (active) return; el('qbBase').value = x.base; el('qbModel').value = x.model; el('qbKey').focus(); } });
   const choose = (c) => { cat = c; tabs(); list(); };
+  // 手动测的成绩：上面选了模型才记
+  const keep = (t, ok, reply) => window.GouziSelf?.target() ? window.GouziSelf.record([{ id: t.id, cat: t.cat, level: t.level, ok }], { token: [t.id, t.variant, reply].join('|') }) : null;
   async function act(btn) {
     const box = btn.closest('.qb-card'), { task, work: w, classic: c } = box.dataset, kind = btn.dataset.act;
     const current = task ? B.task(task, variant.get(task)) : w ? X.work(w, variant.get(w) || 0) : X.CLASSICS.find((x) => x.id === c);
     const redraw = (focus) => { const t = document.createElement('template'); t.innerHTML = card({ id: task }); box.replaceWith(t.content.firstElementChild); el('q-' + task).querySelector(focus)?.focus({ preventScroll: true }); };
     if (kind === 'reset') { manual.delete(task); return redraw('[data-act=copy]'); }
-    if (kind === 'turn') { const text = box.querySelector('textarea').value.trim(); if (!text) { box.querySelector('.qb-out').innerHTML = '<span class="bad">请先粘贴模型回答。</span>'; return; } manual.set(task, [...(manual.get(task) || []), text.slice(0, B.MAX_REPLY)]); return redraw('[data-act=copy]'); }
+    if (kind === 'turn') { const text = box.querySelector('textarea').value.trim(); if (!text) { box.querySelector('.qb-out').innerHTML = '<span class="bad">请先粘贴模型回答。</span>'; return; } const told = [...(manual.get(task) || []), text.slice(0, B.MAX_REPLY)]; manual.set(task, told); if (current.next(told) === null) keep(current, current.grade(told).ok ? 1 : 0, told.join('\n')); return redraw('[data-act=copy]'); }
     if (kind === 'copy') return copy(current.session && manual.get(task)?.length ? current.next(manual.get(task)) : current.prompt, btn);
     if (kind === 'stage') return stage(current);
     if (kind === 'image') { const a = document.createElement('a'); a.href = box.querySelector('.qb-pic').src; a.download = `gouzikit-${current.id}-${current.variant + 1}.png`; a.click(); return; }
@@ -158,7 +163,7 @@
     if (!reply.trim()) { out.innerHTML = '<span class="bad">请先粘贴模型回答。</span>'; return; }
     if (c) { const ok = current.verify(reply); out.innerHTML = `<strong class="${ok ? 'ok' : 'bad'}">${ok ? '命中关键点' : '没有命中关键点'}</strong>按关键词粗略判断，请对照答案复核。`; return; }
     btn.disabled = true; out.textContent = current.cases ? '正在沙箱里运行…' : '';
-    try { const r = await grade(current, reply); out.innerHTML = `<strong class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '通过' : '未通过'} · ${r.passed} / ${r.total} 项</strong>${mark(r.checks)}参考答案：${esc(current.explain || current.answer)}`; } catch (e) { out.innerHTML = `<span class="bad">${esc(e.message)}，请重试。</span>`; }
+    try { const r = await grade(current, reply), kept = keep(current, r.ok ? 1 : 0, reply); out.innerHTML = `<strong class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '通过' : '未通过'} · ${r.passed} / ${r.total} 项</strong>${mark(r.checks)}参考答案：${esc(current.explain || current.answer)}${kept ? `<p>已记到 ${esc(kept.name)}。</p>` : ''}`; } catch (e) { out.innerHTML = `<span class="bad">${esc(e.message)}，请重试。</span>`; }
     btn.disabled = false;
   }
 
@@ -167,6 +172,7 @@
   function stage(w) {
     staged = w; el('qbStageTitle').textContent = w.title; el('qbStageCode').value = ''; el('qbStageFrame').replaceChildren();
     el('qbStageChecks').innerHTML = `<legend>检查点 <span id="qbStageScore">0 / ${w.checks.length}</span></legend>${w.checks.map((c) => `<label><input type="checkbox">${esc(c)}</label>`).join('')}${w.answer ? `<p>标准答案：${esc(w.answer)}</p>` : ''}`;
+    el('qbStageSave').disabled = false; el('qbStageNote').textContent = '勾完检查点再记。';
     el('qbStage').showModal();
   }
   async function play() {
@@ -186,6 +192,13 @@
   el('qbCats').onclick = (e) => { const b = e.target.closest('[data-cat]'); if (b) choose(b.dataset.cat); };
   el('qbSearch').oninput = (e) => { query = e.target.value; list(); };
   el('qbList').onclick = (e) => { const b = e.target.closest('[data-act]'); if (b) act(b); };
+  el('qbStageSave').onclick = () => {
+    const note = el('qbStageNote'); if (!staged) return;
+    if (!el('qbStageCode').value.trim()) { note.textContent = '请先粘贴并运行作品。'; return; }
+    if (!window.GouziSelf?.target()) { note.textContent = '请先关闭窗口，在「我的自测」里选好模型。'; return; }
+    const got = el('qbStageChecks').querySelectorAll(':checked').length, kept = window.GouziSelf.record([{ id: 'work-' + staged.id, cat: 'works', level: 2, ok: got / staged.checks.length }], { token: 'work|' + staged.id + '|' + el('qbStageCode').value });
+    note.textContent = kept ? `已记到 ${kept.name}：${got} / ${staged.checks.length}。` : '没有记上，请重试。'; if (kept) el('qbStageSave').disabled = true;
+  };
   el('qbStageRun').onclick = play; el('qbStageClose').onclick = () => el('qbStage').close();
   el('qbStage').addEventListener('close', () => { el('qbStageFrame').replaceChildren(); staged = null; });
   el('qbStageChecks').onchange = () => { if (staged) el('qbStageScore').textContent = `${el('qbStageChecks').querySelectorAll(':checked').length} / ${staged.checks.length}`; };

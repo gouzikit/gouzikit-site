@@ -32,7 +32,7 @@ test('change page merges same-day flips and drops round trips',()=>{
 test('seeded log is real, ordered and consistent with its feed',()=>{
   const d=JSON.parse(fs.readFileSync('data/changes.json','utf8'));assert.ok(d.events.length>20);
   for(let i=1;i<d.events.length;i++)assert.ok(d.events[i-1].t>=d.events[i].t);
-  for(const e of d.events)assert.ok(['price','new','gone'].includes(e.type)&&e.name&&(e.type!=='price'||e.from.some((v,i)=>v!==e.to[i])));
+  for(const e of d.events)assert.ok(['price','new','gone','score'].includes(e.type)&&e.name&&(e.type!=='price'||e.from.some((v,i)=>v!==e.to[i])));
   assert.equal((fs.readFileSync('changes.xml','utf8').match(/<item>/g)||[]).length,Math.min(60,d.events.length));
 });
 

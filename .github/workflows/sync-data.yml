@@ -8,12 +8,18 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: live-data
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -23,15 +29,17 @@ jobs:
       - name: Run live data sync
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AA_API_KEY: ${{ secrets.AA_API_KEY }}
         run: node scripts/sync-data.mjs
 
       - name: Commit and push updated data
         run: |
           git config user.name "gouzikit-bot"
           git config user.email "gouzikit@users.noreply.github.com"
-          git add data/live-data.json data/status-history.json data/changes.json changes.xml sitemap.xml llms.txt
+          git add data/live-data.json data/references.json data/status-history.json data/changes.json changes.xml sitemap.xml llms.txt
           if ! git diff --cached --quiet; then
             git commit -m "chore(data): auto-sync live pricing, statuses & GitHub stats"
+            git pull --rebase origin main
             git push
           else
             echo "No data changes."

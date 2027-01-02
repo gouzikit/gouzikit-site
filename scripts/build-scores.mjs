@@ -2,10 +2,22 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import core from '../assets/score-core.js';
+import blend from '../assets/blend.js';
 import { evaluate } from './evaluate.mjs';
+import { readReferences } from './references.mjs';
 
 const ROOT_DIR = fileURLToPath(new URL('../', import.meta.url));
 const file = path.join(ROOT_DIR, 'data/live-data.json');
+/** 五维分 = 参考站分数（没有则用档案分）+ 本站自测修正。原始档案分留在 archive，重复计算结果不变。 */
+export function applyBlend(models, sources, runs) {
+  const mine = new Map();
+  for (const r of runs) mine.set(r.model, [...(mine.get(r.model) || []), r]);
+  return models.map(m => {
+    const archive = m.archive !== undefined ? m.archive : m.evaluated ? Object.fromEntries(core.keys.map(k => [k, m.scores[k]])) : null;
+    const { scores, basis, complete } = blend.model(m.openrouterId, archive, sources, mine.get(m.openrouterId));
+    return { ...m, archive, basis, evaluated: complete, scores: { overall: null, ...(complete ? scores : Object.fromEntries(core.keys.map(k => [k, null]))), value: null } };
+  });
+}
 export async function publishSnapshot(data) {
   const protocol = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'data/evals/v2.json'), 'utf8'));
   data.official = evaluate(protocol);
@@ -15,7 +27,9 @@ export async function publishSnapshot(data) {
     const blendedUsd = valid ? Number(((m.priceInUsd * 3 + m.priceOutUsd) / 4).toFixed(8)) : null;
     return { ...m, blendedUsd };
   });
-  const models = core.recalculate(catalog);
+  const { sources } = await readReferences();
+  const self = JSON.parse(await fs.readFile(path.join(ROOT_DIR, 'data/evals/self.json'), 'utf8'));
+  const models = core.recalculate(applyBlend(catalog, sources, self.runs));
   for (const m of models) {
     m.scoreStatus = m.evaluated ? 'legacy' : 'unmeasured';
     if (!m.evaluated) m.officeScores = null;
@@ -32,8 +46,12 @@ export async function publishSnapshot(data) {
   Object.assign(data.meta, {
     scoreVersion: '2.0', evaluatedCount: legacy.length, legacyCount: legacy.length,
     officialCount: data.official.eligibleCount,
+    referencedCount: legacy.filter(m => Object.values(m.basis).some(b => b.parts)).length,
+    selfRunCount: self.runs.length,
+    selfTestedCount: models.filter(m => Object.values(m.basis).some(b => b.self)).length,
+    references: Object.entries(sources).filter(([, s]) => s.fetchedAt).map(([id, s]) => ({ id, name: s.name, url: s.url, license: s.license, axes: s.axes, status: s.status, fetchedAt: s.fetchedAt, publishedAt: s.publishedAt, publication: s.publication })),
     compositeWeights: core.weights(core.developer),
-    algorithm: 'Composite v2 · 历史档案按五维加权，离散度单列。外部基准仅供参考。正式成绩见 official。',
+    algorithm: 'Composite v2 · 五维取参考站分数，缺项用历史档案补足，再按本站自测修正后加权，离散度单列。正式成绩见 official。',
     legacySource: 'https://github.com/gouzikit/gouzikit-site/blob/2b644e63dcf291ce19fc919991586ddf307f0b71/scripts/sync-data.mjs#L51-L95',
   });
   data.openBenchmarks.referenceOnly = true;
@@ -70,7 +88,8 @@ export async function writeGuide(data) {
     '- [Methodology & Scoring Formula](https://gouzikit.com/methodology/): Open-source GouziKit Composite v2 weights (28/24/20/14/14 or equal). Dispersion is descriptive. No external score bonus.',
     '- [Open JSON API & Agent Skill](https://gouzikit.com/api-skill/): Free read-only endpoints `/data/live-data.json`, `/data/status-history.json`, `/api/live-status`, `/api/monitor`, `/api/net-check`.',
     '',
-    '## Legacy profiles only, not verified results (Composite v2 aggregation)',
+    '## Reference-based scores with historical profiles as fallback, not verified results (Composite v2 aggregation)',
+    `Reference sources: ${(data.meta.references || []).map(s => `${s.name} (${s.url}, ${s.license})`).join('; ') || 'none'}. Rescaled to this site\'s range.`,
     ...top15.map((m, i) => `${i + 1}. **${m.name}** (${m.vendor}) — Overall: ${m.scores.overall} | Coding: ${m.scores.coding} | Agent: ${m.scores.agent} | Reasoning: ${m.scores.reasoning} | Blended: ${m.blendedUsd == null ? 'unavailable' : '$' + m.blendedUsd + '/1M'} | Context: ${m.contextLength >= 1000000 ? '1M+' : Math.round(m.contextLength / 1024) + 'K'}`),
     '',
     '## Machine-Readable Data Endpoints',

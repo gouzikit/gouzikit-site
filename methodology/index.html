@@ -45,7 +45,9 @@
     <section class="gk-method soft-card">
       <span class="soft-chip">Composite v2</span>
       <h2>1. 五维加权与数据来源</h2>
-      <p><strong>历史档案</strong> · 五维取自 <a href="https://github.com/gouzikit/gouzikit-site/blob/2b644e63dcf291ce19fc919991586ddf307f0b71/scripts/sync-data.mjs#L51-L95">原始档案表</a>。缺少可公开复核的逐题记录、样本量及测量日期，因此不提供置信区间。速度和首字延迟同样来自档案。价格、外部榜单及厂商不改变能力分。</p>
+      <p><strong>参考分</strong> · 每两小时读取一次。工程、自主、前端取自 <a href="https://modeldial.com/leaderboard/coding">ModelDial</a> 公开 Radar 数据集（<a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans">CC BY 4.0</a>，同一型号取总分最高的思考档位），推理取自 <a href="https://artificialanalysis.ai/">Artificial Analysis</a> 综合智能指数，前端另以较低权重参考 <a href="https://zycode.work/leaderboard">zyarena</a> 匿名盲测（场次越少权重越低，多数条目仍为暂定）。各站量纲不同，本站按共同型号的均值和离散程度换算，对方改分后，本站随下一次同步变动；只有对方更换评分协议时才重新换算。抗幻觉没有可公开同步的来源，仍用历史档案。某个来源读取失败时沿用上次数据。</p>
+      <p><strong>自测调整</strong> · 站长用<a href="/questions/">测评题库</a>自测后，以参考分为起点，按题目难度和对错求最可能的能力值。基础、中等、困难题分别对应 45、62、78 分，同一题最多按两题计，每个维度最多改动 12 分。难度刻度为经验设定，未经大样本校准。<a href="/data/evals/self.json">自测记录 ↗</a></p>
+      <p><strong>历史档案</strong> · 没有参考站数据的维度使用档案分。五维取自 <a href="https://github.com/gouzikit/gouzikit-site/blob/2b644e63dcf291ce19fc919991586ddf307f0b71/scripts/sync-data.mjs#L51-L95">原始档案表</a>。缺少可公开复核的逐题记录、样本量及测量日期，因此不提供置信区间。速度和首字延迟同样来自档案。价格和厂商不改变能力分。</p>
       <p><strong>正式榜</strong> · 独立审核模型版本、题集、提示、Agent、工具、预算、判分器与日志。任一必需项缺失、错配、未核实或重复使用同一评分事件时，保留已有分项，综合分留空，不参与正式排名。真实失败可记零，平台故障须标为无效并按协议重跑。原生 Agent 的系统成绩须分开比较。</p>
       <div class="gk-formula">综合分 = Σ（维度分 × 权重）÷ 权重总和<br>均衡 σ = 五维等权总体标准差</div>
       <p>开发者预设依次为 28%、24%、20%、14%、14%，均衡预设各 20%。权重不能全为零。σ 只描述五维差异。排序用未显示舍入的均值，页面显示一位小数。分数接近时请查阅分项。</p>
@@ -112,9 +114,9 @@
 
   <div id="siteFooterHost"></div>
 
-  <script src="/assets/shell.js?v=27"></script>
+  <script src="/assets/shell.js?v=28"></script>
   <script src="/assets/charts.js?v=27"></script>
   <script src="/assets/score-core.js?v=27"></script>
-  <script src="/assets/pages.js?v=27"></script>
+  <script src="/assets/pages.js?v=28"></script>
 </body>
 </html>

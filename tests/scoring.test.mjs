@@ -129,10 +129,12 @@ test('scheduled sync isolates upstream failures, bogus leaders and absent prices
   const b=await collectSnapshot();
   assert.deepEqual(a.models,b.models);
   assert.equal(a.openBenchmarks.aiderPolyglotTop[0].date,'2000-01-01');
-  assert.equal(a.models[0].scores.overall,87.9);
-  assert.equal(a.models[1].scores.overall,87);
-  assert.equal(a.models[0].scores.value,null);
-  assert.equal(a.models[1].blendedUsd,null);
-  assert.equal(a.models[2].blendedUsd,3);
-  assert.equal(a.models[2].scores.overall,null);
+  const by=Object.fromEntries(a.models.map(m=>[m.openrouterId,m])),opus=by['anthropic/claude-opus-5.6'],astra=by['openai/gpt-6.3-astra'],none=by['test/no-score'];
+  assert.equal(core.composite(opus.archive,0).scores.overall,87.9);
+  assert.equal(core.composite(astra.archive,0).scores.overall,87);
+  for(const m of [opus,astra])assert.equal(m.scores.overall,core.composite(m.scores,0).scores.overall);
+  assert.equal(opus.scores.value,null);
+  assert.equal(astra.blendedUsd,null);
+  assert.equal(none.blendedUsd,3);
+  assert.equal(none.scores.overall,null);
 });
