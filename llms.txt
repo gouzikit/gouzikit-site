@@ -2,7 +2,7 @@
 
 > Open-source AI model catalog with historical profiles, pricing tracker, sourced subscription limits, degradation monitor, non-semantic model fingerprint detector, and live multi-model arena. Catalog sync every 2 hours is not a benchmark run. SWE-bench and Aider are references only.
 
-Last synced: 2027-01-02T04:43:17.981Z | Models tracked: 324 across 55 vendors (42 legacy profiles, 0 officially eligible)
+Last synced: 2027-01-02T04:43:17.981Z | Models tracked: 324 across 55 vendors (47 legacy profiles, 0 officially eligible)
 
 ## Core Pages
 - [Homepage & Top 10 Coding Leaderboard](https://gouzikit.com/): Split precision dial, live official status ticker, Top 10 coding & reasoning rankings, Pareto frontier.
@@ -21,22 +21,22 @@ Last synced: 2027-01-02T04:43:17.981Z | Models tracked: 324 across 55 vendors (4
 - [Open JSON API & Agent Skill](https://gouzikit.com/api-skill/): Free read-only endpoints `/data/live-data.json`, `/data/status-history.json`, `/api/live-status`, `/api/monitor`, `/api/net-check`.
 
 ## Reference-based scores with historical profiles as fallback, not verified results (Composite v2 aggregation)
-Reference sources: ModelDial (https://modeldial.com/leaderboard/coding, CC BY 4.0); zyarena (https://zycode.work/leaderboard, 按站方引用说明注明来源); Artificial Analysis (https://artificialanalysis.ai/, 免费接口，须注明来源). Rescaled to this site's range.
-1. **Claude Opus 5.6** (Anthropic) — Overall: 86.2 | Coding: 87.7 | Agent: 86.4 | Reasoning: 87 | Blended: $8/1M | Context: 1M+
-2. **GPT-6.3 Astra** (OpenAI) — Overall: 85.4 | Coding: 87.4 | Agent: 84.4 | Reasoning: 85.4 | Blended: $16/1M | Context: 1M+
-3. **GPT-6.2 Astra** (OpenAI) — Overall: 84.7 | Coding: 86.6 | Agent: 85.8 | Reasoning: 86.1 | Blended: $16/1M | Context: 1M+
-4. **Claude Fable 5.2** (Anthropic) — Overall: 84.4 | Coding: 83.2 | Agent: 86.1 | Reasoning: 85.8 | Blended: $16/1M | Context: 1M+
-5. **Claude Sonnet 5.6** (Anthropic) — Overall: 84 | Coding: 84.6 | Agent: 84 | Reasoning: 84.6 | Blended: $4/1M | Context: 1M+
-6. **GPT-6.2 Astra Pro** (OpenAI) — Overall: 83.9 | Coding: 84.1 | Agent: 85 | Reasoning: 87.3 | Blended: $16/1M | Context: 1M+
-7. **GPT-6.2 Sol** (OpenAI) — Overall: 82.9 | Coding: 83.1 | Agent: 85.3 | Reasoning: 82.6 | Blended: $4/1M | Context: 1M+
+Reference sources: ModelDial (https://modeldial.com/leaderboard/coding, CC BY 4.0); zyarena (https://zycode.work/leaderboard, 按站方引用说明注明来源); Artificial Analysis (https://artificialanalysis.ai/, 免费接口，须注明来源); LiveBench (https://livebench.ai/, CC BY 4.0); Arena (https://arena.ai/leaderboard, CC BY 4.0); Epoch AI · SimpleQA Verified (https://epoch.ai/benchmarks/simpleqa-verified, CC BY 4.0). Rescaled to this site's range.
+1. **Claude Opus 5.6** (Anthropic) — Overall: 85.8 | Coding: 86.9 | Agent: 86.7 | Reasoning: 85.7 | Blended: $8/1M | Context: 1M+
+2. **GPT-6.3 Astra** (OpenAI) — Overall: 85.1 | Coding: 86.8 | Agent: 85.9 | Reasoning: 83.9 | Blended: $16/1M | Context: 1M+
+3. **Claude Fable 5.2** (Anthropic) — Overall: 84.3 | Coding: 83.1 | Agent: 87.4 | Reasoning: 83.6 | Blended: $16/1M | Context: 1M+
+4. **GPT-6.2 Astra** (OpenAI) — Overall: 84 | Coding: 86.6 | Agent: 83.3 | Reasoning: 86.1 | Blended: $16/1M | Context: 1M+
+5. **GPT-6.2 Astra Pro** (OpenAI) — Overall: 83.9 | Coding: 84.1 | Agent: 85 | Reasoning: 87.3 | Blended: $16/1M | Context: 1M+
+6. **Claude Sonnet 5.6** (Anthropic) — Overall: 83.8 | Coding: 85.3 | Agent: 84.7 | Reasoning: 83 | Blended: $4/1M | Context: 1M+
+7. **Claude Opus 5.5** (Anthropic) — Overall: 82.9 | Coding: 81.9 | Agent: 85.9 | Reasoning: 83.1 | Blended: $8/1M | Context: 1M+
 8. **GPT-6.2 Cyber** (OpenAI) — Overall: 82.7 | Coding: 83.2 | Agent: 84.5 | Reasoning: 85.6 | Blended: $80/1M | Context: 1M+
-9. **Claude Mythos 5.2** (Anthropic) — Overall: 82.5 | Coding: 82.4 | Agent: 82.8 | Reasoning: 83.5 | Blended: $16/1M | Context: 1M+
-10. **Gemini 4 Neon** (Google) — Overall: 82.2 | Coding: 82 | Agent: 84.6 | Reasoning: 84.6 | Blended: $6/1M | Context: 1M+
-11. **Gemini 4 Carbon** (Google) — Overall: 81.2 | Coding: 79.8 | Agent: 82.9 | Reasoning: 83 | Blended: $8/1M | Context: 1M+
-12. **Gemini Helium** (Google) — Overall: 81 | Coding: 82.2 | Agent: 82.7 | Reasoning: 83 | Blended: $3/1M | Context: 1M+
-13. **GPT-6.2 Sol Pro** (OpenAI) — Overall: 80.6 | Coding: 81.2 | Agent: 81.6 | Reasoning: 81.4 | Blended: $4/1M | Context: 1M+
-14. **GPT-6.1 Sol** (OpenAI) — Overall: 80.3 | Coding: 80.6 | Agent: 85 | Reasoning: 77.4 | Blended: $4/1M | Context: 1M+
-15. **Claude Sonnet 5.5** (Anthropic) — Overall: 79.9 | Coding: 79.4 | Agent: 81.4 | Reasoning: 81.8 | Blended: $4/1M | Context: 1M+
+9. **Gemini 4 Neon** (Google) — Overall: 82.5 | Coding: 82.4 | Agent: 85.5 | Reasoning: 83.1 | Blended: $6/1M | Context: 1M+
+10. **Claude Mythos 5.2** (Anthropic) — Overall: 82.5 | Coding: 82.4 | Agent: 82.8 | Reasoning: 83.5 | Blended: $16/1M | Context: 1M+
+11. **GPT-6.2 Sol** (OpenAI) — Overall: 82 | Coding: 82.8 | Agent: 82.5 | Reasoning: 82.2 | Blended: $4/1M | Context: 1M+
+12. **Gemini 4 Carbon** (Google) — Overall: 81.9 | Coding: 82.1 | Agent: 83.4 | Reasoning: 82.5 | Blended: $8/1M | Context: 1M+
+13. **Gemini Helium** (Google) — Overall: 81.2 | Coding: 81.6 | Agent: 83.4 | Reasoning: 82.3 | Blended: $3/1M | Context: 1M+
+14. **GPT-6.2 Sol Pro** (OpenAI) — Overall: 80.6 | Coding: 81.2 | Agent: 81.6 | Reasoning: 81.4 | Blended: $4/1M | Context: 1M+
+15. **Claude Sonnet 5.5** (Anthropic) — Overall: 80.3 | Coding: 79.3 | Agent: 82.6 | Reasoning: 82.1 | Blended: $4/1M | Context: 1M+
 
 ## Machine-Readable Data Endpoints
 - Protocol and evidence: https://gouzikit.com/data/evals/v2.json
