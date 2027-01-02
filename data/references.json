@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-02T08:39:38.184Z",
+ "updatedAt": "2027-01-02T10:29:58.784Z",
  "sources": {
   "modeldial": {
    "name": "ModelDial",
@@ -11,8 +11,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T08:39:38.184Z",
-   "fetchedAt": "2027-01-02T08:39:38.184Z",
+   "checkedAt": "2027-01-02T10:29:58.784Z",
+   "fetchedAt": "2027-01-02T10:29:58.784Z",
    "publication": "overall-abfa7a369e9615040d7883db",
    "publishedAt": "2026-12-30T23:50:11.351Z",
    "protocol": "modeldial-scoring-20261119-v9",
@@ -893,8 +893,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T08:39:38.184Z",
-   "fetchedAt": "2027-01-02T08:39:38.184Z",
+   "checkedAt": "2027-01-02T10:29:58.784Z",
+   "fetchedAt": "2027-01-02T10:29:58.784Z",
    "publication": null,
    "publishedAt": null,
    "protocol": "davidson-bt-1000",
@@ -1628,8 +1628,8 @@
     "reasoning"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T08:39:38.184Z",
-   "fetchedAt": "2027-01-02T08:39:38.184Z",
+   "checkedAt": "2027-01-02T10:29:58.784Z",
+   "fetchedAt": "2027-01-02T10:29:58.784Z",
    "publication": null,
    "publishedAt": null,
    "protocol": "intelligence-index-5.1",
@@ -1648,8 +1648,8 @@
       "reasoning": 37
      },
      "perf": {
-      "speed": 275,
-      "ttft": 16.1,
+      "speed": 276,
+      "ttft": 16.2,
       "taskUsd": 0.0932
      }
     },
@@ -1659,8 +1659,8 @@
       "reasoning": 34
      },
      "perf": {
-      "speed": 291,
-      "ttft": 5,
+      "speed": 293,
+      "ttft": 5.1,
       "taskUsd": 0.066
      }
     },
@@ -1681,7 +1681,7 @@
       "reasoning": 44
      },
      "perf": {
-      "speed": 160,
+      "speed": 159,
       "ttft": 2,
       "taskUsd": 1.13
      }
@@ -1704,7 +1704,7 @@
      },
      "perf": {
       "speed": 159,
-      "ttft": 245.7,
+      "ttft": 247.2,
       "taskUsd": 12.24
      }
     },
@@ -1715,7 +1715,7 @@
      },
      "perf": {
       "speed": 147,
-      "ttft": 4.6,
+      "ttft": 5.5,
       "taskUsd": 0.94
      }
     },
@@ -1725,8 +1725,8 @@
       "reasoning": 59
      },
      "perf": {
-      "speed": 121,
-      "ttft": 53.3,
+      "speed": 123,
+      "ttft": 51.7,
       "taskUsd": 10.79
      }
     },
@@ -1748,7 +1748,7 @@
      },
      "perf": {
       "speed": 107,
-      "ttft": 271.7,
+      "ttft": 270.4,
       "taskUsd": 32.67
      }
     },
@@ -1758,8 +1758,8 @@
       "reasoning": 54
      },
      "perf": {
-      "speed": 105,
-      "ttft": 10.9,
+      "speed": 103,
+      "ttft": 10.6,
       "taskUsd": 4.57
      }
     },
@@ -1769,8 +1769,8 @@
       "reasoning": 29
      },
      "perf": {
-      "speed": 218,
-      "ttft": 4,
+      "speed": 219,
+      "ttft": 4.1,
       "taskUsd": 0.79
      }
     },
@@ -1780,8 +1780,8 @@
       "reasoning": 29
      },
      "perf": {
-      "speed": 218,
-      "ttft": 4,
+      "speed": 219,
+      "ttft": 4.1,
       "taskUsd": 0.79
      }
     },
@@ -1792,7 +1792,7 @@
      },
      "perf": {
       "speed": 48,
-      "ttft": 164.3,
+      "ttft": 161.9,
       "taskUsd": 9.33
      }
     },
@@ -1802,7 +1802,7 @@
       "reasoning": 39
      },
      "perf": {
-      "speed": 46,
+      "speed": 47,
       "ttft": 2.6,
       "taskUsd": 0.41
      }
@@ -1814,7 +1814,7 @@
      },
      "perf": {
       "speed": 73,
-      "ttft": 164.1,
+      "ttft": 162.9,
       "taskUsd": 1.08
      }
     },
@@ -1836,7 +1836,7 @@
      },
      "perf": {
       "speed": 80,
-      "ttft": 65.5,
+      "ttft": 65.4,
       "taskUsd": 8.74
      }
     },
@@ -1847,7 +1847,7 @@
      },
      "perf": {
       "speed": 74,
-      "ttft": 24.7,
+      "ttft": 24.6,
       "taskUsd": 7.44
      }
     },
@@ -1858,7 +1858,7 @@
      },
      "perf": {
       "speed": 167,
-      "ttft": 133.3,
+      "ttft": 133.9,
       "taskUsd": 7.96
      }
     },
@@ -1869,7 +1869,7 @@
      },
      "perf": {
       "speed": 149,
-      "ttft": 6.2,
+      "ttft": 6.3,
       "taskUsd": 0.56
      }
     },
@@ -1901,8 +1901,8 @@
       "reasoning": 24
      },
      "perf": {
-      "speed": 142,
-      "ttft": 54.1,
+      "speed": 141,
+      "ttft": 53.8,
       "taskUsd": 0.27
      }
     },
@@ -1913,7 +1913,7 @@
      },
      "perf": {
       "speed": 136,
-      "ttft": 14.8,
+      "ttft": 14.6,
       "taskUsd": 0.16
      }
     },
@@ -1923,8 +1923,8 @@
       "reasoning": 3
      },
      "perf": {
-      "speed": 266,
-      "ttft": 0.6,
+      "speed": 268,
+      "ttft": 0.5,
       "taskUsd": null
      }
     },
@@ -1935,7 +1935,7 @@
      },
      "perf": {
       "speed": 119,
-      "ttft": 156.3,
+      "ttft": 157,
       "taskUsd": 11.54
      }
     },
@@ -1957,7 +1957,7 @@
      },
      "perf": {
       "speed": 252,
-      "ttft": 195.3,
+      "ttft": 195.1,
       "taskUsd": 2.28
      }
     },
@@ -1968,7 +1968,7 @@
      },
      "perf": {
       "speed": 230,
-      "ttft": 19.4,
+      "ttft": 19.3,
       "taskUsd": 0.84
      }
     },
@@ -1978,8 +1978,8 @@
       "reasoning": 34
      },
      "perf": {
-      "speed": 67,
-      "ttft": 40.5,
+      "speed": 68,
+      "ttft": 41.2,
       "taskUsd": 11.6
      }
     },
@@ -1989,8 +1989,8 @@
       "reasoning": 28
      },
      "perf": {
-      "speed": 64,
-      "ttft": 12.3,
+      "speed": 65,
+      "ttft": 13.8,
       "taskUsd": 4.28
      }
     },
@@ -2000,7 +2000,7 @@
       "reasoning": 40
      },
      "perf": {
-      "speed": 232,
+      "speed": 231,
       "ttft": 0.7,
       "taskUsd": 1.17
      }
@@ -2011,7 +2011,7 @@
       "reasoning": 25
      },
      "perf": {
-      "speed": 210,
+      "speed": 207,
       "ttft": 0.7,
       "taskUsd": 0.72
      }
@@ -2033,8 +2033,8 @@
       "reasoning": 59
      },
      "perf": {
-      "speed": 49,
-      "ttft": 49.2,
+      "speed": 50,
+      "ttft": 48.6,
       "taskUsd": 3.39
      }
     },
@@ -2045,7 +2045,7 @@
      },
      "perf": {
       "speed": 146,
-      "ttft": 10.3,
+      "ttft": 11.1,
       "taskUsd": 1.98
      }
     },
@@ -2055,8 +2055,8 @@
       "reasoning": 34
      },
      "perf": {
-      "speed": 67,
-      "ttft": 40.5,
+      "speed": 68,
+      "ttft": 41.2,
       "taskUsd": 11.6
      }
     },
@@ -2067,7 +2067,7 @@
      },
      "perf": {
       "speed": 81,
-      "ttft": 70.5,
+      "ttft": 70,
       "taskUsd": 1.14
      }
     },
@@ -2078,7 +2078,7 @@
      },
      "perf": {
       "speed": 78,
-      "ttft": 31.6,
+      "ttft": 31.2,
       "taskUsd": 0.73
      }
     },
@@ -2089,7 +2089,7 @@
      },
      "perf": {
       "speed": 113,
-      "ttft": 2.3,
+      "ttft": 2.2,
       "taskUsd": 9.25
      }
     },
@@ -2099,8 +2099,8 @@
       "reasoning": 27
      },
      "perf": {
-      "speed": 88,
-      "ttft": 2.3,
+      "speed": 90,
+      "ttft": 2.2,
       "taskUsd": 8.42
      }
     },
@@ -2111,7 +2111,7 @@
      },
      "perf": {
       "speed": 122,
-      "ttft": 18.4,
+      "ttft": 18.8,
       "taskUsd": 3.58
      }
     },
@@ -2121,8 +2121,8 @@
       "reasoning": 55
      },
      "perf": {
-      "speed": 233,
-      "ttft": 25.6,
+      "speed": 235,
+      "ttft": 26.1,
       "taskUsd": 3.78
      }
     },
@@ -2132,8 +2132,8 @@
       "reasoning": 50
      },
      "perf": {
-      "speed": 211,
-      "ttft": 13.2,
+      "speed": 213,
+      "ttft": 13.4,
       "taskUsd": 2.25
      }
     },
@@ -2143,7 +2143,7 @@
       "reasoning": 6
      },
      "perf": {
-      "speed": 188,
+      "speed": 187,
       "ttft": 1,
       "taskUsd": null
      }
@@ -2154,7 +2154,7 @@
       "reasoning": 6
      },
      "perf": {
-      "speed": 188,
+      "speed": 187,
       "ttft": 1,
       "taskUsd": null
      }
@@ -2165,8 +2165,8 @@
       "reasoning": 55
      },
      "perf": {
-      "speed": 120,
-      "ttft": 371.8,
+      "speed": 121,
+      "ttft": 374.1,
       "taskUsd": 12.22
      }
     },
@@ -2188,7 +2188,7 @@
      },
      "perf": {
       "speed": 128,
-      "ttft": 4.7,
+      "ttft": 4.6,
       "taskUsd": 0.0524
      }
     },
@@ -2198,8 +2198,8 @@
       "reasoning": 40
      },
      "perf": {
-      "speed": 244,
-      "ttft": 12,
+      "speed": 243,
+      "ttft": 12.1,
       "taskUsd": 8.32
      }
     },
@@ -2209,8 +2209,8 @@
       "reasoning": 37
      },
      "perf": {
-      "speed": 236,
-      "ttft": 6.5,
+      "speed": 238,
+      "ttft": 6.6,
       "taskUsd": 5.64
      }
     },
@@ -2221,7 +2221,7 @@
      },
      "perf": {
       "speed": 46,
-      "ttft": 245.6,
+      "ttft": 242.1,
       "taskUsd": 32.18
      }
     },
@@ -2231,7 +2231,7 @@
       "reasoning": 31
      },
      "perf": {
-      "speed": 240,
+      "speed": 239,
       "ttft": 57.3,
       "taskUsd": 1.33
      }
@@ -2243,7 +2243,7 @@
      },
      "perf": {
       "speed": 221,
-      "ttft": 6.4,
+      "ttft": 6.5,
       "taskUsd": 0.18
      }
     },
@@ -2253,8 +2253,8 @@
       "reasoning": 32
      },
      "perf": {
-      "speed": 114,
-      "ttft": 5,
+      "speed": 115,
+      "ttft": 5.1,
       "taskUsd": 1.16
      }
     },
@@ -2264,7 +2264,7 @@
       "reasoning": 37
      },
      "perf": {
-      "speed": 259,
+      "speed": 263,
       "ttft": 1.3,
       "taskUsd": 0.97
      }
@@ -2275,7 +2275,7 @@
       "reasoning": 37
      },
      "perf": {
-      "speed": 259,
+      "speed": 263,
       "ttft": 1.3,
       "taskUsd": 0.97
      }
@@ -2286,8 +2286,8 @@
       "reasoning": 57
      },
      "perf": {
-      "speed": 158,
-      "ttft": 37.2,
+      "speed": 159,
+      "ttft": 37.6,
       "taskUsd": 2.84
      }
     },
@@ -2298,7 +2298,7 @@
      },
      "perf": {
       "speed": 201,
-      "ttft": 2.9,
+      "ttft": 2.8,
       "taskUsd": 0.27
      }
     },
@@ -2309,7 +2309,7 @@
      },
      "perf": {
       "speed": 155,
-      "ttft": 16.1,
+      "ttft": 16.2,
       "taskUsd": 1.42
      }
     },
@@ -2319,7 +2319,7 @@
       "reasoning": 34
      },
      "perf": {
-      "speed": 349,
+      "speed": 352,
       "ttft": 1,
       "taskUsd": 0.57
      }
@@ -2330,7 +2330,7 @@
       "reasoning": 34
      },
      "perf": {
-      "speed": 349,
+      "speed": 352,
       "ttft": 1,
       "taskUsd": 0.57
      }
@@ -2342,7 +2342,7 @@
      },
      "perf": {
       "speed": 115,
-      "ttft": 22.9,
+      "ttft": 22.4,
       "taskUsd": 3.48
      }
     },
@@ -2385,7 +2385,7 @@
       "reasoning": 15
      },
      "perf": {
-      "speed": 358,
+      "speed": 360,
       "ttft": 0.7,
       "taskUsd": 0.38
      }
@@ -2396,7 +2396,7 @@
       "reasoning": 15
      },
      "perf": {
-      "speed": 358,
+      "speed": 360,
       "ttft": 0.7,
       "taskUsd": 0.38
      }
@@ -2407,8 +2407,8 @@
       "reasoning": 38
      },
      "perf": {
-      "speed": 137,
-      "ttft": 63.3,
+      "speed": 138,
+      "ttft": 62.4,
       "taskUsd": 0.92
      }
     },
@@ -2418,8 +2418,8 @@
       "reasoning": 58
      },
      "perf": {
-      "speed": 51,
-      "ttft": 16.5,
+      "speed": 52,
+      "ttft": 16.3,
       "taskUsd": 2.4
      }
     },
@@ -2429,7 +2429,7 @@
       "reasoning": 30
      },
      "perf": {
-      "speed": 105,
+      "speed": 111,
       "ttft": 2.7,
       "taskUsd": 6.25
      }
@@ -2440,8 +2440,8 @@
       "reasoning": 59
      },
      "perf": {
-      "speed": 108,
-      "ttft": 78.3,
+      "speed": 107,
+      "ttft": 78.5,
       "taskUsd": 18.22
      }
     },
@@ -2451,7 +2451,7 @@
       "reasoning": 31
      },
      "perf": {
-      "speed": 185,
+      "speed": 189,
       "ttft": 1.3,
       "taskUsd": 2.77
      }
@@ -2473,8 +2473,8 @@
       "reasoning": 60
      },
      "perf": {
-      "speed": 138,
-      "ttft": 18.8,
+      "speed": 136,
+      "ttft": 17.8,
       "taskUsd": 2.98
      }
     },
@@ -2484,8 +2484,8 @@
       "reasoning": 60
      },
      "perf": {
-      "speed": 138,
-      "ttft": 18.8,
+      "speed": 136,
+      "ttft": 17.8,
       "taskUsd": 2.98
      }
     },
@@ -2496,7 +2496,7 @@
      },
      "perf": {
       "speed": 145,
-      "ttft": 8.8,
+      "ttft": 8.9,
       "taskUsd": 0.11
      }
     },
@@ -2506,7 +2506,7 @@
       "reasoning": 40
      },
      "perf": {
-      "speed": 232,
+      "speed": 231,
       "ttft": 0.7,
       "taskUsd": 1.17
      }
@@ -2528,7 +2528,7 @@
       "reasoning": 41
      },
      "perf": {
-      "speed": 201,
+      "speed": 202,
       "ttft": 2.3,
       "taskUsd": 4.58
      }
@@ -2539,8 +2539,8 @@
       "reasoning": 51
      },
      "perf": {
-      "speed": 201,
-      "ttft": 44,
+      "speed": 202,
+      "ttft": 43.6,
       "taskUsd": 3.72
      }
     },
@@ -2550,7 +2550,7 @@
       "reasoning": 22
      },
      "perf": {
-      "speed": 185,
+      "speed": 182,
       "ttft": 5.8,
       "taskUsd": 0.41
      }
@@ -2572,7 +2572,7 @@
       "reasoning": 39
      },
      "perf": {
-      "speed": 155,
+      "speed": 154,
       "ttft": 1.8,
       "taskUsd": 0.55
      }
@@ -2584,7 +2584,7 @@
      },
      "perf": {
       "speed": 117,
-      "ttft": 13.1,
+      "ttft": 13.4,
       "taskUsd": 2.2
      }
     },
@@ -2594,7 +2594,7 @@
       "reasoning": 40
      },
      "perf": {
-      "speed": 218,
+      "speed": 219,
       "ttft": 6.9,
       "taskUsd": 0.91
      }
@@ -2606,7 +2606,7 @@
      },
      "perf": {
       "speed": 144,
-      "ttft": 37.8,
+      "ttft": 40.2,
       "taskUsd": 4.94
      }
     },
@@ -2616,8 +2616,8 @@
       "reasoning": 57
      },
      "perf": {
-      "speed": 122,
-      "ttft": 22.5,
+      "speed": 123,
+      "ttft": 21.7,
       "taskUsd": 4.36
      }
     },
@@ -2628,7 +2628,7 @@
      },
      "perf": {
       "speed": 115,
-      "ttft": 8.8,
+      "ttft": 8.9,
       "taskUsd": 1.44
      }
     },
@@ -2638,8 +2638,8 @@
       "reasoning": 22
      },
      "perf": {
-      "speed": 124,
-      "ttft": 2.7,
+      "speed": 125,
+      "ttft": 2.8,
       "taskUsd": 0.0675
      }
     },
@@ -2649,8 +2649,8 @@
       "reasoning": 57
      },
      "perf": {
-      "speed": 147,
-      "ttft": 6.6,
+      "speed": 146,
+      "ttft": 6.9,
       "taskUsd": 1.76
      }
     },
@@ -2671,7 +2671,7 @@
       "reasoning": 21
      },
      "perf": {
-      "speed": 198,
+      "speed": 199,
       "ttft": 2.7,
       "taskUsd": 0.18
      }
@@ -2682,8 +2682,8 @@
       "reasoning": 22
      },
      "perf": {
-      "speed": 226,
-      "ttft": 9.6,
+      "speed": 227,
+      "ttft": 10.2,
       "taskUsd": 0.46
      }
     },
@@ -2705,7 +2705,7 @@
      },
      "perf": {
       "speed": 70,
-      "ttft": 5.5,
+      "ttft": 5.3,
       "taskUsd": 8.05
      }
     },
@@ -2716,7 +2716,7 @@
      },
      "perf": {
       "speed": 153,
-      "ttft": 7.5,
+      "ttft": 7.7,
       "taskUsd": 0.74
      }
     },
@@ -2726,8 +2726,8 @@
       "reasoning": 23
      },
      "perf": {
-      "speed": 142,
-      "ttft": 3.1,
+      "speed": 141,
+      "ttft": 3.5,
       "taskUsd": 0.63
      }
     },
@@ -2748,8 +2748,8 @@
       "reasoning": 48
      },
      "perf": {
-      "speed": 145,
-      "ttft": 3.5,
+      "speed": 144,
+      "ttft": 3.6,
       "taskUsd": 0.47
      }
     },
@@ -2770,7 +2770,7 @@
       "reasoning": 23
      },
      "perf": {
-      "speed": 140,
+      "speed": 142,
       "ttft": 2.1,
       "taskUsd": 1.09
      }
@@ -2782,7 +2782,7 @@
      },
      "perf": {
       "speed": 66,
-      "ttft": 2.3,
+      "ttft": 2.4,
       "taskUsd": 0.0783
      }
     },
@@ -2792,8 +2792,8 @@
       "reasoning": 51
      },
      "perf": {
-      "speed": 77,
-      "ttft": 9.6,
+      "speed": 78,
+      "ttft": 9.5,
       "taskUsd": 0.65
      }
     },
@@ -2814,7 +2814,7 @@
       "reasoning": 35
      },
      "perf": {
-      "speed": 336,
+      "speed": 338,
       "ttft": 16.6,
       "taskUsd": 2.15
      }
@@ -2825,7 +2825,7 @@
       "reasoning": 32
      },
      "perf": {
-      "speed": 99,
+      "speed": 101,
       "ttft": 2.5,
       "taskUsd": 1.19
      }
@@ -2858,8 +2858,8 @@
       "reasoning": 19
      },
      "perf": {
-      "speed": 104,
-      "ttft": 4.1,
+      "speed": 107,
+      "ttft": 4,
       "taskUsd": 0.72
      }
     },
@@ -2870,7 +2870,7 @@
      },
      "perf": {
       "speed": 198,
-      "ttft": 11.8,
+      "ttft": 11.7,
       "taskUsd": 2.19
      }
     },
@@ -2880,8 +2880,8 @@
       "reasoning": 54
      },
      "perf": {
-      "speed": 116,
-      "ttft": 87.8,
+      "speed": 115,
+      "ttft": 88.8,
       "taskUsd": 7.4
      }
     },
@@ -2891,7 +2891,7 @@
       "reasoning": 13
      },
      "perf": {
-      "speed": 334,
+      "speed": 329,
       "ttft": 0.7,
       "taskUsd": 0.7
      }
@@ -2902,7 +2902,7 @@
       "reasoning": 28
      },
      "perf": {
-      "speed": 120,
+      "speed": 123,
       "ttft": 0.9,
       "taskUsd": 1.39
      }
@@ -2913,7 +2913,7 @@
       "reasoning": 37
      },
      "perf": {
-      "speed": 213,
+      "speed": 214,
       "ttft": 0.8,
       "taskUsd": 1.14
      }
@@ -2925,7 +2925,7 @@
      },
      "perf": {
       "speed": 69,
-      "ttft": 30.8,
+      "ttft": 30.5,
       "taskUsd": 0.46
      }
     },
@@ -2957,7 +2957,7 @@
       "reasoning": 24
      },
      "perf": {
-      "speed": 106,
+      "speed": 107,
       "ttft": 1.8,
       "taskUsd": 1.79
      }
@@ -2969,7 +2969,7 @@
      },
      "perf": {
       "speed": 117,
-      "ttft": 11.4,
+      "ttft": 12.1,
       "taskUsd": 2.91
      }
     },
@@ -2979,8 +2979,8 @@
       "reasoning": 36
      },
      "perf": {
-      "speed": 294,
-      "ttft": 8.3,
+      "speed": 295,
+      "ttft": 8.4,
       "taskUsd": 0.08
      }
     },
@@ -2990,8 +2990,8 @@
       "reasoning": 36
      },
      "perf": {
-      "speed": 175,
-      "ttft": 9.7,
+      "speed": 179,
+      "ttft": 9.9,
       "taskUsd": 0.95
      }
     },
@@ -3012,7 +3012,7 @@
       "reasoning": 31
      },
      "perf": {
-      "speed": 272,
+      "speed": 274,
       "ttft": 0.9,
       "taskUsd": 0.69
      }
@@ -3023,8 +3023,8 @@
       "reasoning": 48
      },
      "perf": {
-      "speed": 115,
-      "ttft": 26.1,
+      "speed": 114,
+      "ttft": 26.6,
       "taskUsd": 4.17
      }
     },
@@ -3045,8 +3045,8 @@
       "reasoning": 58
      },
      "perf": {
-      "speed": 106,
-      "ttft": 27.4,
+      "speed": 105,
+      "ttft": 27.6,
       "taskUsd": 11
      }
     },
@@ -3056,7 +3056,7 @@
       "reasoning": 39
      },
      "perf": {
-      "speed": 91,
+      "speed": 90,
       "ttft": 2.6,
       "taskUsd": 2.38
      }
@@ -3074,8 +3074,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T08:39:38.184Z",
-   "fetchedAt": "2027-01-02T08:39:38.184Z",
+   "checkedAt": "2027-01-02T10:29:58.784Z",
+   "fetchedAt": "2027-01-02T10:29:58.784Z",
    "publication": "20261216",
    "publishedAt": "2026-12-16",
    "protocol": "livebench-20261216",
@@ -3573,8 +3573,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T08:39:38.184Z",
-   "fetchedAt": "2027-01-02T08:39:38.184Z",
+   "checkedAt": "2027-01-02T10:29:58.784Z",
+   "fetchedAt": "2027-01-02T10:29:58.784Z",
    "publication": "2026-12-29",
    "publishedAt": "2026-12-29",
    "protocol": "arena-ips-bt-1",
@@ -4635,8 +4635,8 @@
     "antiHallucination"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T08:39:38.184Z",
-   "fetchedAt": "2027-01-02T08:39:38.184Z",
+   "checkedAt": "2027-01-02T10:29:58.784Z",
+   "fetchedAt": "2027-01-02T10:29:58.784Z",
    "publication": "2026-12-29",
    "publishedAt": "2026-12-29",
    "protocol": "simpleqa-verified",

@@ -1,4 +1,5 @@
-{"updatedAt":"2027-01-02T08:39:39.792Z","since":"2026-12-30T02:45:30.580Z","events":[
+{"updatedAt":"2027-01-02T10:30:00.365Z","since":"2026-12-30T02:45:30.580Z","events":[
+{"t":"2027-01-02T10:30:00.365Z","id":"gemma-4-31b-it","name":"Gemma 4 31B","vendor":"Google","region":"global","open":true,"type":"price","from":[0.059,0.098],"to":[0.083,0.14]},
 {"t":"2027-01-02T06:48:12.408Z","id":"solar-mini4","name":"Solar Mini 4","vendor":"Upstage","region":"global","open":false,"type":"new","to":[0.05,0.2]},
 {"t":"2027-01-02T06:48:12.408Z","id":"deepseek-v4-1-flash","name":"DeepSeek V4.1 Flash","vendor":"DeepSeek","region":"cn","open":true,"type":"price","from":[0.05,0.24],"to":[0.13,0.59]},
 {"t":"2027-01-02T04:50:14.438Z","id":"claude-opus-5-6","name":"Claude Opus 5.6","vendor":"Anthropic","region":"global","open":false,"type":"score","from":[86.2],"to":[85.8],"axes":{"reasoning":[87,85.7]},"why":["src"]},
