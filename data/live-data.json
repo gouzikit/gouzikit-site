@@ -1,6 +1,6 @@
 {
   "meta": {
-    "syncedAt": "2027-01-02T10:30:00.365Z",
+    "syncedAt": "2027-01-02T12:39:17.305Z",
     "fxUsdToCny": 7.2,
     "openrouterTotal": 491,
     "modelCount": 325,
@@ -25,7 +25,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T10:29:58.784Z",
+        "fetchedAt": "2027-01-02T12:39:15.657Z",
         "publishedAt": "2026-12-30T23:50:11.351Z",
         "publication": "overall-abfa7a369e9615040d7883db"
       },
@@ -38,7 +38,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T10:29:58.784Z",
+        "fetchedAt": "2027-01-02T12:39:15.657Z",
         "publishedAt": null,
         "publication": null
       },
@@ -51,7 +51,7 @@
           "reasoning"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T10:29:58.784Z",
+        "fetchedAt": "2027-01-02T12:39:15.657Z",
         "publishedAt": null,
         "publication": null
       },
@@ -67,7 +67,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T10:29:58.784Z",
+        "fetchedAt": "2027-01-02T12:39:15.657Z",
         "publishedAt": "2026-12-16",
         "publication": "20261216"
       },
@@ -81,7 +81,7 @@
           "webdev"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T10:29:58.784Z",
+        "fetchedAt": "2027-01-02T12:39:15.657Z",
         "publishedAt": "2026-12-29",
         "publication": "2026-12-29"
       },
@@ -94,7 +94,7 @@
           "antiHallucination"
         ],
         "status": "ok",
-        "fetchedAt": "2027-01-02T10:29:58.784Z",
+        "fetchedAt": "2027-01-02T12:39:15.657Z",
         "publishedAt": "2026-12-29",
         "publication": "2026-12-29"
       }
@@ -219,7 +219,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 1036,
+              "raw": 1035,
               "value": 76.1,
               "weight": 0.07
             },
@@ -1017,8 +1017,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1127,
-              "value": 81.3,
+              "raw": 1133,
+              "value": 81.6,
               "weight": 0.26
             },
             {
@@ -1473,8 +1473,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1249,
-              "value": 88.2,
+              "raw": 1248,
+              "value": 88.1,
               "weight": 0.14
             },
             {
@@ -1628,9 +1628,9 @@
             },
             {
               "source": "zyarena",
-              "raw": 1151,
-              "value": 82.6,
-              "weight": 0.22
+              "raw": 1156,
+              "value": 82.9,
+              "weight": 0.23
             },
             {
               "source": "livebench",
@@ -1785,7 +1785,7 @@
               "source": "zyarena",
               "raw": 1001,
               "value": 74.1,
-              "weight": 0.05
+              "weight": 0.06
             },
             {
               "source": "livebench",
@@ -2011,8 +2011,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1128,
-              "value": 81.3,
+              "raw": 1129,
+              "value": 81.4,
               "weight": 0.13
             },
             {
@@ -2140,9 +2140,9 @@
             },
             {
               "source": "zyarena",
-              "raw": 1065,
-              "value": 77.8,
-              "weight": 0.3
+              "raw": 1062,
+              "value": 77.6,
+              "weight": 0.31
             },
             {
               "source": "arena",
@@ -2355,11 +2355,11 @@
       },
       "tier": "standard",
       "scores": {
-        "overall": 79.3,
+        "overall": 79.4,
         "coding": 78.5,
         "agent": 81,
         "reasoning": 80.6,
-        "webdev": 77,
+        "webdev": 77.1,
         "antiHallucination": 78.7,
         "value": 80.6
       },
@@ -2434,7 +2434,7 @@
           ]
         },
         "webdev": {
-          "ref": 77,
+          "ref": 77.1,
           "parts": [
             {
               "source": "modeldial",
@@ -2444,9 +2444,9 @@
             },
             {
               "source": "zyarena",
-              "raw": 1147,
-              "value": 82.4,
-              "weight": 0.07
+              "raw": 1154,
+              "value": 82.8,
+              "weight": 0.08
             },
             {
               "source": "livebench",
@@ -2475,18 +2475,18 @@
         }
       },
       "algo": {
-        "weightedBase": 79.338,
-        "stdDev": 1.47,
-        "valueRaw": 80.5935754679
+        "weightedBase": 79.352,
+        "stdDev": 1.44,
+        "valueRaw": 80.6075754679
       },
       "onPareto": false,
       "scoreStatus": "legacy",
       "officeScores": {
-        "overall": 79,
-        "ppt": 78.5,
+        "overall": 79.1,
+        "ppt": 78.6,
         "excel": 79.5,
         "word": 79.8,
-        "visual": 77.3,
+        "visual": 77.4,
         "reliable": 79.7
       }
     },
@@ -2722,8 +2722,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1109,
-              "value": 80.2,
+              "raw": 1107,
+              "value": 80.1,
               "weight": 0.07
             },
             {
@@ -2946,7 +2946,7 @@
               "source": "zyarena",
               "raw": 1005,
               "value": 74.4,
-              "weight": 0.05
+              "weight": 0.06
             },
             {
               "source": "livebench",
@@ -3666,8 +3666,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 978,
-              "value": 72.8,
+              "raw": 979,
+              "value": 72.9,
               "weight": 0.12
             },
             {
@@ -3950,7 +3950,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 1022,
+              "raw": 1021,
               "value": 75.3,
               "weight": 0.07
             },
@@ -4246,9 +4246,9 @@
             },
             {
               "source": "zyarena",
-              "raw": 1113,
-              "value": 80.5,
-              "weight": 0.1
+              "raw": 1096,
+              "value": 79.5,
+              "weight": 0.11
             },
             {
               "source": "livebench",
@@ -4538,8 +4538,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1081,
-              "value": 78.7,
+              "raw": 1083,
+              "value": 78.8,
               "weight": 0.29
             },
             {
@@ -4749,7 +4749,7 @@
         "coding": 75.7,
         "agent": 76.5,
         "reasoning": 73.8,
-        "webdev": 74.6,
+        "webdev": 74.5,
         "antiHallucination": 72.4,
         "value": 84.1
       },
@@ -4824,7 +4824,7 @@
           ]
         },
         "webdev": {
-          "ref": 74.6,
+          "ref": 74.5,
           "parts": [
             {
               "source": "modeldial",
@@ -4834,8 +4834,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1082,
-              "value": 78.7,
+              "raw": 1076,
+              "value": 78.4,
               "weight": 0.24
             },
             {
@@ -4865,9 +4865,9 @@
         }
       },
       "algo": {
-        "weightedBase": 74.896,
+        "weightedBase": 74.882,
         "stdDev": 1.44,
-        "valueRaw": 84.1489960295
+        "valueRaw": 84.1349960295
       },
       "onPareto": false,
       "scoreStatus": "legacy",
@@ -4954,6 +4954,12 @@
               "raw": 38.43,
               "value": 70.2,
               "weight": 1
+            },
+            {
+              "source": "zyarena",
+              "raw": 978,
+              "value": 72.8,
+              "weight": 0.06
             },
             {
               "source": "arena",
@@ -5754,9 +5760,9 @@
         "coding": 72.6,
         "agent": 72.7,
         "reasoning": 68.5,
-        "webdev": 71.9,
+        "webdev": 72,
         "antiHallucination": 69.6,
-        "value": 83.2
+        "value": 83.3
       },
       "bestFor": "MoE 稀疏激活开源轻模型：本地部署友好、API 单价极低",
       "priceInUsd": 0.02,
@@ -5828,7 +5834,7 @@
           ]
         },
         "webdev": {
-          "ref": 71.9,
+          "ref": 72,
           "parts": [
             {
               "source": "modeldial",
@@ -5838,8 +5844,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 923,
-              "value": 69.7,
+              "raw": 934,
+              "value": 70.3,
               "weight": 0.13
             },
             {
@@ -5869,15 +5875,15 @@
         }
       },
       "algo": {
-        "weightedBase": 71.286,
-        "stdDev": 1.7,
-        "valueRaw": 83.2449880885
+        "weightedBase": 71.3,
+        "stdDev": 1.71,
+        "valueRaw": 83.2589880885
       },
       "onPareto": true,
       "scoreStatus": "legacy",
       "officeScores": {
         "overall": 71.1,
-        "ppt": 72.2,
+        "ppt": 72.3,
         "excel": 70.7,
         "word": 70,
         "visual": 72.1,
@@ -6888,8 +6894,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1035,
-              "value": 76.1,
+              "raw": 1034,
+              "value": 76,
               "weight": 0.19
             },
             {
@@ -6986,7 +6992,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 988,
+              "raw": 989,
               "value": 73.4,
               "weight": 0.05
             }
@@ -9276,7 +9282,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 1054,
+              "raw": 1053,
               "value": 77.1,
               "weight": 0.23
             },
@@ -9471,8 +9477,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1051,
-              "value": 77,
+              "raw": 1050,
+              "value": 76.9,
               "weight": 0.21
             },
             {
@@ -9689,8 +9695,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 1061,
-              "value": 77.5,
+              "raw": 1062,
+              "value": 77.6,
               "weight": 0.1
             },
             {
@@ -9861,8 +9867,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 998,
-              "value": 74,
+              "raw": 1000,
+              "value": 74.1,
               "weight": 0.17
             },
             {
@@ -10374,7 +10380,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 924,
+              "raw": 925,
               "value": 69.8,
               "weight": 0.07
             },
@@ -10529,7 +10535,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 1008,
+              "raw": 1007,
               "value": 74.5,
               "weight": 0.08
             },
@@ -11228,7 +11234,7 @@
           "parts": [
             {
               "source": "zyarena",
-              "raw": 940,
+              "raw": 941,
               "value": 70.7,
               "weight": 0.07
             },
@@ -11628,7 +11634,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 1008,
+              "raw": 1007,
               "value": 74.5,
               "weight": 0.11
             },
@@ -12488,8 +12494,8 @@
             },
             {
               "source": "zyarena",
-              "raw": 980,
-              "value": 72.9,
+              "raw": 981,
+              "value": 73,
               "weight": 0.06
             }
           ]
@@ -12626,7 +12632,7 @@
             },
             {
               "source": "zyarena",
-              "raw": 852,
+              "raw": 853,
               "value": 65.7,
               "weight": 0.07
             },
@@ -20174,9 +20180,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 98,
+      "latencyMs": 47,
       "pageUrl": "https://status.claude.com",
-      "updatedAt": "2027-01-02T09:39:26.613Z"
+      "updatedAt": "2027-01-02T11:04:39.495Z"
     },
     {
       "id": "openai",
@@ -20184,7 +20190,7 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": null,
-      "latencyMs": 228,
+      "latencyMs": 209,
       "pageUrl": "https://status.openai.com",
       "updatedAt": "2026-12-10T17:49:04Z"
     },
@@ -20194,9 +20200,9 @@
       "indicator": "none",
       "description": "No active Gemini incidents",
       "activeIncidents": 0,
-      "latencyMs": 89,
+      "latencyMs": 95,
       "pageUrl": "https://status.cloud.google.com",
-      "updatedAt": "2027-01-02T10:30:00.977Z"
+      "updatedAt": "2027-01-02T12:39:17.884Z"
     },
     {
       "id": "cursor",
@@ -20204,9 +20210,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 173,
+      "latencyMs": 253,
       "pageUrl": "https://status.cursor.com",
-      "updatedAt": "2027-01-02T10:29:51.540Z"
+      "updatedAt": "2027-01-02T12:39:17.120Z"
     },
     {
       "id": "github",
@@ -20214,9 +20220,9 @@
       "indicator": "none",
       "description": "All Systems Operational",
       "activeIncidents": 0,
-      "latencyMs": 81,
+      "latencyMs": 96,
       "pageUrl": "https://www.githubstatus.com",
-      "updatedAt": "2027-01-02T09:15:05.586Z"
+      "updatedAt": "2027-01-02T11:04:10.130Z"
     }
   ],
   "cliReleases": {
@@ -20400,7 +20406,7 @@
       "featured": true,
       "extraUrl": "https://github.com/gouzikit/loop/releases",
       "extraText": "下载安装包",
-      "stars": 117,
+      "stars": 118,
       "forks": 9,
       "pushedAt": "2026-12-29",
       "url": "https://github.com/gouzikit/loop"
@@ -20412,8 +20418,8 @@
       "desc": "开源终端 AI 编程代理，支持多模型供应商与本地工作流扩展",
       "installCmd": "npm i -g opencode-ai",
       "featured": false,
-      "stars": 238827,
-      "forks": 33164,
+      "stars": 238859,
+      "forks": 33178,
       "pushedAt": "2027-01-02",
       "url": "https://github.com/anomalyco/opencode"
     },
@@ -20424,8 +20430,8 @@
       "desc": "Anthropic 官方终端编码 Agent，原生工具链与多文件编辑体验标杆",
       "installCmd": "npm i -g @anthropic-ai/claude-code",
       "featured": false,
-      "stars": 161241,
-      "forks": 24958,
+      "stars": 161249,
+      "forks": 24960,
       "pushedAt": "2027-01-02",
       "url": "https://github.com/anthropics/claude-code"
     },
@@ -20436,7 +20442,7 @@
       "desc": "OpenAI 官方开源终端代理，适合大仓审计与非交互批量执行",
       "installCmd": "npm i -g @openai/codex",
       "featured": false,
-      "stars": 141058,
+      "stars": 141073,
       "forks": 22359,
       "pushedAt": "2026-12-28",
       "url": "https://github.com/openai/codex"
@@ -20448,8 +20454,8 @@
       "desc": "Model Context Protocol 官方参考服务集合，连接数据库、浏览器与文件工具",
       "installCmd": "https://github.com/modelcontextprotocol/servers",
       "featured": false,
-      "stars": 93379,
-      "forks": 12124,
+      "stars": 93384,
+      "forks": 12125,
       "pushedAt": "2027-01-01",
       "url": "https://github.com/modelcontextprotocol/servers"
     },
@@ -20460,8 +20466,8 @@
       "desc": "VS Code 开源自主编码插件，可视化审批每步文件修改与终端命令",
       "installCmd": "https://github.com/cline/cline",
       "featured": false,
-      "stars": 72495,
-      "forks": 8314,
+      "stars": 72496,
+      "forks": 8316,
       "pushedAt": "2026-12-30",
       "url": "https://github.com/cline/cline"
     },
@@ -20472,8 +20478,8 @@
       "desc": "老牌 Git 原生终端结对编程工具，并维护 Polyglot 公开编码榜单",
       "installCmd": "pip install aider-install",
       "featured": false,
-      "stars": 50678,
-      "forks": 5232,
+      "stars": 50677,
+      "forks": 5233,
       "pushedAt": "2026-05-22",
       "url": "https://github.com/Aider-AI/aider"
     }

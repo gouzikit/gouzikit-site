@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-02T10:29:58.784Z",
+ "updatedAt": "2027-01-02T12:39:15.657Z",
  "sources": {
   "modeldial": {
    "name": "ModelDial",
@@ -11,8 +11,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T10:29:58.784Z",
-   "fetchedAt": "2027-01-02T10:29:58.784Z",
+   "checkedAt": "2027-01-02T12:39:15.657Z",
+   "fetchedAt": "2027-01-02T12:39:15.657Z",
    "publication": "overall-abfa7a369e9615040d7883db",
    "publishedAt": "2026-12-30T23:50:11.351Z",
    "protocol": "modeldial-scoring-20261119-v9",
@@ -893,8 +893,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T10:29:58.784Z",
-   "fetchedAt": "2027-01-02T10:29:58.784Z",
+   "checkedAt": "2027-01-02T12:39:15.657Z",
+   "fetchedAt": "2027-01-02T12:39:15.657Z",
    "publication": null,
    "publishedAt": null,
    "protocol": "davidson-bt-1000",
@@ -913,7 +913,7 @@
      "provisional": true,
      "weight": 0.14,
      "raw": {
-      "webdev": 1249
+      "webdev": 1248
      }
     },
     "gemini-4-argon": {
@@ -927,20 +927,29 @@
     },
     "gemini-4-carbon": {
      "label": "Gemini 4 Carbon",
-     "games": 81,
+     "games": 82,
      "provisional": true,
-     "weight": 0.22,
+     "weight": 0.23,
      "raw": {
-      "webdev": 1151
+      "webdev": 1156
      }
     },
     "gemini-4-hydrogen": {
      "label": "Gemini 4 Hydrogen",
-     "games": 17,
+     "games": 18,
      "provisional": true,
-     "weight": 0.07,
+     "weight": 0.08,
      "raw": {
-      "webdev": 1147
+      "webdev": 1154
+     }
+    },
+    "claude-opus-5-5": {
+     "label": "Claude Opus 5.5",
+     "games": 111,
+     "provisional": true,
+     "weight": 0.26,
+     "raw": {
+      "webdev": 1133
      }
     },
     "claude-sonnet-5-5": {
@@ -949,25 +958,7 @@
      "provisional": true,
      "weight": 0.13,
      "raw": {
-      "webdev": 1128
-     }
-    },
-    "claude-opus-5-5": {
-     "label": "Claude Opus 5.5",
-     "games": 110,
-     "provisional": true,
-     "weight": 0.26,
-     "raw": {
-      "webdev": 1127
-     }
-    },
-    "glm-5-4": {
-     "label": "GLM-5.4",
-     "games": 26,
-     "provisional": true,
-     "weight": 0.1,
-     "raw": {
-      "webdev": 1113
+      "webdev": 1129
      }
     },
     "gpt-6-1-terra": {
@@ -985,7 +976,16 @@
      "provisional": true,
      "weight": 0.07,
      "raw": {
-      "webdev": 1109
+      "webdev": 1107
+     }
+    },
+    "glm-5-4": {
+     "label": "GLM-5.4",
+     "games": 28,
+     "provisional": true,
+     "weight": 0.11,
+     "raw": {
+      "webdev": 1096
      }
     },
     "kalmia": {
@@ -997,22 +997,22 @@
       "webdev": 1091
      }
     },
-    "claude-haiku-5-5": {
-     "label": "Claude Haiku 5.5",
-     "games": 91,
-     "provisional": true,
-     "weight": 0.24,
-     "raw": {
-      "webdev": 1082
-     }
-    },
     "deepseek-v4-1-flash-1017": {
      "label": "DeepSeek V4.1 Flash 1017",
-     "games": 139,
+     "games": 140,
      "provisional": true,
      "weight": 0.29,
      "raw": {
-      "webdev": 1081
+      "webdev": 1083
+     }
+    },
+    "claude-haiku-5-5": {
+     "label": "Claude Haiku 5.5",
+     "games": 92,
+     "provisional": true,
+     "weight": 0.24,
+     "raw": {
+      "webdev": 1076
      }
     },
     "claude-fable-5-2": {
@@ -1024,22 +1024,22 @@
       "webdev": 1069
      }
     },
-    "gpt-6-1-sol": {
-     "label": "GPT-6.1 Sol",
-     "games": 156,
-     "provisional": true,
-     "weight": 0.3,
-     "raw": {
-      "webdev": 1065
-     }
-    },
     "claude-fable-5-1": {
      "label": "Claude Fable 5.1",
      "games": 24,
      "provisional": true,
      "weight": 0.1,
      "raw": {
-      "webdev": 1061
+      "webdev": 1062
+     }
+    },
+    "gpt-6-1-sol": {
+     "label": "GPT-6.1 Sol",
+     "games": 157,
+     "provisional": true,
+     "weight": 0.31,
+     "raw": {
+      "webdev": 1062
      }
     },
     "gpt-6-astra": {
@@ -1048,7 +1048,7 @@
      "provisional": true,
      "weight": 0.23,
      "raw": {
-      "webdev": 1054
+      "webdev": 1053
      }
     },
     "u2-flash": {
@@ -1066,7 +1066,7 @@
      "provisional": true,
      "weight": 0.21,
      "raw": {
-      "webdev": 1051
+      "webdev": 1050
      }
     },
     "qwen4-max": {
@@ -1102,7 +1102,7 @@
      "provisional": true,
      "weight": 0.07,
      "raw": {
-      "webdev": 1036
+      "webdev": 1035
      }
     },
     "gpt-6-3-astra": {
@@ -1120,7 +1120,7 @@
      "provisional": true,
      "weight": 0.19,
      "raw": {
-      "webdev": 1035
+      "webdev": 1034
      }
     },
     "hy4-preview": {
@@ -1141,15 +1141,6 @@
       "webdev": 1032
      }
     },
-    "ergo-1-0": {
-     "label": "Ergo 1.0",
-     "games": 17,
-     "provisional": true,
-     "weight": 0.07,
-     "raw": {
-      "webdev": 1022
-     }
-    },
     "minimax-m3-1-flash-preview": {
      "label": "MiniMax-M3.1-Flash-Preview",
      "games": 12,
@@ -1157,6 +1148,15 @@
      "weight": 0.05,
      "raw": {
       "webdev": 1022
+     }
+    },
+    "ergo-1-0": {
+     "label": "Ergo 1.0",
+     "games": 17,
+     "provisional": true,
+     "weight": 0.07,
+     "raw": {
+      "webdev": 1021
      }
     },
     "longcat-2-5": {
@@ -1183,25 +1183,7 @@
      "provisional": true,
      "weight": 0.06,
      "raw": {
-      "webdev": 1012
-     }
-    },
-    "gpt-5-6-sol": {
-     "label": "GPT-5.6 Sol",
-     "games": 28,
-     "provisional": true,
-     "weight": 0.11,
-     "raw": {
-      "webdev": 1008
-     }
-    },
-    "grok-4-6": {
-     "label": "Grok 4.6",
-     "games": 18,
-     "provisional": true,
-     "weight": 0.08,
-     "raw": {
-      "webdev": 1008
+      "webdev": 1011
      }
     },
     "atria-dawn-preview": {
@@ -1213,11 +1195,29 @@
       "webdev": 1007
      }
     },
+    "gpt-5-6-sol": {
+     "label": "GPT-5.6 Sol",
+     "games": 28,
+     "provisional": true,
+     "weight": 0.11,
+     "raw": {
+      "webdev": 1007
+     }
+    },
+    "grok-4-6": {
+     "label": "Grok 4.6",
+     "games": 18,
+     "provisional": true,
+     "weight": 0.08,
+     "raw": {
+      "webdev": 1007
+     }
+    },
     "deepseek-v4-1-flash-1214": {
      "label": "DeepSeek V4.1 Flash 1214",
-     "games": 12,
+     "games": 13,
      "provisional": true,
-     "weight": 0.05,
+     "weight": 0.06,
      "raw": {
       "webdev": 1005
      }
@@ -1233,9 +1233,9 @@
     },
     "gemini-helium": {
      "label": "Gemini Helium",
-     "games": 12,
+     "games": 13,
      "provisional": true,
-     "weight": 0.05,
+     "weight": 0.06,
      "raw": {
       "webdev": 1001
      }
@@ -1255,7 +1255,7 @@
      "provisional": true,
      "weight": 0.17,
      "raw": {
-      "webdev": 998
+      "webdev": 1000
      }
     },
     "gemini-3-6-flash": {
@@ -1282,7 +1282,16 @@
      "provisional": true,
      "weight": 0.11,
      "raw": {
-      "webdev": 996
+      "webdev": 995
+     }
+    },
+    "mistral-large-4": {
+     "label": "Mistral Large 4",
+     "games": 26,
+     "provisional": true,
+     "weight": 0.1,
+     "raw": {
+      "webdev": 994
      }
     },
     "clavue-5-5": {
@@ -1300,7 +1309,7 @@
      "provisional": true,
      "weight": 0.05,
      "raw": {
-      "webdev": 990
+      "webdev": 991
      }
     },
     "ling-3-2-flash": {
@@ -1309,7 +1318,7 @@
      "provisional": true,
      "weight": 0.05,
      "raw": {
-      "webdev": 988
+      "webdev": 989
      }
     },
     "mimo-v2-6-pro": {
@@ -1354,7 +1363,7 @@
      "provisional": true,
      "weight": 0.06,
      "raw": {
-      "webdev": 984
+      "webdev": 985
      }
     },
     "ernie-5-5-flash-preview": {
@@ -1384,22 +1393,31 @@
       "webdev": 981
      }
     },
-    "mistral-large-4": {
-     "label": "Mistral Large 4",
-     "games": 25,
-     "provisional": true,
-     "weight": 0.1,
-     "raw": {
-      "webdev": 980
-     }
-    },
     "nemotron-3-ultra-550b-a55b": {
      "label": "Nemotron 3 Ultra 550B A55B",
      "games": 13,
      "provisional": true,
      "weight": 0.06,
      "raw": {
+      "webdev": 981
+     }
+    },
+    "step-5-preview": {
+     "label": "Step 5 Preview",
+     "games": 42,
+     "provisional": true,
+     "weight": 0.15,
+     "raw": {
       "webdev": 980
+     }
+    },
+    "hy4": {
+     "label": "Hy4",
+     "games": 30,
+     "provisional": true,
+     "weight": 0.12,
+     "raw": {
+      "webdev": 979
      }
     },
     "qwen3-7-max": {
@@ -1411,20 +1429,11 @@
       "webdev": 979
      }
     },
-    "step-5-preview": {
-     "label": "Step 5 Preview",
-     "games": 42,
+    "hy4-1-flash": {
+     "label": "Hy4.1 flash",
+     "games": 13,
      "provisional": true,
-     "weight": 0.15,
-     "raw": {
-      "webdev": 979
-     }
-    },
-    "hy4": {
-     "label": "Hy4",
-     "games": 30,
-     "provisional": true,
-     "weight": 0.12,
+     "weight": 0.06,
      "raw": {
       "webdev": 978
      }
@@ -1435,7 +1444,7 @@
      "provisional": true,
      "weight": 0.08,
      "raw": {
-      "webdev": 977
+      "webdev": 978
      }
     },
     "hy3": {
@@ -1480,7 +1489,7 @@
      "provisional": true,
      "weight": 0.14,
      "raw": {
-      "webdev": 963
+      "webdev": 962
      }
     },
     "muse-wonder": {
@@ -1516,7 +1525,16 @@
      "provisional": true,
      "weight": 0.07,
      "raw": {
-      "webdev": 940
+      "webdev": 941
+     }
+    },
+    "qwen4-35b-a3b": {
+     "label": "Qwen4 35B-A3B",
+     "games": 35,
+     "provisional": true,
+     "weight": 0.13,
+     "raw": {
+      "webdev": 934
      }
     },
     "gemini-3-7-flash": {
@@ -1525,16 +1543,7 @@
      "provisional": true,
      "weight": 0.07,
      "raw": {
-      "webdev": 924
-     }
-    },
-    "qwen4-35b-a3b": {
-     "label": "Qwen4 35B-A3B",
-     "games": 34,
-     "provisional": true,
-     "weight": 0.13,
-     "raw": {
-      "webdev": 923
+      "webdev": 925
      }
     },
     "glm-5-3": {
@@ -1579,7 +1588,7 @@
      "provisional": true,
      "weight": 0.07,
      "raw": {
-      "webdev": 852
+      "webdev": 853
      }
     },
     "gpt-6-luna": {
@@ -1602,11 +1611,11 @@
     },
     "subq-savant": {
      "label": "SubQ Savant",
-     "games": 42,
+     "games": 43,
      "provisional": true,
      "weight": 0.15,
      "raw": {
-      "webdev": 839
+      "webdev": 834
      }
     },
     "gemini-3-1-pro-preview": {
@@ -1628,8 +1637,8 @@
     "reasoning"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T10:29:58.784Z",
-   "fetchedAt": "2027-01-02T10:29:58.784Z",
+   "checkedAt": "2027-01-02T12:39:15.657Z",
+   "fetchedAt": "2027-01-02T12:39:15.657Z",
    "publication": null,
    "publishedAt": null,
    "protocol": "intelligence-index-5.1",
@@ -1846,8 +1855,8 @@
       "reasoning": 53
      },
      "perf": {
-      "speed": 74,
-      "ttft": 24.6,
+      "speed": 75,
+      "ttft": 24,
       "taskUsd": 7.44
      }
     },
@@ -3074,8 +3083,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T10:29:58.784Z",
-   "fetchedAt": "2027-01-02T10:29:58.784Z",
+   "checkedAt": "2027-01-02T12:39:15.657Z",
+   "fetchedAt": "2027-01-02T12:39:15.657Z",
    "publication": "20261216",
    "publishedAt": "2026-12-16",
    "protocol": "livebench-20261216",
@@ -3573,8 +3582,8 @@
     "webdev"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T10:29:58.784Z",
-   "fetchedAt": "2027-01-02T10:29:58.784Z",
+   "checkedAt": "2027-01-02T12:39:15.657Z",
+   "fetchedAt": "2027-01-02T12:39:15.657Z",
    "publication": "2026-12-29",
    "publishedAt": "2026-12-29",
    "protocol": "arena-ips-bt-1",
@@ -4635,8 +4644,8 @@
     "antiHallucination"
    ],
    "status": "ok",
-   "checkedAt": "2027-01-02T10:29:58.784Z",
-   "fetchedAt": "2027-01-02T10:29:58.784Z",
+   "checkedAt": "2027-01-02T12:39:15.657Z",
+   "fetchedAt": "2027-01-02T12:39:15.657Z",
    "publication": "2026-12-29",
    "publishedAt": "2026-12-29",
    "protocol": "simpleqa-verified",
