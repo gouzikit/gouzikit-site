@@ -132,6 +132,14 @@
     }catch{renderVote('提交失败，请稍后再试。');}
   }
 
+  /* ---------- 固定题复测：有数据才显示 ---------- */
+  function renderCanary(c){
+    const rows=Object.keys(NAMES).map(k=>[k,c.state?.[k],(c.points||[]).filter(p=>p.family===k).slice(-28)]).filter(r=>r[2].length);
+    el('stCanary').hidden=!rows.length;
+    el('stCanaryRows').innerHTML=rows.map(([k,s,list])=>{const rate=x=>x?.total?pct(x.pass/x.total):'—';
+      return `<li><div><strong>${NAMES[k]}</strong><small>${esc(s?.model||list.at(-1).model)} · ${list.at(-1).via==='gouzi'?'Gouzi API 中转':'官方接口'}</small></div><b class="${s?.state||'collecting'}">${word[s?.state||'collecting']}</b><span>近 24 小时 ${rate(s?.near)}<small>平时 ${s?.state==='collecting'?'积累中':rate(s?.base)}</small></span><i aria-hidden="true">${list.map(p=>`<u style="height:${Math.max(6,Math.round(p.pass/p.total*100))}%" title="${p.t.slice(5,16).replace('T',' ')} 通过 ${p.pass}/${p.total}"></u>`).join('')}</i></li>`;}).join('');
+  }
+
   /* ---------- 加载 ---------- */
   function stamp(){const d=new Date();el('stUpdated').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+' 更新';}
   const all=()=>{renderTrend();renderAlarms();renderSpeed();renderVote();};
@@ -160,6 +168,7 @@
   el('stRefresh').onclick=refresh;el('stPoster').onclick=poster;
   renderOfficial();all();refresh();
   setInterval(()=>{if(!document.hidden)refresh();},300000);
+  json('/data/canary.json').then(renderCanary,()=>{});
   json('/data/status-history.json').then(h=>{history=h.points||[];},()=>{}).then(renderHistory);
   S.loadData().then(d=>{cli=d.cliReleases||{};renderOfficial();}).catch(()=>{});
 })();

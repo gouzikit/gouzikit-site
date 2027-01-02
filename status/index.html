@@ -6,8 +6,8 @@
   <title>AI 模型降智监测与运行状态 — GPT / Claude / Gemini — GouziKit</title>
   <meta name="description" content="查看 GPT、Claude、Gemini 近 24 小时满血率、降智报警记录、官方状态与 API 实测速度，附体感投票和开工前检查 Skill。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
-  <link rel="stylesheet" href="/assets/design.css?v=27" />
-  <link rel="stylesheet" href="/assets/status.css?v=27" />
+  <link rel="stylesheet" href="/assets/design.css?v=8bc37a5e" />
+  <link rel="stylesheet" href="/assets/status.css?v=fa25d098" />
   <!-- GOUZIKIT-SEO-START -->
   <meta name="keywords" content="Claude降智监测,ChatGPT降智,OpenAI官方状态,Anthropic状态探测,大模型吐字速度,TTFT首字延迟,AI模型波动监控" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -74,6 +74,9 @@
       </div>
     </div>
 
+    <section class="st-card" id="stCanary" aria-labelledby="stCanaryTitle" hidden><h2 id="stCanaryTitle">固定题复测</h2>
+      <p>本站每天两次，用同一套 8 道困难题请求接口，和同一型号、同一线路过去 14 天的通过率比。标「Gouzi API 中转」的走作者自营的中转站，通过率下降也可能是中转线路的问题，不能直接当成官方降智。</p><ul class="st-can" id="stCanaryRows"></ul></section>
+
     <section class="st-card" id="stLog" aria-labelledby="stLogTitle"><h2 id="stLogTitle">它真能抓到吗？近 30 天报警记录</h2>
       <p>降智没有官方标准答案，所以这里不写准确率，只把抓到的每一条列出来供你核对。</p><div id="stAlarms"></div></section>
 
@@ -82,16 +85,16 @@
     <section class="st-card" aria-labelledby="stHistTitle"><div class="st-head"><div><h2 id="stHistTitle">官方状态采样</h2><p>约每两小时读取一次官方状态页，不代表持续可用率。</p></div></div><div id="stHistory" class="st-history"></div></section>
 
     <section class="st-faq"><h2>监测口径</h2>
-      <details><summary>满血率怎么算？</summary><p>一次检测满足下面任意一条就算满血：指纹与对照型号一致，且能力快检没有明显失分；或指纹相近，且能力快检达到 70 分。满血率是近 2 小时内满血检测的占比。</p></details>
-      <details><summary>什么情况会报警？</summary><p>近 2 小时至少有 12 份独立来源的检测，此前 14 天至少有 60 份作为平时水平。满血率比平时低 10 个百分点以上，并且统计上很难用随机波动解释，才会报警。低得不够明显时标为「偏低观察」。</p></details>
+      <details><summary>满血率怎么算？</summary><p>一次检测满足下面任意一条就算满血：指纹与对照型号一致，且能力快检没有明显失分；或指纹相近，且能力快检达到 70 分。同一来源一小时内有多条结果时，满血的占多数才算满血。满血率是近 2 小时内满血检测的占比。</p></details>
+      <details><summary>什么情况会报警？</summary><p>近 2 小时至少有 12 份检测，此前 14 天至少有 60 份作为平时水平。同一来源一小时内对同一家测多少次、测多少个型号，都只算一份，防止一个人刷出报警或掩盖报警。满血率比平时低 10 个百分点以上，并且统计上很难用随机波动解释，才会报警。低得不够明显时标为「偏低观察」。</p></details>
       <details><summary>为什么显示「积累中」？</summary><p>样本还不够。我们不会用少量数据推算，也不会引用别家的数据填充。你每做一次模型检测，都会帮它更快达到门槛。</p></details>
       <details><summary>会记录我的信息吗？</summary><p>不记录 IP、密钥、接口地址和回答内容。为防止重复计数，会用当天随机生成的密钥把来源转成一串编码，密钥次日删除，之后无法还原。</p></details>
     </section>
   </main>
 
   <div id="siteFooterHost"></div>
-  <script src="/assets/shell.js?v=28"></script>
-  <script src="/assets/poster.js?v=27"></script>
-  <script src="/assets/status.js?v=27"></script>
+  <script src="/assets/shell.js?v=24ac446d"></script>
+  <script src="/assets/poster.js?v=7ccaa2a2"></script>
+  <script src="/assets/status.js?v=da3154b7"></script>
 </body>
 </html>

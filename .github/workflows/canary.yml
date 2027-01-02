@@ -1,0 +1,48 @@
+name: Fixed Question Canary
+
+# 需要在仓库 Secrets 里填 ANTHROPIC_API_KEY、OPENAI_API_KEY、GEMINI_API_KEY 中的任意几个，
+# 或只填 GOUZI_API_KEY（三家都走 Gouzi API 中转），才会真正运行。两种都填时官方优先。
+# 每次每家 8 道题，会产生 API 费用。没有填密钥时几秒内结束，不花钱。
+on:
+  schedule:
+    - cron: '37 1,13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-data
+  cancel-in-progress: false
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run fixed questions
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOUZI_API_KEY: ${{ secrets.GOUZI_API_KEY }}
+          CANARY_CLAUDE_MODEL: ${{ vars.CANARY_CLAUDE_MODEL }}
+          CANARY_GPT_MODEL: ${{ vars.CANARY_GPT_MODEL }}
+          CANARY_GEMINI_MODEL: ${{ vars.CANARY_GEMINI_MODEL }}
+        run: node scripts/canary.mjs
+      - name: Commit results
+        run: |
+          git config user.name "gouzikit-bot"
+          git config user.email "gouzikit@users.noreply.github.com"
+          git add data/canary.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): fixed question canary"
+            git pull --rebase origin main
+            git push
+          fi
