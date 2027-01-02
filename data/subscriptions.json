@@ -3,13 +3,13 @@
   "verifiedAt": "2027-01-02",
   "note": "价格与限额抄自来源页面。basis 为 official 表示来自官方页面，thirdparty 表示官方页面没有写明、取自第三方核实，none 表示没有查到可靠价格。units 是同一平台内的额度倍数，不同平台之间不可比较。",
   "platforms": [
-    { "id": "anthropic", "name": "Claude", "vendor": "Anthropic", "region": "global", "unit": "按每周用量算，Pro 为 1 倍" },
-    { "id": "openai", "name": "ChatGPT / Codex", "vendor": "OpenAI", "region": "global", "unit": null },
-    { "id": "google", "name": "Google AI", "vendor": "Google", "region": "global", "unit": "按 Gemini 用量算，Pro 为 1 倍" },
-    { "id": "zai", "name": "GLM Coding Plan 国际版", "vendor": "Z.ai", "region": "cn", "unit": "按每周积分算，Lite 为 1 倍" },
-    { "id": "stepfun", "name": "Step Plan", "vendor": "StepFun", "region": "cn", "unit": "按每月积分算，Plus 为 1 倍" },
-    { "id": "minimax", "name": "MiniMax Token Plan", "vendor": "MiniMax", "region": "cn", "unit": "按官方用量倍数算，Go 为 1 倍" },
-    { "id": "kimi", "name": "Kimi 会员", "vendor": "Moonshot", "region": "cn", "unit": null }
+    { "id": "anthropic", "name": "Claude", "vendor": "Anthropic", "region": "global", "unit": "按每周用量算，Pro 为 1 倍", "model": "claude-opus-5-6", "scale": { "claude-pro": 1, "claude-max-5x": 5, "claude-ultra-20x": 10 }, "only": { "claude-fable-5-1": { "claude-max-5x": 0.5, "claude-ultra-20x": 1 } }, "scaleNote": "各档倍数来自官方。" },
+    { "id": "openai", "name": "ChatGPT / Codex", "vendor": "OpenAI", "region": "global", "unit": null, "model": "gpt-6-3-astra", "scale": { "chatgpt-plus": 1, "chatgpt-pro-100": 10, "chatgpt-pro-200": 20, "chatgpt-pro-500": 50 }, "scaleNote": "官方没有公布 Pro 各档的倍数。这里按 tokenusage.dev 推算的 10、20、50 倍换算；Wokey 用真实账号测得 Pro 100 约 9.6 倍、Pro 200 约 19 倍，两者接近。" },
+    { "id": "google", "name": "Google AI", "vendor": "Google", "region": "global", "unit": "按 Gemini 用量算，Pro 为 1 倍", "model": "gemini-4-neon", "scale": { "google-pro": 1, "google-ultra-5x": 5, "google-ultra-20x": 20 }, "scaleNote": "各档倍数来自官方。", "notes": { "gemini-4-carbon": "这次测试在 12 月 1 日 API 涨价之前，美元按当时价格算。涨价后各方测得的结果相差很大，只能粗略参考。" } },
+    { "id": "zai", "name": "GLM Coding Plan 国际版", "vendor": "Z.ai", "region": "cn", "unit": "按每周积分算，Lite 为 1 倍", "model": "glm-5-4" },
+    { "id": "stepfun", "name": "Step Plan", "vendor": "StepFun", "region": "cn", "unit": "按每月积分算，Plus 为 1 倍", "model": "step-5" },
+    { "id": "minimax", "name": "MiniMax Token Plan", "vendor": "MiniMax", "region": "cn", "unit": "按官方用量倍数算，Go 为 1 倍", "model": "minimax-m4" },
+    { "id": "kimi", "name": "Kimi 会员", "vendor": "Moonshot", "region": "cn", "unit": "官方只写明 Ultra 的 Agent 积分是 28 倍、为 Max 的两倍，其他档没有公布", "model": "kimi-k3" }
   ],
   "plans": [
     { "id": "claude-pro", "platform": "anthropic", "name": "Claude Pro", "price": 20, "currency": "USD", "basis": "official", "units": 1, "window": "5 小时 + 每周", "limit": "官方未公布具体数值", "source": "claude" },
@@ -28,11 +28,15 @@
     { "id": "step-plus", "platform": "stepfun", "name": "Step Plus", "price": 99, "currency": "CNY", "basis": "official", "units": 1, "window": "每月", "limit": "每月 1,600M 积分，不结转", "source": "stepfun" },
     { "id": "step-pro", "platform": "stepfun", "name": "Step Pro", "price": 199, "currency": "CNY", "basis": "official", "units": 5, "window": "每月", "limit": "每月 8,000M 积分，不结转", "source": "stepfun" },
     { "id": "step-max", "platform": "stepfun", "name": "Step Max", "price": 399, "currency": "CNY", "basis": "official", "units": 12.5, "window": "每月", "limit": "每月 20,000M 积分，不结转", "source": "stepfun" },
-    { "id": "minimax-go", "platform": "minimax", "name": "MiniMax Go", "price": null, "currency": "CNY", "basis": "none", "units": 1, "window": "部分模型仅每周", "limit": "M4 只计每周额度，其他模型另计 5 小时额度", "source": "minimax" },
-    { "id": "minimax-explore", "platform": "minimax", "name": "MiniMax Explore", "price": null, "currency": "CNY", "basis": "none", "units": 3, "window": "部分模型仅每周", "limit": "Go 的 3 倍", "source": "minimax" },
-    { "id": "minimax-build", "platform": "minimax", "name": "MiniMax Build", "price": null, "currency": "CNY", "basis": "none", "units": 7.5, "window": "部分模型仅每周", "limit": "Go 的 7.5 倍", "source": "minimax" },
-    { "id": "minimax-scale", "platform": "minimax", "name": "MiniMax Scale", "price": null, "currency": "CNY", "basis": "none", "units": 11.5, "window": "仅每周", "limit": "Go 的 11.5 倍，没有 5 小时限额", "source": "minimax" },
-    { "id": "kimi-new", "platform": "kimi", "name": "Kimi Go / Plus / Pro", "price": null, "currency": "CNY", "basis": "none", "units": null, "window": "5 小时 + 每月", "limit": "Plus 起可用 Kimi Code。Moderato、Allegretto 等是旧套餐", "source": "kimi" }
+    { "id": "minimax-go", "platform": "minimax", "name": "MiniMax Go", "price": 49, "currency": "CNY", "basis": "thirdparty", "priceSource": "https://www.benchleader.com/coding-plans", "units": 1, "window": "部分模型仅每周", "limit": "M4 只计每周额度，其他模型另计 5 小时额度", "source": "minimax" },
+    { "id": "minimax-explore", "platform": "minimax", "name": "MiniMax Explore", "price": 119, "currency": "CNY", "basis": "thirdparty", "priceSource": "https://www.benchleader.com/coding-plans", "units": 3, "window": "部分模型仅每周", "limit": "Go 的 3 倍", "source": "minimax" },
+    { "id": "minimax-build", "platform": "minimax", "name": "MiniMax Build", "price": 469, "currency": "CNY", "basis": "thirdparty", "priceSource": "https://www.benchleader.com/coding-plans", "units": 7.5, "window": "部分模型仅每周", "limit": "Go 的 7.5 倍", "source": "minimax" },
+    { "id": "minimax-scale", "platform": "minimax", "name": "MiniMax Scale", "price": 1299, "currency": "CNY", "basis": "thirdparty", "priceSource": "https://www.benchleader.com/coding-plans", "units": 11.5, "window": "仅每周", "limit": "Go 的 11.5 倍，没有 5 小时限额", "source": "minimax" },
+    { "id": "kimi-go", "platform": "kimi", "name": "Kimi Go", "price": 49, "currency": "CNY", "basis": "official", "units": null, "window": "每月", "limit": "不含 Kimi Code", "source": "kimi" },
+    { "id": "kimi-plus", "platform": "kimi", "name": "Kimi Plus", "price": 99, "currency": "CNY", "basis": "official", "units": null, "window": "5 小时 + 每月", "limit": "含 Kimi Code，各功能共用每月积分", "source": "kimi" },
+    { "id": "kimi-pro", "platform": "kimi", "name": "Kimi Pro", "price": 199, "currency": "CNY", "basis": "official", "units": null, "window": "5 小时 + 每月", "limit": "积分比 Plus 多，官方未写倍数", "source": "kimi" },
+    { "id": "kimi-max", "platform": "kimi", "name": "Kimi Max", "price": 699, "currency": "CNY", "basis": "official", "units": 14, "window": "5 小时 + 每月", "limit": "Agent 积分是 Ultra 的一半", "source": "kimi" },
+    { "id": "kimi-ultra", "platform": "kimi", "name": "Kimi Ultra", "price": 1399, "currency": "CNY", "basis": "official", "units": 28, "window": "5 小时 + 每月", "limit": "Agent 积分 28 倍，是 Max 的两倍", "source": "kimi" }
   ],
   "sources": {
     "claude": { "name": "Claude 官方价格页", "url": "https://claude.com/pricing", "expect": ["5x Pro usage", "10x Pro usage", "No 5-hour limit"] },
@@ -41,13 +45,52 @@
     "zai": { "name": "Z.ai 官方说明", "url": "https://docs.z.ai/devpack/overview", "expect": ["10,000", "60,000", "140,000"] },
     "stepfun": { "name": "阶跃星辰官方价格页", "url": "https://platform.stepfun.com/docs/zh/step-plan/pricing.md", "expect": ["1,600M", "8,000M", "20,000M", "399"] },
     "minimax": { "name": "MiniMax 官方说明", "url": "https://platform.minimax.io/docs/guides/pricing-token-plan", "expect": ["Explore", "Scale", "11.5"] },
-    "kimi": { "name": "Kimi 官方帮助页", "url": "https://www.kimi.com/en/help/membership/membership-pricing", "expect": ["Kimi Code"] }
+    "kimi": { "name": "Kimi 官方帮助页", "url": "https://www.kimi.com/en/help/membership/membership-pricing", "expect": ["Kimi Code", "¥99/month", "¥199/month"] }
   },
+  "rates": {
+    "glm": { "platform": "zai", "source": "zai", "per": "week", "credits": { "glm-lite": 10000, "glm-pro": 60000, "glm-max": 140000 }, "unit": 10000, "offPeak": 2, "peakNote": "工作日 14:00–18:00 为高峰，其余时间积分只扣一半。下限按全在高峰用算，上限按全在低谷用算。", "models": {
+      "glm-5-4": { "name": "GLM-5.4", "rate": [4.6, 1.1, 16], "price": [1.4, 0.26, 4.4] },
+      "glm-5-3": { "name": "GLM-5.3", "rate": [6.9, 1.7, 24], "price": [1.4, 0.26, 4.4] },
+      "glm-5-3-flash": { "name": "GLM-5.3-Flash", "rate": [1.15, 0.28, 4], "price": [0.15, 0.03, 0.5], "note": "按限时半价算，活动到 2027 年 1 月 31 日。" } } },
+    "step": { "platform": "stepfun", "source": "stepfun", "per": "month", "credits": { "step-plus": 1600, "step-pro": 8000, "step-max": 20000 }, "unit": 1000000, "offPeak": 2, "currency": "CNY", "peakNote": "工作日 9:00–12:00、14:00–18:00 为高峰，扣减是低谷的 2 倍。下限按全在高峰用算，上限按全在低谷用算。", "models": {
+      "step-5": { "name": "Step 5", "rate": [14, 1.4, 40], "price": [7, 0.7, 20] } } }
+  },
+  "refSources": {
+    "aicodingdaily": { "name": "AI Coding Daily", "url": "https://aicodingdaily.com/subscription-usage", "how": "同一组编程题跑前后各看一次用量表，用花费除以用掉的百分比。" },
+    "wokey": { "name": "Wokey", "url": "https://wokey.ai/coding-plan-comparison", "how": "统计真实账号一周的混合用量，不区分模型。这家也卖 API，有利益关系，只用来对照。" },
+    "benchleader": { "name": "BenchLeader", "url": "https://www.benchleader.com/coding-plans", "how": "由其他实测推算，按 97% 缓存命中计算，不是直接测量。" }
+  },
+  "refs": [
+    { "source": "aicodingdaily", "plan": "claude-pro", "model": "claude-opus-5-6", "usd": 192.3, "err": 0.12, "date": "2026-12-25", "note": "测试在节日半价活动期间（12 月 21 日至 1 月 3 日），官方写明用量只按 50% 计，这里已经折半。" },
+    { "source": "aicodingdaily", "plan": "claude-pro", "model": "claude-sonnet-5-6", "usd": 149.8, "err": 0.21, "date": "2026-12-25", "note": "测试在节日半价活动期间（12 月 21 日至 1 月 3 日），官方写明用量只按 50% 计，这里已经折半。" },
+    { "source": "aicodingdaily", "plan": "claude-pro", "model": "claude-opus-5-5", "usd": 186.2, "err": 0.08, "date": "2026-11-11" },
+    { "source": "aicodingdaily", "plan": "claude-pro", "model": "claude-sonnet-5-5", "usd": 142.4, "err": 0.14, "date": "2026-11-11" },
+    { "source": "aicodingdaily", "plan": "chatgpt-plus", "model": "gpt-6-3-astra", "usd": 114.3, "err": 0.06, "date": "2026-12-26" },
+    { "source": "aicodingdaily", "plan": "chatgpt-plus", "model": "gpt-6-2-sol", "usd": 54.4, "err": 0.07, "date": "2026-11-27" },
+    { "source": "aicodingdaily", "plan": "chatgpt-plus", "model": "gpt-6-2-astra", "usd": 37, "err": 0.02, "date": "2026-11-27" },
+    { "source": "aicodingdaily", "plan": "chatgpt-plus", "model": "gpt-6-1-terra", "usd": 36.2, "err": 0.09, "date": "2026-11-11" },
+    { "source": "aicodingdaily", "plan": "google-pro", "model": "gemini-4-neon", "usd": 115.8, "err": 0.03, "date": "2026-12-04" },
+    { "source": "aicodingdaily", "plan": "google-pro", "model": "gemini-4-hydrogen", "usd": 108.9, "err": 0.05, "date": "2026-12-07" },
+    { "source": "wokey", "plan": "claude-pro", "model": "mixed", "usd": 213, "err": null, "date": "2026-12-21", "exact": true },
+    { "source": "wokey", "plan": "claude-ultra-20x", "model": "mixed", "usd": 2045, "err": null, "date": "2026-12-21", "exact": true },
+    { "source": "wokey", "plan": "chatgpt-plus", "model": "mixed", "usd": 97, "err": null, "date": "2026-12-28", "exact": true },
+    { "source": "wokey", "plan": "chatgpt-pro-100", "model": "mixed", "usd": 927, "err": null, "date": "2026-12-28", "exact": true },
+    { "source": "wokey", "plan": "chatgpt-pro-200", "model": "mixed", "usd": 1838, "err": null, "date": "2026-12-28", "exact": true },
+    { "source": "benchleader", "plan": "kimi-plus", "model": "kimi-k3", "per": "month", "usd": 86, "tokens": 195000000, "share": { "in": 0.025, "cached": 0.97, "write": 0, "out": 0.005 }, "err": null, "date": "2026-10-27", "exact": true },
+    { "source": "benchleader", "plan": "kimi-pro", "model": "kimi-k3", "per": "month", "usd": 429, "tokens": 973000000, "share": { "in": 0.025, "cached": 0.97, "write": 0, "out": 0.005 }, "err": null, "date": "2026-10-27", "exact": true },
+    { "source": "benchleader", "plan": "kimi-max", "model": "kimi-k3", "per": "month", "usd": 837, "tokens": 1900000000, "share": { "in": 0.025, "cached": 0.97, "write": 0, "out": 0.005 }, "err": null, "date": "2026-11-02", "exact": true },
+    { "source": "benchleader", "plan": "kimi-ultra", "model": "kimi-k3", "per": "month", "usd": 1674, "tokens": 3800000000, "share": { "in": 0.025, "cached": 0.97, "write": 0, "out": 0.005 }, "err": null, "date": "2026-11-02", "exact": true },
+    { "source": "benchleader", "plan": "minimax-go", "model": "minimax-m4", "per": "month", "usd": 14, "tokens": 163000000, "share": { "in": 0.025, "cached": 0.97, "write": 0, "out": 0.005 }, "err": null, "date": "2026-12-18", "exact": true },
+    { "source": "benchleader", "plan": "minimax-explore", "model": "minimax-m4", "per": "month", "usd": 41, "tokens": 488000000, "share": { "in": 0.025, "cached": 0.97, "write": 0, "out": 0.005 }, "err": null, "date": "2026-12-18", "exact": true },
+    { "source": "benchleader", "plan": "minimax-build", "model": "minimax-m4", "per": "month", "usd": 164, "tokens": 2000000000, "share": { "in": 0.025, "cached": 0.97, "write": 0, "out": 0.005 }, "err": null, "date": "2026-12-18", "exact": true },
+    { "source": "benchleader", "plan": "minimax-scale", "model": "minimax-m4", "per": "month", "usd": 451, "tokens": 5400000000, "share": { "in": 0.025, "cached": 0.97, "write": 0, "out": 0.005 }, "err": null, "date": "2026-12-18", "exact": true }
+  ],
+  "prices": { "kimi-k3": [3, 0.3, 15] },
   "changes": [
     { "date": "2027-03-01", "platform": "openai", "text": "ChatGPT Pro 用积分支付 GPT-6.2 Astra 和 Sol 的 Ultrafast 超额用量，扣费从标准的 3 倍升到 6 倍。", "source": "openai" },
     { "date": "2026-11-20", "platform": "stepfun", "text": "Step Plan 停售 Mini，旧版 Max（¥699，40,000M 积分）不再新售，老用户保留到当期结束。", "source": "stepfun" },
     { "date": "2027-01-02", "found": true, "platform": "anthropic", "text": "200 美元档现名 Ultra 20x，已核验账号取消 5 小时限额，每周用量写明是 Pro 的 10 倍。本站此前仍写作 Max 20x。", "source": "claude" },
-    { "date": "2027-01-02", "found": true, "platform": "kimi", "text": "Moderato、Allegretto 等已归为旧套餐，新套餐改为 Go、Plus、Pro。本站此前列出的 ¥199 档已下线。", "source": "kimi" },
+    { "date": "2027-01-02", "found": true, "platform": "kimi", "text": "Moderato、Allegretto 等已归为旧套餐，新套餐为 Go、Plus、Pro、Max、Ultra，月付 ¥49 至 ¥1,399。", "source": "kimi" },
     { "date": "2027-01-02", "found": true, "platform": "minimax", "text": "套餐改为 Go、Explore、Build、Scale 四档。本站此前列出的 ¥99 档已下线。", "source": "minimax" }
   ]
 }

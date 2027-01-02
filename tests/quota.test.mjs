@@ -33,9 +33,9 @@ test('every plan has a source, a price basis and an id the API accepts', () => {
 
 test('value compares only inside one platform and budget filter skips unknown prices', () => {
   const plan = (id) => data.plans.find((p) => p.id === id), v = (id) => page.value(plan(id), data.plans);
-  assert.equal(v('claude-pro'), 1); assert.equal(v('claude-ultra-20x'), 1); assert.ok(Math.abs(v('glm-max') - 14 / 168 * 18) < 1e-9); assert.equal(v('chatgpt-plus'), null); assert.equal(v('minimax-scale'), null);
+  assert.equal(v('claude-pro'), 1); assert.equal(v('claude-ultra-20x'), 1); assert.ok(Math.abs(v('glm-max') - 14 / 168 * 18) < 1e-9); assert.equal(v('chatgpt-plus'), null); assert.ok(Math.abs(v('minimax-scale') - 11.5 / 1299 * 49) < 1e-9); assert.equal(v('kimi-plus'), null);
   const list = page.pick(data, { region: 'all', max: 20 }, 7); assert.ok(list.every((p) => p.price !== null)); assert.ok(list.some((p) => p.id === 'step-plus'), '人民币按汇率折算'); assert.ok(!list.some((p) => p.id === 'step-pro'));
-  assert.ok(page.pick(data, { region: 'cn', max: 0 }, 7).some((p) => p.price === null));
+  const free = { ...data, plans: [...data.plans, { id: 'x', platform: 'kimi', price: null, currency: 'CNY' }] }; assert.ok(page.pick(free, { region: 'cn', max: 0 }, 7).some((p) => p.id === 'x')); assert.ok(!page.pick(free, { region: 'cn', max: 1e6 }, 7).some((p) => p.id === 'x'));
   const { d, dots } = page.path([{ v: 1 }, { v: null }, { v: 2 }, { v: 2 }], 90, 10); assert.equal(dots.length, 3); assert.equal(d.match(/M/g).length, 2, '缺样本的周要断开');
 });
 

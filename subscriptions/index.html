@@ -7,7 +7,7 @@
   <meta name="description" content="各家 AI 订阅的官方价格与限额，附来源和核对日期。记录额度变化，定时检查官网文字，并汇总用户提交的实测额度。" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=17" />
   <link rel="stylesheet" href="/assets/design.css?v=8bc37a5e" />
-  <link rel="stylesheet" href="/assets/subscriptions.css?v=a24c4e26" />
+  <link rel="stylesheet" href="/assets/subscriptions.css?v=5408abcc" />
   <!-- GOUZIKIT-SEO-START -->
   <meta name="keywords" content="Claude Pro额度,Claude Max 5x,Claude Ultra 20x,ChatGPT Plus额度,OpenAI Pro 200,Google AI Ultra,国产大模型包月,AI订阅性价比,订阅额度变化" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -39,11 +39,23 @@
   <main class="md-wrap">
     <section class="page-hero sb-hero">
       <h1>订阅额度参考</h1>
-      <p>各家订阅每月多少钱、限额怎么算、最近改了什么。价格和限额都附来源，官方没公布的地方直接写明，不做推算。</p>
+      <p>各家订阅每月多少钱、限额怎么算、最近改了什么。价格和限额都附来源。官方没公布的额度，用有出处的第三方实测换算，并写明误差。</p>
       <div class="sb-meta">
         <span id="sbVerified">正在读取核对日期</span>
         <button id="sbPoster" class="md-btn sm" type="button">生成分享海报</button>
       </div>
+    </section>
+
+    <section class="sb-calc" id="sbCalc" aria-labelledby="sbCalcTitle">
+      <div class="sb-calcin">
+        <h2 id="sbCalcTitle">换模型，看额度值多少</h2>
+        <label>套餐<select id="sbCalcPlan" class="md-select"></select></label>
+        <label>模型<select id="sbCalcModel" class="md-select"></select></label>
+        <label for="sbCache">缓存命中率 <output id="sbCacheOut" for="sbCache"></output></label>
+        <input id="sbCache" type="range" min="50" max="98" step="1" />
+        <p>长会话反复读同一段上下文，缓存命中会更高，同样的额度能跑更多 Token。常见在 80% 到 97%。<button type="button" class="sb-open" id="sbCacheReset">恢复测试值</button></p>
+      </div>
+      <div id="sbCalcOut" aria-live="polite"><p class="sb-empty">正在换算…</p></div>
     </section>
 
     <div class="sb-tools">
@@ -65,8 +77,8 @@
 
     <section class="sb-sec sb-real" aria-label="实测额度">
       <div>
-        <h2>实测额度走势</h2>
-        <p class="sb-lead">多数厂商不公布具体额度。这里汇总用户提交的用量，折算成 API 价格后取中位数，用来观察额度有没有变少。</p>
+        <h2>本站用户实测走势</h2>
+        <p class="sb-lead">上面的换算来自别家公开的实测，更新有快有慢。这里只汇总本站用户提交的用量，用来观察额度有没有变少。同一套餐满 5 份后，表格里会一起列出本站的数。</p>
         <div class="sb-pick">
           <select id="sbTrendPlan" class="md-select" aria-label="套餐"></select>
           <select id="sbTrendWin" class="md-select" aria-label="限额周期"><option value="week">每周</option><option value="5h">每 5 小时</option><option value="month">每月</option></select>
@@ -105,6 +117,7 @@
 
   <script src="/assets/shell.js?v=24ac446d"></script>
   <script src="/assets/poster.js?v=7ccaa2a2"></script>
-  <script src="/assets/subscriptions.js?v=7af7be88"></script>
+  <script src="/assets/quota-refs.js?v=cd62690f"></script>
+  <script src="/assets/subscriptions.js?v=3f735608"></script>
 </body>
 </html>

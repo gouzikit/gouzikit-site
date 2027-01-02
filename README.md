@@ -50,6 +50,12 @@ node --test tests/*.test.mjs
 - 增删套餐时同步修改 `lib/quota.js` 的 `PLANS`，测试会检查两边一致。
 - 用户匿名提交的实测额度存在 D1 的 `quota` 表，近 30 天满 5 份才显示中位数。
 
+## 外部实测
+
+`scripts/outside.mjs` 随定时同步运行，只读三份允许转载的数据：tokenusage.dev 的套餐额度（`data/quota-refs.json`）和每日固定题（`data/nerfwatch.json`），都是 CC BY 4.0；Epoch AI 的综合能力指数（`data/epoch-eci.json`），CC BY。读不到时保留旧文件。外部数据只用于额度换算和对照，不计入模型分数，也不混进满血率。
+
+没有开放授权的来源只在 `data/subscriptions.json` 的 `refs` 里手工引用少量数字，写明出处和日期。官方积分规则写在 `rates`。
+
 ## 固定题复测（默认不运行）
 
 `.github/workflows/canary.yml` 每天两次用同一套 8 道困难题请求接口，和同型号、同线路过去 14 天的通过率比较，结果显示在降智监测页。在仓库 Secrets 填 `ANTHROPIC_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY` 中任意几个，或只填 `GOUZI_API_KEY`（三家都走作者自营的 Gouzi API 中转，页面会标明），即可生效，会产生 API 费用。两种都填时官方优先。型号可用仓库变量 `CANARY_CLAUDE_MODEL`、`CANARY_GPT_MODEL`、`CANARY_GEMINI_MODEL` 覆盖。
